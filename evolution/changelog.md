@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-04 — v2.0.1 迁移至 `game-skills` 仓库并修复 Antigravity 原生插件及多端同步
+
+- **统一迁移至 `game-skills` 单一真源**：完成从历史 `dev-skill` 到 `game-skills` 的全量同步与仓库切换，更新 `README.md`、`rules/core/dev-skill-flywheel.mdc`、`studio-router`/`skill-author` 元数据及 `DRIFT_RULES`（同步拦截 `dev-skill` 与 `game-skills` 个人绝对路径硬编码）。
+- **升级 `scripts/skillctl.py sync` 原生支持 Antigravity 插件**：
+  - 默认将 `--target antigravity` 同步至 `~/.gemini/config/plugins/game-skills/`（维护 `plugin.json`、`skills/` 软链及 `--include-rules` 聚合生成 `rules/AGENTS.md` 并校核 24 KB 单文件上限）；同时修正可选 `--antigravity-config` 的 `skills.json` 输出为 Antigravity 官方 `entries` Schema；
+  - 增强 `is_managed_repo_symlink` 清理逻辑，自动回收旧 `dev-skill` 迁移遗留的失效死链（如已更名的 `gamedev-router`）。
+
 ## 2026-12-04 — v2.0.0 升级为「开发 · 运营 · 发行」全域分层 Studio Skill OS，落地 13 个运营/发行/共享基石 Skill 与多端治理引擎
 
 将 `dev-skill` 从单一研发技能库全面重构为**四域统一三级目录（`skills/<domain>/<layer>/<skill-id>/`）**的全生命周期游戏工作室 Skill 操作系统，100% 无损沉淀既有 31 个实战资产，并系统补齐运营（`20-ops`）与发行（`30-pub`）两大支柱：

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dev-skill v2.0 统一治理与自迭代 CLI（零外部依赖，Python 3.9+）
+game-skills（原 dev-skill）v2.0 统一治理与自迭代 CLI（零外部依赖，Python 3.9+）
 
 架构：四域纵深统一三级目录 `skills/<domain>/<layer>/<skill-id>/`
   00-foundation  基座域（总路由、共享产品上下文、规划自审、造技与演化）
@@ -96,13 +96,13 @@ VALID_PLATFORMS = {
 ENGINE_SKILL_IDS = {"unity-tuanjie", "pixijs-ts-minigame"}
 SECRET_FILENAMES = {"api_key.local", ".env", "sa.json", "credentials.json"}
 
-# 漂移防线：活跃 Skill 与全局 Rules 禁止出现已废弃配置或个人 dev-skill 绝对路径
+# 漂移防线：活跃 Skill 与全局 Rules 禁止出现已废弃配置或个人仓库绝对路径
 DRIFT_RULES = [
     (re.compile(r"127\.0\.0\.1:7898|香蕉云"), "发现已废弃代理 7898/香蕉云，现行统一走 Clash 7897"),
     (re.compile(r"默认内置\s*`?GenerateImage`?"), "发现已过期生图优先级，现行统一走 Vertex AI（vertex-media）优先"),
     (
-        re.compile(r"/Users/[A-Za-z0-9._-]+/(?:dk_proj|rosa_games)/dev-skill"),
-        "发现个人绝对路径指向 dev-skill，请统一使用 $DEV_SKILL_ROOT 避免多机漂移",
+        re.compile(r"/Users/[A-Za-z0-9._-]+/(?:dk_proj|rosa_games)/(?:dev-skill|game-skills)"),
+        "发现个人绝对路径指向 dev-skill/game-skills，请统一使用 $DEV_SKILL_ROOT 避免多机漂移",
     ),
 ]
 
@@ -854,6 +854,27 @@ def cmd_new(args: argparse.Namespace) -> int:
     return 0
 
 
+RULE_DOMAIN_ORDER = ("core", "dev", "ops", "pub")
+ANTIGRAVITY_RULE_BYTE_LIMIT = 24000
+
+
+def is_managed_repo_symlink(link: Path) -> bool:
+    if not link.is_symlink():
+        return False
+    raw_target = os.readlink(link)
+    try:
+        resolved = str(link.resolve())
+    except Exception:
+        resolved = raw_target
+    root_str = str(ROOT)
+    if resolved.startswith(root_str) or raw_target.startswith(root_str):
+        return True
+    # 兼容历史 dev-skill 仓库迁入 game-skills 后遗留的旧软链或死链
+    if re.search(r"(?:^|/)(?:dev-skill|game-skills)/(?:skills|rules)/", raw_target):
+        return True
+    return False
+
+
 def sync_symlink_target(
     target_name: str,
     target_dir: Path,
@@ -866,7 +887,7 @@ def sync_symlink_target(
     skills_dest = target_dir / "skills"
     rules_dest = target_dir / "rules"
     secret_store = Path.home() / ".config" / "dk-skills"
-    backup_dir = target_dir / f".backup-before-dev-skill-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    backup_dir = target_dir / f".backup-before-game-skills-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
 
     print(f"\n[{target_name}] 目录: {target_dir} | 待同步 Skill: {len(active_sync)} 个")
     if apply:
@@ -889,10 +910,11 @@ def sync_symlink_target(
                         os.chmod(target_sec, 0o600)
 
         if dst.is_symlink():
-            if dst.resolve() == src:
+            if dst.exists() and dst.resolve() == src:
                 print(f"  [OK  ] {sid} -> {src.relative_to(ROOT)}")
                 continue
-            print(f"  [RELINK] {sid}: {dst.resolve()} -> {src}")
+            old_target = os.readlink(dst)
+            print(f"  [RELINK] {sid}: {old_target} -> {src}")
             if apply:
                 dst.unlink()
                 dst.symlink_to(src)
@@ -908,24 +930,19 @@ def sync_symlink_target(
             if apply:
                 dst.symlink_to(src)
 
-    # 清理不再选中或旧命名的 dev-skill 软链
+    # 清理不再选中、已归档或旧仓库（dev-skill）更名遗留的软链
     active_ids = {s["dir_name"] for s in active_sync}
     deselected_map = {s["dir_name"]: s for s in deselected}
     if skills_dest.exists():
         for existing in sorted(skills_dest.iterdir()):
             if existing.name in active_ids:
                 continue
-            if existing.is_symlink():
-                try:
-                    resolved = existing.resolve()
-                except Exception:
-                    resolved = Path(os.readlink(existing))
-                if str(resolved).startswith(str(ROOT)):
-                    meta = (deselected_map.get(existing.name) or {}).get("meta") or {}
-                    reason = "已归档" if meta.get("lifecycle") == "deprecated" else f"不在 profile={profile} 或已更名"
-                    print(f"  [UNLINK] 移除软链 {existing.name} ({reason})")
-                    if apply:
-                        existing.unlink()
+            if is_managed_repo_symlink(existing):
+                meta = (deselected_map.get(existing.name) or {}).get("meta") or {}
+                reason = "已归档" if meta.get("lifecycle") == "deprecated" else f"不在 profile={profile} 或已更名/旧仓迁移"
+                print(f"  [UNLINK] 移除软链 {existing.name} ({reason})")
+                if apply:
+                    existing.unlink()
 
     if include_rules and target_name == "cursor":
         allowed_rule_domains = PROFILE_RULE_DOMAINS.get(profile, {"core", "dev", "ops", "pub"})
@@ -937,10 +954,11 @@ def sync_symlink_target(
         for rule in matched_rules:
             src = rule["path"].resolve()
             dst = rules_dest / rule["name"]
-            if dst.is_symlink() and dst.resolve() == src:
+            if dst.is_symlink() and dst.exists() and dst.resolve() == src:
                 print(f"  [RULE OK] {rule['rel_path']}")
             elif dst.exists() or dst.is_symlink():
-                print(f"  [RULE RELINK] {rule['rel_path']} -> {src}")
+                old_target = os.readlink(dst) if dst.is_symlink() else str(dst)
+                print(f"  [RULE RELINK] {rule['rel_path']}: {old_target} -> {src}")
                 if apply:
                     if dst.is_symlink():
                         dst.unlink()
@@ -955,25 +973,122 @@ def sync_symlink_target(
                     dst.symlink_to(src)
         if rules_dest.exists():
             for existing in sorted(rules_dest.glob("*.mdc")):
-                if existing.name not in matched_names and existing.is_symlink():
-                    try:
-                        resolved = existing.resolve()
-                    except Exception:
-                        resolved = Path(os.readlink(existing))
-                    if str(resolved).startswith(str(ROOT)):
-                        print(f"  [RULE UNLINK] {existing.name} (不在 profile={profile} 中)")
-                        if apply:
-                            existing.unlink()
+                if existing.name not in matched_names and is_managed_repo_symlink(existing):
+                    print(f"  [RULE UNLINK] {existing.name} (不在 profile={profile} 中或旧仓遗留)")
+                    if apply:
+                        existing.unlink()
 
 
-def sync_antigravity_target(
+def render_antigravity_agents_md(matched_rules: list[dict[str, Any]]) -> str:
+    domain_rank = {d: i for i, d in enumerate(RULE_DOMAIN_ORDER)}
+    ordered = sorted(matched_rules, key=lambda r: (domain_rank.get(r["domain"], 99), r["name"]))
+    header = (
+        f"# Game Skills 全局研运发规则（来源：{ROOT}）\n\n"
+        f"本规则集同步自本地统一技能仓 `$DEV_SKILL_ROOT = {ROOT}`。"
+        f"文中若提及 `~/.cursor/skills/<name>`，在 Antigravity IDE 中对应已挂载的同名技能"
+        f"（源码位于 `{ROOT}/skills/`）。"
+    )
+    sections = [header]
+    for r in ordered:
+        raw = r["path"].read_text(encoding="utf-8")
+        _, body = parse_frontmatter(raw)
+        cleaned = body.strip()
+        if cleaned:
+            sections.append(cleaned)
+    return "\n\n---\n\n".join(sections) + "\n"
+
+
+def sync_antigravity_plugin(
+    plugin_dir: Path,
+    active_sync: list[dict[str, Any]],
+    deselected: list[dict[str, Any]],
+    profile: str,
+    apply: bool,
+    include_rules: bool,
+) -> None:
+    print(f"\n[antigravity] 插件目录: {plugin_dir} | Profile: {profile}")
+    manifest_path = plugin_dir / "plugin.json"
+    default_manifest = {
+        "name": "game-skills",
+        "displayName": "Game Skills",
+        "version": "2.0.0",
+        "description": f"游戏工作室全域 Agent Skill 操作系统（开发·运营·发行），同步自 {ROOT}，包含全部活跃技能与全局红线规则。",
+        "suggestedPrompts": [
+            "按 wechat-minigame-export 规范导出当前团结微信小游戏并上传 CDN",
+            "按 game-qa-verification 自测门禁检查当前游戏工程",
+            "路由并规划当前游戏迭代任务（studio-router + plan-and-review）",
+        ],
+    }
+    if manifest_path.exists():
+        try:
+            existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_manifest = {}
+        merged_manifest = dict(default_manifest)
+        merged_manifest.update(existing_manifest)
+        merged_manifest["name"] = "game-skills"
+        if "dev-skill" in str(merged_manifest.get("description", "")):
+            merged_manifest["description"] = default_manifest["description"]
+        manifest_text = json.dumps(merged_manifest, ensure_ascii=False, indent=2) + "\n"
+        if manifest_path.read_text(encoding="utf-8") == manifest_text:
+            print("  [MANIFEST OK] plugin.json 已最新")
+        else:
+            print(f"  [MANIFEST UPDATE] 更新 {manifest_path}")
+            if apply:
+                plugin_dir.mkdir(parents=True, exist_ok=True)
+                manifest_path.write_text(manifest_text, encoding="utf-8")
+    else:
+        print(f"  [MANIFEST CREATE] 生成 {manifest_path}")
+        if apply:
+            plugin_dir.mkdir(parents=True, exist_ok=True)
+            manifest_path.write_text(
+                json.dumps(default_manifest, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+    sync_symlink_target(
+        "antigravity-skills",
+        plugin_dir,
+        active_sync,
+        deselected,
+        profile,
+        apply,
+        include_rules=False,
+    )
+
+    if include_rules:
+        allowed_rule_domains = PROFILE_RULE_DOMAINS.get(profile, {"core", "dev", "ops", "pub"})
+        matched_rules = [r for r in discover_rules() if r["domain"] in allowed_rule_domains]
+        agents_md_path = plugin_dir / "rules" / "AGENTS.md"
+        rendered = render_antigravity_agents_md(matched_rules)
+        byte_len = len(rendered.encode("utf-8"))
+        print(
+            f"[antigravity] 待同步 Rules: {len(matched_rules)} 条（域: {sorted(allowed_rule_domains)}）"
+            f" -> {agents_md_path} ({byte_len}/{ANTIGRAVITY_RULE_BYTE_LIMIT} bytes)"
+        )
+        if byte_len > ANTIGRAVITY_RULE_BYTE_LIMIT:
+            print(
+                f"  [WARN] AGENTS.md 超过 Antigravity 单文件上限 {ANTIGRAVITY_RULE_BYTE_LIMIT} bytes，将被截断！",
+                file=sys.stderr,
+            )
+        if agents_md_path.exists() and agents_md_path.read_text(encoding="utf-8") == rendered:
+            print("  [RULES OK] rules/AGENTS.md 已最新")
+        else:
+            action = "UPDATE" if agents_md_path.exists() else "CREATE"
+            print(f"  [RULES {action}] 写入 {agents_md_path}")
+            if apply:
+                agents_md_path.parent.mkdir(parents=True, exist_ok=True)
+                agents_md_path.write_text(rendered, encoding="utf-8")
+
+
+def sync_antigravity_skills_json(
     config_path: Path,
     active_sync: list[dict[str, Any]],
     profile: str,
     apply: bool,
 ) -> None:
-    print(f"\n[antigravity] 配置文件: {config_path} | Profile: {profile}")
-    # 按 Antigravity 官方 skills.json 规范写入 entries: [{path, include_only?}]
+    """可选：按 Antigravity 官方 skills.json 规范写入 entries: [{path, include_only?}]。"""
+    print(f"\n[antigravity-json] 配置文件: {config_path} | Profile: {profile}")
     # 每个 entry.path 向下扫描一层目录：整层命中直接写 {path}，部分命中写 {path, include_only}
     all_skills = discover_skills()
     by_layer: dict[Path, list[dict[str, Any]]] = {}
@@ -1009,7 +1124,7 @@ def sync_antigravity_target(
         if p.startswith(str(ROOT)):
             return True
         norm = p.replace("\\", "/")
-        return "/dev-skill/skills/" in norm or norm.endswith("/dev-skill/skills")
+        return bool(re.search(r"(?:^|/)(?:dev-skill|game-skills)/skills(?:/|$)", norm))
 
     preserved_entries: list[dict[str, Any]] = []
     raw_entries = existing_data.get("entries")
@@ -1019,8 +1134,8 @@ def sync_antigravity_target(
                 if not is_managed_path(item["path"]):
                     preserved_entries.append(item)
 
-    new_entries = preserved_entries + mount_entries
-    print(f"  保留外部条目: {len(preserved_entries)} 条 | 写入本仓条目: {len(mount_entries)} 条")
+    merged_entries = preserved_entries + mount_entries
+    print(f"  保留外部 entries: {len(preserved_entries)} 条 | 写入 game-skills entries: {len(mount_entries)} 条")
     for entry in mount_entries:
         inc = entry.get("include_only")
         suffix = f" (include_only={inc})" if inc else ""
@@ -1035,7 +1150,7 @@ def sync_antigravity_target(
         # 移除旧版非标准键，仅保留标准 entries（以及 inherits 等官方字段）
         for legacy_key in ("paths", "skillsPaths", "skillDirs"):
             existing_data.pop(legacy_key, None)
-        existing_data["entries"] = new_entries
+        existing_data["entries"] = merged_entries
         config_path.write_text(json.dumps(existing_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"  [WRITTEN] 已更新 {config_path}")
 
@@ -1076,12 +1191,22 @@ def cmd_sync(args: argparse.Namespace) -> int:
                 include_rules=False,
             )
         elif t == "antigravity":
-            sync_antigravity_target(
-                Path(args.antigravity_config).expanduser().resolve(),
-                active_sync,
-                profile,
-                apply,
-            )
+            if args.antigravity_config:
+                sync_antigravity_skills_json(
+                    Path(args.antigravity_config).expanduser().resolve(),
+                    active_sync,
+                    profile,
+                    apply,
+                )
+            else:
+                sync_antigravity_plugin(
+                    Path(args.antigravity_plugin_dir).expanduser().resolve(),
+                    active_sync,
+                    deselected,
+                    profile,
+                    apply,
+                    args.include_rules,
+                )
     return 0
 
 
@@ -1106,7 +1231,7 @@ def render_readme_map(reg: dict[str, Any]) -> str:
         f"- **分域红线 Rules**：**{stats['global_rules']}** 条 | **知识关系边**：**{stats['relation_edges']}** 条",
         "",
         "```text",
-        "dev-skill/",
+        f"{ROOT.name}/",
         "├── rules/                                  # [L0] 分域全局红线（core / dev / ops / pub）",
         "├── skills/",
     ]
@@ -1230,7 +1355,7 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     report_path = REPORTS_DIR / f"doctor-{date.today().isoformat()}.md"
     lines = [
-        f"# dev-skill v2.0 体检报告 ({datetime.now().strftime('%Y-%m-%d %H:%M')})",
+        f"# {ROOT.name} v2.0 体检报告 ({datetime.now().strftime('%Y-%m-%d %H:%M')})",
         "",
         f"- Skill 总数：{reg['stats']['total_skills']}（活跃 {reg['stats']['active_skills']} / 归档 {reg['stats']['archived_skills']} / 同步 {reg['stats']['cursor_synced_skills']}）",
         f"- 域分布：基座 {by_dom.get('00-foundation', 0)} · 开发 {by_dom.get('10-dev', 0)} · 运营 {by_dom.get('20-ops', 0)} · 发行 {by_dom.get('30-pub', 0)}",
@@ -1386,7 +1511,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="dev-skill v2.0 全域（开发/运营/发行）技能库治理工具")
+    ap = argparse.ArgumentParser(description="game-skills v2.0 全域（开发/运营/发行）技能库治理工具")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("lint", help="静态检查全部 skills、rules 与敏感文件")
@@ -1422,10 +1547,19 @@ def main() -> int:
         default="full",
         help="按角色/引擎裁剪挂载集",
     )
-    p_sync.add_argument("--include-rules", action="store_true", help="同时同步匹配域的 rules/**/*.mdc（Cursor）")
+    p_sync.add_argument("--include-rules", action="store_true", help="同时同步匹配域的 rules（Cursor .mdc / Antigravity AGENTS.md）")
     p_sync.add_argument("--cursor-dir", default="~/.cursor", help="Cursor 配置目录")
     p_sync.add_argument("--claude-dir", default="~/.claude", help="Claude Code 配置目录")
-    p_sync.add_argument("--antigravity-config", default="~/.gemini/config/skills.json", help="Antigravity skills.json 路径")
+    p_sync.add_argument(
+        "--antigravity-plugin-dir",
+        default="~/.gemini/config/plugins/game-skills",
+        help="Antigravity 原生插件目录（默认 ~/.gemini/config/plugins/game-skills）",
+    )
+    p_sync.add_argument(
+        "--antigravity-config",
+        default=None,
+        help="可选：显式指定 Antigravity skills.json 路径以改用 entries 清单模式",
+    )
 
     p_eval = sub.add_parser("eval-plan", help="生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡")
     p_eval.add_argument("skill_id", help="目标 skill id")

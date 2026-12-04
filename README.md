@@ -1,4 +1,4 @@
-# dev-skill — 游戏工作室全域 Agent Skill 操作系统（开发 · 运营 · 发行）
+# game-skills — 游戏工作室全域 Agent Skill 操作系统（开发 · 运营 · 发行）
 
 面向多引擎、多平台游戏研发、活服运营与全域发行的**四域纵深分层、确定性治理、可自迭代演化** Agent Skill 统一基石仓库（当前 **v2.0.0**），遵循 `agentskills.io` 开放标准，单一真源同时驱动 **Cursor / Antigravity / Claude Code**。
 
@@ -24,7 +24,7 @@
 - **分域红线 Rules**：**8** 条 | **知识关系边**：**154** 条
 
 ```text
-dev-skill/
+game-skills/
 ├── rules/                                  # [L0] 分域全局红线（core / dev / ops / pub）
 ├── skills/
 │   ├── 00-foundation/         # 基座域（元治理、总路由与共享上下文） (5)
@@ -33,7 +33,7 @@ dev-skill/
 │   │   │   ├── plan-and-review                [★] 复杂需求轻量任务规划、拆分可执行步骤与两阶段代码自审（Spec -> Code Quali…
 │   │   │   └── studio-router                  [★] 研/运/发四域两级总路由器（自动识别业务域、工程指纹与任务意图，兼容旧名 gamedev-…
 │   │   └── 02-governance/ (2)
-│   │       ├── skill-author                   [★] 在 dev-skill v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Curs…
+│   │       ├── skill-author                   [★] 在 game-skills v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Cu…
 │   │       └── skill-evolver                  [★] Skill 体系双轮演化：研运发踩坑回流、漂移审计、分域 KPI 盲测、三阶成熟度晋升与业…
 │   ├── 10-dev/                # 开发域（策划、双引擎、AI 美术音频、多端平台与工程 QA） (25)
 │   │   ├── 01-design/ (4)
@@ -105,7 +105,7 @@ dev-skill/
 ## 3. 日常治理与多端同步命令（`scripts/skillctl.py`）
 
 ```bash
-export DEV_SKILL_ROOT="/path/to/dev-skill"
+export DEV_SKILL_ROOT="/path/to/game-skills"
 cd "$DEV_SKILL_ROOT"
 
 # 全仓健康体检（Schema v2.0 lint + 漂移拦截 + 重建 registry + 路由回归 + 业界雷达状态）
@@ -131,7 +131,7 @@ python3 scripts/skillctl.py capture --layer 30-pub/02-creative-ua --skill ua-cre
 # 生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡
 python3 scripts/skillctl.py eval-plan ua-campaign-ops
 
-# 按角色 Profile 多端同步（支持 cursor / antigravity / claude / all；profile 支持 dev-unity / dev-pixi / ops / pub / producer / core / full）
+# 按角色 Profile 多端同步（Cursor 软链 + Antigravity 原生插件 ~/.gemini/config/plugins/game-skills + Claude Code 软链）
 python3 scripts/skillctl.py sync --target all --profile full --include-rules --dry-run
 python3 scripts/skillctl.py sync --target all --profile full --include-rules --apply
 ```
@@ -140,4 +140,4 @@ python3 scripts/skillctl.py sync --target all --profile full --include-rules --a
 
 - 任何 API Key（`api_key.local`、`.env`、`sa.json`、`*.key` 等）严禁进入仓库（`.gitignore` + `lint` 双重拦截）。
 - 本机秘钥统一存放在 `~/.config/dk-skills/<skill>/api_key.local` 或 `~/.config/vertex/config.json`。
-- 活跃 Skill 与全局 Rules 禁止硬编码个人绝对路径指向 `dev-skill`，统一使用 `$DEV_SKILL_ROOT`。
+- 活跃 Skill 与全局 Rules 禁止硬编码个人绝对路径指向 `dev-skill` / `game-skills`，统一使用 `$DEV_SKILL_ROOT`。

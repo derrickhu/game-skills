@@ -10,7 +10,7 @@
   "lifecycle": "active",
   "maturity": "battle-tested",
   "version": "2.0.0",
-  "summary": "在 dev-skill v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Cursor/Antigravity/Claude）Agent Skill",
+  "summary": "在 game-skills v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Cursor/Antigravity/Claude）Agent Skill",
   "keywords": [
     "新建skill",
     "写skill",
@@ -43,6 +43,6 @@
     ],
     "rules": []
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-04",
   "owner": "dk-studio"
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-04 21:41:04",
+  "generated_at": "2026-12-04 22:25:17",
   "stats": {
     "total_skills": 44,
     "active_skills": 43,
@@ -274,6 +274,7 @@
         "选择skill",
         "用哪个skill",
         "技能体系",
+        "game-skills",
         "dev-skill",
         "分层"
       ],
@@ -325,7 +326,7 @@
       "lifecycle": "active",
       "maturity": "battle-tested",
       "version": "2.0.0",
-      "summary": "在 dev-skill v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Cursor/Antigravity/Claude）Agent Skill",
+      "summary": "在 game-skills v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Cursor/Antigravity/Claude）Agent Skill",
       "description": "Create, edit, lint, and multi-target sync Agent Skills within the four-domain dev-skill v2.0 repository (00-foundation, 10-dev, 20-ops, 30-pub). Use when authoring a new dev/ops/publishing skill, refactoring existing skills, migrating project-local skills into dev-skill, or syncing skills and rules into Cursor, Antigravity, or Claude Code.",
       "aliases": [],
       "keywords": [
@@ -366,7 +367,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-04"
     },
     {
       "id": "skill-evolver",
