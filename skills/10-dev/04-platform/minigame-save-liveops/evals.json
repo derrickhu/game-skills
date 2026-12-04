@@ -1,0 +1,17 @@
+{
+  "skill_id": "minigame-save-liveops",
+  "positive_prompts": [
+    "设计一套带 schemaVersion 的本地与 CloudBase 云存档迁移方案防止更新丢档",
+    "给激励视频广告加上防重入互斥锁和 isEnded 奖励校验",
+    "微信有三个激励广告位但真机总播第一个，怎么修",
+    "启动后胶囊显示当前页面不可转发"
+  ],
+  "negative_prompts": [
+    "排查战斗同屏敌人多时 DrawCall 过高掉帧"
+  ],
+  "assertions": [
+    "只存事实状态并带 schemaVersion 与渠道前缀，空档绝不覆盖非空云档",
+    "微信多广告位使用 multiton:true；cacheOnly 禁止上行",
+    "首帧后挂 showShareMenu；GM 只认 devtools"
+  ]
+}

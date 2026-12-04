@@ -1,0 +1,63 @@
+{
+  "id": "unity-tuanjie",
+  "domain": "10-dev",
+  "layer": "02-engine",
+  "category": "engine",
+  "roles": [
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.3.0",
+  "summary": "团结/Unity 2022.3 C#、ArtCdn、踩坑速查、无头编检、Unity MCP Play Mode 截图验收与微信认证标识规范",
+  "keywords": [
+    "unity",
+    "团结",
+    "tuanjie",
+    "c#",
+    "ugui",
+    "artcdn",
+    "artimporter",
+    "monobehaviour",
+    "code_2",
+    "code_3",
+    "game2d_cat",
+    "mori-rosa",
+    "buildTarget",
+    "WeixinMiniGame",
+    "activeSubplatform",
+    "WX.InitSDK",
+    "unityMCP",
+    "MCP截图验收",
+    "expectedBundleIdentifier"
+  ],
+  "engines": [
+    "unity-tuanjie"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "wechat-minigame-export",
+      "minigame-cdn-subpkg"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/code_2/Assets/Editor/ArtImporter.cs"
+    ],
+    "rules": [
+      "build-after-change.mdc",
+      "art-quality-over-package-size.mdc"
+    ]
+  },
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

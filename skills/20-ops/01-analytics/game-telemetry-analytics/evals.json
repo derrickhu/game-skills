@@ -1,0 +1,18 @@
+{
+  "skill_id": "game-telemetry-analytics",
+  "positive_prompts": [
+    "帮我给新小游戏设计一套标准化埋点字典，接进 game-analysis 看板看次留和关卡漏斗",
+    "用脚本分析这份 CSV 关卡漏斗数据，定位前10关流失断崖原因"
+  ],
+  "negative_prompts": [
+    "帮我把 Unity 项目导出成微信小游戏包并上传 CDN"
+  ],
+  "assertions": [
+    "埋点方案区分 prod 与 devtools 环境，确保 setAnalyticsUserId 在 session_start 之前",
+    "数据分析严格遵守零编造红线，给出时间窗、分群口径、样本量及脚本计算结果"
+  ],
+  "kpi_metrics": [
+    "数据口径零编造合规率",
+    "断崖步骤自动定位准确率"
+  ]
+}

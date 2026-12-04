@@ -1,0 +1,50 @@
+{
+  "id": "social-viral-retention",
+  "domain": "20-ops",
+  "layer": "04-community",
+  "category": "community",
+  "roles": ["ops", "designer", "producer"],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "微信/抖音小游戏合规社交裂变分享卡、群排行助推、抖音侧边栏复访与微信订阅消息召回闭环",
+  "keywords": [
+    "社交裂变",
+    "分享卡片",
+    "分享图",
+    "群排行",
+    "好友助推",
+    "侧边栏复访",
+    "复访入口",
+    "订阅消息",
+    "召回",
+    "k因子",
+    "social-viral-retention"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "kuaishou"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "minigame-save-liveops",
+      "game-art-pipeline",
+      "game-telemetry-analytics"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#core-hooks"],
+  "benchmark_sources": [
+    {
+      "name": "coreyhaines31/marketingskills (referral-program)",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

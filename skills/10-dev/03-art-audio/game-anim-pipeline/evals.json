@@ -1,0 +1,14 @@
+{
+  "skill_id": "game-anim-pipeline",
+  "positive_prompts": [
+    "帮我给 code_2 新敌人生成 8 张走路帧动画并在展示台对比",
+    "处理展示台队列里的重做走路和飞行帧请求"
+  ],
+  "negative_prompts": [
+    "用 Vertex 生成一张 9:16 宣传海报"
+  ],
+  "assertions": [
+    "逐个提交视频生成不并发且不传 last_frame_path",
+    "通过 contact.png 质检后再交给用户展示台导入"
+  ]
+}

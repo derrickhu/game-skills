@@ -1,0 +1,64 @@
+{
+  "id": "minigame-multiplatform-build",
+  "domain": "10-dev",
+  "layer": "04-platform",
+  "category": "platform",
+  "roles": [
+    "engineer",
+    "publisher"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "多平台隔离构建、先 tt 后 wx、抖音/华为渠道差异与版本水印打包",
+  "keywords": [
+    "多平台构建",
+    "多端打包",
+    "抖音包",
+    "taptap打包",
+    "pack-taptap",
+    "vite_platform",
+    "build:taptap",
+    "build:douyin",
+    "先tt后wx",
+    "渠道差异",
+    "templateId",
+    "612x489",
+    "平台检测",
+    "抖音登录",
+    "走进了微信",
+    "先 tt"
+  ],
+  "engines": [
+    "pixijs-ts"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "pixijs-ts-minigame"
+    ],
+    "related": [
+      "taptap-minigame-adapt",
+      "minigame-cdn-subpkg",
+      "minigame-save-liveops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/xiaochu2/docs/04-多平台构建.md"
+    ],
+    "rules": [
+      "build-after-change.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

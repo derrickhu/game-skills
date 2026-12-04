@@ -1,0 +1,52 @@
+# Pixi 小游戏踩坑速查（按主题）
+
+新坑追加到对应主题顶部。完整案例可从各工程 `docs/` 与本机 `pixi-wechat-minigame` 回流。
+
+## 启动 / 鸿蒙
+
+| 现象 | 错 | 对 |
+|---|---|---|
+| 华为停在微信白底 | 假定 rAF 会回调；有 Intl；开 WebGL2；探测 OffscreenCanvas | 空 Intl + WebGL1+stencil + 多路 boot + 先 render 再业务 |
+| iOS 建 Application 抛 readonly | 补丁写原生 gl / `contextAttributes` | WeakSet 重入；复制布尔；只给 android/ohos；包装 try/catch |
+| 低端 Android 打开变慢 | 启动期多开 WebGL 探测 | 补丁打在主屏正式上下文，不要额外 createCanvas+getContext |
+
+## 点击
+
+| 现象 | 错 | 对 |
+|---|---|---|
+| 有触摸日志但全点不到 | 只靠 adapter fakeParent | 覆盖 `mapPositionToPoint`，rect=0 用逻辑屏 |
+| 看得见点不动 | 父节点 `eventMode='none'` 想穿透 | 用 `passive` |
+| 翻页连跳 / 托管弹回 | 裸 `pointertap` | 280ms 锁；关键钮用 `pointerdown` |
+| 点空白没反应 | 全屏 static dim 盖住面板 | 该步不画暗区 + 0.001 捕获层 |
+
+## 存档 / 广告 / 转发（摘要，细则见 `minigame-save-liveops`）
+
+| 现象 | 错 | 对 |
+|---|---|---|
+| 清缓存又重走新手 | 完成态只写本地 step | 账号级 `tutorialCompleted` |
+| 真机/模拟器进度分叉 | 空云档按权威清空本地 | 空档保留本地并标脏上行 |
+| 多个激励位播同一个 | 未传 `multiton: true` | 微信 ≥2 位必须 multiton；抖音不要传 |
+| 胶囊「不可转发」 | 上线后再加分享 | 首帧后立刻 showShareMenu + onShareAppMessage |
+| 真机还能看到 GM | 用 `__DEV__` / `NODE_ENV` | 只认 `devtools`；入口/列表/残留局四层挡 |
+
+## 加载 / 资源 / 显存
+
+| 现象 | 错 | 对 |
+|---|---|---|
+| 回主场景或开常驻页先闪占位方块/兜底框 | 主场景底图被离场即卸、高频固定弹窗底壳未进 `keepPaths` 被 LRU 淘汰 | 常规切场景用 `keepPaths` 保活当前主场景与高频常驻页底壳并闲时分帧预热；`onMemoryWarning` 仍允许强回收 |
+| 进新玩法场景卡转场很久（甚至超时） | 过场阻塞列表塞入全仓库/商店/小游戏非首屏图；`downloadFile` 无全局并发限制打穿微信 10 连接上限 | 过场只阻塞首屏立即可见图、次级资产后台落盘预热；底层 `downloadFile` 加全局并发信号量（≤6） |
+| 逛完新玩法后全局持续卡顿/频繁 GC | 新增场景大图漏加进 `isTransientLargeSceneAsset` 离场不卸 | 所有独立大场景前缀统一纳入离场卸载，并在 `onExit` 清理雪碧图切片缓存 |
+| Loading 卡 42% 无日志 | createImage 永不回调；CDN 打满并发 | 单图超时；全局并发 ≤6；经分放在首批发图后 |
+| 开发者工具 BGM 无声 | InnerAudio 喂 `http://usr` | `wxfile://` 或 https |
+| 列表滑动真机崩 | 每行 Graphics mask | 烘焙 RenderTexture |
+| 抖音走了微信登录 | 先检测 `wx` | 先 `tt` 再 `wx` |
+| DAU 双计 | `session_start` 在 setUserId 前 | 先绑 userId 再打 session_start |
+
+## 性能、渲染与生命周期
+
+| 现象 | 错 | 对 |
+|---|---|---|
+| 场景待机或白天仍掉帧卡顿 | `ticker` 60 FPS 调存档迁移/深拷贝、每帧扫描光源/`new Set()`/拼指纹 | 进入或变更时缓存状态；迁移函数加 `WeakSet` O(1) 快路径；稳态早退零分配 |
+| 小游戏或过场退幕掉帧 | 每帧 `Graphics.clear()` 重绘虚线；过场每帧重绘 200+ 圆 Stencil Mask；星点各自独立 `Graphics` | 白底只画一次运行时改 `tint/alpha`；过场改 `0.28s` 轻淡出；星点/粒子共享单张微纹理合批为 1 DrawCall |
+| 二次进场景抛 `Cannot set properties of null (setting '_parentID')` | 复用子容器（托盘/工具栏）未先 `removeChild` 就销毁父容器子节点 | `onExit` 先将所有跨次复用子组件从父容器摘除，再执行 `destroyDisplayChildren` |
+| 黑夜/氛围光晕出现明显同心圆色带 | 多层 `Graphics.drawCircle` 叠透明圆或依赖不稳定的 WebGL1 FBO `MULTIPLY` | 用 `PIXI.Texture.fromBuffer` 生成 `128×128` 逐像素高斯窗纹理（`PMA` + `LINEAR`）叠加 `SCREEN` + `ADD` |

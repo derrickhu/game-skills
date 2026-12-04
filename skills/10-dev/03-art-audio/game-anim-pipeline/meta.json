@@ -1,0 +1,52 @@
+{
+  "id": "game-anim-pipeline",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "基于视频抽帧对齐的角色逐帧循环动画（走路/飞行）生产与展示台对比导入",
+  "keywords": [
+    "走路帧",
+    "飞行帧",
+    "帧动画",
+    "动作循环",
+    "重做走路",
+    "展示台",
+    "walk_batch",
+    "game_art_pipeline"
+  ],
+  "engines": [
+    "unity-tuanjie",
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "remove-background"
+    ],
+    "related": [
+      "minigame-cdn-subpkg",
+      "colab-gpu-studio"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/game_art_pipeline"
+    ],
+    "rules": [
+      "art-quality-over-package-size.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

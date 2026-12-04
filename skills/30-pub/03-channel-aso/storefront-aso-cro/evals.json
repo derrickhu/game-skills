@@ -1,0 +1,18 @@
+{
+  "skill_id": "storefront-aso-cro",
+  "positive_prompts": [
+    "帮我们策划 TapTap 商店页的 5 张高转化卖点图叙事、Icon 规范和预约转正期优化方案",
+    "优化微信小游戏搜一搜关键词、简介和详情页首屏转化率 ASO"
+  ],
+  "negative_prompts": [
+    "解决 TapTap 包体审核通过后页面还是显示敬请期待的状态切换问题"
+  ],
+  "assertions": [
+    "商店首屏与五图承诺严格对齐 00-game-context.md 与前 3 分钟实机玩法，无侵权竞品词",
+    "提供清晰的五图递进叙事与分曝光/点击/转化环节的诊断动作"
+  ],
+  "kpi_metrics": [
+    "商店页承诺与实机一致度",
+    "首 2 图及 Icon 视觉识别清晰度"
+  ]
+}

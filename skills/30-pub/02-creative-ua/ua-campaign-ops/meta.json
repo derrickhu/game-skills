@@ -1,0 +1,51 @@
+{
+  "id": "ua-campaign-ops",
+  "domain": "30-pub",
+  "layer": "02-creative-ua",
+  "category": "creative-ua",
+  "roles": ["ua", "publisher", "analyst", "producer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "腾讯广告/巨量引擎/TikTok/Meta 买量计划架构、48h 止损与安全放量审计（严格 Draft-Only 财务护栏）",
+  "keywords": [
+    "买量投放",
+    "投放计划",
+    "腾讯广告",
+    "巨量引擎",
+    "千川",
+    "磁力引擎",
+    "48h止损",
+    "roas复盘",
+    "投放审计",
+    "ua-campaign",
+    "ua-campaign-ops"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "kuaishou", "tiktok", "meta"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "publishing-gtm-economics",
+      "ua-creative-factory",
+      "playable-ad-pipeline",
+      "minigame-monetization-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["ua-budget-and-compliance-guardrail.mdc", "no-fabricated-metrics.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#monetization-north-star"],
+  "benchmark_sources": [
+    {
+      "name": "appeeky/ua-skills (draft-only guardrails, 48h kill window, ROAS analysis)",
+      "url": "https://github.com/appeeky/ua-skills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

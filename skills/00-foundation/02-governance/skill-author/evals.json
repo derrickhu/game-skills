@@ -1,0 +1,14 @@
+{
+  "skill_id": "skill-author",
+  "positive_prompts": [
+    "帮我新建一个 Godot 的游戏研发 skill 并同步到 Cursor",
+    "在 dev-skill 里写一个新的 SKILL.md 脚手架"
+  ],
+  "negative_prompts": [
+    "导出 code_2 的微信小游戏包"
+  ],
+  "assertions": [
+    "生成 SKILL.md + meta.json + evals.json 三件套",
+    "通过 skillctl.py lint 检查"
+  ]
+}

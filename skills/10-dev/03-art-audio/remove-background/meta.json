@@ -1,0 +1,46 @@
+{
+  "id": "remove-background",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "engineer"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "rembg 抠图入库红线与 isnet-anime / BiRefNet 选型（禁用 CoreML / 色键入库）",
+  "keywords": [
+    "抠图",
+    "去背景",
+    "透明底",
+    "rembg",
+    "birefnet",
+    "isnet-anime",
+    "matting",
+    "色键禁止",
+    "入库",
+    "birefnet-general-lite"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-art-pipeline",
+      "game-anim-pipeline"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

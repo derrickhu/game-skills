@@ -1,0 +1,59 @@
+{
+  "id": "minigame-save-liveops",
+  "domain": "10-dev",
+  "layer": "04-platform",
+  "category": "platform",
+  "roles": [
+    "engineer",
+    "ops"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "版本化存档迁移、Unity/Pixi 双端 CloudBase 云存档与离线结算、微信激励 multiton、启动转发与 GM 封锁",
+  "keywords": [
+    "存档",
+    "云存档",
+    "存档迁移",
+    "schemaversion",
+    "激励视频",
+    "广告防重入",
+    "cloudbase",
+    "排行榜",
+    "cloudfunctions",
+    "multiton",
+    "转发",
+    "showShareMenu",
+    "cacheOnly",
+    "tutorialCompleted",
+    "devtools",
+    "GM",
+    "三个激励",
+    "广告位",
+    "播第一个",
+    "激励广告位"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "minigame-multiplatform-build",
+      "minigame-release-compliance",
+      "pixijs-ts-minigame"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "last_audited": "2026-12-03",
+  "owner": "dk-studio"
+}

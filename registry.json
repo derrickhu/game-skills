@@ -1,0 +1,3833 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at": "2026-12-04 21:41:04",
+  "stats": {
+    "total_skills": 44,
+    "active_skills": 43,
+    "cursor_synced_skills": 43,
+    "archived_skills": 1,
+    "global_rules": 8,
+    "relation_edges": 154,
+    "by_domain": {
+      "00-foundation": 5,
+      "10-dev": 25,
+      "20-ops": 6,
+      "30-pub": 7,
+      "99-archive": 1
+    },
+    "by_maturity": {
+      "battle-tested": 26,
+      "validated": 4,
+      "seed": 13
+    }
+  },
+  "domains": {
+    "00-foundation": {
+      "01-orchestration": [
+        "game-product-context",
+        "plan-and-review",
+        "studio-router"
+      ],
+      "02-governance": [
+        "skill-author",
+        "skill-evolver"
+      ]
+    },
+    "10-dev": {
+      "01-design": [
+        "game-balance-economy",
+        "game-design-doc",
+        "game-prototype-floors",
+        "game-research-ref"
+      ],
+      "02-engine": [
+        "gameplay-feel-juice",
+        "minigame-ui-ux",
+        "paperdoll-2d-ik-rig",
+        "pixijs-ts-minigame",
+        "portrait-minigame-standard",
+        "unity-tuanjie"
+      ],
+      "03-art-audio": [
+        "colab-gpu-studio",
+        "game-anim-pipeline",
+        "game-art-pipeline",
+        "game-sfx-gen",
+        "remove-background",
+        "vertex-media"
+      ],
+      "04-platform": [
+        "minigame-cdn-subpkg",
+        "minigame-multiplatform-build",
+        "minigame-save-liveops",
+        "taptap-minigame-adapt",
+        "wechat-devtools-logs",
+        "wechat-minigame-export"
+      ],
+      "05-qa": [
+        "game-perf-memory",
+        "game-qa-verification",
+        "systematic-debugging"
+      ]
+    },
+    "20-ops": {
+      "01-analytics": [
+        "game-telemetry-analytics"
+      ],
+      "02-liveops": [
+        "liveops-ab-and-release",
+        "liveops-event-and-config"
+      ],
+      "03-monetization": [
+        "minigame-monetization-ops"
+      ],
+      "04-community": [
+        "player-community-ops",
+        "social-viral-retention"
+      ]
+    },
+    "30-pub": {
+      "01-strategy": [
+        "publishing-gtm-economics"
+      ],
+      "02-creative-ua": [
+        "playable-ad-pipeline",
+        "ua-campaign-ops",
+        "ua-creative-factory"
+      ],
+      "03-channel-aso": [
+        "channel-creator-publishing",
+        "storefront-aso-cro"
+      ],
+      "04-compliance": [
+        "minigame-release-compliance"
+      ]
+    },
+    "99-archive": {
+      "00-deprecated": [
+        "gemini-image-gen"
+      ]
+    }
+  },
+  "rules": {
+    "core": [
+      "rules/core/dev-skill-flywheel.mdc",
+      "rules/core/game-docs-location.mdc"
+    ],
+    "dev": [
+      "rules/dev/art-quality-over-package-size.mdc",
+      "rules/dev/build-after-change.mdc",
+      "rules/dev/vertex-image-proxy.mdc"
+    ],
+    "ops": [
+      "rules/ops/liveops-config-safety.mdc",
+      "rules/ops/no-fabricated-metrics.mdc"
+    ],
+    "pub": [
+      "rules/pub/ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "skills": [
+    {
+      "id": "game-product-context",
+      "domain": "00-foundation",
+      "layer": "01-orchestration",
+      "category": "orchestration",
+      "roles": [
+        "producer",
+        "designer",
+        "ops",
+        "ua",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "维护研运发三域共享的项目上下文单一事实源（docs/00-game-context.md），对齐卖点、人群、商业化与合规状态",
+      "description": "Create, audit, and maintain the shared cross-domain game context file (<project>/docs/00-game-context.md) that aligns Dev, Ops, and Publishing skills on core gameplay hooks, target audience, monetization model, compliance status, and North Star KPI gates. Use when onboarding a game project into dev-skill v2.0, aligning ad creatives with first-3-minute gameplay, or updating project stage and KPI targets.",
+      "aliases": [],
+      "keywords": [
+        "产品上下文",
+        "共享上下文",
+        "00-game-context",
+        "game-product-context",
+        "项目档案",
+        "研运发对齐",
+        "货不对板",
+        "卖点定位"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/01-orchestration/game-product-context",
+      "md_lines": 43,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "studio-router",
+          "game-design-doc",
+          "publishing-gtm-economics",
+          "ua-creative-factory",
+          "minigame-monetization-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "templates/game-context.md"
+        ],
+        "rules": [
+          "game-docs-location.mdc",
+          "dev-skill-flywheel.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [
+        {
+          "name": "coreyhaines31/marketingskills (product-marketing-context shared context pattern)",
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "plan-and-review",
+      "domain": "00-foundation",
+      "layer": "01-orchestration",
+      "category": "orchestration",
+      "roles": [
+        "any"
+      ],
+      "kind": "meta",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "复杂需求轻量任务规划、拆分可执行步骤与两阶段代码自审（Spec -> Code Quality）",
+      "description": "Structure complex game features or refactors before coding using a lightweight brainstorm, bite-sized implementation plan with exact file paths and verification steps, and two-stage review (spec compliance then code quality). Use when tackling multi-file systems, refactors, or ambiguous requirements.",
+      "aliases": [],
+      "keywords": [
+        "任务规划",
+        "拆解计划",
+        "两阶段审查",
+        "code review",
+        "代码审查",
+        "开发计划",
+        "自审",
+        "plan-and-review"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/01-orchestration/plan-and-review",
+      "md_lines": 40,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "studio-router",
+          "game-qa-verification",
+          "systematic-debugging"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "build-after-change.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "studio-router",
+      "domain": "00-foundation",
+      "layer": "01-orchestration",
+      "category": "orchestration",
+      "roles": [
+        "any"
+      ],
+      "kind": "meta",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "2.0.0",
+      "summary": "研/运/发四域两级总路由器（自动识别业务域、工程指纹与任务意图，兼容旧名 gamedev-router）",
+      "description": "Two-tier master router across the four-domain dev-skill v2.0 Studio Skill OS (00-foundation, 10-dev, 20-ops, 30-pub). Detects business domain, project engine fingerprint, and task intent, then loads only the minimal matching skills in priority order. Use when starting a cross-cutting game dev, liveops, or publishing task, switching projects, or when unsure which skill in dev-skill to apply.",
+      "aliases": [
+        "gamedev-router"
+      ],
+      "keywords": [
+        "路由",
+        "router",
+        "studio-router",
+        "gamedev-router",
+        "选择skill",
+        "用哪个skill",
+        "技能体系",
+        "dev-skill",
+        "分层"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/01-orchestration/studio-router",
+      "md_lines": 97,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "plan-and-review",
+          "skill-author",
+          "skill-evolver"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "registry.json"
+        ],
+        "rules": [
+          "dev-skill-flywheel.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [
+        {
+          "name": "awesome-gamedev-agent-skills (master router pattern)",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "skill-author",
+      "domain": "00-foundation",
+      "layer": "02-governance",
+      "category": "governance",
+      "roles": [
+        "any"
+      ],
+      "kind": "meta",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "2.0.0",
+      "summary": "在 dev-skill v2.0 四域三级仓库中规范化创建、修订、校验与多端同步（Cursor/Antigravity/Claude）Agent Skill",
+      "description": "Create, edit, lint, and multi-target sync Agent Skills within the four-domain dev-skill v2.0 repository (00-foundation, 10-dev, 20-ops, 30-pub). Use when authoring a new dev/ops/publishing skill, refactoring existing skills, migrating project-local skills into dev-skill, or syncing skills and rules into Cursor, Antigravity, or Claude Code.",
+      "aliases": [],
+      "keywords": [
+        "新建skill",
+        "写skill",
+        "创建skill",
+        "skill脚手架",
+        "同步cursor",
+        "同步antigravity",
+        "skill-author",
+        "SKILL.md"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/02-governance/skill-author",
+      "md_lines": 61,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "depends_on": [
+          "studio-router"
+        ],
+        "verify_with": [
+          "skill-evolver"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "scripts/skillctl.py",
+          "schemas/skill-meta.schema.json"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "skill-evolver",
+      "domain": "00-foundation",
+      "layer": "02-governance",
+      "category": "governance",
+      "roles": [
+        "any"
+      ],
+      "kind": "meta",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "2.0.0",
+      "summary": "Skill 体系双轮演化：研运发踩坑回流、漂移审计、分域 KPI 盲测、三阶成熟度晋升与业界雷达巡检",
+      "description": "Audit, benchmark, and evolve the dev-skill v2.0 library through a deterministic keep-or-revert loop: capture Dev/Ops/Publishing postmortem lessons into backlog, detect config/path drift, run trigger routing evals and domain-KPI A/B eval plans, track industry benchmark radar, and manage maturity promotions (seed -> validated -> battle-tested) or retirements. Use when reviewing skill health, benchmarking against industry leaders, turning real project wins into skills, or pruning outdated skills.",
+      "aliases": [],
+      "keywords": [
+        "自迭代",
+        "演化",
+        "skill体检",
+        "漂移检测",
+        "skill评测",
+        "eval",
+        "backlog",
+        "归档skill",
+        "业界雷达",
+        "成熟度晋升",
+        "skill-evolver"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/02-governance/skill-evolver",
+      "md_lines": 57,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "depends_on": [
+          "skill-author"
+        ],
+        "related": [
+          "studio-router",
+          "systematic-debugging"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "scripts/skillctl.py",
+          "evolution/backlog.json"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-balance-economy",
+      "domain": "10-dev",
+      "layer": "01-design",
+      "category": "design",
+      "roles": [
+        "designer",
+        "ops",
+        "analyst"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "战斗/经济数值调优、日产出预算检查清单与 [balance] 调参记录格式",
+      "description": "Design, tune, and verify game math, combat formulas, wave/level difficulty curves, and meta-game resource economies using deterministic scripts or unit tests. Use when balancing damage, HP, gacha odds, progression pacing, resource sinks/sources, daily economy budgets, or running combat/economy simulations.",
+      "aliases": [],
+      "keywords": [
+        "数值平衡",
+        "经济循环",
+        "局外养成",
+        "伤害公式",
+        "波次难度",
+        "抽卡概率",
+        "数值仿真",
+        "balance",
+        "日产出",
+        "防刷",
+        "调参记录",
+        "dailyTarget",
+        "检查清单",
+        "广告领金币",
+        "领金币",
+        "经济检查"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/01-design/game-balance-economy",
+      "md_lines": 43,
+      "scripts": [],
+      "references": [
+        "tuning-checklist.md"
+      ],
+      "relations": {
+        "verify_with": [
+          "game-qa-verification"
+        ],
+        "related": [
+          "game-design-doc"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/code_2/docs/15-局外养成资源循环与中轻度难度调优方案.md"
+        ],
+        "rules": [
+          "build-after-change.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-design-doc",
+      "domain": "10-dev",
+      "layer": "01-design",
+      "category": "design",
+      "roles": [
+        "designer",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "立项方案、系统策划案与重构方案编写规范及工程 docs/ 序号管理",
+      "description": "Author and maintain structured game design documents, pitch proposals, feature specs, and refactoring plans inside the target project's docs/ folder using the studio's numbered naming convention, backed by genre pitfall references (tower-defense roguelike, match/merge puzzle). Use when explicitly asked to write or update game design docs, pitch docs, or system specs.",
+      "aliases": [],
+      "keywords": [
+        "立项方案",
+        "策划案",
+        "系统设计文档",
+        "GDD",
+        "重构方案",
+        "工程docs",
+        "玩法设计文档"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/01-design/game-design-doc",
+      "md_lines": 40,
+      "scripts": [],
+      "references": [
+        "genre-match-merge-puzzle.md",
+        "genre-tower-defense-roguelike.md"
+      ],
+      "relations": {
+        "related": [
+          "game-research-ref",
+          "game-prototype-floors",
+          "game-balance-economy"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/code_2/docs",
+          "/Users/huyi/dk_proj/code_3/docs"
+        ],
+        "rules": [
+          "game-docs-location.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-prototype-floors",
+      "domain": "10-dev",
+      "layer": "01-design",
+      "category": "design",
+      "roles": [
+        "designer",
+        "engineer",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "单问题白盒快速原型验证与 F1-F6 六层游戏品质底线（运行包 Done Gate）",
+      "description": "Guide rapid single-question playable prototypes and enforce layered game craft floors (loop, feel, audio, shell, live ops, done gate) from greybox to shippable quality. Use when starting a new game prototype, validating a core mechanic, or judging whether a playable build meets quality floors.",
+      "aliases": [],
+      "keywords": [
+        "白盒原型",
+        "快速原型",
+        "品质底线",
+        "可玩循环",
+        "done gate",
+        "试玩标准",
+        "prototype",
+        "craft floors"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/01-design/game-prototype-floors",
+      "md_lines": 35,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "game-design-doc",
+          "gameplay-feel-juice",
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-research-ref",
+      "domain": "10-dev",
+      "layer": "01-design",
+      "category": "design",
+      "roles": [
+        "designer",
+        "producer",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "海内外热门游戏榜单调研、asset_manager 高清参考视频采集与竞品玩法拆解",
+      "description": "Conduct overseas and domestic game market research, collect high-resolution reference gameplay videos via asset_manager (short side >= 1080, 16-way parallel download, grouped by game name), and break down core loops and meta-game systems. Use when researching hit games, grabbing gameplay/meta reference videos, or dissecting competitor mechanics.",
+      "aliases": [],
+      "keywords": [
+        "竞品调研",
+        "调研",
+        "海外最火",
+        "参考视频",
+        "爬视频",
+        "海外热门游戏",
+        "小游戏榜单",
+        "玩法拆解",
+        "asset_manager",
+        "yt-dlp"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/01-design/game-research-ref",
+      "md_lines": 44,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "game-design-doc"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/asset_manager/ref_grab.py"
+        ],
+        "rules": [
+          "game-docs-location.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "gameplay-feel-juice",
+      "domain": "10-dev",
+      "layer": "02-engine",
+      "category": "engine",
+      "roles": [
+        "engineer",
+        "designer"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "跨引擎打击感与视觉手感调优：顿帧、震屏、受击闪白、挤压拉伸与音画协同",
+      "description": "Add and tune game feel (juice) across engines: hit-stop, trauma-based screen shake, attack/hit anticipation and follow-through, squash-and-stretch, eased tweens, floating damage numbers, and audio-visual sync. Use when combat, clicking, merging, or matching feels flat, stiff, or unresponsive.",
+      "aliases": [],
+      "keywords": [
+        "打击感",
+        "手感",
+        "顿帧",
+        "hit-stop",
+        "震屏",
+        "shake",
+        "juice",
+        "闪白",
+        "飘字",
+        "缓动"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/02-engine/gameplay-feel-juice",
+      "md_lines": 33,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "game-sfx-gen",
+          "game-perf-memory"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "minigame-ui-ux",
+      "domain": "10-dev",
+      "layer": "02-engine",
+      "category": "engine",
+      "roles": [
+        "engineer",
+        "artist",
+        "designer"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "竖屏安全区、胶囊避让真机细则、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙、参考案例拆解",
+      "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
+      "aliases": [],
+      "keywords": [
+        "安全区",
+        "胶囊按钮",
+        "胶囊",
+        "顶栏",
+        "刘海屏",
+        "ui布局",
+        "hud",
+        "触控热区",
+        "ugui适配",
+        "竖屏适配",
+        "minigame-ui-ux",
+        "menuRect",
+        "safeArea",
+        "UI案例",
+        "配色拆解",
+        "TMP字体",
+        "SDF烘焙",
+        "进度条变形",
+        "Width-First",
+        "文字居中"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/02-engine/minigame-ui-ux",
+      "md_lines": 41,
+      "scripts": [],
+      "references": [
+        "comic-ui-polish-and-tmp.md",
+        "safe-area-capsule.md",
+        "ui-case-method.md"
+      ],
+      "relations": {
+        "related": [
+          "unity-tuanjie",
+          "pixijs-ts-minigame",
+          "taptap-minigame-adapt"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-03"
+    },
+    {
+      "id": "paperdoll-2d-ik-rig",
+      "domain": "10-dev",
+      "layer": "02-engine",
+      "category": "engine",
+      "roles": [
+        "engineer",
+        "artist"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "2D 纸娃娃实时热换装骨骼标准：2-Bone Analytical IK 四肢屈伸、物理 Foot-Lock 零滑步接地步态、解剖学无缝衔接与四拍爆发挥砍",
+      "description": "Build Spine-grade 2D paperdoll character rigs with live equipment hot-swapping, 2-Bone Analytical IK limbs, physics Foot-Lock grounded walk cycles, seamless anatomical limb/pelvis connections, and 4-beat explosive melee attacks across Unity/Tuanjie and PixiJS. Use when building or fixing 2D modular characters, equipment dress-up rigs, floating/sliding walk cycles, disconnected legs/boots gaps, stiff weapon swings, or 3/4-view sword-carrying poses.",
+      "aliases": [],
+      "keywords": [
+        "纸娃娃",
+        "paperdoll",
+        "2-bone ik",
+        "foot-lock",
+        "走路发飘",
+        "走路滑步",
+        "换装骨骼",
+        "断腿留空",
+        "屈膝屈肘",
+        "挥剑动作",
+        "扛剑姿势",
+        "paperdoll-2d-ik-rig"
+      ],
+      "engines": [
+        "unity-tuanjie",
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/02-engine/paperdoll-2d-ik-rig",
+      "md_lines": 80,
+      "scripts": [],
+      "references": [
+        "two-bone-ik-footlock.md"
+      ],
+      "relations": {
+        "depends_on": [],
+        "related": [
+          "unity-tuanjie",
+          "pixijs-ts-minigame",
+          "gameplay-feel-juice"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "code_4/Assets/Scripts/Game/HeroRigView.cs",
+          "code_4/Assets/Scripts/Game/ArtLib.cs",
+          "code_4/Assets/Scripts/Game/BattleStageView.cs",
+          "code_4/Assets/Scripts/Sim/BattleSim.cs"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "pixijs-ts-minigame",
+      "domain": "10-dev",
+      "layer": "02-engine",
+      "category": "engine",
+      "roles": [
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "PixiJS + TS + Vite 架构解耦、微信/鸿蒙真机运行时、性能缓存防坑、新手指引与 Vitest 验证",
+      "description": "Develop, refactor, test, and build PixiJS + TypeScript + Vite minigame projects (such as xiaochu2, game2D_huahua, code_1, caizhu-rosa, jiancai-rosa, srpg-rosa). Use when writing PixiJS scenes/UI/battle code, WeChat/HarmonyOS runtime fixes, tutorial overlays, module decoupling, TypeScript types, or Vite/Vitest builds.",
+      "aliases": [],
+      "keywords": [
+        "pixi",
+        "pixijs",
+        "typescript",
+        "vite",
+        "vitest",
+        "xiaochu2",
+        "huahua",
+        "职责解耦",
+        "typecheck",
+        "鸿蒙",
+        "harmony",
+        "新手指引",
+        "tutorial",
+        "mapPositionToPoint",
+        "unsafe-eval",
+        "Loading"
+      ],
+      "engines": [
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/02-engine/pixijs-ts-minigame",
+      "md_lines": 60,
+      "scripts": [],
+      "references": [
+        "pitfalls.md",
+        "tutorial-architecture.md",
+        "wechat-harmony-runtime.md"
+      ],
+      "relations": {
+        "related": [
+          "taptap-minigame-adapt",
+          "minigame-multiplatform-build",
+          "minigame-save-liveops",
+          "minigame-ui-ux"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/xiaochu2/.cursor/rules/code-size-and-decoupling.mdc"
+        ],
+        "rules": [
+          "build-after-change.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "portrait-minigame-standard",
+      "domain": "10-dev",
+      "layer": "02-engine",
+      "category": "engine",
+      "roles": [
+        "engineer",
+        "artist"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "手机竖屏小游戏（9:16 / 1080x1920）统一视口、相机 Pillarbox、UI Phone 容器与全面屏安全区工程标准",
+      "description": "Enforce the studio portrait mobile minigame viewport, camera, and UI adaptation standard (9:16 / 1080x1920) across Unity/Tuanjie and PixiJS projects. Use when creating a new portrait game, fixing hidden characters or clipped battlefields in widescreen editors (16:9 / 4K / iPad), configuring Camera.rect pillarboxing, building the centered Phone UI container, handling tall phone safe areas (20:9 / 21:9), or auditing multi-resolution portrait layout compliance.",
+      "aliases": [],
+      "keywords": [
+        "竖屏标准",
+        "手机竖屏",
+        "竖屏游戏",
+        "9:16",
+        "pillarbox",
+        "phone容器",
+        "camera.rect",
+        "看不到人物",
+        "横屏遮挡",
+        "竖屏适配",
+        "portrait-minigame-standard"
+      ],
+      "engines": [
+        "unity-tuanjie",
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/02-engine/portrait-minigame-standard",
+      "md_lines": 95,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "depends_on": [],
+        "related": [
+          "minigame-ui-ux",
+          "unity-tuanjie",
+          "pixijs-ts-minigame"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "code_3/Assets/Scripts/Game/Ui.cs",
+          "code_3/Assets/Scripts/Game/GameFlow.cs",
+          "code_4/Assets/Scripts/Game/PortraitViewport.cs"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "unity-tuanjie",
+      "domain": "10-dev",
+      "layer": "02-engine",
+      "category": "engine",
+      "roles": [
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.3.0",
+      "summary": "团结/Unity 2022.3 C#、ArtCdn、踩坑速查、无头编检、Unity MCP Play Mode 截图验收与微信认证标识规范",
+      "description": "Develop, structure, compile-check, MCP-verify, and manage assets for Tuanjie/Unity 2022.3 LTS minigame projects (such as code_2, code_3, game2D_cat, black-rosa, mori-rosa, srpg-rosa). Use when writing Unity C# scripts, uGUI/Sprite code, ArtImporter rules, ArtCdn AssetBundles, Editor tools, WeChat project setup/bundle identifier changes, running Tuanjie batchmode checks, or running Unity MCP Play Mode screenshot verification.",
+      "aliases": [],
+      "keywords": [
+        "unity",
+        "团结",
+        "tuanjie",
+        "c#",
+        "ugui",
+        "artcdn",
+        "artimporter",
+        "monobehaviour",
+        "code_2",
+        "code_3",
+        "game2d_cat",
+        "mori-rosa",
+        "buildTarget",
+        "WeixinMiniGame",
+        "activeSubplatform",
+        "WX.InitSDK",
+        "unityMCP",
+        "MCP截图验收",
+        "expectedBundleIdentifier"
+      ],
+      "engines": [
+        "unity-tuanjie"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/02-engine/unity-tuanjie",
+      "md_lines": 42,
+      "scripts": [],
+      "references": [
+        "pitfalls.md",
+        "unity-mcp-verification.md",
+        "wechat-project-checklist.md"
+      ],
+      "relations": {
+        "related": [
+          "wechat-minigame-export",
+          "minigame-cdn-subpkg"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/code_2/Assets/Editor/ArtImporter.cs"
+        ],
+        "rules": [
+          "build-after-change.mdc",
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "colab-gpu-studio",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "engineer",
+        "ua"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "基于 Google Colab GPU（A100/L4/T4）部署远程开源音画视频生成（MiniMax-H3）与 2D 美术拆层/抠图/微动效（See-Through/BiRefNet/LivePortrait/Qwen-Image-Layered）工作站",
+      "description": "Deploy and operate remote open-source GPU AI workstations on Google Colab (A100/L4/T4) for game video generation (MiniMax-H3 ref2va/fl2va audio+video) and 2D art decomposition/matting/motion (See-Through PSD layering, BiRefNet matting, LivePortrait micro-motion, Qwen-Image-Layered). Use when deploying or calling Colab GPU models, troubleshooting Colab OOM/Python 3.13/T4 SDPA issues, running MiniMax-H3 video batches, decomposing character/scene sprites into PSD layers for skeletal rigging, or extending Colab pipelines to new open-source models such as UniRig.",
+      "aliases": [],
+      "keywords": [
+        "colab",
+        "minimax-h3",
+        "海螺",
+        "seethrough",
+        "see-through",
+        "拆层",
+        "psd",
+        "birefnet",
+        "liveportrait",
+        "qwen-image-layered",
+        "cloudflared",
+        "音画同出",
+        "拆件绑骨",
+        "unirig",
+        "远端gpu"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/colab-gpu-studio",
+      "md_lines": 91,
+      "scripts": [
+        "h3_video.py",
+        "studio_2d.py"
+      ],
+      "references": [
+        "art2d-studio-engines.md",
+        "colab-ops-playbook.md",
+        "video-minimax-h3.md"
+      ],
+      "relations": {
+        "related": [
+          "vertex-media",
+          "game-art-pipeline",
+          "game-anim-pipeline",
+          "remove-background"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "~/.config/minimax_h3/endpoint.json",
+          "~/.config/studio_2d/endpoint.json"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-03"
+    },
+    {
+      "id": "game-anim-pipeline",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "基于视频抽帧对齐的角色逐帧循环动画（走路/飞行）生产与展示台对比导入",
+      "description": "用视频生成给游戏角色做逐帧循环动画（走路、飞行等），抽帧对齐到游戏现有帧，在本地展示台做新旧对比并一键导入游戏。Use when the user asks to make or redo character walk/fly/move animation frames, says 走路帧、飞行帧、帧动画、动作循环、重做走路、处理展示台队列, or wants to preview/import character animation frames for code_2 or other games in dk_proj.",
+      "aliases": [],
+      "keywords": [
+        "走路帧",
+        "飞行帧",
+        "帧动画",
+        "动作循环",
+        "重做走路",
+        "展示台",
+        "walk_batch",
+        "game_art_pipeline"
+      ],
+      "engines": [
+        "unity-tuanjie",
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/game-anim-pipeline",
+      "md_lines": 102,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "depends_on": [
+          "remove-background"
+        ],
+        "related": [
+          "minigame-cdn-subpkg",
+          "colab-gpu-studio"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/game_art_pipeline"
+        ],
+        "rules": [
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-art-pipeline",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.3.0",
+      "summary": "端到端美术管线 + 画面质感统一与冷暖分层、提示词硬经验、精灵表 QC、分层地图与等距装修参考",
+      "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
+      "aliases": [],
+      "keywords": [
+        "美术管线",
+        "宫格",
+        "切图",
+        "split_grid",
+        "crop_trim",
+        "道具图标",
+        "ui资产",
+        "批量出图",
+        "game_assets",
+        "提示词",
+        "实物色",
+        "精灵表",
+        "分层地图",
+        "等距装修",
+        "scale_profile",
+        "冷暖分层",
+        "地面饱和度",
+        "画面质感",
+        "图底分离",
+        "双通道遮罩",
+        "画风统一"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/game-art-pipeline",
+      "md_lines": 91,
+      "scripts": [
+        "crop_trim.py",
+        "split_grid.py"
+      ],
+      "references": [
+        "iso-deco-room-art.md",
+        "map-layered-pipeline.md",
+        "prompt-hard-rules.md",
+        "sprite-sheet-qc.md",
+        "visual-hierarchy-and-color-layering.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "vertex-media",
+          "remove-background"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/game_assets"
+        ],
+        "rules": [
+          "vertex-image-proxy.mdc",
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-03"
+    },
+    {
+      "id": "game-sfx-gen",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "ElevenLabs 批量生成游戏短音效（去静音/压限）+ 三层响度基准与 Unity/微信分级压缩防断音",
+      "description": "Generate short game sound effects (clicks, hits, pickups, skill casts) via ElevenLabs, then compress them to minigame-ready mp3. Use for those short SFX only. Background music and voiceover go to vertex-media (Lyria and Gemini TTS), not Suno.",
+      "aliases": [],
+      "keywords": [
+        "短音效",
+        "sfx",
+        "点击音",
+        "打击音",
+        "拾取音",
+        "技能音效",
+        "elevenlabs",
+        "gen_sfx"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/game-sfx-gen",
+      "md_lines": 162,
+      "scripts": [
+        "gen_sfx.py"
+      ],
+      "references": [],
+      "relations": {
+        "related": [
+          "vertex-media",
+          "gameplay-feel-juice"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "~/.config/dk-skills/game-sfx-gen/api_key.local"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-03"
+    },
+    {
+      "id": "remove-background",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "engineer"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "rembg 抠图入库红线与 isnet-anime / BiRefNet 选型（禁用 CoreML / 色键入库）",
+      "description": "Remove image backgrounds to create transparent PNGs using rembg with BiRefNet / isnet-anime models. Supports single and batch processing. Use when the user needs background removal, image cutout, transparent PNG generation, matting, or rembg usage for game assets.",
+      "aliases": [],
+      "keywords": [
+        "抠图",
+        "去背景",
+        "透明底",
+        "rembg",
+        "birefnet",
+        "isnet-anime",
+        "matting",
+        "色键禁止",
+        "入库",
+        "birefnet-general-lite"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/remove-background",
+      "md_lines": 48,
+      "scripts": [
+        "rembg_batch.py",
+        "rembg_single.py"
+      ],
+      "references": [
+        "model-selection.md"
+      ],
+      "relations": {
+        "related": [
+          "game-art-pipeline",
+          "game-anim-pipeline"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "vertex-media",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "ua",
+        "designer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "通过 Vertex AI（走 Clash 7897）按决策表生成图片、BGM 音乐、视频与 TTS 配音",
+      "description": "Generate images, music, video, and speech on Vertex AI for every project. Use when a project needs 生图, 出图, 插画, 图标, 立绘, 音乐, BGM, 配乐, 视频, 动画镜头, 配音, 旁白, TTS, or voiceover. Prefer this over Cursor GenerateImage, Suno, and ad-hoc Gemini API keys. Choose the model from the decision table. Short game sound effects (clicks, hits, pickups) stay on game-sfx-gen.",
+      "aliases": [],
+      "keywords": [
+        "vertex",
+        "生图",
+        "出图",
+        "立绘",
+        "bgm",
+        "配乐",
+        "lyria",
+        "veo",
+        "配音",
+        "tts",
+        "旁白"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/vertex-media",
+      "md_lines": 111,
+      "scripts": [
+        "generate.py",
+        "list_media.py"
+      ],
+      "references": [],
+      "relations": {
+        "supersedes": [
+          "gemini-image-gen"
+        ],
+        "related": [
+          "game-art-pipeline",
+          "game-sfx-gen",
+          "colab-gpu-studio"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "~/.config/vertex/config.json"
+        ],
+        "rules": [
+          "vertex-image-proxy.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "minigame-cdn-subpkg",
+      "domain": "10-dev",
+      "layer": "04-platform",
+      "category": "platform",
+      "roles": [
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "首包/分包/ArtCdn 与构建前 CDN dry-run、打包 Hook 模板",
+      "description": "Manage minigame initial package size, subpackages, Unity ArtCdn AssetBundles, incremental CDN uploads, and pre-build CDN dry-run checks without sacrificing art quality. Use when configuring subpackages, splitting first-package vs CDN assets, uploading StreamingAssets, or fixing 80051 size limit errors.",
+      "aliases": [],
+      "keywords": [
+        "cdn",
+        "分包",
+        "首包",
+        "包体超限",
+        "upload_cdn",
+        "cdn_scan",
+        "subpackages",
+        "streamingassets",
+        "dry-run",
+        "hooks",
+        "preflight",
+        "manifest"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/04-platform/minigame-cdn-subpkg",
+      "md_lines": 40,
+      "scripts": [],
+      "references": [
+        "preflight-and-hooks.md"
+      ],
+      "relations": {
+        "related": [
+          "wechat-minigame-export",
+          "minigame-multiplatform-build"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/code_2/tools/upload_cdn.mjs"
+        ],
+        "rules": [
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "minigame-multiplatform-build",
+      "domain": "10-dev",
+      "layer": "04-platform",
+      "category": "platform",
+      "roles": [
+        "engineer",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "多平台隔离构建、先 tt 后 wx、抖音/华为渠道差异与版本水印打包",
+      "description": "Build and package multi-platform minigames across WeChat, Douyin, TapTap, Kuaishou, and Huawei using isolated platform configs, compile-time flags, channel deltas (tt-before-wx, Douyin ads/share), and version-stamped zips. Use when running platform-specific builds, adding a new minigame channel, or packaging release zips.",
+      "aliases": [],
+      "keywords": [
+        "多平台构建",
+        "多端打包",
+        "抖音包",
+        "taptap打包",
+        "pack-taptap",
+        "vite_platform",
+        "build:taptap",
+        "build:douyin",
+        "先tt后wx",
+        "渠道差异",
+        "templateId",
+        "612x489",
+        "平台检测",
+        "抖音登录",
+        "走进了微信",
+        "先 tt"
+      ],
+      "engines": [
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/04-platform/minigame-multiplatform-build",
+      "md_lines": 47,
+      "scripts": [],
+      "references": [
+        "channel-deltas.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "pixijs-ts-minigame"
+        ],
+        "related": [
+          "taptap-minigame-adapt",
+          "minigame-cdn-subpkg",
+          "minigame-save-liveops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/xiaochu2/docs/04-多平台构建.md"
+        ],
+        "rules": [
+          "build-after-change.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "minigame-save-liveops",
+      "domain": "10-dev",
+      "layer": "04-platform",
+      "category": "platform",
+      "roles": [
+        "engineer",
+        "ops"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "版本化存档迁移、Unity/Pixi 双端 CloudBase 云存档与离线结算、微信激励 multiton、启动转发与 GM 封锁",
+      "description": "Implement resilient minigame persistence, versioned save migration, CloudBase cloud sync, rewarded ad guards (WeChat multiton), share-menu boot, GM-only-on-devtools, and leaderboard integration across WeChat, Douyin, and TapTap. Use when designing save schemas, fixing lost progress, tutorial completion flags, rewarded video ads, or CloudBase backends.",
+      "aliases": [],
+      "keywords": [
+        "存档",
+        "云存档",
+        "存档迁移",
+        "schemaversion",
+        "激励视频",
+        "广告防重入",
+        "cloudbase",
+        "排行榜",
+        "cloudfunctions",
+        "multiton",
+        "转发",
+        "showShareMenu",
+        "cacheOnly",
+        "tutorialCompleted",
+        "devtools",
+        "GM",
+        "三个激励",
+        "广告位",
+        "播第一个",
+        "激励广告位"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/04-platform/minigame-save-liveops",
+      "md_lines": 43,
+      "scripts": [],
+      "references": [
+        "cloud-save-and-ads.md"
+      ],
+      "relations": {
+        "related": [
+          "minigame-multiplatform-build",
+          "minigame-release-compliance",
+          "pixijs-ts-minigame"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-03"
+    },
+    {
+      "id": "taptap-minigame-adapt",
+      "domain": "10-dev",
+      "layer": "04-platform",
+      "category": "platform",
+      "roles": [
+        "engineer",
+        "qa"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "TapTap Android 裸 JSC + 自绘 WebGL 小游戏适配 7 条铁律与 WeTest 准入排查",
+      "description": "Adapt PixiJS/JS minigames for TapTap Android host (bare JSC + custom WebGL), prevent permanent black screens and broken text, and triage WeTest admission test logs. Use when building, debugging, or shipping a TapTap minigame or investigating TapTap Android black screen / crash / WeTest failures.",
+      "aliases": [],
+      "keywords": [
+        "taptap黑屏",
+        "taptap适配",
+        "裸jsc",
+        "teximage2d",
+        "wetest",
+        "taptap准入",
+        "taptap安卓"
+      ],
+      "engines": [
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "taptap"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/04-platform/taptap-minigame-adapt",
+      "md_lines": 37,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "depends_on": [
+          "pixijs-ts-minigame"
+        ],
+        "related": [
+          "minigame-multiplatform-build",
+          "minigame-release-compliance"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/docs/踩坑记录-TapTap安卓适配.md"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "wechat-devtools-logs",
+      "domain": "10-dev",
+      "layer": "04-platform",
+      "category": "platform",
+      "roles": [
+        "engineer",
+        "qa"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "读取本机微信开发者工具日志与模拟器启动诊断，排查 80051、编译与启动报错",
+      "description": "Read WeChat DevTools (微信开发者工具) logs on this Mac to self-check minigame failures: upload errors (80051), compile errors, boot diagnostics, and MiniProgramError. Use when a WeChat minigame fails to upload, preview, or boot, when the user pastes a 开发者工具 console/启动诊断, or after changing xiaochu2 / any wx minigame and you need to verify the simulator yourself.",
+      "aliases": [],
+      "keywords": [
+        "开发者工具日志",
+        "80051",
+        "启动诊断",
+        "boot_diag",
+        "miniprogramerror",
+        "模拟器报错",
+        "wechat-devtools"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/04-platform/wechat-devtools-logs",
+      "md_lines": 55,
+      "scripts": [
+        "read_logs.py"
+      ],
+      "references": [],
+      "relations": {
+        "related": [
+          "wechat-minigame-export",
+          "minigame-cdn-subpkg"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "~/Library/Application Support/微信开发者工具"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "wechat-minigame-export",
+      "domain": "10-dev",
+      "layer": "04-platform",
+      "category": "platform",
+      "roles": [
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏并上传 CDN",
+      "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor. Use when the user says 导出微信, 打微信包, 微信小游戏导出, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
+      "aliases": [],
+      "keywords": [
+        "导出微信",
+        "打微信包",
+        "微信小游戏导出",
+        "wxminigame",
+        "影子工程",
+        "batchmode",
+        "参数化",
+        "code_3",
+        "buildTarget",
+        "影子目录"
+      ],
+      "engines": [
+        "unity-tuanjie"
+      ],
+      "platforms": [
+        "wechat"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/04-platform/wechat-minigame-export",
+      "md_lines": 65,
+      "scripts": [],
+      "references": [
+        "parameterized-export.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "unity-tuanjie"
+        ],
+        "related": [
+          "minigame-cdn-subpkg",
+          "wechat-devtools-logs"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "/Users/huyi/dk_proj/code_2"
+        ],
+        "rules": [
+          "build-after-change.mdc",
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-perf-memory",
+      "domain": "10-dev",
+      "layer": "05-qa",
+      "category": "qa",
+      "roles": [
+        "engineer",
+        "qa"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.1.0",
+      "summary": "小游戏启动/过场提速、并发限流、常驻保活防闪、DrawCall 合批、ASTC 显存与 60FPS GC 调优",
+      "description": "Diagnose and optimize minigame runtime performance and memory: startup time, FPS drops, DrawCall batching, sprite atlases, ASTC texture memory, WASM heap, and GC spikes. Use when a minigame lags, stutters, runs out of memory on mobile, or loads too slowly.",
+      "aliases": [],
+      "keywords": [
+        "性能优化",
+        "内存优化",
+        "掉帧",
+        "卡顿",
+        "drawcall",
+        "gc尖刺",
+        "合批",
+        "首屏耗时",
+        "显存"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/05-qa/game-perf-memory",
+      "md_lines": 29,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "verify_with": [
+          "game-qa-verification"
+        ],
+        "related": [
+          "minigame-cdn-subpkg"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "game-qa-verification",
+      "domain": "10-dev",
+      "layer": "05-qa",
+      "category": "qa",
+      "roles": [
+        "engineer",
+        "qa"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "分引擎（Pixi/Unity）开发前防坑与交付前自测门禁、构建编译、单测、CDN 核对与调试文件清理闭环",
+      "description": "Enforce verification-before-completion after any game code, asset, or config change: run project builds, TypeScript typecheck, Vitest/Unity tests, headless compile checks, and minigame simulator/log inspection, never claiming success without fresh command output. Use before reporting any game implementation task as complete.",
+      "aliases": [],
+      "keywords": [
+        "交付自检",
+        "构建验证",
+        "回归测试",
+        "qa 回归",
+        "冒烟测试",
+        "qa验收",
+        "调试文件",
+        "清理调试文件",
+        "编译检查",
+        "自测清单",
+        "防坑清单",
+        "上线前检查"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/05-qa/game-qa-verification",
+      "md_lines": 44,
+      "scripts": [],
+      "references": [
+        "self-check-pixi.md",
+        "self-check-unity.md"
+      ],
+      "relations": {
+        "related": [
+          "systematic-debugging",
+          "plan-and-review",
+          "wechat-devtools-logs",
+          "unity-tuanjie",
+          "pixijs-ts-minigame"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "build-after-change.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "systematic-debugging",
+      "domain": "10-dev",
+      "layer": "05-qa",
+      "category": "qa",
+      "roles": [
+        "engineer",
+        "qa"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.0.0",
+      "summary": "四阶段系统化根因排错法：复现取证、归因追踪、单变量假设验证、纵深防御与踩坑回流",
+      "description": "Diagnose stubborn game bugs, black screens, crashes, desyncs, or flaky failures using a four-phase root-cause workflow: reproduce and collect evidence, trace root cause, test one minimal hypothesis at a time, and add defense-in-depth regression checks. Use whenever a bug is unclear or a first fix attempt fails.",
+      "aliases": [],
+      "keywords": [
+        "根因排查",
+        "系统排错",
+        "疑难bug",
+        "闪退排查",
+        "黑屏排查",
+        "复现取证",
+        "debug",
+        "systematic-debugging"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/05-qa/systematic-debugging",
+      "md_lines": 39,
+      "scripts": [],
+      "references": [],
+      "relations": {
+        "related": [
+          "game-qa-verification",
+          "wechat-devtools-logs",
+          "taptap-minigame-adapt",
+          "skill-evolver"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": []
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-telemetry-analytics",
+      "domain": "20-ops",
+      "layer": "01-analytics",
+      "category": "analytics",
+      "roles": [
+        "ops",
+        "analyst",
+        "producer",
+        "designer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "标准化小游戏埋点事件字典、对接 game-analysis 看板与留存/关卡漏斗自动化断崖诊断",
+      "description": "Design standardized minigame telemetry event taxonomies, connect with the studio's game-analysis dashboard, and run deterministic cohort retention, level-funnel drop-off, and churn root-cause diagnostics without fabricating metrics. Use when designing client tracking events, auditing D1/D7 retention, diagnosing tutorial or level cliff drops, or writing post-launch data reviews.",
+      "aliases": [],
+      "keywords": [
+        "埋点",
+        "数据埋点",
+        "留存分析",
+        "次留",
+        "7留",
+        "关卡漏斗",
+        "流失诊断",
+        "game-analysis",
+        "telemetry",
+        "漏斗分析",
+        "game-telemetry-analytics"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/01-analytics/game-telemetry-analytics",
+      "md_lines": 45,
+      "scripts": [
+        "check_funnel.py"
+      ],
+      "references": [
+        "event-taxonomy.md",
+        "retention-funnel-diagnosis.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-balance-economy",
+          "minigame-monetization-ops",
+          "game-perf-memory",
+          "minigame-save-liveops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#monetization-north-star"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "aws-samples/sample-game-liveops-ai-agents-workshop",
+          "url": "https://github.com/aws-samples/sample-game-liveops-ai-agents-workshop",
+          "checked_at": "2026-12-04"
+        },
+        {
+          "name": "coreyhaines31/marketingskills (analytics-tracking)",
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "liveops-ab-and-release",
+      "domain": "20-ops",
+      "layer": "02-liveops",
+      "category": "liveops",
+      "roles": [
+        "ops",
+        "analyst",
+        "engineer",
+        "producer"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "线上 A/B 实验样本量估算、双比例显著性检验与小游戏四段式灰度放量/热修回滚 SOP",
+      "description": "Design statistically sound online A/B experiments (sample size, MDE, hash bucketing, guardrail metrics, two-proportion Z-test) and execute safe phased gray releases, monitoring alert thresholds, and 1-minute hotfix/rollback SOPs for minigames. Use when running A/B tests on difficulty/UI/ads, planning a gray rollout, or handling an online incident rollback.",
+      "aliases": [],
+      "keywords": [
+        "ab实验",
+        "a/b实验",
+        "显著性检验",
+        "样本量",
+        "灰度放量",
+        "灰度发布",
+        "线上回滚",
+        "热修回滚",
+        "p-value",
+        "liveops-ab-and-release"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/02-liveops/liveops-ab-and-release",
+      "md_lines": 45,
+      "scripts": [
+        "ab_significance.py"
+      ],
+      "references": [
+        "gray-release-rollback-sop.md"
+      ],
+      "relations": {
+        "related": [
+          "game-telemetry-analytics",
+          "liveops-event-and-config",
+          "minigame-monetization-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc",
+          "liveops-config-safety.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [
+        {
+          "name": "coreyhaines31/marketingskills (ab-test-setup)",
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "liveops-event-and-config",
+      "domain": "20-ops",
+      "layer": "02-liveops",
+      "category": "liveops",
+      "roles": [
+        "ops",
+        "designer",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "小游戏活服活动日历设计（签到/七日/冲榜/通行证）与远程热更配置 Schema 及防事故自动校验",
+      "description": "Design minigame LiveOps event calendars (7-day newbie goals, sign-in, weekend sprints, seasonal passes, holiday events), author backward-compatible remote configuration JSON schemas, and run automated pre-release boundary checks before pushing to CloudBase or CDN. Use when planning live events, generating remote event configs, or validating online configuration safety.",
+      "aliases": [],
+      "keywords": [
+        "活服",
+        "活动日历",
+        "热更配置",
+        "远程配置",
+        "七日目标",
+        "签到活动",
+        "通行证",
+        "战令",
+        "限时活动",
+        "liveops",
+        "liveops-event-and-config"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/02-liveops/liveops-event-and-config",
+      "md_lines": 41,
+      "scripts": [
+        "validate_liveops_config.py"
+      ],
+      "references": [
+        "event-templates-minigame.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-balance-economy",
+          "minigame-save-liveops",
+          "liveops-ab-and-release",
+          "minigame-monetization-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "liveops-config-safety.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#monetization-north-star"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Innate-Labs/gameops (AI-driven LiveOps event & remote config)",
+          "url": "https://github.com/Innate-Labs/gameops",
+          "checked_at": "2026-12-04"
+        },
+        {
+          "name": "ishandutta2007/Awesome-Game-Live-Operations",
+          "url": "https://github.com/ishandutta2007/Awesome-Game-Live-Operations",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "minigame-monetization-ops",
+      "domain": "20-ops",
+      "layer": "03-monetization",
+      "category": "monetization",
+      "roles": [
+        "ops",
+        "analyst",
+        "producer",
+        "designer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
+      "description": "Optimize minigame IAA (rewarded video, interstitial, banner eCPM, placement funnels, WeChat 180-day incentives and ad-free VIP pass) and Hybrid-Casual IAP monetization (starter packs, battlepass, pricing tiers, repeat purchase) without hurting retention. Use when designing ad placements, diagnosing eCPM or ARPDAU drops, leveraging WeChat/Douyin official monetization incentives, or tuning hybrid IAP/IAA balance.",
+      "aliases": [],
+      "keywords": [
+        "商业化",
+        "变现调优",
+        "ecpm",
+        "iaa",
+        "混变",
+        "hybrid-casual",
+        "广告点位",
+        "畅玩权益",
+        "180天激励",
+        "arpdau",
+        "礼包定价",
+        "minigame-monetization-ops"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/03-monetization/minigame-monetization-ops",
+      "md_lines": 44,
+      "scripts": [
+        "monetization_diag.py"
+      ],
+      "references": [
+        "iaa-ecpm-and-placements.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-balance-economy",
+          "minigame-save-liveops",
+          "game-telemetry-analytics",
+          "liveops-ab-and-release"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#identity",
+        "00-game-context.md#monetization-north-star"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "WeChat MiniGame 2026 Monetization & 180-Day Incentive Playbook",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "player-community-ops",
+      "domain": "20-ops",
+      "layer": "04-community",
+      "category": "community",
+      "roles": [
+        "ops",
+        "publisher",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "TapTap 评分与差评归因闭环、微信游戏圈冷启动、抖音评论区维护与去官腔版本 DevLog 撰稿",
+      "description": "Operate player communities and reputation loops across TapTap reviews/DevLogs, WeChat Game Circle, and Douyin comments: cluster negative feedback into actionable engineering/balance tickets, draft genuine non-AI-slop release notes and review responses, and build community check-in retention. Use when managing TapTap ratings, running WeChat Game Circle, drafting patch notes or DevLogs, or triaging player complaints.",
+      "aliases": [],
+      "keywords": [
+        "社区运营",
+        "taptap评价",
+        "差评回复",
+        "评分维护",
+        "微信游戏圈",
+        "游戏圈",
+        "devlog",
+        "更新公告",
+        "玩家反馈",
+        "player-community-ops"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "taptap",
+        "wechat",
+        "douyin",
+        "bilibili",
+        "xiaohongshu",
+        "steam"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/04-community/player-community-ops",
+      "md_lines": 37,
+      "scripts": [],
+      "references": [
+        "taptap-and-game-circle.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "storefront-aso-cro",
+          "game-balance-economy",
+          "systematic-debugging"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#identity",
+        "00-game-context.md#core-hooks"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "TapTap Developer Community & Review Playbook",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "social-viral-retention",
+      "domain": "20-ops",
+      "layer": "04-community",
+      "category": "community",
+      "roles": [
+        "ops",
+        "designer",
+        "producer"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "微信/抖音小游戏合规社交裂变分享卡、群排行助推、抖音侧边栏复访与微信订阅消息召回闭环",
+      "description": "Design compliant social viral loops and revisit retention hooks for WeChat and Douyin minigames: high-CTR share cards, friend assist/co-op gifts, group leaderboards, Douyin sidebar revisit rewards, WeChat desktop shortcuts, and subscription message re-engagement. Use when lifting K-factor, organic share traffic, or D1/D7 revisit rates.",
+      "aliases": [],
+      "keywords": [
+        "社交裂变",
+        "分享卡片",
+        "分享图",
+        "群排行",
+        "好友助推",
+        "侧边栏复访",
+        "复访入口",
+        "订阅消息",
+        "召回",
+        "k因子",
+        "social-viral-retention"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "kuaishou"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/04-community/social-viral-retention",
+      "md_lines": 32,
+      "scripts": [],
+      "references": [
+        "viral-and-revisit-patterns.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "minigame-save-liveops",
+          "game-art-pipeline",
+          "game-telemetry-analytics"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "coreyhaines31/marketingskills (referral-program)",
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "publishing-gtm-economics",
+      "domain": "30-pub",
+      "layer": "01-strategy",
+      "category": "strategy",
+      "roles": [
+        "publisher",
+        "producer",
+        "ua",
+        "analyst"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "发行立项单位经济测算（CPI 吸量测试、幂律 LTV/ROAS/回本周期仿真）与 Soft-Launch 三段 Go/Pivot/Kill 门禁",
+      "description": "Model game publishing unit economics (CPI marketability tests, power-law LTV curves, platform revenue share, D1/D7/D30/D90 ROAS, and payback period) and enforce Soft-Launch to Global-Launch Go/Pivot/Kill gates. Use when evaluating a game's publishing viability, planning a CPI test, simulating LTV vs CPI payback, or making soft-launch scale decisions.",
+      "aliases": [],
+      "keywords": [
+        "发行测算",
+        "商业测算",
+        "吸量测试",
+        "cpi测试",
+        "回本周期",
+        "roas仿真",
+        "ltv模型",
+        "soft-launch",
+        "单位经济",
+        "publishing-gtm-economics"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "appstore",
+        "googleplay",
+        "steam"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/01-strategy/publishing-gtm-economics",
+      "md_lines": 39,
+      "scripts": [
+        "roas_simulator.py"
+      ],
+      "references": [
+        "soft-launch-gates.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-research-ref",
+          "minigame-monetization-ops",
+          "ua-campaign-ops",
+          "game-telemetry-analytics"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#identity",
+        "00-game-context.md#monetization-north-star"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "appeeky/ua-skills (campaign-profitability & LTV vs CPA)",
+          "url": "https://github.com/appeeky/ua-skills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "playable-ad-pipeline",
+      "domain": "30-pub",
+      "layer": "02-creative-ua",
+      "category": "creative-ua",
+      "roles": [
+        "ua",
+        "engineer",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "可玩广告 Playable Ads 全流程：3 秒微循环设计、复用 PixiJS 玩法切片打包与 MRAID/微信/抖音体积合规自动审计",
+      "description": "Design, slice from PixiJS/TS minigame codebases, bundle, and audit interactive Playable Ads (single-file HTML / zip, MRAID 2.0, WeChat/Douyin playable specs, <= 2-5 MB budget, zero external requests, 3-second instant micro-loop). Use when building interactive playable ads, extracting a game demo slice for UA, or auditing playable bundle compliance.",
+      "aliases": [],
+      "keywords": [
+        "可玩广告",
+        "playable",
+        "playable-ads",
+        "试玩广告",
+        "mraid",
+        "微信试玩",
+        "抖音试玩",
+        "单html打包",
+        "playable-ad-pipeline"
+      ],
+      "engines": [
+        "pixijs-ts",
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "tiktok",
+        "meta",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/02-creative-ua/playable-ad-pipeline",
+      "md_lines": 40,
+      "scripts": [
+        "audit_playable.py"
+      ],
+      "references": [
+        "playable-network-specs.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "pixijs-ts-minigame",
+          "ua-creative-factory",
+          "ua-campaign-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "2026 Mobile Game Playable Ads Standards (MRAID / WeChat / Douyin)",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "ua-campaign-ops",
+      "domain": "30-pub",
+      "layer": "02-creative-ua",
+      "category": "creative-ua",
+      "roles": [
+        "ua",
+        "publisher",
+        "analyst",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "腾讯广告/巨量引擎/TikTok/Meta 买量计划架构、48h 止损与安全放量审计（严格 Draft-Only 财务护栏）",
+      "description": "Plan, audit, and optimize paid User Acquisition (UA) campaigns across Tencent Ads (WeChat MiniGame), OceanEngine/Qianchuan (Douyin), Kuaishou, TikTok, and Meta with strict Draft-Only financial guardrails, 48-hour kill windows, ROAS/CPI cohort attribution, and safe budget scaling rules. Use when structuring ad campaigns, auditing UA spend spreadsheets, diagnosing CPI/ROAS degradation, or proposing budget reallocations.",
+      "aliases": [],
+      "keywords": [
+        "买量投放",
+        "投放计划",
+        "腾讯广告",
+        "巨量引擎",
+        "千川",
+        "磁力引擎",
+        "48h止损",
+        "roas复盘",
+        "投放审计",
+        "ua-campaign",
+        "ua-campaign-ops"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "kuaishou",
+        "tiktok",
+        "meta"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/02-creative-ua/ua-campaign-ops",
+      "md_lines": 40,
+      "scripts": [
+        "ua_roas_audit.py"
+      ],
+      "references": [
+        "channel-ua-playbooks.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "publishing-gtm-economics",
+          "ua-creative-factory",
+          "playable-ad-pipeline",
+          "minigame-monetization-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc",
+          "no-fabricated-metrics.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#monetization-north-star"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "appeeky/ua-skills (draft-only guardrails, 48h kill window, ROAS analysis)",
+          "url": "https://github.com/appeeky/ua-skills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "ua-creative-factory",
+      "domain": "30-pub",
+      "layer": "02-creative-ua",
+      "category": "creative-ua",
+      "roles": [
+        "ua",
+        "publisher",
+        "artist",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
+      "description": "Run an industrialized AI-powered UA ad creative production pipeline for minigames: dissect winning competitor hooks (with game-research-ref), write 3-second hook / mini-drama / sub-gameplay contrast scripts and storyboards, batch-produce video and image variations via vertex-media and colab-gpu-studio (MiniMax-H3), and systematically replace creatives against 5-day ad fatigue. Use when creating UA ad scripts, video storyboards, ad creative matrices, or refreshing fatigued creatives.",
+      "aliases": [],
+      "keywords": [
+        "买量素材",
+        "买量脚本",
+        "短视频分镜",
+        "3秒钩子",
+        "短剧脚本",
+        "副玩法反差",
+        "素材衰减",
+        "创意工厂",
+        "ad-creative",
+        "信息流素材",
+        "ua-creative-factory"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "kuaishou",
+        "tiktok",
+        "meta"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/02-creative-ua/ua-creative-factory",
+      "md_lines": 38,
+      "scripts": [],
+      "references": [
+        "hook-formulas-2026.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-research-ref",
+          "vertex-media",
+          "colab-gpu-studio",
+          "game-sfx-gen",
+          "playable-ad-pipeline",
+          "ua-campaign-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc",
+          "vertex-image-proxy.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks",
+        "00-game-context.md#target-audience-comps"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "coreyhaines31/marketingskills (ad-creative)",
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "channel-creator-publishing",
+      "domain": "30-pub",
+      "layer": "03-channel-aso",
+      "category": "channel-aso",
+      "roles": [
+        "publisher",
+        "ua",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "抖音游戏发行人计划/星图达人矩阵（CPM/CPA/CPS 与防查重 AI 脚本包）及微信/TapTap/快手/出海多端渠道发行",
+      "description": "Execute multi-channel game distribution and creator/KOL publishing across Douyin Game Creator Program x Xingtu (CPM/CPA/CPS task design, anti-saturation topic picking, AI-generated differentiated creator script packs), WeChat 180-day incentives and Video Channels, TapTap/Kuaishou/Huawei channels, and overseas Web/Steam portals (Poki, CrazyGames). Use when launching creator campaigns, configuring Douyin 发行人计划 tasks, or planning multi-channel publishing strategy.",
+      "aliases": [],
+      "keywords": [
+        "发行人计划",
+        "游戏发行人计划",
+        "巨量星图",
+        "星图",
+        "达人矩阵",
+        "达人脚本",
+        "kol发行",
+        "渠道发行",
+        "多端发行",
+        "poki",
+        "crazygames",
+        "channel-creator-publishing"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "douyin",
+        "wechat",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "bilibili",
+        "poki",
+        "crazygames",
+        "steam"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/03-channel-aso/channel-creator-publishing",
+      "md_lines": 36,
+      "scripts": [],
+      "references": [
+        "douyin-creator-and-channels.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "ua-creative-factory",
+          "storefront-aso-cro",
+          "minigame-multiplatform-build",
+          "minigame-monetization-ops"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#identity",
+        "00-game-context.md#core-hooks"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Douyin MiniGame Creator Program & Xingtu 2026 Best Practices",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "storefront-aso-cro",
+      "domain": "30-pub",
+      "layer": "03-channel-aso",
+      "category": "channel-aso",
+      "roles": [
+        "publisher",
+        "ua",
+        "artist",
+        "producer"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "微信搜索/TapTap 商店页与预约转正/Steam 及海外双端 Icon、五图、宣传视频与关键词 ASO/CRO 转化优化",
+      "description": "Optimize game store listings and organic-to-paid conversion rates (ASO / CRO) across WeChat MiniGame search/detail cards, TapTap store pages (pre-reg to launch conversion, 5 screenshots, trailer), Steam capsules/tags, and App Store / Google Play metadata. Ensures ad hooks, store first screen, and first-3-minute gameplay stay tightly aligned. Use when designing store icons, 5-screenshot storyboards, titles/keywords, or diagnosing store conversion drops.",
+      "aliases": [],
+      "keywords": [
+        "aso",
+        "商店页",
+        "商店转化",
+        "五图",
+        "商店五图",
+        "icon优化",
+        "预约转化",
+        "微信搜索",
+        "taptap商店",
+        "steam胶囊图",
+        "storefront-aso-cro"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "taptap",
+        "douyin",
+        "steam",
+        "appstore",
+        "googleplay"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/03-channel-aso/storefront-aso-cro",
+      "md_lines": 35,
+      "scripts": [],
+      "references": [
+        "storefront-cro-checklist.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "ua-creative-factory",
+          "player-community-ops",
+          "minigame-release-compliance",
+          "game-art-pipeline"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks",
+        "00-game-context.md#target-audience-comps"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "coreyhaines31/marketingskills (page-cro & copywriting)",
+          "url": "https://github.com/coreyhaines31/marketingskills",
+          "checked_at": "2026-12-04"
+        }
+      ],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "minigame-release-compliance",
+      "domain": "30-pub",
+      "layer": "04-compliance",
+      "category": "compliance",
+      "roles": [
+        "publisher",
+        "producer",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "微信/抖音/TapTap 提审清单、TapTap 敬请期待改正式上线、一体化软著材料校验、高频驳回对策与海内外隐私合规",
+      "description": "Handle minigame submission, store listing state transitions, pre-filing qualifications, and China software copyright (软著) preparation across WeChat, Douyin, and TapTap. Use when preparing store submission, fixing \"敬请期待\" not playable on TapTap, or generating softcopyright materials.",
+      "aliases": [],
+      "keywords": [
+        "提审",
+        "上架",
+        "敬请期待",
+        "正式上线",
+        "前置备案",
+        "软著",
+        "softcopyright",
+        "版号合规",
+        "审核驳回",
+        "隐私合规",
+        "gdpr",
+        "适龄提示"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "appstore",
+        "googleplay",
+        "steam"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/04-compliance/minigame-release-compliance",
+      "md_lines": 32,
+      "scripts": [],
+      "references": [
+        "privacy-and-rejection-guide.md",
+        "softcopyright-guide.md"
+      ],
+      "relations": {
+        "related": [
+          "minigame-multiplatform-build",
+          "taptap-minigame-adapt",
+          "storefront-aso-cro",
+          "channel-creator-publishing"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-04"
+    },
+    {
+      "id": "gemini-image-gen",
+      "domain": "99-archive",
+      "layer": "00-deprecated",
+      "category": "deprecated",
+      "roles": [
+        "artist"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "deprecated",
+      "maturity": "validated",
+      "version": "0.9.0",
+      "summary": "已废弃的旧 Gemini API Key 生图脚本（已由 vertex-media 全面替代）",
+      "description": "Legacy Gemini API-key image script. Do not use it for project image generation. Images, music, video, and speech use vertex-media instead.",
+      "aliases": [],
+      "keywords": [
+        "gemini-image-gen",
+        "legacy-gemini"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": false,
+      "path": "skills/99-archive/00-deprecated/gemini-image-gen",
+      "md_lines": 118,
+      "scripts": [
+        "generate_images.py"
+      ],
+      "references": [],
+      "relations": {
+        "replaced_by": "vertex-media"
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "vertex-image-proxy.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-01"
+    }
+  ],
+  "edges": [
+    {
+      "from": "game-product-context",
+      "type": "related",
+      "to": "studio-router"
+    },
+    {
+      "from": "game-product-context",
+      "type": "related",
+      "to": "game-design-doc"
+    },
+    {
+      "from": "game-product-context",
+      "type": "related",
+      "to": "publishing-gtm-economics"
+    },
+    {
+      "from": "game-product-context",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "game-product-context",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "plan-and-review",
+      "type": "related",
+      "to": "studio-router"
+    },
+    {
+      "from": "plan-and-review",
+      "type": "related",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "plan-and-review",
+      "type": "related",
+      "to": "systematic-debugging"
+    },
+    {
+      "from": "studio-router",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "studio-router",
+      "type": "related",
+      "to": "plan-and-review"
+    },
+    {
+      "from": "studio-router",
+      "type": "related",
+      "to": "skill-author"
+    },
+    {
+      "from": "studio-router",
+      "type": "related",
+      "to": "skill-evolver"
+    },
+    {
+      "from": "skill-author",
+      "type": "depends_on",
+      "to": "studio-router"
+    },
+    {
+      "from": "skill-author",
+      "type": "verify_with",
+      "to": "skill-evolver"
+    },
+    {
+      "from": "skill-evolver",
+      "type": "depends_on",
+      "to": "skill-author"
+    },
+    {
+      "from": "skill-evolver",
+      "type": "related",
+      "to": "studio-router"
+    },
+    {
+      "from": "skill-evolver",
+      "type": "related",
+      "to": "systematic-debugging"
+    },
+    {
+      "from": "game-balance-economy",
+      "type": "related",
+      "to": "game-design-doc"
+    },
+    {
+      "from": "game-balance-economy",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-design-doc",
+      "type": "related",
+      "to": "game-research-ref"
+    },
+    {
+      "from": "game-design-doc",
+      "type": "related",
+      "to": "game-prototype-floors"
+    },
+    {
+      "from": "game-design-doc",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "game-prototype-floors",
+      "type": "related",
+      "to": "game-design-doc"
+    },
+    {
+      "from": "game-prototype-floors",
+      "type": "related",
+      "to": "gameplay-feel-juice"
+    },
+    {
+      "from": "game-prototype-floors",
+      "type": "related",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-research-ref",
+      "type": "related",
+      "to": "game-design-doc"
+    },
+    {
+      "from": "gameplay-feel-juice",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "gameplay-feel-juice",
+      "type": "related",
+      "to": "game-perf-memory"
+    },
+    {
+      "from": "minigame-ui-ux",
+      "type": "related",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "minigame-ui-ux",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "minigame-ui-ux",
+      "type": "related",
+      "to": "taptap-minigame-adapt"
+    },
+    {
+      "from": "paperdoll-2d-ik-rig",
+      "type": "related",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "paperdoll-2d-ik-rig",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "paperdoll-2d-ik-rig",
+      "type": "related",
+      "to": "gameplay-feel-juice"
+    },
+    {
+      "from": "paperdoll-2d-ik-rig",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "pixijs-ts-minigame",
+      "type": "related",
+      "to": "taptap-minigame-adapt"
+    },
+    {
+      "from": "pixijs-ts-minigame",
+      "type": "related",
+      "to": "minigame-multiplatform-build"
+    },
+    {
+      "from": "pixijs-ts-minigame",
+      "type": "related",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "pixijs-ts-minigame",
+      "type": "related",
+      "to": "minigame-ui-ux"
+    },
+    {
+      "from": "pixijs-ts-minigame",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "portrait-minigame-standard",
+      "type": "related",
+      "to": "minigame-ui-ux"
+    },
+    {
+      "from": "portrait-minigame-standard",
+      "type": "related",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "portrait-minigame-standard",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "portrait-minigame-standard",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "unity-tuanjie",
+      "type": "related",
+      "to": "wechat-minigame-export"
+    },
+    {
+      "from": "unity-tuanjie",
+      "type": "related",
+      "to": "minigame-cdn-subpkg"
+    },
+    {
+      "from": "unity-tuanjie",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "colab-gpu-studio",
+      "type": "related",
+      "to": "vertex-media"
+    },
+    {
+      "from": "colab-gpu-studio",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "colab-gpu-studio",
+      "type": "related",
+      "to": "game-anim-pipeline"
+    },
+    {
+      "from": "colab-gpu-studio",
+      "type": "related",
+      "to": "remove-background"
+    },
+    {
+      "from": "game-anim-pipeline",
+      "type": "depends_on",
+      "to": "remove-background"
+    },
+    {
+      "from": "game-anim-pipeline",
+      "type": "related",
+      "to": "minigame-cdn-subpkg"
+    },
+    {
+      "from": "game-anim-pipeline",
+      "type": "related",
+      "to": "colab-gpu-studio"
+    },
+    {
+      "from": "game-art-pipeline",
+      "type": "depends_on",
+      "to": "vertex-media"
+    },
+    {
+      "from": "game-art-pipeline",
+      "type": "depends_on",
+      "to": "remove-background"
+    },
+    {
+      "from": "game-sfx-gen",
+      "type": "related",
+      "to": "vertex-media"
+    },
+    {
+      "from": "game-sfx-gen",
+      "type": "related",
+      "to": "gameplay-feel-juice"
+    },
+    {
+      "from": "remove-background",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "remove-background",
+      "type": "related",
+      "to": "game-anim-pipeline"
+    },
+    {
+      "from": "vertex-media",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "vertex-media",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "vertex-media",
+      "type": "related",
+      "to": "colab-gpu-studio"
+    },
+    {
+      "from": "vertex-media",
+      "type": "supersedes",
+      "to": "gemini-image-gen"
+    },
+    {
+      "from": "minigame-cdn-subpkg",
+      "type": "related",
+      "to": "wechat-minigame-export"
+    },
+    {
+      "from": "minigame-cdn-subpkg",
+      "type": "related",
+      "to": "minigame-multiplatform-build"
+    },
+    {
+      "from": "minigame-multiplatform-build",
+      "type": "depends_on",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "minigame-multiplatform-build",
+      "type": "related",
+      "to": "taptap-minigame-adapt"
+    },
+    {
+      "from": "minigame-multiplatform-build",
+      "type": "related",
+      "to": "minigame-cdn-subpkg"
+    },
+    {
+      "from": "minigame-multiplatform-build",
+      "type": "related",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "minigame-save-liveops",
+      "type": "related",
+      "to": "minigame-multiplatform-build"
+    },
+    {
+      "from": "minigame-save-liveops",
+      "type": "related",
+      "to": "minigame-release-compliance"
+    },
+    {
+      "from": "minigame-save-liveops",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "taptap-minigame-adapt",
+      "type": "depends_on",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "taptap-minigame-adapt",
+      "type": "related",
+      "to": "minigame-multiplatform-build"
+    },
+    {
+      "from": "taptap-minigame-adapt",
+      "type": "related",
+      "to": "minigame-release-compliance"
+    },
+    {
+      "from": "wechat-devtools-logs",
+      "type": "related",
+      "to": "wechat-minigame-export"
+    },
+    {
+      "from": "wechat-devtools-logs",
+      "type": "related",
+      "to": "minigame-cdn-subpkg"
+    },
+    {
+      "from": "wechat-minigame-export",
+      "type": "depends_on",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "wechat-minigame-export",
+      "type": "related",
+      "to": "minigame-cdn-subpkg"
+    },
+    {
+      "from": "wechat-minigame-export",
+      "type": "related",
+      "to": "wechat-devtools-logs"
+    },
+    {
+      "from": "game-perf-memory",
+      "type": "related",
+      "to": "minigame-cdn-subpkg"
+    },
+    {
+      "from": "game-perf-memory",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-qa-verification",
+      "type": "related",
+      "to": "systematic-debugging"
+    },
+    {
+      "from": "game-qa-verification",
+      "type": "related",
+      "to": "plan-and-review"
+    },
+    {
+      "from": "game-qa-verification",
+      "type": "related",
+      "to": "wechat-devtools-logs"
+    },
+    {
+      "from": "game-qa-verification",
+      "type": "related",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "game-qa-verification",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "systematic-debugging",
+      "type": "related",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "systematic-debugging",
+      "type": "related",
+      "to": "wechat-devtools-logs"
+    },
+    {
+      "from": "systematic-debugging",
+      "type": "related",
+      "to": "taptap-minigame-adapt"
+    },
+    {
+      "from": "systematic-debugging",
+      "type": "related",
+      "to": "skill-evolver"
+    },
+    {
+      "from": "game-telemetry-analytics",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "game-telemetry-analytics",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "game-telemetry-analytics",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "game-telemetry-analytics",
+      "type": "related",
+      "to": "game-perf-memory"
+    },
+    {
+      "from": "game-telemetry-analytics",
+      "type": "related",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "liveops-ab-and-release",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "liveops-ab-and-release",
+      "type": "related",
+      "to": "liveops-event-and-config"
+    },
+    {
+      "from": "liveops-ab-and-release",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "liveops-event-and-config",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "liveops-event-and-config",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "liveops-event-and-config",
+      "type": "related",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "liveops-event-and-config",
+      "type": "related",
+      "to": "liveops-ab-and-release"
+    },
+    {
+      "from": "liveops-event-and-config",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "minigame-monetization-ops",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "minigame-monetization-ops",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "minigame-monetization-ops",
+      "type": "related",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "minigame-monetization-ops",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "minigame-monetization-ops",
+      "type": "related",
+      "to": "liveops-ab-and-release"
+    },
+    {
+      "from": "player-community-ops",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "player-community-ops",
+      "type": "related",
+      "to": "storefront-aso-cro"
+    },
+    {
+      "from": "player-community-ops",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "player-community-ops",
+      "type": "related",
+      "to": "systematic-debugging"
+    },
+    {
+      "from": "social-viral-retention",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "social-viral-retention",
+      "type": "related",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "social-viral-retention",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "social-viral-retention",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "publishing-gtm-economics",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "publishing-gtm-economics",
+      "type": "related",
+      "to": "game-research-ref"
+    },
+    {
+      "from": "publishing-gtm-economics",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "publishing-gtm-economics",
+      "type": "related",
+      "to": "ua-campaign-ops"
+    },
+    {
+      "from": "publishing-gtm-economics",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "playable-ad-pipeline",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "playable-ad-pipeline",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "playable-ad-pipeline",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "playable-ad-pipeline",
+      "type": "related",
+      "to": "ua-campaign-ops"
+    },
+    {
+      "from": "ua-campaign-ops",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "ua-campaign-ops",
+      "type": "related",
+      "to": "publishing-gtm-economics"
+    },
+    {
+      "from": "ua-campaign-ops",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "ua-campaign-ops",
+      "type": "related",
+      "to": "playable-ad-pipeline"
+    },
+    {
+      "from": "ua-campaign-ops",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "game-research-ref"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "vertex-media"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "colab-gpu-studio"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "playable-ad-pipeline"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "ua-campaign-ops"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "storefront-aso-cro"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "minigame-multiplatform-build"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "storefront-aso-cro",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "storefront-aso-cro",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "storefront-aso-cro",
+      "type": "related",
+      "to": "player-community-ops"
+    },
+    {
+      "from": "storefront-aso-cro",
+      "type": "related",
+      "to": "minigame-release-compliance"
+    },
+    {
+      "from": "storefront-aso-cro",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "minigame-release-compliance",
+      "type": "related",
+      "to": "minigame-multiplatform-build"
+    },
+    {
+      "from": "minigame-release-compliance",
+      "type": "related",
+      "to": "taptap-minigame-adapt"
+    },
+    {
+      "from": "minigame-release-compliance",
+      "type": "related",
+      "to": "storefront-aso-cro"
+    },
+    {
+      "from": "minigame-release-compliance",
+      "type": "related",
+      "to": "channel-creator-publishing"
+    },
+    {
+      "from": "gemini-image-gen",
+      "type": "replaced_by",
+      "to": "vertex-media"
+    }
+  ]
+}

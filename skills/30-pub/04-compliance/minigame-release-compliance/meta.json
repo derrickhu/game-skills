@@ -1,0 +1,60 @@
+{
+  "id": "minigame-release-compliance",
+  "domain": "30-pub",
+  "layer": "04-compliance",
+  "category": "compliance",
+  "roles": [
+    "publisher",
+    "producer",
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "微信/抖音/TapTap 提审清单、TapTap 敬请期待改正式上线、一体化软著材料校验、高频驳回对策与海内外隐私合规",
+  "keywords": [
+    "提审",
+    "上架",
+    "敬请期待",
+    "正式上线",
+    "前置备案",
+    "软著",
+    "softcopyright",
+    "版号合规",
+    "审核驳回",
+    "隐私合规",
+    "gdpr",
+    "适龄提示"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei",
+    "appstore",
+    "googleplay",
+    "steam"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "minigame-multiplatform-build",
+      "taptap-minigame-adapt",
+      "storefront-aso-cro",
+      "channel-creator-publishing"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

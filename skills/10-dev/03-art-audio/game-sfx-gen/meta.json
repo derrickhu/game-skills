@@ -1,0 +1,46 @@
+{
+  "id": "game-sfx-gen",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "ElevenLabs 批量生成游戏短音效（去静音/压限）+ 三层响度基准与 Unity/微信分级压缩防断音",
+  "keywords": [
+    "短音效",
+    "sfx",
+    "点击音",
+    "打击音",
+    "拾取音",
+    "技能音效",
+    "elevenlabs",
+    "gen_sfx"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "vertex-media",
+      "gameplay-feel-juice"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "~/.config/dk-skills/game-sfx-gen/api_key.local"
+    ],
+    "rules": []
+  },
+  "last_audited": "2026-12-03",
+  "owner": "dk-studio"
+}

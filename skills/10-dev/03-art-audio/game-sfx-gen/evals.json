@@ -1,0 +1,14 @@
+{
+  "skill_id": "game-sfx-gen",
+  "positive_prompts": [
+    "批量生成 UI 点击、普攻命中和拾取金币的短音效 mp3",
+    "用 ElevenLabs 给技能清单跑 dry-run 并生成短音效"
+  ],
+  "negative_prompts": [
+    "生成一首 2 分钟的国风主界面背景音乐 BGM"
+  ],
+  "assertions": [
+    "裁首部静音、单声道 96k mp3，UI 音禁止强 makeup 压缩",
+    "短音效留包内不走 CDN"
+  ]
+}

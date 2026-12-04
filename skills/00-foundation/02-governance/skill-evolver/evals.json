@@ -1,0 +1,14 @@
+{
+  "skill_id": "skill-evolver",
+  "positive_prompts": [
+    "跑一下 dev-skill 的自迭代体检和漂移检测",
+    "把刚才排查的踩坑回流进 skill 并做 eval 评测"
+  ],
+  "negative_prompts": [
+    "用 Vertex 生成一组道具图标"
+  ],
+  "assertions": [
+    "执行 doctor/lint/test-routing 门禁",
+    "更新 version/last_audited 与 evolution/changelog.md"
+  ]
+}

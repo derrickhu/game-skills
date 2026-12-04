@@ -1,0 +1,51 @@
+{
+  "id": "channel-creator-publishing",
+  "domain": "30-pub",
+  "layer": "03-channel-aso",
+  "category": "channel-aso",
+  "roles": ["publisher", "ua", "producer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "抖音游戏发行人计划/星图达人矩阵（CPM/CPA/CPS 与防查重 AI 脚本包）及微信/TapTap/快手/出海多端渠道发行",
+  "keywords": [
+    "发行人计划",
+    "游戏发行人计划",
+    "巨量星图",
+    "星图",
+    "达人矩阵",
+    "达人脚本",
+    "kol发行",
+    "渠道发行",
+    "多端发行",
+    "poki",
+    "crazygames",
+    "channel-creator-publishing"
+  ],
+  "engines": ["any"],
+  "platforms": ["douyin", "wechat", "taptap", "kuaishou", "huawei", "bilibili", "poki", "crazygames", "steam"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "ua-creative-factory",
+      "storefront-aso-cro",
+      "minigame-multiplatform-build",
+      "minigame-monetization-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#identity", "00-game-context.md#core-hooks"],
+  "benchmark_sources": [
+    {
+      "name": "Douyin MiniGame Creator Program & Xingtu 2026 Best Practices",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

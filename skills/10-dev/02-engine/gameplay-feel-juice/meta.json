@@ -1,0 +1,46 @@
+{
+  "id": "gameplay-feel-juice",
+  "domain": "10-dev",
+  "layer": "02-engine",
+  "category": "engine",
+  "roles": [
+    "engineer",
+    "designer"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "跨引擎打击感与视觉手感调优：顿帧、震屏、受击闪白、挤压拉伸与音画协同",
+  "keywords": [
+    "打击感",
+    "手感",
+    "顿帧",
+    "hit-stop",
+    "震屏",
+    "shake",
+    "juice",
+    "闪白",
+    "飘字",
+    "缓动"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-sfx-gen",
+      "game-perf-memory"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "minigame-cdn-subpkg",
+  "positive_prompts": [
+    "微信上传报 80051 超限，怎么把大图迁到 CDN 而不降画质",
+    "打包前先 dry-run 一下 CDN 有没有漏传"
+  ],
+  "negative_prompts": [
+    "写一份立项方案 docs"
+  ],
+  "assertions": [
+    "不为包体降画质；短音效留包内",
+    "构建/导出前后执行 CDN dry-run，有增量必须上传"
+  ]
+}

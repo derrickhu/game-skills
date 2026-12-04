@@ -1,0 +1,47 @@
+{
+  "id": "game-product-context",
+  "domain": "00-foundation",
+  "layer": "01-orchestration",
+  "category": "orchestration",
+  "roles": ["producer", "designer", "ops", "ua", "publisher"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "维护研运发三域共享的项目上下文单一事实源（docs/00-game-context.md），对齐卖点、人群、商业化与合规状态",
+  "keywords": [
+    "产品上下文",
+    "共享上下文",
+    "00-game-context",
+    "game-product-context",
+    "项目档案",
+    "研运发对齐",
+    "货不对板",
+    "卖点定位"
+  ],
+  "engines": ["any"],
+  "platforms": ["any"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "studio-router",
+      "game-design-doc",
+      "publishing-gtm-economics",
+      "ua-creative-factory",
+      "minigame-monetization-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": ["templates/game-context.md"],
+    "rules": ["game-docs-location.mdc", "dev-skill-flywheel.mdc"]
+  },
+  "benchmark_sources": [
+    {
+      "name": "coreyhaines31/marketingskills (product-marketing-context shared context pattern)",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

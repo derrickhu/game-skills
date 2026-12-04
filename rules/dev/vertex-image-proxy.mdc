@@ -1,0 +1,12 @@
+---
+description: 生图、音乐、视频、配音优先走 Vertex，并经本机 Clash 代理
+alwaysApply: true
+---
+
+# 媒体生成走 Vertex
+
+任何项目需要生图、生音乐、生成视频、生成配音时，优先用 `~/.cursor/skills/vertex-media`，按技能里的表选模型。生成前先跑 `scripts/list_media.py` 对应该类，看有没有 `NEW` 的正式模型；微信小游戏的日常出图仍用 `gemini-2.5-flash-image`，除非新模型正好补上它的短处。不要默认改用 Cursor 内置出图、Suno，或 Gemini API Key。
+
+- 配置在 `~/.config/vertex/config.json`。脚本是 `~/.cursor/skills/vertex-media/scripts/generate.py`。
+- 换 token 和生成请求都走配置里的 `proxy`（本机 Clash 混合端口 `http://127.0.0.1:7897`）。禁止直连，禁止把 `googleapis.com` 放进 `NO_PROXY`。不要改去新加坡轻量的 `2080` / `2081`。
+- 短游戏音效（点击、打击、拾取、技能瞬发）不走这里，用 `game-sfx-gen`。

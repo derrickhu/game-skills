@@ -1,0 +1,18 @@
+{
+  "skill_id": "playable-ad-pipeline",
+  "positive_prompts": [
+    "从我们的 PixiJS 消除小游戏里切一个 15 秒可玩广告（Playable Ad）单 HTML 包并适配 MRAID 和微信试玩",
+    "用脚本审计这个 playable.html 的包体大小、外网资源泄漏和 CTA 跳转接口"
+  ],
+  "negative_prompts": [
+    "排查 TapTap 安卓真机 WebGL 黑屏和 texImage2D 报错"
+  ],
+  "assertions": [
+    "确保 0 外部 HTTP 资源请求、包体符合渠道 2MB/5MB 上限且具备合法 CTA 回调",
+    "遵循 3 秒零字引导与用户首次交互后解锁音频规范"
+  ],
+  "kpi_metrics": [
+    "单包体积与断网可运行一次通过率",
+    "CTA 与合规静态审计 0 错误率"
+  ]
+}

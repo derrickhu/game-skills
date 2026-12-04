@@ -1,0 +1,14 @@
+{
+  "skill_id": "game-research-ref",
+  "positive_prompts": [
+    "调研下现在海外最火的轻量小游戏有哪些",
+    "找几个 Bus Fever Party 的高清参考视频爬进 asset_manager"
+  ],
+  "negative_prompts": [
+    "修复 xiaochu2 的 TypeScript 编译报错"
+  ],
+  "assertions": [
+    "参考视频短边 >= 1080 且按游戏名归拢",
+    "不降分辨率不自动拆帧"
+  ]
+}

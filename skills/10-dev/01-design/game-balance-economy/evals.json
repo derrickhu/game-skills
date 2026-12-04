@@ -1,0 +1,14 @@
+{
+  "skill_id": "game-balance-economy",
+  "positive_prompts": [
+    "把首章 Boss 难度调低一点并评估对日产出的影响",
+    "新增一个广告领金币渠道，帮我过一遍经济检查清单"
+  ],
+  "negative_prompts": [
+    "导出微信小游戏包"
+  ],
+  "assertions": [
+    "改数值后跑测试/仿真并核对日产出约 ±20%",
+    "新产出渠道设置日/周上限并用 [balance] 格式记录"
+  ]
+}

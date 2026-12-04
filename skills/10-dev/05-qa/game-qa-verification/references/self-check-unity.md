@@ -1,0 +1,52 @@
+# 团结 / Unity 小游戏开发前防坑 & 交付前自测清单
+
+适用：所有团结 / Unity 2022.3 LTS 微信/抖音小游戏工程。
+分工：**开工设计前**速览防坑项；**改动交付前**逐项核对，并附 Unity MCP 实机截图与新鲜构建/编检证据。
+
+---
+
+## 一、编译、脚本与工程完整性自检
+
+- [ ] **0 编译错误**：通过 `unityMCP` 的 `refresh_unity` + `read_console`（或团结无头编检 `-batchmode -nographics -quit -buildTarget WeixinMiniGame`）确认 0 `error CS` / `Compilation failed`。
+- [ ] **绝不误杀 GUI**：编辑器开着时用 `unityMCP` 或 `wechat-minigame-export` 影子目录导出，严禁 `kill` 用户 GUI 进程。
+- [ ] **Prefab / Scene 零 Missing Script**：检索改动涉及的 `.prefab` / `.unity`，确保 `m_Script: {fileID: 0}` 为 `0`，且 `.cs` 与 `.meta` 成对变更无重复 GUID。
+
+## 二、性能、GC 与显存自检（WebGL / WASM）
+
+- [ ] **`Update` / `FixedUpdate` 零高频 GC**：严禁在帧循环内 `new` 数组/列表/字典/闭包、跑 LINQ、`string` 拼接、`GetComponent` 或 `GameObject.Find`。
+- [ ] **对象池与资源生命周期**：高频弹幕/受击特效/飘字走对象池；`ArtCdn` AssetBundle 换局及时卸载无用包，避免 WASM 堆与纹理内存持续上涨。
+- [ ] **画质与贴图红线**：遵循 `art-quality-over-package-size`，微信端坚持 ASTC 4x4 原尺寸质量 100；自写 Shader 无多余 `Fallback` 与变体爆炸。
+
+## 三、UI / TMP / 画面分层与 Unity MCP 实机验收（必做）
+
+- [ ] **MCP 实机进 Play Mode**：多实例先调 `set_active_instance` 锁定当前工程；进入 Play Mode 跑通改动涉及的核心交互，确认 `read_console` 无红色 `Error` / `NullReferenceException` / Shader 缺失。
+- [ ] **双分辨率截图 6 项红线**：至少截取 `1170×2532`（全面屏）与 `720×1280`（16:9）关键状态实机图，逐张目检：
+  1. 无缺字方块（`□`）、无溢出、无偏移不居中、无标题重叠；
+  2. 顶部避让微信胶囊、底部避让 Home Indicator、浮层无互相遮挡；
+  3. 9-Slice 边框无锯齿，进度条在 0%/30%/100% 形态正常；
+  4. 场景冷暖分层清晰、无调试色块/异常发光圈、正式态无残留 GM；
+  5. TMP 中文字体若重新烘焙，确认已执行 `FontEngine.UnloadAllFontFaces()` 且 `AlwaysIncludedShaders` 含 `Distance Field`；
+  6. 交付回复中**直接向用户展示实机截图**。
+
+## 四、微信小游戏平台与发布核对
+
+- [ ] **包名认证四处对齐**（如涉及改包名）：`ProjectSettings.asset` 中 `companyName`、`productName`、`expectedBundleIdentifier` 及 `applicationIdentifier` 各平台覆盖项全部同步。
+- [ ] **微信前置项**：`activeSubplatform: 1`、`com.unity.ugui` 完整、运行时调用 `WX.InitSDK`、`symbols` 在 `packOptions.ignore`。
+- [ ] **CDN 与音频**：新增/更新 `ArtCdn` / 远端资源已核对上传脚本（`--dry-run`）；新音频符合响度基线且切后台恢复正常。
+
+## 五、交付前快速检查命令
+
+```bash
+# 1. Missing Script 扫描
+rg -n "m_Script: \{fileID: 0\}" Assets/
+
+# 2. Update 高频 GC 风险快扫（聚焦本次改动目录）
+rg -n "GameObject\.Find|FindObjectOfType|\.ToList\(|\.Where\(|\.Select\(" Assets/Scripts/
+
+# 3. 无头编译检查（GUI 未占用或影子目录）
+/Applications/Tuanjie/Tuanjie.app/Contents/MacOS/Tuanjie \
+  -batchmode -nographics -quit \
+  -buildTarget WeixinMiniGame \
+  -projectPath <工程路径> \
+  -logFile /tmp/tuanjie_check.log && rg "error CS|Compilation failed" /tmp/tuanjie_check.log
+```

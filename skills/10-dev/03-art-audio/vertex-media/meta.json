@@ -1,0 +1,56 @@
+{
+  "id": "vertex-media",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "ua",
+    "designer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "通过 Vertex AI（走 Clash 7897）按决策表生成图片、BGM 音乐、视频与 TTS 配音",
+  "keywords": [
+    "vertex",
+    "生图",
+    "出图",
+    "立绘",
+    "bgm",
+    "配乐",
+    "lyria",
+    "veo",
+    "配音",
+    "tts",
+    "旁白"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "supersedes": [
+      "gemini-image-gen"
+    ],
+    "related": [
+      "game-art-pipeline",
+      "game-sfx-gen",
+      "colab-gpu-studio"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "~/.config/vertex/config.json"
+    ],
+    "rules": [
+      "vertex-image-proxy.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

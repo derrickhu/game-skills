@@ -1,0 +1,14 @@
+{
+  "skill_id": "taptap-minigame-adapt",
+  "positive_prompts": [
+    "TapTap 安卓真机黑屏且日志只有 TypeError，帮我按裸 JSC 契约排查",
+    "WeTest 准入测试报 TapTap 启动闪退，分清是没启动还是黑屏"
+  ],
+  "negative_prompts": [
+    "TapTap 包体审过了但页面还显示敬请期待怎么上架"
+  ],
+  "assertions": [
+    "render() 必须 try/catch 不重抛",
+    "禁止 defineProperty 覆盖宿主 Image.onload setter，文字走单画布+像素通道 texImage2D"
+  ]
+}

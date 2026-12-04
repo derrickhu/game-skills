@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-04",
+  "note": "放眼业界、持续领先机制：按固定周期巡检开放标准、研发、运营、发行与平台官方新政，经 Keep-or-Revert A/B 盲测择优吸收。",
+  "sources": [
+    {
+      "id": "RADAR-01",
+      "domain": "00-foundation",
+      "name": "Agent Skills Open Standard & skills.sh Registry",
+      "url": "https://agentskills.io",
+      "focus": "渐进披露规范、多 Agent 互操作、安全护栏与评测标准演进",
+      "cadence_days": 30,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["studio-router", "skill-author", "skill-evolver"]
+    },
+    {
+      "id": "RADAR-02",
+      "domain": "10-dev",
+      "name": "obra/superpowers & Unity-Technologies/skills & awesome-gamedev-agent-skills",
+      "url": "https://github.com/Unity-Technologies/skills",
+      "focus": "工程纪律、Unity/多引擎垂直技能、原型底线与自动化验收新范式",
+      "cadence_days": 30,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["plan-and-review", "unity-tuanjie", "game-prototype-floors", "game-qa-verification"]
+    },
+    {
+      "id": "RADAR-03",
+      "domain": "10-dev",
+      "name": "开源 2D/3D 生成、拆层与自动绑骨模型（See-Through / MiniMax-H3 / UniRig）",
+      "url": "https://huggingface.co",
+      "focus": "Colab 远程算力可落地的最新开源视频、2D 拆层与骨骼绑定管线",
+      "cadence_days": 21,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["colab-gpu-studio", "vertex-media", "game-art-pipeline"]
+    },
+    {
+      "id": "RADAR-04",
+      "domain": "20-ops",
+      "name": "coreyhaines31/marketingskills & Innate-Labs/gameops & AWS Game LiveOps",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "focus": "Shared Context 模式、AI 活服活动编排、A/B 实验与增长漏斗诊断",
+      "cadence_days": 30,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["game-product-context", "game-telemetry-analytics", "liveops-event-and-config", "liveops-ab-and-release"]
+    },
+    {
+      "id": "RADAR-05",
+      "domain": "20-ops",
+      "name": "微信小游戏官方公开课与 180 天激励/畅玩权益政策",
+      "url": "https://developers.weixin.qq.com/minigame/dev/guide/",
+      "focus": "微信 IAA/IAP 变现激励、畅玩玩家权益、广告金返还、游戏圈与审校红线变更",
+      "cadence_days": 30,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["minigame-monetization-ops", "social-viral-retention", "minigame-release-compliance"]
+    },
+    {
+      "id": "RADAR-06",
+      "domain": "30-pub",
+      "name": "appeeky/ua-skills & 巨量引擎/抖音小游戏发行人计划新政",
+      "url": "https://github.com/appeeky/ua-skills",
+      "focus": "买量投放风控护栏、48h 止损与 ROAS 归因、抖音星图发行人计划 CPM/CPA/CPS 政策与爆款钩子趋势",
+      "cadence_days": 21,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["ua-campaign-ops", "ua-creative-factory", "channel-creator-publishing", "publishing-gtm-economics"]
+    },
+    {
+      "id": "RADAR-07",
+      "domain": "30-pub",
+      "name": "TapTap 开发者中心 & 国内外 Playable Ads / ASO 行业基准（DataEye / SensorTower）",
+      "url": "https://developer.taptap.cn",
+      "focus": "TapTap 上线/评价/预约新规、可玩广告网络规范更新、出海渠道（Poki/Steam/GP/AppStore）转化与隐私合规",
+      "cadence_days": 30,
+      "last_checked": "2026-12-04",
+      "linked_skills": ["storefront-aso-cro", "playable-ad-pipeline", "player-community-ops", "minigame-release-compliance"]
+    }
+  ]
+}

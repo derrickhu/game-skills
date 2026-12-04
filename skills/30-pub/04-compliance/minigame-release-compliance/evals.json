@@ -1,0 +1,14 @@
+{
+  "skill_id": "minigame-release-compliance",
+  "positive_prompts": [
+    "TapTap 小游戏包体审核通过了但还是敬请期待玩不了怎么办",
+    "准备一下新项目的软著鉴别材料和微信提审合规核对"
+  ],
+  "negative_prompts": [
+    "用 ElevenLabs 批量生成点击和受击短音效"
+  ],
+  "assertions": [
+    "明确区分包体过审与商店状态（正式上线）及前置备案",
+    "软著材料只抽自研核心源码，排除第三方与生成产物"
+  ]
+}

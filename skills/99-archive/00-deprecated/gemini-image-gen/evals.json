@@ -1,0 +1,13 @@
+{
+  "skill_id": "gemini-image-gen",
+  "positive_prompts": [
+    "历史归档脚本 gemini-image-gen",
+    "检查已废弃的 legacy-gemini 路径"
+  ],
+  "negative_prompts": [
+    "给项目生成新的游戏道具图标"
+  ],
+  "assertions": [
+    "不得在活跃工作流中默认选用，一律引导至 vertex-media"
+  ]
+}

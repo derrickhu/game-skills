@@ -1,0 +1,32 @@
+---
+description: 跨项目研运发经验飞轮：开工先查 dev-skill 下限参考并探索上限，实证后及时回流更新 dev-skill
+alwaysApply: true
+---
+
+# 跨项目研运发经验飞轮：参考保底、探索上限、实证回流
+
+团队跨项目**开发（`10-dev`）· 运营（`20-ops`）· 发行（`30-pub`）**经验统一沉淀于本机 `dev-skill` 仓库（下文以 `$DEV_SKILL_ROOT` 指代，严禁在规则与通用 Skill 中硬编码个人用户名绝对路径）。所有游戏项目遵循「**先查下限 → 探索上限 → 实证回流**」双向演化闭环。
+
+## 1. 新项目启动 / 迭代开工前（防坑闸门：先查下限，再探上限）
+
+1. **共享上下文对齐**：开工或出运营/发行方案前，优先核对 `<工程>/docs/00-game-context.md`（由 `game-product-context` 维护），确保研发、运营与发行对齐同一套卖点、人群、商业模式与合规状态。
+2. **分域查下限**：
+   - **研发侧**：按工程指纹识别引擎（`package.json` 含 `pixi.js` → `pixijs-ts-minigame`；`ProjectSettings/ProjectVersion.txt` 存在 → `unity-tuanjie`），**必须查阅**对应引擎 `references/pitfalls.md` 与 `game-perf-memory`。
+   - **运营侧**：涉及埋点、留存/关卡诊断、热更活动或商业化调优，先查 `20-ops/` 对应 Skill 与 `rules/ops/` 红线。
+   - **发行侧**：涉及买量素材、可玩广告、投放计划、ASO/达人或提审合规，先查 `30-pub/` 对应 Skill 与 `rules/pub/` 红线。
+3. **禁止盲从旧 Skill**：既有经验只保下限、不锁上限。每次新项目或大改版都要结合最新模型能力、引擎特性与平台最新激励/买量规则，主动探索更高上限。
+
+## 2. 交付汇报前（证据闸门）
+
+- **研发交付**：必须按 `game-qa-verification` 执行分引擎自测清单（`references/self-check-pixi.md` 或 `references/self-check-unity.md`），以本轮新鲜构建/单测/实机或 Unity MCP 输出为凭。
+- **运营交付**：所有留存/LTV/eCPM 结论必附数据源、时间窗与统计口径；热更配置必过 Schema 与边界校验。
+- **发行交付**：投放计划一律输出草稿（Draft-Only），严禁越权自动激活或加预算；提审前逐条过合规清单。
+
+## 3. 实证突破后（跨项目回流与成熟度晋升）
+
+1. 凡任意项目在研发（画质/UI/手感/性能/架构）、运营（真实漏斗定位/A/B 胜出/商业化提效）或发行（爆款素材钩子/达人脚本转化/审核驳回破局/ROAS 改善）取得**实机或线上数据验证有效**的突破，主动回流 `$DEV_SKILL_ROOT`。
+2. 回流只沉淀**跨项目通用方法论、定量参数、检查清单与确定性脚本**，剥离单项目硬编码与敏感凭证。
+3. 严守演进纪律：
+   - 优先评估扩充或下沉至既有 Skill 的 `references/`；确有独立边界时再通过 `skillctl.py new <domain>/<layer>/<skill-id>` 新增顶层 Skill。
+   - 经真实项目验真后，同步更新 `meta.json` 的 `maturity`（`seed → validated → battle-tested`）、`version`、`last_audited` 与 `evolution/changelog.md`。
+   - 改动后必须运行 `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor` 验证 **0 错误与路由回归 100%**。

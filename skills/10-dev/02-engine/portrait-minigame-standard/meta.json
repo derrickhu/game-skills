@@ -1,0 +1,62 @@
+{
+  "id": "portrait-minigame-standard",
+  "domain": "10-dev",
+  "layer": "02-engine",
+  "category": "engine",
+  "roles": [
+    "engineer",
+    "artist"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "手机竖屏小游戏（9:16 / 1080x1920）统一视口、相机 Pillarbox、UI Phone 容器与全面屏安全区工程标准",
+  "keywords": [
+    "竖屏标准",
+    "手机竖屏",
+    "竖屏游戏",
+    "9:16",
+    "pillarbox",
+    "phone容器",
+    "camera.rect",
+    "看不到人物",
+    "横屏遮挡",
+    "竖屏适配",
+    "portrait-minigame-standard"
+  ],
+  "engines": [
+    "unity-tuanjie",
+    "pixijs-ts"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei",
+    "web"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [],
+    "related": [
+      "minigame-ui-ux",
+      "unity-tuanjie",
+      "pixijs-ts-minigame"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "code_3/Assets/Scripts/Game/Ui.cs",
+      "code_3/Assets/Scripts/Game/GameFlow.cs",
+      "code_4/Assets/Scripts/Game/PortraitViewport.cs"
+    ],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

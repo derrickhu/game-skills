@@ -1,0 +1,16 @@
+{
+  "skill_id": "wechat-minigame-export",
+  "positive_prompts": [
+    "编辑器正开着 code_2，帮我直接导出微信小游戏包",
+    "跑一下 WxMiniGame.Export 打微信包别关团结编辑器",
+    "code_3 也按影子工程方式导出微信，不要关 GUI"
+  ],
+  "negative_prompts": [
+    "把 xiaochu2 打包成 TapTap zip"
+  ],
+  "assertions": [
+    "绝不 kill 运行中的 GUI 编辑器",
+    "使用影子工程 + -buildTarget WeixinMiniGame 导出",
+    "导出后按工程脚本上传首包 data 与 StreamingAssets"
+  ]
+}

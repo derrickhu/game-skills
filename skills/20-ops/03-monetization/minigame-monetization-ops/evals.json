@@ -1,0 +1,18 @@
+{
+  "skill_id": "minigame-monetization-ops",
+  "positive_prompts": [
+    "我们的微信小游戏激励视频 eCPM 掉到了 12 块，帮我用脚本诊断各广告位漏斗和优化方案",
+    "如何结合微信 180 天激励和畅玩玩家权益来优化 IAA 变现与混变定价"
+  ],
+  "negative_prompts": [
+    "微信小游戏两个激励视频广告位总是播第一个，代码怎么加 multiton"
+  ],
+  "assertions": [
+    "核对 00-game-context.md 合规状态，无版号严禁推荐开启内购 IAP",
+    "提供基于脚本数据的填充率/展示率/完播率/eCPM 诊断及护栏 A/B 验证方案"
+  ],
+  "kpi_metrics": [
+    "点位漏斗归因准确率",
+    "无版号合规红线 100% 遵守率"
+  ]
+}

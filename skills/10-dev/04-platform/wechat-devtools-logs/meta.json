@@ -1,0 +1,45 @@
+{
+  "id": "wechat-devtools-logs",
+  "domain": "10-dev",
+  "layer": "04-platform",
+  "category": "platform",
+  "roles": [
+    "engineer",
+    "qa"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "读取本机微信开发者工具日志与模拟器启动诊断，排查 80051、编译与启动报错",
+  "keywords": [
+    "开发者工具日志",
+    "80051",
+    "启动诊断",
+    "boot_diag",
+    "miniprogramerror",
+    "模拟器报错",
+    "wechat-devtools"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "wechat-minigame-export",
+      "minigame-cdn-subpkg"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "~/Library/Application Support/微信开发者工具"
+    ],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

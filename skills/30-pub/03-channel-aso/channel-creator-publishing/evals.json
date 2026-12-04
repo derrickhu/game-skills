@@ -1,0 +1,18 @@
+{
+  "skill_id": "channel-creator-publishing",
+  "positive_prompts": [
+    "策划抖音游戏发行人计划和巨量星图达人矩阵任务，选择 CPM/CPA/CPS 模式并产出 5 套防查重达人脚本包",
+    "制定这款 Pixi 小游戏覆盖微信、抖音、TapTap 以及出海 Poki/CrazyGames 的多端渠道发行策略"
+  ],
+  "negative_prompts": [
+    "用 Unity MCP 在 1170x2532 分辨率下截 Play Mode 验收图"
+  ],
+  "assertions": [
+    "清晰区分 CPM/CPA/CPS 适用阶段与风控门槛，并提供防同质化差异脚本切口",
+    "遵守 Draft-Only 预算护栏，涵盖多端渠道政策红利联动"
+  ],
+  "kpi_metrics": [
+    "达人脚本角度差异化与防查重质量",
+    "渠道政策红利覆盖完整度"
+  ]
+}

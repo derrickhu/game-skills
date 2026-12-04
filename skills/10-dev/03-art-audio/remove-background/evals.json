@@ -1,0 +1,14 @@
+{
+  "skill_id": "remove-background",
+  "positive_prompts": [
+    "把这批道具图批量抠成透明底 PNG",
+    "UI 面板不要用 flood-fill，用 rembg 入库"
+  ],
+  "negative_prompts": [
+    "生成一段 Lyria 背景音乐"
+  ],
+  "assertions": [
+    "使用 rembg CPU provider，禁用 CoreML",
+    "按资产类型选择 isnet-anime 或 birefnet；禁止色键作为最终入库去底"
+  ]
+}

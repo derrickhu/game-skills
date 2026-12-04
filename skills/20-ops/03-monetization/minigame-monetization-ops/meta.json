@@ -1,0 +1,51 @@
+{
+  "id": "minigame-monetization-ops",
+  "domain": "20-ops",
+  "layer": "03-monetization",
+  "category": "monetization",
+  "roles": ["ops", "analyst", "producer", "designer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
+  "keywords": [
+    "商业化",
+    "变现调优",
+    "ecpm",
+    "iaa",
+    "混变",
+    "hybrid-casual",
+    "广告点位",
+    "畅玩权益",
+    "180天激励",
+    "arpdau",
+    "礼包定价",
+    "minigame-monetization-ops"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "taptap", "kuaishou", "huawei"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-balance-economy",
+      "minigame-save-liveops",
+      "game-telemetry-analytics",
+      "liveops-ab-and-release"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["no-fabricated-metrics.mdc", "ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#identity", "00-game-context.md#monetization-north-star"],
+  "benchmark_sources": [
+    {
+      "name": "WeChat MiniGame 2026 Monetization & 180-Day Incentive Playbook",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

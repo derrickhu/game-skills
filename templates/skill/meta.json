@@ -1,0 +1,29 @@
+{
+  "id": "{{SKILL_ID}}",
+  "domain": "{{DOMAIN}}",
+  "layer": "{{LAYER}}",
+  "category": "{{CATEGORY}}",
+  "roles": ["any"],
+  "kind": "studio_workflow",
+  "lifecycle": "draft",
+  "maturity": "seed",
+  "version": "0.1.0",
+  "summary": "{{SUMMARY}}",
+  "keywords": ["{{SKILL_ID}}", "keyword2"],
+  "engines": ["any"],
+  "platforms": ["any"],
+  "cursor_sync": false,
+  "relations": {
+    "depends_on": [],
+    "related": [],
+    "verify_with": []
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "shared_context_reads": [],
+  "benchmark_sources": [],
+  "last_audited": "{{DATE}}",
+  "owner": "dk-studio"
+}

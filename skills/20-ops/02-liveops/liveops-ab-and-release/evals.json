@@ -1,0 +1,18 @@
+{
+  "skill_id": "liveops-ab-and-release",
+  "positive_prompts": [
+    "帮我算一下这次新手指引 A/B 实验每组需要多少样本量，并检验 B 组提升是否统计显著",
+    "新版本上线微信小游戏要怎么做灰度放量、告警阈值和紧急回滚 SOP"
+  ],
+  "negative_prompts": [
+    "给 2D 纸娃娃英雄做 2-Bone IK 走路不滑步骨骼"
+  ],
+  "assertions": [
+    "通过 ab_significance.py 计算样本量或 Z 检验 p-value，禁止心算或早停",
+    "灰度方案包含分阶段流量、护栏指标与 5 分钟内可执行的分层回滚路径"
+  ],
+  "kpi_metrics": [
+    "统计检验口径准确率",
+    "线上回滚预案完整度"
+  ]
+}

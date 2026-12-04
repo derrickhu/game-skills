@@ -1,0 +1,46 @@
+{
+  "id": "game-prototype-floors",
+  "domain": "10-dev",
+  "layer": "01-design",
+  "category": "design",
+  "roles": [
+    "designer",
+    "engineer",
+    "producer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "单问题白盒快速原型验证与 F1-F6 六层游戏品质底线（运行包 Done Gate）",
+  "keywords": [
+    "白盒原型",
+    "快速原型",
+    "品质底线",
+    "可玩循环",
+    "done gate",
+    "试玩标准",
+    "prototype",
+    "craft floors"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-design-doc",
+      "gameplay-feel-juice",
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

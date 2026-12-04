@@ -1,0 +1,14 @@
+{
+  "skill_id": "minigame-multiplatform-build",
+  "positive_prompts": [
+    "给 xiaochu2 打一份抖音包并说明和微信差异",
+    "平台检测为什么抖音走进了微信登录"
+  ],
+  "negative_prompts": [
+    "只改 code_2 的战斗数值公式"
+  ],
+  "assertions": [
+    "先 tt 后 wx；渠道配置与存档前缀隔离",
+    "抖音激励视频不传 multiton"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "skill-evolver",
+  "domain": "00-foundation",
+  "layer": "02-governance",
+  "category": "governance",
+  "roles": [
+    "any"
+  ],
+  "kind": "meta",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "2.0.0",
+  "summary": "Skill 体系双轮演化：研运发踩坑回流、漂移审计、分域 KPI 盲测、三阶成熟度晋升与业界雷达巡检",
+  "keywords": [
+    "自迭代",
+    "演化",
+    "skill体检",
+    "漂移检测",
+    "skill评测",
+    "eval",
+    "backlog",
+    "归档skill",
+    "业界雷达",
+    "成熟度晋升",
+    "skill-evolver"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "skill-author"
+    ],
+    "related": [
+      "studio-router",
+      "systematic-debugging"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "scripts/skillctl.py",
+      "evolution/backlog.json"
+    ],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "game-prototype-floors",
+  "positive_prompts": [
+    "先做一个单问题白盒原型验证这套挪车核心循环好不好玩",
+    "按六层品质底线和 Done Gate 评估一下当前试玩包达标了没有"
+  ],
+  "negative_prompts": [
+    "把 code_2 导出成微信小游戏包"
+  ],
+  "assertions": [
+    "白盒原型聚焦单一玩法假设并带 Debug HUD",
+    "逐层核对 F1-F6 品质底线与真实运行包 3 局闭环"
+  ]
+}

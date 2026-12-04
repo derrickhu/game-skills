@@ -1,0 +1,18 @@
+{
+  "skill_id": "ua-campaign-ops",
+  "positive_prompts": [
+    "用脚本审计这份腾讯广告和巨量引擎的买量报表 CSV，给出 48h 止损和放量草稿建议",
+    "设计微信小游戏测试池和放量池的腾讯广告账户结构与安全扩量纪律"
+  ],
+  "negative_prompts": [
+    "给 Unity 场景配置 9:16 竖屏 Pillarbox 双相机"
+  ],
+  "assertions": [
+    "严格执行 Draft-Only 财务护栏，严禁自动开启付费计划或翻倍猛拉预算",
+    "输出含 48h 止损规则、单次 +20%~30% 扩量纪律与脚本计算的真实 CPI/ROAS 汇总"
+  ],
+  "kpi_metrics": [
+    "财务 Draft-Only 护栏 100% 遵守率",
+    "止损/放量建议与报表数据一致率"
+  ]
+}

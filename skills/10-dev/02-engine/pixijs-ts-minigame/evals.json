@@ -1,0 +1,17 @@
+{
+  "skill_id": "pixijs-ts-minigame",
+  "positive_prompts": [
+    "重构 xiaochu2 里的 PixiJS BattleScene，按职责拆模块并跑 vitest",
+    "给 game2D_huahua 修一个 TypeScript 类型错误并 Vite build",
+    "华为真机停在微信白底，Pixi 小游戏点不了按钮怎么修",
+    "实现清缓存换机也不重走的新手指引"
+  ],
+  "negative_prompts": [
+    "把 code_2 同步到影子目录用团结引擎导出微信"
+  ],
+  "assertions": [
+    "按语义职责拆分，禁用 @ts-nocheck/any",
+    "改动后运行 npm run build 与必要的 typecheck/test",
+    "真机/鸿蒙问题优先读 references/wechat-harmony-runtime.md，高频坑查 references/pitfalls.md"
+  ]
+}

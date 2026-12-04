@@ -1,0 +1,14 @@
+{
+  "skill_id": "plan-and-review",
+  "positive_prompts": [
+    "这个重构改动很大，先帮我出开发计划再动手，做完做两阶段代码审查",
+    "按 plan-and-review 给这个新玩法拆解计划和验收步骤"
+  ],
+  "negative_prompts": [
+    "用 rembg 把这批图片批量抠图"
+  ],
+  "assertions": [
+    "先确认范围与接口签名再编码",
+    "完工后按 Spec Compliance -> Code Quality 两阶段自审"
+  ]
+}

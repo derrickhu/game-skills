@@ -1,0 +1,48 @@
+{
+  "id": "player-community-ops",
+  "domain": "20-ops",
+  "layer": "04-community",
+  "category": "community",
+  "roles": ["ops", "publisher", "producer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "TapTap 评分与差评归因闭环、微信游戏圈冷启动、抖音评论区维护与去官腔版本 DevLog 撰稿",
+  "keywords": [
+    "社区运营",
+    "taptap评价",
+    "差评回复",
+    "评分维护",
+    "微信游戏圈",
+    "游戏圈",
+    "devlog",
+    "更新公告",
+    "玩家反馈",
+    "player-community-ops"
+  ],
+  "engines": ["any"],
+  "platforms": ["taptap", "wechat", "douyin", "bilibili", "xiaohongshu", "steam"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "storefront-aso-cro",
+      "game-balance-economy",
+      "systematic-debugging"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["no-fabricated-metrics.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#identity", "00-game-context.md#core-hooks"],
+  "benchmark_sources": [
+    {
+      "name": "TapTap Developer Community & Review Playbook",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

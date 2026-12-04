@@ -1,0 +1,46 @@
+{
+  "id": "systematic-debugging",
+  "domain": "10-dev",
+  "layer": "05-qa",
+  "category": "qa",
+  "roles": [
+    "engineer",
+    "qa"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "四阶段系统化根因排错法：复现取证、归因追踪、单变量假设验证、纵深防御与踩坑回流",
+  "keywords": [
+    "根因排查",
+    "系统排错",
+    "疑难bug",
+    "闪退排查",
+    "黑屏排查",
+    "复现取证",
+    "debug",
+    "systematic-debugging"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-qa-verification",
+      "wechat-devtools-logs",
+      "taptap-minigame-adapt",
+      "skill-evolver"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

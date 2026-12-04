@@ -1,0 +1,64 @@
+{
+  "id": "paperdoll-2d-ik-rig",
+  "domain": "10-dev",
+  "layer": "02-engine",
+  "category": "engine",
+  "roles": [
+    "engineer",
+    "artist"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "2D 纸娃娃实时热换装骨骼标准：2-Bone Analytical IK 四肢屈伸、物理 Foot-Lock 零滑步接地步态、解剖学无缝衔接与四拍爆发挥砍",
+  "keywords": [
+    "纸娃娃",
+    "paperdoll",
+    "2-bone ik",
+    "foot-lock",
+    "走路发飘",
+    "走路滑步",
+    "换装骨骼",
+    "断腿留空",
+    "屈膝屈肘",
+    "挥剑动作",
+    "扛剑姿势",
+    "paperdoll-2d-ik-rig"
+  ],
+  "engines": [
+    "unity-tuanjie",
+    "pixijs-ts"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei",
+    "web"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [],
+    "related": [
+      "unity-tuanjie",
+      "pixijs-ts-minigame",
+      "gameplay-feel-juice"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "code_4/Assets/Scripts/Game/HeroRigView.cs",
+      "code_4/Assets/Scripts/Game/ArtLib.cs",
+      "code_4/Assets/Scripts/Game/BattleStageView.cs",
+      "code_4/Assets/Scripts/Sim/BattleSim.cs"
+    ],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

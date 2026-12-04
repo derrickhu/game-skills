@@ -1,0 +1,49 @@
+{
+  "id": "game-design-doc",
+  "domain": "10-dev",
+  "layer": "01-design",
+  "category": "design",
+  "roles": [
+    "designer",
+    "producer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "立项方案、系统策划案与重构方案编写规范及工程 docs/ 序号管理",
+  "keywords": [
+    "立项方案",
+    "策划案",
+    "系统设计文档",
+    "GDD",
+    "重构方案",
+    "工程docs",
+    "玩法设计文档"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-research-ref",
+      "game-prototype-floors",
+      "game-balance-economy"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/code_2/docs",
+      "/Users/huyi/dk_proj/code_3/docs"
+    ],
+    "rules": [
+      "game-docs-location.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

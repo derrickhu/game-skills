@@ -1,0 +1,23 @@
+---
+description: 小游戏美术质量优先，包体超限走 CDN，不为包体降画质
+alwaysApply: true
+---
+
+# 美术质量优先，包体后面走 CDN
+
+微信 / 抖音小游戏的首包、分包体积**不是**改美术的理由。
+
+## 规则
+
+1. 不得为了把首包压进 30MB（或任何包体上限）而降低贴图分辨率、换更粗的压缩格式、删动画帧、减角色种类。
+2. 必要的常规压缩照旧（如 ASTC，防止手机内存爆掉），但分辨率和帧数按美术效果定。
+3. 首包超限时让资源走 CDN 下载（Unity 微信插件会自动改成 CDN 整包下载），导出脚本只给警告，不得把它当导出失败。
+4. 汇报时说明当前包体大小、是否已走 CDN、发布前需要上传到 CDN 的文件。
+
+## code_2（宋江别慌张）的做法
+
+- 微信贴图一律 ASTC 4x4、原尺寸、质量 100（`Assets/Editor/ArtImporter.cs`），不用 6x6 / 8x8，不设低于原图的 maxSize。
+- 首包图放 `Assets/Resources/Art`：界面、图标、特效、立绘、局外背景。
+- 大图放 `Assets/ArtCdn`：角色逐帧 / 走路 / 飞行帧、战场背景。导出时 `ArtPacks.Build` 按角色打成 AssetBundle 进 `StreamingAssets/art`，运行时 `ArtPack` 按需加载（进战斗前装这一局要用的，换局卸掉不用的）。
+- 新角色帧、新战场背景只往 `ArtCdn` 放；新的局外图、图标往 `Resources/Art` 放。
+- 导出微信后跑 `node tools/upload_cdn.mjs`（先 `--dry-run` 看清单）。它同时传两处：首包 `{md5}.webgl.data.unityweb.bin.txt` 到 `biehuang/` 根目录，图包 `StreamingAssets` 到 `biehuang/StreamingAssets`。首包没传时开发者工具 404，游戏起不来；图包没传时角色和战场背景出不来。

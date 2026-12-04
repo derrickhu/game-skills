@@ -1,0 +1,59 @@
+{
+  "id": "game-balance-economy",
+  "domain": "10-dev",
+  "layer": "01-design",
+  "category": "design",
+  "roles": [
+    "designer",
+    "ops",
+    "analyst"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "战斗/经济数值调优、日产出预算检查清单与 [balance] 调参记录格式",
+  "keywords": [
+    "数值平衡",
+    "经济循环",
+    "局外养成",
+    "伤害公式",
+    "波次难度",
+    "抽卡概率",
+    "数值仿真",
+    "balance",
+    "日产出",
+    "防刷",
+    "调参记录",
+    "dailyTarget",
+    "检查清单",
+    "广告领金币",
+    "领金币",
+    "经济检查"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "verify_with": [
+      "game-qa-verification"
+    ],
+    "related": [
+      "game-design-doc"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/code_2/docs/15-局外养成资源循环与中轻度难度调优方案.md"
+    ],
+    "rules": [
+      "build-after-change.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

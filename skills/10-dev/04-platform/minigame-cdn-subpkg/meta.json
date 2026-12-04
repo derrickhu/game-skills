@@ -1,0 +1,53 @@
+{
+  "id": "minigame-cdn-subpkg",
+  "domain": "10-dev",
+  "layer": "04-platform",
+  "category": "platform",
+  "roles": [
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "首包/分包/ArtCdn 与构建前 CDN dry-run、打包 Hook 模板",
+  "keywords": [
+    "cdn",
+    "分包",
+    "首包",
+    "包体超限",
+    "upload_cdn",
+    "cdn_scan",
+    "subpackages",
+    "streamingassets",
+    "dry-run",
+    "hooks",
+    "preflight",
+    "manifest"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "wechat-minigame-export",
+      "minigame-multiplatform-build"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/code_2/tools/upload_cdn.mjs"
+    ],
+    "rules": [
+      "art-quality-over-package-size.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

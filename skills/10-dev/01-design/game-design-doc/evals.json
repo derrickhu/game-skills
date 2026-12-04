@@ -1,0 +1,14 @@
+{
+  "skill_id": "game-design-doc",
+  "positive_prompts": [
+    "帮我给 code_3 写一份 01-立项方案 策划案",
+    "整理这个新系统的设计文档放到对应工程 docs 目录"
+  ],
+  "negative_prompts": [
+    "把这批图片批量抠图去掉背景"
+  ],
+  "assertions": [
+    "文档放进对应游戏工程的 docs/ 目录并使用序号命名",
+    "禁止写入根目录 dk_proj/docs/"
+  ]
+}

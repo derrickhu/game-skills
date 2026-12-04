@@ -1,0 +1,47 @@
+{
+  "id": "liveops-ab-and-release",
+  "domain": "20-ops",
+  "layer": "02-liveops",
+  "category": "liveops",
+  "roles": ["ops", "analyst", "engineer", "producer"],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "线上 A/B 实验样本量估算、双比例显著性检验与小游戏四段式灰度放量/热修回滚 SOP",
+  "keywords": [
+    "ab实验",
+    "a/b实验",
+    "显著性检验",
+    "样本量",
+    "灰度放量",
+    "灰度发布",
+    "线上回滚",
+    "热修回滚",
+    "p-value",
+    "liveops-ab-and-release"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "taptap", "kuaishou", "huawei", "web"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-telemetry-analytics",
+      "liveops-event-and-config",
+      "minigame-monetization-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["no-fabricated-metrics.mdc", "liveops-config-safety.mdc"]
+  },
+  "benchmark_sources": [
+    {
+      "name": "coreyhaines31/marketingskills (ab-test-setup)",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

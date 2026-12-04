@@ -1,0 +1,64 @@
+{
+  "id": "pixijs-ts-minigame",
+  "domain": "10-dev",
+  "layer": "02-engine",
+  "category": "engine",
+  "roles": [
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "PixiJS + TS + Vite 架构解耦、微信/鸿蒙真机运行时、性能缓存防坑、新手指引与 Vitest 验证",
+  "keywords": [
+    "pixi",
+    "pixijs",
+    "typescript",
+    "vite",
+    "vitest",
+    "xiaochu2",
+    "huahua",
+    "职责解耦",
+    "typecheck",
+    "鸿蒙",
+    "harmony",
+    "新手指引",
+    "tutorial",
+    "mapPositionToPoint",
+    "unsafe-eval",
+    "Loading"
+  ],
+  "engines": [
+    "pixijs-ts"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "taptap-minigame-adapt",
+      "minigame-multiplatform-build",
+      "minigame-save-liveops",
+      "minigame-ui-ux"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/xiaochu2/.cursor/rules/code-size-and-decoupling.mdc"
+    ],
+    "rules": [
+      "build-after-change.mdc"
+    ]
+  },
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

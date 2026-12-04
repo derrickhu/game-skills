@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DK Studio Skill Evals (v2.0)",
+  "type": "object",
+  "required": ["skill_id", "positive_prompts", "negative_prompts", "assertions"],
+  "properties": {
+    "skill_id": { "type": "string" },
+    "positive_prompts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 2
+    },
+    "negative_prompts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "assertions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "kpi_metrics": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "last_eval": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "routing_pass_rate": { "type": "number" },
+        "ab_verdict": { "type": "string", "enum": ["keep", "rewrite", "retire", "pending"] },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

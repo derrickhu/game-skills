@@ -1,0 +1,14 @@
+{
+  "skill_id": "wechat-devtools-logs",
+  "positive_prompts": [
+    "微信开发者工具上传报 80051，帮我读下本机日志排查",
+    "查一下 xiaochu2_boot_diag 启动诊断看看模拟器为什么进不去"
+  ],
+  "negative_prompts": [
+    "检查 TapTap WeTest 自动化准入失败日志"
+  ],
+  "assertions": [
+    "优先运行 read_logs.py 不手猜 hash 目录",
+    "区分工具日志与模拟器 storage 诊断，不泄露玩家存档"
+  ]
+}

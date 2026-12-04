@@ -1,0 +1,50 @@
+{
+  "id": "publishing-gtm-economics",
+  "domain": "30-pub",
+  "layer": "01-strategy",
+  "category": "strategy",
+  "roles": ["publisher", "producer", "ua", "analyst"],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "发行立项单位经济测算（CPI 吸量测试、幂律 LTV/ROAS/回本周期仿真）与 Soft-Launch 三段 Go/Pivot/Kill 门禁",
+  "keywords": [
+    "发行测算",
+    "商业测算",
+    "吸量测试",
+    "cpi测试",
+    "回本周期",
+    "roas仿真",
+    "ltv模型",
+    "soft-launch",
+    "单位经济",
+    "publishing-gtm-economics"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "taptap", "kuaishou", "appstore", "googleplay", "steam"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-research-ref",
+      "minigame-monetization-ops",
+      "ua-campaign-ops",
+      "game-telemetry-analytics"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["no-fabricated-metrics.mdc", "ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#identity", "00-game-context.md#monetization-north-star"],
+  "benchmark_sources": [
+    {
+      "name": "appeeky/ua-skills (campaign-profitability & LTV vs CPA)",
+      "url": "https://github.com/appeeky/ua-skills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

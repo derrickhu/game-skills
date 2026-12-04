@@ -1,0 +1,49 @@
+{
+  "id": "game-perf-memory",
+  "domain": "10-dev",
+  "layer": "05-qa",
+  "category": "qa",
+  "roles": [
+    "engineer",
+    "qa"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "小游戏启动/过场提速、并发限流、常驻保活防闪、DrawCall 合批、ASTC 显存与 60FPS GC 调优",
+  "keywords": [
+    "性能优化",
+    "内存优化",
+    "掉帧",
+    "卡顿",
+    "drawcall",
+    "gc尖刺",
+    "合批",
+    "首屏耗时",
+    "显存"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "verify_with": [
+      "game-qa-verification"
+    ],
+    "related": [
+      "minigame-cdn-subpkg"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "art-quality-over-package-size.mdc"
+    ]
+  },
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

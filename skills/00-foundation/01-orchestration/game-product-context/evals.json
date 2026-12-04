@@ -1,0 +1,18 @@
+{
+  "skill_id": "game-product-context",
+  "positive_prompts": [
+    "帮新项目初始化一份研运发共享的 00-game-context.md 产品上下文",
+    "校准一下我们这款小游戏的卖点定位和商业化共享上下文，避免买量和前3分钟货不对板"
+  ],
+  "negative_prompts": [
+    "把角色精灵图切成 4x4 宫格并抠图去背景"
+  ],
+  "assertions": [
+    "产物落位在目标工程的 docs/00-game-context.md，不写入工作区根目录",
+    "完整覆盖 Identity / Core Hooks / Target Audience / Monetization & North Star / Active Priorities 五大节段且缺失项标 [待确认]"
+  ],
+  "kpi_metrics": [
+    "研运发下游引用复用率",
+    "上下文文档精炼度（<=120 行）"
+  ]
+}

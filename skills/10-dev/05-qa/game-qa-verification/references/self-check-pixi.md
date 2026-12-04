@@ -1,0 +1,50 @@
+# PixiJS / TS 小游戏开发前防坑 & 交付前自测清单
+
+适用：所有 PixiJS + TypeScript + Vite 多端小游戏（微信 / 抖音 / 鸿蒙 / TapTap）。
+分工：**开工设计前**速览对应模块避免踩旧坑；**改动交付前**逐项核对并附本轮新鲜命令输出。
+
+---
+
+## 一、60 FPS 热循环与渲染自检（防卡顿 / GC 尖刺）
+
+- [ ] **Ticker 零重型计算**：检查所有 `Game.ticker.add` / `requestAnimationFrame` 回调中，**严禁**每帧调用存档迁移/深拷贝（如 `ensure*` / `migrate*` / `Object.entries` 重建对象）、每帧 `new Set()` / `[...map.entries()]` 或 `.map().join()` 字符串指纹。
+- [ ] **零每帧 `Graphics.clear()` 重建**：静态线框、虚线、警戒线、光环只画一次（底色用 `0xFFFFFF`），运行时仅改 `tint` / `alpha` / `scale` / `position`；批量星点/粒子共享单张小纹理合批为 1 次 Draw Call。
+- [ ] **稳态早退**：昼夜/光照/特效系统在无变化稳态（如白天 `nf=0` 或无闪烁光源）首行 `return`，实现零遍历、零分配。
+- [ ] **柔和光晕无色带**：大面积月晕、灯火、氛围光使用 `PIXI.Texture.fromBuffer` 逐像素高斯平滑纹理（`ALPHA_MODES.PMA` + `SCALE_MODES.LINEAR`）配合 `SCREEN` / `ADD`，**禁止**用 5~8 层 `Graphics.drawCircle` 叠出同心圆阶梯色带，也慎用不稳定 FBO `RenderTexture + MULTIPLY`。
+- [ ] **无重型模板遮罩动画**：过场转场/列表滚动避免每帧重绘上百个 `drawCircle` Stencil Mask，改轻量化淡出/缩放或预烘焙。
+
+## 二、显存预算、纹理缓存与防闪兜底图自检
+
+- [ ] **新场景大图纳入离场回收**：每新增一个独立大场景或重型玩法（如秘境、家园、小游戏），其专属背景/建筑/道具前缀**必须**注册进 `isTransientLargeSceneAsset`（离场后自动释放显存），并在 `onExit` 清理衍生子纹理切片缓存（如 2×1 雪碧图 slice 缓存）。
+- [ ] **常驻主场景与高频固定页保活**：主房间底图、当前等级家具以及玩家反复开关的高频固定弹窗底壳（如厨房/背包/制作台等），通过 `keepPaths` 在常规场景切换中保活并在闲时分帧静默预热，杜绝「回房先闪占位方块」「打开常驻页先闪兜底框」；同时确保系统 `onMemoryWarning` 强回收仍不带 `keepPaths` 可正常释放。
+- [ ] **按需 `watchTextures` 防重排风暴**：场景与多页签面板只 `watchTextures` 当前立即可见的资源，禁止把未打开页签或未摆放仓库的几十张图塞进主界面 `relayout` 的监听列表。
+
+## 三、过场加载与 CDN 并发自检（防进场慢 / 卡超时）
+
+- [ ] **过场最小阻塞集合**：进入任意场景的 `OutingCurtain` / Loading 阻塞清单只放**首屏立即可见**的底图、核心壳体与当前已摆/当前页资产；仓库未摆项、商店次级图、局内小游戏大图一律拆出并在进场后后台静默落盘预热。
+- [ ] **全局下载并发信号量（≤ 6）**：底层 `CdnAssetService` 的 `downloadFile` 必须带全局并发上限（建议 `6`，微信硬上限 `10`），严禁 `preloadTextures` / `gameTexture` 一次性并发打穿连接上限触发失败重试风暴与 8 秒超时。
+- [ ] **单图超时与 CDN 增量核对**：单图加载必带超时兜底；凡新增/修改 CDN 目录资产，打包前必跑 `node scripts/upload_cdn.js --dry-run`，若 `新增/更新 > 0` 必须先上传再出包。
+
+## 四、生命周期、防崩溃与平台兼容自检
+
+- [ ] **复用容器退场先摘除**：若场景持有跨次复用的子组件（如常驻托盘、工具栏、共享弹窗），`onExit` 中**必须**先从父容器 `removeChild` 再对父容器执行 `destroyDisplayChildren`，彻底避免再次进入报 `Cannot set properties of null (setting '_parentID')`。
+- [ ] **监听器成对注销**：`onExit` / `close` 必须清理 `Game.ticker`、`EventBus`、`setInterval`/`setTimeout`、`TweenManager.cancelTarget`、`attachCanvasMoveUp` 及后台预热 epoch 令牌。
+- [ ] **平台与商业化红线**：平台判定先 `tt` 后 `wx`；微信多激励广告位配 `multiton: true`；GM 入口只认 `devtools`；无跨模块未授权硬编码 `??`（视目标工程构建要求）。
+
+## 五、交付前必跑命令与快速静态扫雷
+
+```bash
+# 1. 类型与构建（必跑，exit code 0）
+npx tsc --noEmit
+npm run build
+
+# 2. 逻辑/性能单测（按工程配置）
+npm test
+
+# 3. CDN 增量核对（凡动资源或出发布包必跑）
+node scripts/upload_cdn.js --dry-run
+
+# 4. 快速静态扫雷（重点查本次改动的 Scene / Overlay / System）
+rg -n "Game\.ticker\.add|setInterval|Graphics\(\)|\.clear\(\)" src/scenes/ src/systems/ src/gameobjects/
+rg -n "destroyDisplayChildren" src/scenes/
+```

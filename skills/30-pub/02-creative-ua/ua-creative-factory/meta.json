@@ -1,0 +1,53 @@
+{
+  "id": "ua-creative-factory",
+  "domain": "30-pub",
+  "layer": "02-creative-ua",
+  "category": "creative-ua",
+  "roles": ["ua", "publisher", "artist", "producer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
+  "keywords": [
+    "买量素材",
+    "买量脚本",
+    "短视频分镜",
+    "3秒钩子",
+    "短剧脚本",
+    "副玩法反差",
+    "素材衰减",
+    "创意工厂",
+    "ad-creative",
+    "信息流素材",
+    "ua-creative-factory"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "kuaishou", "tiktok", "meta"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-research-ref",
+      "vertex-media",
+      "colab-gpu-studio",
+      "game-sfx-gen",
+      "playable-ad-pipeline",
+      "ua-campaign-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["ua-budget-and-compliance-guardrail.mdc", "vertex-image-proxy.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#core-hooks", "00-game-context.md#target-audience-comps"],
+  "benchmark_sources": [
+    {
+      "name": "coreyhaines31/marketingskills (ad-creative)",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

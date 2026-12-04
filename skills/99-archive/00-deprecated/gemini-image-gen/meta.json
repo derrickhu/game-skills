@@ -1,0 +1,36 @@
+{
+  "id": "gemini-image-gen",
+  "domain": "99-archive",
+  "layer": "00-deprecated",
+  "category": "deprecated",
+  "roles": [
+    "artist"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "deprecated",
+  "maturity": "validated",
+  "version": "0.9.0",
+  "summary": "已废弃的旧 Gemini API Key 生图脚本（已由 vertex-media 全面替代）",
+  "keywords": [
+    "gemini-image-gen",
+    "legacy-gemini"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": false,
+  "relations": {
+    "replaced_by": "vertex-media"
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "vertex-image-proxy.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

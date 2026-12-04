@@ -1,0 +1,47 @@
+{
+  "id": "studio-router",
+  "domain": "00-foundation",
+  "layer": "01-orchestration",
+  "category": "orchestration",
+  "roles": ["any"],
+  "kind": "meta",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "2.0.0",
+  "summary": "研/运/发四域两级总路由器（自动识别业务域、工程指纹与任务意图，兼容旧名 gamedev-router）",
+  "aliases": ["gamedev-router"],
+  "keywords": [
+    "路由",
+    "router",
+    "studio-router",
+    "gamedev-router",
+    "选择skill",
+    "用哪个skill",
+    "技能体系",
+    "dev-skill",
+    "分层"
+  ],
+  "engines": ["any"],
+  "platforms": ["any"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "plan-and-review",
+      "skill-author",
+      "skill-evolver"
+    ]
+  },
+  "grounding": {
+    "truth_sources": ["registry.json"],
+    "rules": ["dev-skill-flywheel.mdc"]
+  },
+  "benchmark_sources": [
+    {
+      "name": "awesome-gamedev-agent-skills (master router pattern)",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

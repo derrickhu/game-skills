@@ -1,0 +1,78 @@
+{
+  "version": "2.0.0",
+  "updated_at": "2026-12-04",
+  "note": "v2.0.0 完成四域三级分层重构（基座/开发/运营/发行）、关闭 EV-005 落地运营分析与全域 13 个新 Skill，并建立业界前沿雷达与成熟度晋升机制",
+  "items": [
+    {
+      "id": "EV-001",
+      "priority": "P1",
+      "status": "open",
+      "target_layer": "10-dev/03-art-audio",
+      "title": "沉淀 code_2 批量 UI/特效程序化生成脚本（tools/build_*_ui.py, build_*_fx.py）为可复用 Skill",
+      "trigger_reason": "code_2/tools 下已有 20+ 个 Python UI 与特效脚本，后续项目可复用同一套美术程序化管线",
+      "proposed_skill": "game-ui-vfx-codegen"
+    },
+    {
+      "id": "EV-002",
+      "priority": "P1",
+      "status": "open",
+      "target_layer": "10-dev/04-platform",
+      "title": "沉淀抖音/快手/华为小游戏特有适配与广告/登录接入经验",
+      "trigger_reason": "xiaochu2 与 game2D_huahua 已覆盖 5 端构建，后续可将各端差异从项目脚本抽入平台层 references",
+      "proposed_skill": "minigame-multiplatform-build"
+    },
+    {
+      "id": "EV-003",
+      "priority": "P2",
+      "status": "done",
+      "target_layer": "10-dev/02-engine",
+      "title": "接入 Unity MCP（McpAutoConnect）自动化场景检查与截图验收流程",
+      "trigger_reason": "game2D_cat 已出现 McpAutoConnect.cs，可将 Unity MCP 交互规范沉淀入 unity-tuanjie",
+      "proposed_skill": "unity-tuanjie",
+      "resolved_in": "v1.4.0",
+      "resolution_note": "基于 mori-rosa 实机验收沉淀 references/unity-mcp-verification.md（Play Mode、Console 零错、双分辨率截图六项质检及微信认证标识规范）"
+    },
+    {
+      "id": "EV-004",
+      "priority": "P2",
+      "status": "done",
+      "target_layer": "10-dev/04-platform",
+      "title": "wechat-minigame-export 泛化支持 code_3 与其它团结工程",
+      "trigger_reason": "当前影子工程路径硬编码为 code_2，可参数化支持任意团结工程",
+      "proposed_skill": "wechat-minigame-export",
+      "resolved_in": "v1.2.0",
+      "resolution_note": "新增 references/parameterized-export.md，SKILL 改为任意工程模板 + code_2 对照命令"
+    },
+    {
+      "id": "EV-005",
+      "priority": "P2",
+      "status": "done",
+      "target_layer": "20-ops/01-analytics",
+      "title": "将 game-analysis 数据看板与留存/关卡漏斗分析沉淀为运营分析 Skill",
+      "trigger_reason": "上线后结合真实玩家数据驱动关卡难度与数值迭代",
+      "proposed_skill": "game-telemetry-analytics",
+      "resolved_in": "v2.0.0",
+      "resolution_note": "已在 20-ops/01-analytics/game-telemetry-analytics 落地标准事件字典、留存漏斗诊断决策树与零依赖 check_funnel.py 脚本（初始成熟度 seed，待结合真实看板数据晋升 validated）"
+    },
+    {
+      "id": "EV-006",
+      "priority": "P1",
+      "status": "open",
+      "target_layer": "10-dev/03-art-audio",
+      "target_skill": "colab-gpu-studio",
+      "title": "实机验证 See-Through 拆件 PSD 绑定 Spine/Live2D/PixiJS 骨骼效果，并评估扩展 UniRig 3D 自动绑骨到 Colab 工作站",
+      "trigger_reason": "LivePortrait + SimplePlane 在风格化 2D 立绘真机验收效果不佳，需验证 See-Through 多层遮挡补全拆件后绑骨骼的实际动作质感，并持续迭代 Colab 开源模型管线",
+      "created_at": "2026-12-03"
+    },
+    {
+      "id": "EV-007",
+      "priority": "P1",
+      "status": "open",
+      "target_layer": "20-ops/01-analytics",
+      "target_skill": "game-telemetry-analytics",
+      "title": "用 1 款在研/线上项目实战验真 20-ops 与 30-pub 首批核心 Skill（seed -> validated 晋升）",
+      "trigger_reason": "v2.0.0 新建的 13 个共享上下文/运营/发行 Skill 初始标记为 seed，需用真实项目 00-game-context.md、看板导出 CSV、买量素材/投放报表跑完闭环并回流团队专属定量基线",
+      "created_at": "2026-12-04"
+    }
+  ]
+}

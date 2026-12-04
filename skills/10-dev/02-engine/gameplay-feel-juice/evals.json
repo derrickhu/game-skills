@@ -1,0 +1,14 @@
+{
+  "skill_id": "gameplay-feel-juice",
+  "positive_prompts": [
+    "战斗攻击太干了，加一下顿帧、震屏和受击闪白增强打击感",
+    "消除合成的手感发黏，怎么调缓动、挤压拉伸和音效反馈"
+  ],
+  "negative_prompts": [
+    "TapTap 商店页显示敬请期待怎么改成正式上线"
+  ],
+  "assertions": [
+    "顿帧与震屏有上限和衰减",
+    "飘字和特效走对象池避免 GC 尖刺"
+  ]
+}

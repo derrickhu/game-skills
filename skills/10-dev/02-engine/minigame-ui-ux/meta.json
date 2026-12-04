@@ -1,0 +1,62 @@
+{
+  "id": "minigame-ui-ux",
+  "domain": "10-dev",
+  "layer": "02-engine",
+  "category": "engine",
+  "roles": [
+    "engineer",
+    "artist",
+    "designer"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "竖屏安全区、胶囊避让真机细则、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙、参考案例拆解",
+  "keywords": [
+    "安全区",
+    "胶囊按钮",
+    "胶囊",
+    "顶栏",
+    "刘海屏",
+    "ui布局",
+    "hud",
+    "触控热区",
+    "ugui适配",
+    "竖屏适配",
+    "minigame-ui-ux",
+    "menuRect",
+    "safeArea",
+    "UI案例",
+    "配色拆解",
+    "TMP字体",
+    "SDF烘焙",
+    "进度条变形",
+    "Width-First",
+    "文字居中"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "unity-tuanjie",
+      "pixijs-ts-minigame",
+      "taptap-minigame-adapt"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": []
+  },
+  "last_audited": "2026-12-03",
+  "owner": "dk-studio"
+}

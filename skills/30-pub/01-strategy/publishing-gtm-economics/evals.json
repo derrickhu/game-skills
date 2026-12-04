@@ -1,0 +1,18 @@
+{
+  "skill_id": "publishing-gtm-economics",
+  "positive_prompts": [
+    "帮我跑一下发行立项商业测算：D1 32%、D7 11%、ARPDAU 0.65、CPI 4.5 元几天能回本",
+    "新游戏准备进 Soft-Launch 吸量测试，制定三段 Go/Pivot/Kill 发行门禁标准"
+  ],
+  "negative_prompts": [
+    "给消除游戏写一个 Vite 多平台打包脚本"
+  ],
+  "assertions": [
+    "通过 roas_simulator.py 计算 LT/净LTV/裸ROAS/回本天数，显式标注 [模型推演]",
+    "同时区分毛流水与扣除分成后的净回本，禁止拿自然量掩盖买量亏损"
+  ],
+  "kpi_metrics": [
+    "单位经济模型计算准确率",
+    "估算与实测口径隔离合规率"
+  ]
+}

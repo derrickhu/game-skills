@@ -1,0 +1,53 @@
+{
+  "id": "game-qa-verification",
+  "domain": "10-dev",
+  "layer": "05-qa",
+  "category": "qa",
+  "roles": [
+    "engineer",
+    "qa"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "分引擎（Pixi/Unity）开发前防坑与交付前自测门禁、构建编译、单测、CDN 核对与调试文件清理闭环",
+  "keywords": [
+    "交付自检",
+    "构建验证",
+    "回归测试",
+    "qa 回归",
+    "冒烟测试",
+    "qa验收",
+    "调试文件",
+    "清理调试文件",
+    "编译检查",
+    "自测清单",
+    "防坑清单",
+    "上线前检查"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "systematic-debugging",
+      "plan-and-review",
+      "wechat-devtools-logs",
+      "unity-tuanjie",
+      "pixijs-ts-minigame"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "build-after-change.mdc"
+    ]
+  },
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

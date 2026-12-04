@@ -1,0 +1,53 @@
+{
+  "id": "wechat-minigame-export",
+  "domain": "10-dev",
+  "layer": "04-platform",
+  "category": "platform",
+  "roles": [
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.1.0",
+  "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏并上传 CDN",
+  "keywords": [
+    "导出微信",
+    "打微信包",
+    "微信小游戏导出",
+    "wxminigame",
+    "影子工程",
+    "batchmode",
+    "参数化",
+    "code_3",
+    "buildTarget",
+    "影子目录"
+  ],
+  "engines": [
+    "unity-tuanjie"
+  ],
+  "platforms": [
+    "wechat"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "unity-tuanjie"
+    ],
+    "related": [
+      "minigame-cdn-subpkg",
+      "wechat-devtools-logs"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/code_2"
+    ],
+    "rules": [
+      "build-after-change.mdc",
+      "art-quality-over-package-size.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

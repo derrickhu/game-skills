@@ -1,0 +1,16 @@
+{
+  "skill_id": "unity-tuanjie",
+  "positive_prompts": [
+    "给 code_2 加一段战斗 C# 并做无头编检",
+    "新团结工程第一次接微信导出要注意什么",
+    "通过 unityMCP 进 Play Mode 跑双分辨率截图验收并修改微信认证包名"
+  ],
+  "negative_prompts": [
+    "用 PixiJS 写一个消除场景"
+  ],
+  "assertions": [
+    "不 kill GUI；批处理带 -buildTarget WeixinMiniGame",
+    "大图走 ArtCdn，不为包体降 ASTC/分辨率",
+    "改包名同步更新 companyName、productName、expectedBundleIdentifier 与平台覆盖项"
+  ]
+}

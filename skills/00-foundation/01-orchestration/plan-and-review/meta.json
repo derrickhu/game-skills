@@ -1,0 +1,46 @@
+{
+  "id": "plan-and-review",
+  "domain": "00-foundation",
+  "layer": "01-orchestration",
+  "category": "orchestration",
+  "roles": [
+    "any"
+  ],
+  "kind": "meta",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "复杂需求轻量任务规划、拆分可执行步骤与两阶段代码自审（Spec -> Code Quality）",
+  "keywords": [
+    "任务规划",
+    "拆解计划",
+    "两阶段审查",
+    "code review",
+    "代码审查",
+    "开发计划",
+    "自审",
+    "plan-and-review"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "studio-router",
+      "game-qa-verification",
+      "systematic-debugging"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "build-after-change.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

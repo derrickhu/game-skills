@@ -1,0 +1,25 @@
+{
+  "skill_id": "colab-gpu-studio",
+  "positive_prompts": [
+    "帮我在 Colab A100 上部署 MiniMax-H3 海螺 3.0 音画同出视频服务并用本机脚本批量出片",
+    "用 Colab 上的 See-Through 把游戏角色立绘自动拆层导出 PSD 和透明图层，准备后续拆件绑骨骼",
+    "Colab T4 跑 See-Through 报 CUDA OOM 19.84 GiB，或者 Python 3.13 / MPLBACKEND 报错怎么解决",
+    "评估在 Google Colab L4/A100 上扩展部署 BiRefNet、Qwen-Image-Layered 或 UniRig 3D 自动绑骨"
+  ],
+  "negative_prompts": [
+    "给消除游戏生成一个 0.3 秒的金币叮咚短音效",
+    "帮我用团结引擎把项目无头导出微信小游戏包"
+  ],
+  "assertions": [
+    "区分 Colab GPU 规格（T4 16GB / L4 24GB / A100 40G-80G）并给出对应的模型加载与省显存策略",
+    "使用统一 FastAPI 异步任务 + cloudflared 隧道 + Bearer Token + 空闲自动断连看门狗架构，禁止阻塞式同步长请求",
+    "MiniMax-H3 在 40G A100 + 83.5G RAM 下必须启用 Qwen3-VL NF4 GPU + Transformer INT8 CPU block_level(use_stream=False) + reference_image_short_edge=1024 防 OOM",
+    "Colab 2D 多模型采用 uv 独立 Python 3.12/3.10 虚拟环境隔离并注入 MPLBACKEND=Agg，T4 sm_75 运行 See-Through 需启用 fp16 MemEfficient SDPA 包装器",
+    "在将 AI 动效或拆层结果合入游戏前，明确先做单角色真机/实景质检，不盲目对风格化 2D 立绘全量铺开 LivePortrait 或硬切非统一姿态纸娃娃"
+  ],
+  "last_eval": {
+    "date": "2026-12-03",
+    "routing_pass_rate": 100.0,
+    "notes": "基于 game2D_duanju 真实部署 MiniMax-H3（A100）与 2D Studio（L4/T4）实战沉淀创建 v1.0.0"
+  }
+}

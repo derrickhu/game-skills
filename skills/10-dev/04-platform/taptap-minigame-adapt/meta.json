@@ -1,0 +1,48 @@
+{
+  "id": "taptap-minigame-adapt",
+  "domain": "10-dev",
+  "layer": "04-platform",
+  "category": "platform",
+  "roles": [
+    "engineer",
+    "qa"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "TapTap Android 裸 JSC + 自绘 WebGL 小游戏适配 7 条铁律与 WeTest 准入排查",
+  "keywords": [
+    "taptap黑屏",
+    "taptap适配",
+    "裸jsc",
+    "teximage2d",
+    "wetest",
+    "taptap准入",
+    "taptap安卓"
+  ],
+  "engines": [
+    "pixijs-ts"
+  ],
+  "platforms": [
+    "taptap"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "pixijs-ts-minigame"
+    ],
+    "related": [
+      "minigame-multiplatform-build",
+      "minigame-release-compliance"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/docs/踩坑记录-TapTap安卓适配.md"
+    ],
+    "rules": []
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

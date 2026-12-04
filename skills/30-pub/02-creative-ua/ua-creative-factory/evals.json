@@ -1,0 +1,18 @@
+{
+  "skill_id": "ua-creative-factory",
+  "positive_prompts": [
+    "结合 00-game-context 帮我们写 3x3 买量短视频脚本矩阵，含 3 秒钩子、短剧反差分镜和 Colab/Vertex 批量出片提示词",
+    "这批抖音买量素材跑了 5 天 CTR 衰减严重，给一份模块化换头迭代方案"
+  ],
+  "negative_prompts": [
+    "给主角做一套 8 帧循环走路帧动画并导入 Unity"
+  ],
+  "assertions": [
+    "脚本前 3 秒无黑屏 Logo、含明确视觉动作钩子、并与 00-game-context 前 3 分钟玩法对齐",
+    "严守素材合规红线（无未授权 IP、无虚假现金提现），并给出 5 天疲劳后的 L1/L2/L3 迭代路径"
+  ],
+  "kpi_metrics": [
+    "前 3 秒钩子结构完整率",
+    "与实机玩法一致度及合规 0 违规率"
+  ]
+}

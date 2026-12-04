@@ -1,0 +1,50 @@
+{
+  "id": "game-research-ref",
+  "domain": "10-dev",
+  "layer": "01-design",
+  "category": "design",
+  "roles": [
+    "designer",
+    "producer",
+    "publisher"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.0.0",
+  "summary": "海内外热门游戏榜单调研、asset_manager 高清参考视频采集与竞品玩法拆解",
+  "keywords": [
+    "竞品调研",
+    "调研",
+    "海外最火",
+    "参考视频",
+    "爬视频",
+    "海外热门游戏",
+    "小游戏榜单",
+    "玩法拆解",
+    "asset_manager",
+    "yt-dlp"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-design-doc"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "/Users/huyi/dk_proj/asset_manager/ref_grab.py"
+    ],
+    "rules": [
+      "game-docs-location.mdc"
+    ]
+  },
+  "last_audited": "2026-12-01",
+  "owner": "dk-studio"
+}

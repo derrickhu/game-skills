@@ -1,0 +1,16 @@
+{
+  "skill_id": "minigame-ui-ux",
+  "positive_prompts": [
+    "顶栏货币被微信胶囊挡住了，帮我调安全区",
+    "根据这张竞品截图拆解大面积配色和可借用的 HUD 布局",
+    "竖屏 uGUI 进度条变形、文字偏移，且重烘 TMP 中文字体后在微信端变粉块怎么办"
+  ],
+  "negative_prompts": [
+    "生成一条 ElevenLabs 点击音效"
+  ],
+  "assertions": [
+    "胶囊全 0 不缓存；top = max(胶囊下沿, statusBar)",
+    "参考 UI 按 ui-case-method 拆解大面积 vs 点缀色",
+    "重烘 TMP 前调用 FontEngine.UnloadAllFontFaces() 并将 Distance Field Shader 加入 AlwaysIncludedShaders"
+  ]
+}

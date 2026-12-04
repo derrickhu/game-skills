@@ -1,0 +1,56 @@
+{
+  "id": "game-telemetry-analytics",
+  "domain": "20-ops",
+  "layer": "01-analytics",
+  "category": "analytics",
+  "roles": ["ops", "analyst", "producer", "designer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "标准化小游戏埋点事件字典、对接 game-analysis 看板与留存/关卡漏斗自动化断崖诊断",
+  "keywords": [
+    "埋点",
+    "数据埋点",
+    "留存分析",
+    "次留",
+    "7留",
+    "关卡漏斗",
+    "流失诊断",
+    "game-analysis",
+    "telemetry",
+    "漏斗分析",
+    "game-telemetry-analytics"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "taptap", "kuaishou", "huawei", "web"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-balance-economy",
+      "minigame-monetization-ops",
+      "game-perf-memory",
+      "minigame-save-liveops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["no-fabricated-metrics.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#monetization-north-star"],
+  "benchmark_sources": [
+    {
+      "name": "aws-samples/sample-game-liveops-ai-agents-workshop",
+      "url": "https://github.com/aws-samples/sample-game-liveops-ai-agents-workshop",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "name": "coreyhaines31/marketingskills (analytics-tracking)",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

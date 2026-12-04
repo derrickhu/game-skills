@@ -1,0 +1,56 @@
+{
+  "id": "liveops-event-and-config",
+  "domain": "20-ops",
+  "layer": "02-liveops",
+  "category": "liveops",
+  "roles": ["ops", "designer", "producer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "小游戏活服活动日历设计（签到/七日/冲榜/通行证）与远程热更配置 Schema 及防事故自动校验",
+  "keywords": [
+    "活服",
+    "活动日历",
+    "热更配置",
+    "远程配置",
+    "七日目标",
+    "签到活动",
+    "通行证",
+    "战令",
+    "限时活动",
+    "liveops",
+    "liveops-event-and-config"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "taptap", "kuaishou", "huawei", "web"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-balance-economy",
+      "minigame-save-liveops",
+      "liveops-ab-and-release",
+      "minigame-monetization-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["liveops-config-safety.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#monetization-north-star"],
+  "benchmark_sources": [
+    {
+      "name": "Innate-Labs/gameops (AI-driven LiveOps event & remote config)",
+      "url": "https://github.com/Innate-Labs/gameops",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "name": "ishandutta2007/Awesome-Game-Live-Operations",
+      "url": "https://github.com/ishandutta2007/Awesome-Game-Live-Operations",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

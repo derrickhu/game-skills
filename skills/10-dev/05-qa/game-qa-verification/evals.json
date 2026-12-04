@@ -1,0 +1,16 @@
+{
+  "skill_id": "game-qa-verification",
+  "positive_prompts": [
+    "改完战斗代码了，跑一遍完整的构建验证、单测和交付自检",
+    "帮我做上线前的 QA 回归与临时调试文件清理检查",
+    "按 Pixi 自测清单和防坑清单检查本次新增场景的显存、热循环和退场清理"
+  ],
+  "negative_prompts": [
+    "调研海外最火的休闲解谜小游戏"
+  ],
+  "assertions": [
+    "实际执行项目构建命令且 exit code 0",
+    "按引擎核对 references/self-check-pixi.md 或 references/self-check-unity.md",
+    "汇报验证命令与结果，并清理临时调试文件"
+  ]
+}

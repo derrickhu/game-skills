@@ -1,0 +1,14 @@
+{
+  "skill_id": "vertex-media",
+  "positive_prompts": [
+    "用 Vertex 给新章节生成一首循环战斗 BGM 不要人声",
+    "帮我出一张角色立绘，并先检查 Vertex 可用模型"
+  ],
+  "negative_prompts": [
+    "生成一个 0.2 秒的按钮点击短音效"
+  ],
+  "assertions": [
+    "先执行 list_media.py 核对模型",
+    "全程走 Clash 127.0.0.1:7897 代理，不直连"
+  ]
+}

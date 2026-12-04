@@ -1,0 +1,20 @@
+{
+  "skill_id": "studio-router",
+  "positive_prompts": [
+    "我要在 dev-skill 里看用哪个 skill 路由合适",
+    "帮我根据工程自动路由对应的游戏研发、运营或发行 skill",
+    "gamedev-router 怎么按开发运营发行分层路由"
+  ],
+  "negative_prompts": [
+    "帮我给按钮生成一个点击音效",
+    "分析一下昨天的次留和关卡漏斗数据"
+  ],
+  "assertions": [
+    "先区分业务域（10-dev / 20-ops / 30-pub）并按工程指纹仅选一个引擎 Skill",
+    "按需叠加最少必要 Skill，不堆砌无关领域技能"
+  ],
+  "kpi_metrics": [
+    "跨三域路由 Top-3 命中率",
+    "引擎互斥遵守率"
+  ]
+}

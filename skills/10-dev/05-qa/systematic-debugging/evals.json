@@ -1,0 +1,14 @@
+{
+  "skill_id": "systematic-debugging",
+  "positive_prompts": [
+    "这个战斗偶发闪退改了两次都没修好，用四阶段根因排查法系统查一下",
+    "模拟器黑屏找不到原因，先做复现取证和根因追踪别盲改"
+  ],
+  "negative_prompts": [
+    "写一份 01-立项方案 策划案"
+  ],
+  "assertions": [
+    "定位根因前禁止盲改，一次只验证一个最小假设",
+    "耗时 >=2 轮的深坑通过 capture 回流到 dev-skill"
+  ]
+}

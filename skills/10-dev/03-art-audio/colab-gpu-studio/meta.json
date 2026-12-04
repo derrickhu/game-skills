@@ -1,0 +1,56 @@
+{
+  "id": "colab-gpu-studio",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "engineer",
+    "ua"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "基于 Google Colab GPU（A100/L4/T4）部署远程开源音画视频生成（MiniMax-H3）与 2D 美术拆层/抠图/微动效（See-Through/BiRefNet/LivePortrait/Qwen-Image-Layered）工作站",
+  "keywords": [
+    "colab",
+    "minimax-h3",
+    "海螺",
+    "seethrough",
+    "see-through",
+    "拆层",
+    "psd",
+    "birefnet",
+    "liveportrait",
+    "qwen-image-layered",
+    "cloudflared",
+    "音画同出",
+    "拆件绑骨",
+    "unirig",
+    "远端gpu"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "vertex-media",
+      "game-art-pipeline",
+      "game-anim-pipeline",
+      "remove-background"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "~/.config/minimax_h3/endpoint.json",
+      "~/.config/studio_2d/endpoint.json"
+    ]
+  },
+  "last_audited": "2026-12-03",
+  "owner": "dk-studio"
+}

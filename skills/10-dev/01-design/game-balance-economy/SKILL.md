@@ -1,0 +1,43 @@
+---
+name: game-balance-economy
+description: >-
+  Design, tune, and verify game math, combat formulas, wave/level difficulty
+  curves, and meta-game resource economies using deterministic scripts or unit
+  tests. Use when balancing damage, HP, gacha odds, progression pacing,
+  resource sinks/sources, daily economy budgets, or running combat/economy
+  simulations.
+---
+
+# 数值平衡与经济循环调优
+
+面向塔防、肉鸽、消除、二合、养成等小游戏品类，强调「**纯数据与逻辑分离 + 仿真脚本定量验证**」，避免凭感觉盲调参数。
+
+## 1. 设计与组织原则
+
+- **纯数据表独立存放**：TS/PixiJS 工程放 `src/balance/`（纯数据与纯工厂）；Unity/团结集中放配置表/只读数据类，避免魔法数字散落渲染层。
+- **双循环分开建模**：
+  - **局内曲线**：波次血量/数量、单局经济、技能/合成战力倍率、Boss 与容错窗口。
+  - **局外循环**：体力/金币/抽卡券/养成材料的日产出（Source）与日消耗（Sink），明确首日、3 日、7 日节奏。
+- **拒绝断崖卡死**：中轻度卡关应靠「再养 1–2 次或换阵容即可过」。
+
+## 2. 调优工作流
+
+完整检查项与记录格式见 [references/tuning-checklist.md](references/tuning-checklist.md)。
+
+```
+- [ ] 1. 明确目标指标（通关率、单局时长、零氪 3 日曲线、日产出预算）
+- [ ] 2. 只改纯数值配置/公式，不同时混改无关渲染
+- [ ] 3. 跑自动化验证（npm test / 团结 Tests / 仿真脚本）
+- [ ] 4. 输出改动前后对比表，确认无溢出或死锁、日产出偏离约 ≤±20%
+- [ ] 5. 新渠道必设日/周上限；全产出路径接到统一结算
+- [ ] 6. 按 build-after-change 构建验证
+```
+
+调参记录：`[balance] 文件:字段 | 当前 → 目标 | 原因：`
+
+## 3. 重点防坑
+
+- **倍率叠加爆炸**：区分加区与乘区，封顶暴击/减伤/攻速。
+- **经济通缩与通胀**：新活动/福利必须核算是否破坏主养成消耗周期。
+- **随机体验保底**：抽卡/三选一加伪随机或保底。
+- **验证脚本不留垃圾**：临时分析脚本跑完即删；长期断言沉淀为正式测试。

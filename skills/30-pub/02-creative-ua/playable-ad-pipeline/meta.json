@@ -1,0 +1,47 @@
+{
+  "id": "playable-ad-pipeline",
+  "domain": "30-pub",
+  "layer": "02-creative-ua",
+  "category": "creative-ua",
+  "roles": ["ua", "engineer", "publisher"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "可玩广告 Playable Ads 全流程：3 秒微循环设计、复用 PixiJS 玩法切片打包与 MRAID/微信/抖音体积合规自动审计",
+  "keywords": [
+    "可玩广告",
+    "playable",
+    "playable-ads",
+    "试玩广告",
+    "mraid",
+    "微信试玩",
+    "抖音试玩",
+    "单html打包",
+    "playable-ad-pipeline"
+  ],
+  "engines": ["pixijs-ts", "any"],
+  "platforms": ["wechat", "douyin", "tiktok", "meta", "web"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "pixijs-ts-minigame",
+      "ua-creative-factory",
+      "ua-campaign-ops"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#core-hooks"],
+  "benchmark_sources": [
+    {
+      "name": "2026 Mobile Game Playable Ads Standards (MRAID / WeChat / Douyin)",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

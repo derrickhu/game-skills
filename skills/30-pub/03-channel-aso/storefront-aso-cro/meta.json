@@ -1,0 +1,51 @@
+{
+  "id": "storefront-aso-cro",
+  "domain": "30-pub",
+  "layer": "03-channel-aso",
+  "category": "channel-aso",
+  "roles": ["publisher", "ua", "artist", "producer"],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "微信搜索/TapTap 商店页与预约转正/Steam 及海外双端 Icon、五图、宣传视频与关键词 ASO/CRO 转化优化",
+  "keywords": [
+    "aso",
+    "商店页",
+    "商店转化",
+    "五图",
+    "商店五图",
+    "icon优化",
+    "预约转化",
+    "微信搜索",
+    "taptap商店",
+    "steam胶囊图",
+    "storefront-aso-cro"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "taptap", "douyin", "steam", "appstore", "googleplay"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "ua-creative-factory",
+      "player-community-ops",
+      "minigame-release-compliance",
+      "game-art-pipeline"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": ["ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": ["00-game-context.md#core-hooks", "00-game-context.md#target-audience-comps"],
+  "benchmark_sources": [
+    {
+      "name": "coreyhaines31/marketingskills (page-cro & copywriting)",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "last_audited": "2026-12-04",
+  "owner": "dk-studio"
+}

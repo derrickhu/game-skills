@@ -1,0 +1,13 @@
+{
+  "skill_id": "{{SKILL_ID}}",
+  "positive_prompts": [
+    "示例正触发请求 1",
+    "示例正触发请求 2"
+  ],
+  "negative_prompts": [
+    "示例不应触发该 skill 的请求"
+  ],
+  "assertions": [
+    "输出或产物必须满足的核心验收条件 1"
+  ]
+}

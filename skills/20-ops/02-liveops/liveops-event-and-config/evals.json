@@ -1,0 +1,18 @@
+{
+  "skill_id": "liveops-event-and-config",
+  "positive_prompts": [
+    "给我们的微信小游戏设计一份双周活服活动日历和七日目标热更配置 JSON",
+    "用脚本校验这份远程活动热更配置的时间窗、互斥组和奖励上限有没有风险"
+  ],
+  "negative_prompts": [
+    "写一个抖音买量短剧分镜脚本"
+  ],
+  "assertions": [
+    "生成的配置含 schemaVersion、显式 +08:00 时区、minClientVersion 与 killSwitch",
+    "发布前经过 validate_liveops_config.py 校验并附灰度与回滚预案"
+  ],
+  "kpi_metrics": [
+    "热更配置边界零事故率",
+    "活动产出预算合规率"
+  ]
+}
