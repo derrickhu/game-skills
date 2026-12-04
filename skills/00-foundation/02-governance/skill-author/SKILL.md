@@ -29,8 +29,8 @@ description: >-
 - [ ] 2. 用脚手架建骨架（生成 SKILL.md + meta.json + evals.json）
 - [ ] 3. 编写精炼 SKILL.md（≤500 行，建议 60–180 行，第三人称 description 含 WHAT + WHEN）
 - [ ] 4. 补齐 meta.json（domain/layer/roles/maturity=seed/relations/benchmark_sources）与 evals.json（含 kpi_metrics）
-- [ ] 5. 运行 doctor 验证 0 错误、100% 路由回归，并执行 sync-readme
-- [ ] 6. 按目标角色 Profile 同步到 Cursor / Antigravity / Claude Code
+- [ ] 5. Agent 本轮主动运行 doctor（0 错误、100% 路由回归）与 sync-readme
+- [ ] 6. Agent 主动运行 check-sync / sync --dry-run 检查多端差异；如有差异，主动列出清单询问用户是否执行同步（不让用户手动敲命令或主动追问）
 ```
 
 ### 常用命令
@@ -58,4 +58,5 @@ python3 scripts/skillctl.py sync --target all --profile full --include-rules --a
 - **渐进式披露**：`SKILL.md` 严控 ≤ 500 行；细分渠道/品类/公式长表放入 `references/`，确定性计算/校验封装进 `scripts/`。
 - **零个人路径硬编码**：禁止在活跃 `SKILL.md` 与 `rules/` 中写死 `/Users/<name>/.../dev-skill`，统一使用 `$DEV_SKILL_ROOT`。
 - **零秘钥入库**：API key 统一存 `~/.config/dk-skills/<skill>/api_key.local` 或环境变量，`lint` 自动拦截。
+- **主动体检与主动发起同步**：改动任何 Skill 或 Rule 后，Agent 必须在本轮内自行完成 `doctor` 与 `check-sync` 检查；若检测到 Antigravity / Cursor / Claude Code 有待同步变更，主动向用户展示变更摘要并询问是否执行 `--apply`，由用户决定即可，禁止把命令丢给用户自己跑。
 - **Rule 与 Skill 分离**：必须始终生效的简短红线放 `rules/<core|dev|ops|pub>/*.mdc`；按需触发的完整工作流放 `skills/`。

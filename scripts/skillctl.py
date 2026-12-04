@@ -16,6 +16,7 @@ game-skills（原 dev-skill）v2.0 统一治理与自迭代 CLI（零外部依�
   test-routing    基于全部活跃 skill 的 evals.json 做触发路由回归测试
   new             从模板创建新 skill 骨架（<domain>/<layer>/<skill-id>）
   sync            按角色 Profile 多端同步到 Cursor / Antigravity / Claude Code
+  check-sync      快速只读检测多端（Antigravity / Cursor / Claude）是否存在未同步差异
   sync-readme     根据 registry.json 自动刷新 README.md 技能地图区块
   eval-plan       生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡
   capture         将实战踩坑或运营/发行突破一键登记到 evolution/backlog.json
@@ -25,6 +26,7 @@ game-skills（原 dev-skill）v2.0 统一治理与自迭代 CLI（零外部依�
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -998,16 +1000,31 @@ def render_antigravity_agents_md(matched_rules: list[dict[str, Any]]) -> str:
     return "\n\n---\n\n".join(sections) + "\n"
 
 
-def sync_antigravity_plugin(
-    plugin_dir: Path,
-    active_sync: list[dict[str, Any]],
-    deselected: list[dict[str, Any]],
-    profile: str,
-    apply: bool,
-    include_rules: bool,
-) -> None:
-    print(f"\n[antigravity] 插件目录: {plugin_dir} | Profile: {profile}")
-    manifest_path = plugin_dir / "plugin.json"
+def render_antigravity_hooks_json() -> str:
+    hook_script = (ROOT / "scripts" / "antigravity_sync_hook.py").resolve()
+    cmd = f'python3 "{hook_script}"'
+    payload = {
+        "game-skills-sync-guard": {
+            "SessionStart": [
+                {
+                    "type": "command",
+                    "command": cmd,
+                    "timeout": 10,
+                }
+            ],
+            "Stop": [
+                {
+                    "type": "command",
+                    "command": cmd,
+                    "timeout": 10,
+                }
+            ],
+        }
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def build_antigravity_manifest_text(manifest_path: Path) -> str:
     default_manifest = {
         "name": "game-skills",
         "displayName": "Game Skills",
@@ -1024,12 +1041,28 @@ def sync_antigravity_plugin(
             existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         except Exception:
             existing_manifest = {}
-        merged_manifest = dict(default_manifest)
-        merged_manifest.update(existing_manifest)
-        merged_manifest["name"] = "game-skills"
-        if "dev-skill" in str(merged_manifest.get("description", "")):
-            merged_manifest["description"] = default_manifest["description"]
-        manifest_text = json.dumps(merged_manifest, ensure_ascii=False, indent=2) + "\n"
+        merged = dict(default_manifest)
+        if isinstance(existing_manifest, dict):
+            merged.update(existing_manifest)
+        merged["name"] = "game-skills"
+        if "dev-skill" in str(merged.get("description", "")):
+            merged["description"] = default_manifest["description"]
+        return json.dumps(merged, ensure_ascii=False, indent=2) + "\n"
+    return json.dumps(default_manifest, ensure_ascii=False, indent=2) + "\n"
+
+
+def sync_antigravity_plugin(
+    plugin_dir: Path,
+    active_sync: list[dict[str, Any]],
+    deselected: list[dict[str, Any]],
+    profile: str,
+    apply: bool,
+    include_rules: bool,
+) -> None:
+    print(f"\n[antigravity] 插件目录: {plugin_dir} | Profile: {profile}")
+    manifest_path = plugin_dir / "plugin.json"
+    manifest_text = build_antigravity_manifest_text(manifest_path)
+    if manifest_path.exists():
         if manifest_path.read_text(encoding="utf-8") == manifest_text:
             print("  [MANIFEST OK] plugin.json 已最新")
         else:
@@ -1041,10 +1074,18 @@ def sync_antigravity_plugin(
         print(f"  [MANIFEST CREATE] 生成 {manifest_path}")
         if apply:
             plugin_dir.mkdir(parents=True, exist_ok=True)
-            manifest_path.write_text(
-                json.dumps(default_manifest, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
+            manifest_path.write_text(manifest_text, encoding="utf-8")
+
+    hooks_path = plugin_dir / "hooks.json"
+    hooks_text = render_antigravity_hooks_json()
+    if hooks_path.exists() and hooks_path.read_text(encoding="utf-8") == hooks_text:
+        print("  [HOOKS OK] hooks.json 已最新")
+    else:
+        action = "UPDATE" if hooks_path.exists() else "CREATE"
+        print(f"  [HOOKS {action}] 写入 {hooks_path}（自动检测同步差异并由 Agent 主动发起确认）")
+        if apply:
+            plugin_dir.mkdir(parents=True, exist_ok=True)
+            hooks_path.write_text(hooks_text, encoding="utf-8")
 
     sync_symlink_target(
         "antigravity-skills",
@@ -1079,6 +1120,179 @@ def sync_antigravity_plugin(
             if apply:
                 agents_md_path.parent.mkdir(parents=True, exist_ok=True)
                 agents_md_path.write_text(rendered, encoding="utf-8")
+
+
+def _collect_symlink_drift(
+    target_dir: Path,
+    active_sync: list[dict[str, Any]],
+    profile: str,
+    include_rules: bool,
+    check_rules: bool,
+) -> tuple[list[str], list[str]]:
+    """返回 (展示变更列表, 哈希指纹项列表)。"""
+    changes: list[str] = []
+    fingerprints: list[str] = []
+    skills_dest = target_dir / "skills"
+    active_ids = {s["dir_name"] for s in active_sync}
+
+    for s in active_sync:
+        sid = s["dir_name"]
+        src = s["path"].resolve()
+        dst = skills_dest / sid
+        if dst.is_symlink():
+            if dst.exists() and dst.resolve() == src:
+                continue
+            changes.append(f"skill:RELINK {sid}")
+            fingerprints.append(f"skill:RELINK:{sid}:{src}")
+        elif dst.exists():
+            changes.append(f"skill:BACKUP+LINK {sid}")
+            fingerprints.append(f"skill:BACKUP+LINK:{sid}:{src}")
+        else:
+            changes.append(f"skill:LINK {sid}")
+            fingerprints.append(f"skill:LINK:{sid}:{src}")
+
+    if skills_dest.exists():
+        for existing in sorted(skills_dest.iterdir()):
+            if existing.name in active_ids:
+                continue
+            if is_managed_repo_symlink(existing):
+                changes.append(f"skill:UNLINK {existing.name}")
+                fingerprints.append(f"skill:UNLINK:{existing.name}")
+
+    if include_rules and check_rules:
+        rules_dest = target_dir / "rules"
+        allowed_rule_domains = PROFILE_RULE_DOMAINS.get(profile, {"core", "dev", "ops", "pub"})
+        matched_rules = [r for r in discover_rules() if r["domain"] in allowed_rule_domains]
+        matched_names = {r["name"] for r in matched_rules}
+        for rule in matched_rules:
+            src = rule["path"].resolve()
+            dst = rules_dest / rule["name"]
+            if dst.is_symlink() and dst.exists() and dst.resolve() == src:
+                continue
+            action = "RELINK" if (dst.exists() or dst.is_symlink()) else "LINK"
+            changes.append(f"rule:{action} {rule['name']}")
+            fingerprints.append(f"rule:{action}:{rule['name']}:{src}")
+        if rules_dest.exists():
+            for existing in sorted(rules_dest.glob("*.mdc")):
+                if existing.name not in matched_names and is_managed_repo_symlink(existing):
+                    changes.append(f"rule:UNLINK {existing.name}")
+                    fingerprints.append(f"rule:UNLINK:{existing.name}")
+
+    return changes, fingerprints
+
+
+def collect_sync_drift(
+    profile: str = "full",
+    target: str = "all",
+    include_rules: bool = True,
+    cursor_dir: str = "~/.cursor",
+    claude_dir: str = "~/.claude",
+    antigravity_plugin_dir: str = "~/.gemini/config/plugins/game-skills",
+) -> dict[str, Any]:
+    """轻量只读检测多端 IDE 是否存在未同步差异，供 Agent 与 Antigravity Hook 主动触发。"""
+    profile = normalize_profile(profile)
+    skills = discover_skills()
+    active_sync = [s for s in skills if skill_matches_profile(s, profile)]
+    targets = ["antigravity", "cursor", "claude"] if target == "all" else [target]
+
+    per_target: dict[str, list[str]] = {}
+    all_fingerprints: list[str] = []
+
+    for t in targets:
+        if t == "antigravity":
+            pdir = Path(antigravity_plugin_dir).expanduser().resolve()
+            changes: list[str] = []
+            fps: list[str] = []
+            manifest_path = pdir / "plugin.json"
+            manifest_text = build_antigravity_manifest_text(manifest_path)
+            if not manifest_path.exists() or manifest_path.read_text(encoding="utf-8") != manifest_text:
+                act = "UPDATE" if manifest_path.exists() else "CREATE"
+                changes.append(f"manifest:{act} plugin.json")
+                fps.append(f"antigravity:manifest:{hashlib.sha256(manifest_text.encode('utf-8')).hexdigest()[:8]}")
+
+            hooks_path = pdir / "hooks.json"
+            hooks_text = render_antigravity_hooks_json()
+            if not hooks_path.exists() or hooks_path.read_text(encoding="utf-8") != hooks_text:
+                act = "UPDATE" if hooks_path.exists() else "CREATE"
+                changes.append(f"hooks:{act} hooks.json")
+                fps.append(f"antigravity:hooks:{hashlib.sha256(hooks_text.encode('utf-8')).hexdigest()[:8]}")
+
+            s_changes, s_fps = _collect_symlink_drift(
+                pdir, active_sync, profile, include_rules=False, check_rules=False
+            )
+            changes.extend(s_changes)
+            fps.extend(f"antigravity:{fp}" for fp in s_fps)
+
+            if include_rules:
+                allowed_rule_domains = PROFILE_RULE_DOMAINS.get(profile, {"core", "dev", "ops", "pub"})
+                matched_rules = [r for r in discover_rules() if r["domain"] in allowed_rule_domains]
+                agents_md_path = pdir / "rules" / "AGENTS.md"
+                rendered = render_antigravity_agents_md(matched_rules)
+                if not agents_md_path.exists() or agents_md_path.read_text(encoding="utf-8") != rendered:
+                    act = "UPDATE" if agents_md_path.exists() else "CREATE"
+                    changes.append(f"rules:{act} AGENTS.md")
+                    fps.append(f"antigravity:rules:{hashlib.sha256(rendered.encode('utf-8')).hexdigest()[:12]}")
+
+            if changes:
+                per_target["antigravity"] = changes
+                all_fingerprints.extend(fps)
+
+        elif t == "cursor":
+            cdir = Path(cursor_dir).expanduser().resolve()
+            if cdir.exists():
+                changes, fps = _collect_symlink_drift(
+                    cdir, active_sync, profile, include_rules=include_rules, check_rules=True
+                )
+                if changes:
+                    per_target["cursor"] = changes
+                    all_fingerprints.extend(f"cursor:{fp}" for fp in fps)
+
+        elif t == "claude":
+            cldir = Path(claude_dir).expanduser().resolve()
+            if cldir.exists():
+                changes, fps = _collect_symlink_drift(
+                    cldir, active_sync, profile, include_rules=False, check_rules=False
+                )
+                if changes:
+                    per_target["claude"] = changes
+                    all_fingerprints.extend(f"claude:{fp}" for fp in fps)
+
+    total = sum(len(v) for v in per_target.values())
+    drift_hash = (
+        hashlib.sha256("\n".join(sorted(all_fingerprints)).encode("utf-8")).hexdigest()[:16]
+        if total
+        else ""
+    )
+    return {
+        "has_drift": total > 0,
+        "drift_hash": drift_hash,
+        "total_changes": total,
+        "profile": profile,
+        "repo_root": str(ROOT),
+        "targets": per_target,
+    }
+
+
+def cmd_check_sync(args: argparse.Namespace) -> int:
+    status = collect_sync_drift(
+        profile=args.profile,
+        target=args.target,
+        include_rules=args.include_rules,
+        cursor_dir=args.cursor_dir,
+        claude_dir=args.claude_dir,
+        antigravity_plugin_dir=args.antigravity_plugin_dir,
+    )
+    if args.json:
+        print(json.dumps(status, ensure_ascii=False, indent=2))
+    elif not status["has_drift"]:
+        print(f"SYNC OK: 所有目标端（{args.target} / profile={status['profile']}）均已同步，0 待变更。")
+    else:
+        print(f"SYNC DRIFT: 检测到 {status['total_changes']} 项待同步变更（hash={status['drift_hash']}）：")
+        for tgt, items in status["targets"].items():
+            print(f"  [{tgt}] ({len(items)}):")
+            for it in items:
+                print(f"    - {it}")
+    return 2 if status["has_drift"] else 0
 
 
 def sync_antigravity_skills_json(
@@ -1561,6 +1775,30 @@ def main() -> int:
         help="可选：显式指定 Antigravity skills.json 路径以改用 entries 清单模式",
     )
 
+    p_csync = sub.add_parser("check-sync", help="快速只读检查多端 IDE 是否存在未同步差异（有差异返回码 2）")
+    p_csync.add_argument(
+        "--target",
+        choices=("cursor", "antigravity", "claude", "all"),
+        default="all",
+        help="待检查目标端（默认 all）",
+    )
+    p_csync.add_argument(
+        "--profile",
+        choices=("full", "core", "dev-unity", "dev-pixi", "ops", "pub", "producer", "unity", "pixi"),
+        default="full",
+        help="按角色/引擎裁剪挂载集（默认 full）",
+    )
+    p_csync.add_argument("--include-rules", action="store_true", default=True, help="是否同时检查 Rules 差异（默认开启）")
+    p_csync.add_argument("--no-rules", dest="include_rules", action="store_false", help="忽略 Rules 差异")
+    p_csync.add_argument("--cursor-dir", default="~/.cursor", help="Cursor 配置目录")
+    p_csync.add_argument("--claude-dir", default="~/.claude", help="Claude Code 配置目录")
+    p_csync.add_argument(
+        "--antigravity-plugin-dir",
+        default="~/.gemini/config/plugins/game-skills",
+        help="Antigravity 原生插件目录",
+    )
+    p_csync.add_argument("--json", action="store_true", help="输出机器可读 JSON")
+
     p_eval = sub.add_parser("eval-plan", help="生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡")
     p_eval.add_argument("skill_id", help="目标 skill id")
 
@@ -1606,6 +1844,8 @@ def main() -> int:
         return cmd_new(args)
     if args.cmd == "sync":
         return cmd_sync(args)
+    if args.cmd == "check-sync":
+        return cmd_check_sync(args)
     if args.cmd == "eval-plan":
         return cmd_eval_plan(args)
     if args.cmd == "capture":

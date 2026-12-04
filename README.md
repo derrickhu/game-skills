@@ -131,7 +131,10 @@ python3 scripts/skillctl.py capture --layer 30-pub/02-creative-ua --skill ua-cre
 # 生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡
 python3 scripts/skillctl.py eval-plan ua-campaign-ops
 
-# 按角色 Profile 多端同步（Cursor 软链 + Antigravity 原生插件 ~/.gemini/config/plugins/game-skills + Claude Code 软链）
+# 检查多端是否存在未同步差异（Antigravity 生命周期 Hook 自动调用，Agent 改完后主动触发）
+python3 scripts/skillctl.py check-sync --target all --profile full --include-rules --json
+
+# 按角色 Profile 多端同步（Cursor 软链 + Antigravity 原生插件 ~/.gemini/config/plugins/game-skills 含 hooks.json + Claude Code 软链）
 python3 scripts/skillctl.py sync --target all --profile full --include-rules --dry-run
 python3 scripts/skillctl.py sync --target all --profile full --include-rules --apply
 ```

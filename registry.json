@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-04 22:25:17",
+  "generated_at": "2026-12-04 23:27:25",
   "stats": {
     "total_skills": 44,
     "active_skills": 43,
@@ -347,7 +347,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/02-governance/skill-author",
-      "md_lines": 61,
+      "md_lines": 62,
       "scripts": [],
       "references": [],
       "relations": {
