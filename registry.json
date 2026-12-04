@@ -1,23 +1,23 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-05 01:40:48",
+  "generated_at": "2026-12-05 01:44:12",
   "stats": {
-    "total_skills": 44,
-    "active_skills": 43,
-    "cursor_synced_skills": 43,
+    "total_skills": 45,
+    "active_skills": 44,
+    "cursor_synced_skills": 44,
     "archived_skills": 1,
     "global_rules": 8,
-    "relation_edges": 154,
+    "relation_edges": 162,
     "by_domain": {
       "00-foundation": 5,
       "10-dev": 25,
       "20-ops": 6,
-      "30-pub": 7,
+      "30-pub": 8,
       "99-archive": 1
     },
     "by_maturity": {
       "battle-tested": 26,
-      "validated": 4,
+      "validated": 5,
       "seed": 13
     }
   },
@@ -97,6 +97,7 @@
       ],
       "03-channel-aso": [
         "channel-creator-publishing",
+        "gameplay-promo-pipeline",
         "storefront-aso-cro"
       ],
       "04-compliance": [
@@ -286,7 +287,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 97,
+      "md_lines": 98,
       "scripts": [],
       "references": [],
       "relations": {
@@ -347,7 +348,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/02-governance/skill-author",
-      "md_lines": 62,
+      "md_lines": 59,
       "scripts": [],
       "references": [],
       "relations": {
@@ -1019,7 +1020,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "summary": "团结/Unity 2022.3 C#、ArtCdn、踩坑速查、无头编检、Unity MCP Play Mode 截图验收与微信认证标识规范",
       "description": "Develop, structure, compile-check, MCP-verify, and manage assets for Tuanjie/Unity 2022.3 LTS minigame projects (such as code_2, code_3, game2D_cat, black-rosa, mori-rosa, srpg-rosa). Use when writing Unity C# scripts, uGUI/Sprite code, ArtImporter rules, ArtCdn AssetBundles, Editor tools, WeChat project setup/bundle identifier changes, running Tuanjie batchmode checks, or running Unity MCP Play Mode screenshot verification.",
       "aliases": [],
@@ -1054,7 +1055,9 @@
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/unity-tuanjie",
       "md_lines": 42,
-      "scripts": [],
+      "scripts": [
+        "setup_unity_mcp.py"
+      ],
       "references": [
         "pitfalls.md",
         "unity-mcp-verification.md",
@@ -1080,7 +1083,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "colab-gpu-studio",
@@ -2876,6 +2879,94 @@
       "last_audited": "2026-12-04"
     },
     {
+      "id": "gameplay-promo-pipeline",
+      "domain": "30-pub",
+      "layer": "03-channel-aso",
+      "category": "channel-aso",
+      "roles": [
+        "publisher",
+        "ua",
+        "artist",
+        "engineer",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "基于游戏真实实机自动化生产并校验微信/TapTap/抖音/Steam 渠道运营素材、推广图、5:4 分享卡与真 30fps 流畅推广视频",
+      "description": "Produce compliant real-gameplay operational and storefront media packages for WeChat MiniGame, TapTap, Douyin, and Steam from any live game engine (Unity/Tuanjie, PixiJS/Web, or raw clips): capture true 30fps live footage without stutter or macOS Screen Recording permissions, render size-bounded covers, vertical/horizontal promo posters, and 5:4 share cards via headless Chrome + ffmpeg optimal-Huffman compression, compose 10-20s smooth promo and pure-gameplay videos, and audit dimensions, KB limits, codecs, and copy character budgets. Use when generating 运营素材, 推广图, 通用素材封面, 推广视频, 实机画面视频, 分享图片, or storefront visual packs from real gameplay.",
+      "aliases": [
+        "wechat-promo-pipeline",
+        "promo-media-pipeline"
+      ],
+      "keywords": [
+        "运营素材",
+        "推广图",
+        "通用素材封面",
+        "推广视频",
+        "实机画面",
+        "分享图片",
+        "实机录制",
+        "微信运营素材",
+        "650x250",
+        "720x1280",
+        "500x400",
+        "gameplay-promo-pipeline"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "taptap",
+        "douyin",
+        "steam"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/03-channel-aso/gameplay-promo-pipeline",
+      "md_lines": 98,
+      "scripts": [
+        "audit_promo_pack.py",
+        "compose_promo_video.py",
+        "platform_specs.json",
+        "render_promo_assets.py"
+      ],
+      "references": [
+        "engine-capture-adapters.md",
+        "manifest-schema.md",
+        "platform-specs.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "storefront-aso-cro",
+          "ua-creative-factory",
+          "social-viral-retention",
+          "player-community-ops",
+          "unity-tuanjie",
+          "pixijs-ts-minigame"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks",
+        "00-game-context.md#target-audience-comps"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "WeChat MiniGame MP Operational Asset Live Upload Verification",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
+    },
+    {
       "id": "storefront-aso-cro",
       "domain": "30-pub",
       "layer": "03-channel-aso",
@@ -2927,6 +3018,7 @@
       "relations": {
         "related": [
           "game-product-context",
+          "gameplay-promo-pipeline",
           "ua-creative-factory",
           "player-community-ops",
           "minigame-release-compliance",
@@ -3790,9 +3882,49 @@
       "to": "minigame-monetization-ops"
     },
     {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "storefront-aso-cro"
+    },
+    {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "social-viral-retention"
+    },
+    {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "player-community-ops"
+    },
+    {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "gameplay-promo-pipeline",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
       "from": "storefront-aso-cro",
       "type": "related",
       "to": "game-product-context"
+    },
+    {
+      "from": "storefront-aso-cro",
+      "type": "related",
+      "to": "gameplay-promo-pipeline"
     },
     {
       "from": "storefront-aso-cro",

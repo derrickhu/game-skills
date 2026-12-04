@@ -1,5 +1,26 @@
 # Skill 研发体系演进日志
 
+## 2026-12-05 — v2.1.1 补齐 Antigravity Unity MCP / CloudBase MCP 插件托管与工程一键升级脚手架
+
+- **`game-skills` 插件原生托管 `mcp_config.json`（`scripts/skillctl.py`）**：
+  - `sync --target antigravity` 按当前 Profile 动态生成 `~/.gemini/config/plugins/game-skills/mcp_config.json`：包含 `unityMCP`（`http://127.0.0.1:8080/mcp`，Streamable HTTP）与自动探测本机路径的 `cloudbase` MCP（`@cloudbase/cloudbase-mcp`，`INTEGRATION_IDE=antigravity`），并自动避让全局 `~/.gemini/config/mcp_config.json` 同名配置避免冲突；
+  - `check-sync` 与 Antigravity 生命周期 Hook 同步覆盖 `mcp_config.json` 漂移检测。
+- **`10-dev/02-engine/unity-tuanjie`（v1.4.0）**：
+  - 新增零依赖脚本 `scripts/setup_unity_mcp.py`，支持一键为单个或批量团结/Unity 工程安装/升级 `com.coplaydev.unity-mcp#v10.3.0` 并检查本地 `8080` 端口连通性；
+  - 更新 `references/unity-mcp-verification.md`，升级推荐版本至 `v10.3.0` 并明确与官方 `using-unity` 插件的分工边界。
+
+## 2026-12-05 — v2.1.0 沉淀跨项目解耦的实机运营素材自动化管线 `30-pub/03-channel-aso/gameplay-promo-pipeline`
+
+将微信小游戏真实后台上传实证打通的「实机录制 → 海报/封面/分享卡渲染控体积 → 真 30fps 流畅推广视频合成 → 渠道硬规格与字数自动审计」完整流水线彻底剥离项目耦合与个人路径，沉淀为跨引擎、跨渠道通用 Skill：
+
+- **新增 `30-pub/03-channel-aso/gameplay-promo-pipeline`**（v1.0.0，`maturity: validated`）：
+  - **四阶段完全解耦**：① 分引擎实机采集适配（Unity/Tuanjie APFS 影子克隆 + `Time.captureFramerate=30` 零录屏权限/不关 GUI 锁帧录制、PixiJS/Web、通用 MP4 输入，见 `references/engine-capture-adapters.md`）→ ② JSON Manifest 驱动的无头 Chrome + Lanczos + ffmpeg 最优霍夫曼二分控体积渲染器（`scripts/render_promo_assets.py`，内置 9 类可插拔模板及 `custom_html` 扩展口，零 Pillow 依赖）→ ③ 真 30fps 流畅视频合成器（`scripts/compose_promo_video.py`，同源产出竖版通用、横版品牌舞台与 0 秒纯实机画面，内置时长窗硬护栏与真游戏音轨混音）→ ④ 声明式平台合规审计器（`scripts/audit_promo_pack.py` + `scripts/platform_specs.json`，内置 `wechat_mp` / `taptap` / `douyin` / `steam` 规格表，零代码扩展新渠道）。
+  - **实测微信 MP 后台硬红线固化**（`references/platform-specs.md`）：通用封面 `650×250 ≤80KB`（无文字/Logo/蒙层、左侧安全区避让）、详细推广图 `720×1280` & `1280×720 ≤200KB ×3`、5:4 分享图 `500×400`、推广视频严格 `10–20s` H.264+AAC 且恒定 30fps、游戏推广文案 `≤8字`、每条视频独立推广文案 `≤20字`。
+- **联动更新**：在 `studio-router`、`storefront-aso-cro` 与 `scripts/skillctl.py` 的 `30-pub` 意图词表中接入交叉引用，保持「策略归 `storefront-aso-cro`、实机物料工业化生产归 `gameplay-promo-pipeline`」的清晰职责边界。
+- **核心基础规则与默认自动挂载升级**：
+  - 将默认同步目标收敛为 **Antigravity + Cursor**（`--target default`，默认不再同步 Claude Code，仅显式传 `--target claude/all` 时启用）；
+  - 写入基础红线 [rules/core/dev-skill-flywheel.mdc](../rules/core/dev-skill-flywheel.mdc) 与 `skill-author`/`skill-evolver`：修改既有 Skill 靠软链直连实时生效；新增/归档 Skill 或修改 Rules 通过 `doctor` 后直接自动执行 `skillctl.py sync --apply`（并支持一键 `doctor --sync`），同时将 `antigravity_sync_hook.py` 升级为静默自动补齐 Antigravity 与 Cursor 软链及 `AGENTS.md`，消除手动同步与反复确认摩擦。
+
 ## 2026-12-05 — v2.0.2 回流 `mori-rosa` 免费 Colab 混元 3D-2 + Blender 5.2 混合 3D-in-2D 漫画管线实战
 
 - **`10-dev/03-art-audio/colab-gpu-studio`**（v1.1.0）：新增轨道 C **Hunyuan3D-2 / 2mini + 本机 Blender 5.2.1**（纯 3 步隧道版 `notebooks/colab_hunyuan3d.ipynb`、`scripts/hunyuan3d_cli.py`、`scripts/process_truck_3d_poc.py`、`scripts/process_props_3d.py`、`references/ai3d-hunyuan3d-blender.md`），固化 5 大 Colab 避坑（`torch_constraints.txt` 防 `torchvision::nms` 错配、`transformers==4.46.3` 防 5.x DINOv2 key 失效、本地 NVMe 防 Drive FUSE `SafetensorError`、双子进程防 OOM、`HF_HUB_ENABLE_HF_TRANSFER` 清理）及 Blender 5.2 glTF `QUATERNION->XYZ` / Freestyle 外轮廓墨线 / Unity `ModelImporter.isReadable=true` 规范，并附 `mori-rosa` 9 件资产 Unity MCP 双分辨率实测结论（**B1 512×512 4×MSAA 实时 3D FBX + 独立旋转 3D 炮塔**在锐度、无级漂移与 46~51 DrawCalls 性能上完胜 B2 256px 32 向转盘）。

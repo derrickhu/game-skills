@@ -15,8 +15,8 @@ game-skills（原 dev-skill）v2.0 统一治理与自迭代 CLI（零外部依�
   route           两级分层路由器（支持 --domain / --project 工程指纹）
   test-routing    基于全部活跃 skill 的 evals.json 做触发路由回归测试
   new             从模板创建新 skill 骨架（<domain>/<layer>/<skill-id>）
-  sync            按角色 Profile 多端同步到 Cursor / Antigravity / Claude Code
-  check-sync      快速只读检测多端（Antigravity / Cursor / Claude）是否存在未同步差异
+  sync            按角色 Profile 自动软链同步（默认 Antigravity + Cursor，含 Rules）
+  check-sync      快速只读检测目标 IDE（默认 Antigravity + Cursor）是否存在未同步差异
   sync-readme     根据 registry.json 自动刷新 README.md 技能地图区块
   eval-plan       生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡
   capture         将实战踩坑或运营/发行突破一键登记到 evolution/backlog.json
@@ -126,6 +126,7 @@ DOMAIN_HINTS: dict[str, tuple[str, ...]] = {
         "素材衰减", "可玩广告", "playable", "mraid", "巨量", "腾讯广告", "千川", "止损",
         "aso", "商店页", "五图", "预约转正", "发行人计划", "星图", "达人矩阵", "提审",
         "敬请期待", "软著", "版号", "前置备案", "隐私合规", "gdpr",
+        "运营素材", "推广图", "通用素材封面", "推广视频", "实机画面", "分享图片",
     ),
 }
 
@@ -858,6 +859,22 @@ def cmd_new(args: argparse.Namespace) -> int:
 
 RULE_DOMAIN_ORDER = ("core", "dev", "ops", "pub")
 ANTIGRAVITY_RULE_BYTE_LIMIT = 24000
+DEFAULT_SYNC_TARGETS = ("antigravity", "cursor")
+ALL_SYNC_TARGETS = ("antigravity", "cursor", "claude")
+
+
+def resolve_sync_targets(target: str) -> list[str]:
+    t = (target or "default").strip().lower()
+    if t == "default":
+        return list(DEFAULT_SYNC_TARGETS)
+    if t == "all":
+        return list(ALL_SYNC_TARGETS)
+    out: list[str] = []
+    for part in t.split(","):
+        p = part.strip()
+        if p in ALL_SYNC_TARGETS and p not in out:
+            out.append(p)
+    return out or list(DEFAULT_SYNC_TARGETS)
 
 
 def is_managed_repo_symlink(link: Path) -> bool:
@@ -1000,6 +1017,80 @@ def render_antigravity_agents_md(matched_rules: list[dict[str, Any]]) -> str:
     return "\n\n---\n\n".join(sections) + "\n"
 
 
+def _find_node_and_cloudbase_mcp() -> tuple[str, str] | None:
+    """动态探测本机 Node 与 @cloudbase/cloudbase-mcp 入口，避免硬编码用户路径。"""
+    candidates: list[Path] = []
+    which_node = shutil.which("node")
+    if which_node:
+        candidates.append(Path(which_node).resolve())
+    nvm_dir = Path.home() / ".nvm" / "versions" / "node"
+    if nvm_dir.is_dir():
+        for ver_dir in sorted(nvm_dir.iterdir(), reverse=True):
+            nb = ver_dir / "bin" / "node"
+            if nb.is_file():
+                candidates.append(nb)
+    for fallback in (Path("/opt/homebrew/bin/node"), Path("/usr/local/bin/node")):
+        if fallback.is_file():
+            candidates.append(fallback)
+
+    seen: set[Path] = set()
+    for node_bin in candidates:
+        if node_bin in seen:
+            continue
+        seen.add(node_bin)
+        cli = node_bin.parent.parent / "lib" / "node_modules" / "@cloudbase" / "cloudbase-mcp" / "dist" / "cli.cjs"
+        if cli.is_file():
+            return str(node_bin), str(cli)
+    return None
+
+
+def _global_antigravity_mcp_names() -> set[str]:
+    global_cfg = Path.home() / ".gemini" / "config" / "mcp_config.json"
+    if not global_cfg.is_file():
+        return set()
+    try:
+        raw = global_cfg.read_text(encoding="utf-8").strip()
+        if not raw:
+            return set()
+        data = json.loads(raw)
+        servers = data.get("mcpServers") if isinstance(data, dict) else None
+        if isinstance(servers, dict):
+            return {str(k) for k in servers.keys()}
+    except Exception:
+        pass
+    return set()
+
+
+def render_antigravity_mcp_json(active_sync: list[dict[str, Any]]) -> str | None:
+    """按当前 Profile 动态生成插件 mcp_config.json（自动避让全局 mcp_config.json 同名项防冲突）。"""
+    active_ids = {s["dir_name"] for s in active_sync}
+    global_names = _global_antigravity_mcp_names()
+    servers: dict[str, Any] = {}
+
+    if "unity-tuanjie" in active_ids and "unityMCP" not in global_names:
+        servers["unityMCP"] = {
+            "url": "http://127.0.0.1:8080/mcp",
+        }
+
+    if "minigame-save-liveops" in active_ids and "cloudbase" not in global_names:
+        found = _find_node_and_cloudbase_mcp()
+        if found:
+            node_bin, cli_path = found
+            node_dir = str(Path(node_bin).parent)
+            servers["cloudbase"] = {
+                "command": node_bin,
+                "args": [cli_path],
+                "env": {
+                    "INTEGRATION_IDE": "antigravity",
+                    "PATH": f"{node_dir}:/usr/bin:/bin:/usr/sbin:/sbin",
+                },
+            }
+
+    if not servers:
+        return None
+    return json.dumps({"mcpServers": servers}, ensure_ascii=False, indent=2) + "\n"
+
+
 def render_antigravity_hooks_json() -> str:
     hook_script = (ROOT / "scripts" / "antigravity_sync_hook.py").resolve()
     cmd = f'python3 "{hook_script}"'
@@ -1086,6 +1177,24 @@ def sync_antigravity_plugin(
         if apply:
             plugin_dir.mkdir(parents=True, exist_ok=True)
             hooks_path.write_text(hooks_text, encoding="utf-8")
+
+    mcp_path = plugin_dir / "mcp_config.json"
+    mcp_text = render_antigravity_mcp_json(active_sync)
+    if mcp_text is None:
+        if mcp_path.exists():
+            print(f"  [MCP REMOVE] 当前 profile/全局配置无需插件级 mcp_config.json，移除 {mcp_path}")
+            if apply:
+                mcp_path.unlink()
+    elif mcp_path.exists() and mcp_path.read_text(encoding="utf-8") == mcp_text:
+        server_names = sorted(json.loads(mcp_text)["mcpServers"].keys())
+        print(f"  [MCP OK] mcp_config.json 已最新 ({', '.join(server_names)})")
+    else:
+        action = "UPDATE" if mcp_path.exists() else "CREATE"
+        server_names = sorted(json.loads(mcp_text)["mcpServers"].keys())
+        print(f"  [MCP {action}] 写入 {mcp_path} ({', '.join(server_names)})")
+        if apply:
+            plugin_dir.mkdir(parents=True, exist_ok=True)
+            mcp_path.write_text(mcp_text, encoding="utf-8")
 
     sync_symlink_target(
         "antigravity-skills",
@@ -1183,17 +1292,17 @@ def _collect_symlink_drift(
 
 def collect_sync_drift(
     profile: str = "full",
-    target: str = "all",
+    target: str = "default",
     include_rules: bool = True,
     cursor_dir: str = "~/.cursor",
     claude_dir: str = "~/.claude",
     antigravity_plugin_dir: str = "~/.gemini/config/plugins/game-skills",
 ) -> dict[str, Any]:
-    """轻量只读检测多端 IDE 是否存在未同步差异，供 Agent 与 Antigravity Hook 主动触发。"""
+    """轻量只读检测目标 IDE（默认 Antigravity + Cursor）是否存在未同步差异。"""
     profile = normalize_profile(profile)
     skills = discover_skills()
     active_sync = [s for s in skills if skill_matches_profile(s, profile)]
-    targets = ["antigravity", "cursor", "claude"] if target == "all" else [target]
+    targets = resolve_sync_targets(target)
 
     per_target: dict[str, list[str]] = {}
     all_fingerprints: list[str] = []
@@ -1216,6 +1325,17 @@ def collect_sync_drift(
                 act = "UPDATE" if hooks_path.exists() else "CREATE"
                 changes.append(f"hooks:{act} hooks.json")
                 fps.append(f"antigravity:hooks:{hashlib.sha256(hooks_text.encode('utf-8')).hexdigest()[:8]}")
+
+            mcp_path = pdir / "mcp_config.json"
+            mcp_text = render_antigravity_mcp_json(active_sync)
+            if mcp_text is None:
+                if mcp_path.exists():
+                    changes.append("mcp:REMOVE mcp_config.json")
+                    fps.append("antigravity:mcp:REMOVE")
+            elif not mcp_path.exists() or mcp_path.read_text(encoding="utf-8") != mcp_text:
+                act = "UPDATE" if mcp_path.exists() else "CREATE"
+                changes.append(f"mcp:{act} mcp_config.json")
+                fps.append(f"antigravity:mcp:{hashlib.sha256(mcp_text.encode('utf-8')).hexdigest()[:8]}")
 
             s_changes, s_fps = _collect_symlink_drift(
                 pdir, active_sync, profile, include_rules=False, check_rules=False
@@ -1369,35 +1489,44 @@ def sync_antigravity_skills_json(
         print(f"  [WRITTEN] 已更新 {config_path}")
 
 
-def cmd_sync(args: argparse.Namespace) -> int:
-    profile = normalize_profile(args.profile)
-    apply = args.apply
+def apply_sync(
+    *,
+    profile: str = "full",
+    target: str = "default",
+    apply: bool = False,
+    include_rules: bool = True,
+    cursor_dir: str = "~/.cursor",
+    claude_dir: str = "~/.claude",
+    antigravity_plugin_dir: str = "~/.gemini/config/plugins/game-skills",
+    antigravity_config: str | None = None,
+) -> int:
+    profile = normalize_profile(profile)
     skills = discover_skills()
     active_sync = [s for s in skills if skill_matches_profile(s, profile)]
     active_ids = {s["dir_name"] for s in active_sync}
     deselected = [s for s in skills if s["dir_name"] not in active_ids]
+    targets = resolve_sync_targets(target)
 
     print(
         f"模式: {'APPLY（实际写入）' if apply else 'DRY-RUN（仅预览）'} | "
-        f"Target: {args.target} | Profile: {profile} | 匹配活跃 Skill: {len(active_sync)}"
+        f"Target: {target} ({','.join(targets)}) | Profile: {profile} | 匹配活跃 Skill: {len(active_sync)}"
     )
 
-    targets = ["cursor", "antigravity", "claude"] if args.target == "all" else [args.target]
     for t in targets:
         if t == "cursor":
             sync_symlink_target(
                 "cursor",
-                Path(args.cursor_dir).expanduser().resolve(),
+                Path(cursor_dir).expanduser().resolve(),
                 active_sync,
                 deselected,
                 profile,
                 apply,
-                args.include_rules,
+                include_rules,
             )
         elif t == "claude":
             sync_symlink_target(
                 "claude",
-                Path(args.claude_dir).expanduser().resolve(),
+                Path(claude_dir).expanduser().resolve(),
                 active_sync,
                 deselected,
                 profile,
@@ -1405,23 +1534,36 @@ def cmd_sync(args: argparse.Namespace) -> int:
                 include_rules=False,
             )
         elif t == "antigravity":
-            if args.antigravity_config:
+            if antigravity_config:
                 sync_antigravity_skills_json(
-                    Path(args.antigravity_config).expanduser().resolve(),
+                    Path(antigravity_config).expanduser().resolve(),
                     active_sync,
                     profile,
                     apply,
                 )
             else:
                 sync_antigravity_plugin(
-                    Path(args.antigravity_plugin_dir).expanduser().resolve(),
+                    Path(antigravity_plugin_dir).expanduser().resolve(),
                     active_sync,
                     deselected,
                     profile,
                     apply,
-                    args.include_rules,
+                    include_rules,
                 )
     return 0
+
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    return apply_sync(
+        profile=args.profile,
+        target=args.target,
+        apply=args.apply,
+        include_rules=args.include_rules,
+        cursor_dir=args.cursor_dir,
+        claude_dir=args.claude_dir,
+        antigravity_plugin_dir=args.antigravity_plugin_dir,
+        antigravity_config=args.antigravity_config,
+    )
 
 
 def render_readme_map(reg: dict[str, Any]) -> str:
@@ -1542,7 +1684,7 @@ def cmd_radar(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_doctor(_args: argparse.Namespace) -> int:
+def cmd_doctor(args: argparse.Namespace) -> int:
     errors, warnings, skills = run_lint()
     reg = build_registry(skills)
     passed, total, routing_failures = run_test_routing()
@@ -1600,7 +1742,11 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
 
     print("\n".join(lines))
     print(f"报告已写入: {report_path.relative_to(ROOT)}")
-    return 0 if not errors and not routing_failures else 1
+    ok = not errors and not routing_failures
+    if ok and getattr(args, "sync", False):
+        cmd_sync_readme(args)
+        apply_sync(profile="full", target="default", apply=True, include_rules=True)
+    return 0 if ok else 1
 
 
 def cmd_eval_plan(args: argparse.Namespace) -> int:
@@ -1746,14 +1892,14 @@ def main() -> int:
     p_new.add_argument("--summary", help="一句话简介")
     p_new.add_argument("--kind", choices=sorted(VALID_KINDS), default="studio_workflow")
 
-    p_sync = sub.add_parser("sync", help="按角色 Profile 多端同步（Cursor / Antigravity / Claude Code）")
+    p_sync = sub.add_parser("sync", help="按角色 Profile 软链同步（默认 Antigravity + Cursor，含 Rules）")
     p_sync.add_argument("--apply", action="store_true", help="真正执行（默认 dry-run）")
     p_sync.add_argument("--dry-run", action="store_true", help="仅预览计划")
     p_sync.add_argument(
         "--target",
-        choices=("cursor", "antigravity", "claude", "all"),
-        default="cursor",
-        help="目标 Agent 运行时（默认 cursor）",
+        choices=("default", "cursor", "antigravity", "claude", "all"),
+        default="default",
+        help="目标 Agent 运行时（默认 default = antigravity + cursor；all 额外包含 claude）",
     )
     p_sync.add_argument(
         "--profile",
@@ -1761,7 +1907,8 @@ def main() -> int:
         default="full",
         help="按角色/引擎裁剪挂载集",
     )
-    p_sync.add_argument("--include-rules", action="store_true", help="同时同步匹配域的 rules（Cursor .mdc / Antigravity AGENTS.md）")
+    p_sync.add_argument("--include-rules", action="store_true", default=True, help="同时同步匹配域的 rules（默认开启）")
+    p_sync.add_argument("--no-rules", dest="include_rules", action="store_false", help="仅同步 skills，跳过 rules")
     p_sync.add_argument("--cursor-dir", default="~/.cursor", help="Cursor 配置目录")
     p_sync.add_argument("--claude-dir", default="~/.claude", help="Claude Code 配置目录")
     p_sync.add_argument(
@@ -1775,12 +1922,12 @@ def main() -> int:
         help="可选：显式指定 Antigravity skills.json 路径以改用 entries 清单模式",
     )
 
-    p_csync = sub.add_parser("check-sync", help="快速只读检查多端 IDE 是否存在未同步差异（有差异返回码 2）")
+    p_csync = sub.add_parser("check-sync", help="快速只读检查目标 IDE（默认 Antigravity + Cursor）是否存在未同步差异（有差异返回码 2）")
     p_csync.add_argument(
         "--target",
-        choices=("cursor", "antigravity", "claude", "all"),
-        default="all",
-        help="待检查目标端（默认 all）",
+        choices=("default", "cursor", "antigravity", "claude", "all"),
+        default="default",
+        help="待检查目标端（默认 default = antigravity + cursor）",
     )
     p_csync.add_argument(
         "--profile",
@@ -1810,7 +1957,8 @@ def main() -> int:
     p_cap.add_argument("--priority", choices=("P0", "P1", "P2", "P3"), default="P1")
     p_cap.add_argument("--reason", help="背景与复盘原因")
 
-    sub.add_parser("doctor", help="全量体检 + 重建索引 + 路由测试 + 雷达状态 + 生成报告")
+    p_doc = sub.add_parser("doctor", help="全量体检 + 重建索引 + 路由测试 + 雷达状态 + 生成报告")
+    p_doc.add_argument("--sync", action="store_true", help="体检通过后一键同步 README 并自动软链挂载至 Antigravity 与 Cursor")
 
     args = ap.parse_args()
     if args.cmd == "lint":

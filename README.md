@@ -18,10 +18,10 @@
 <!-- SKILLCTL:BEGIN -->
 > 以下统计与目录地图由 `python3 scripts/skillctl.py sync-readme` 自动编译自 `registry.json`（Schema `2.0.0`）。
 
-- **Skill 总数**：**44**（活跃 **43** / 归档 **1**）
-- **域分布**：基座 `00-foundation` (**5**) · 开发 `10-dev` (**25**) · 运营 `20-ops` (**6**) · 发行 `30-pub` (**7**) · 归档 `99-archive` (**1**)
-- **成熟度分布（活跃）**：`battle-tested` (**26**) · `validated` (**4**) · `seed` (**13**)
-- **分域红线 Rules**：**8** 条 | **知识关系边**：**154** 条
+- **Skill 总数**：**45**（活跃 **44** / 归档 **1**）
+- **域分布**：基座 `00-foundation` (**5**) · 开发 `10-dev` (**25**) · 运营 `20-ops` (**6**) · 发行 `30-pub` (**8**) · 归档 `99-archive` (**1**)
+- **成熟度分布（活跃）**：`battle-tested` (**26**) · `validated` (**5**) · `seed` (**13**)
+- **分域红线 Rules**：**8** 条 | **知识关系边**：**162** 条
 
 ```text
 game-skills/
@@ -77,15 +77,16 @@ game-skills/
 │   │   └── 04-community/ (2)
 │   │       ├── player-community-ops           [○] TapTap 评分与差评归因闭环、微信游戏圈冷启动、抖音评论区维护与去官腔版本 DevLo…
 │   │       └── social-viral-retention         [○] 微信/抖音小游戏合规社交裂变分享卡、群排行助推、抖音侧边栏复访与微信订阅消息召回闭环
-│   ├── 30-pub/                # 发行域（商业测算、买量素材、可玩广告、投放风控、ASO/达人与合规） (7)
+│   ├── 30-pub/                # 发行域（商业测算、买量素材、可玩广告、投放风控、ASO/达人与合规） (8)
 │   │   ├── 01-strategy/ (1)
 │   │   │   └── publishing-gtm-economics       [○] 发行立项单位经济测算（CPI 吸量测试、幂律 LTV/ROAS/回本周期仿真）与 Soft…
 │   │   ├── 02-creative-ua/ (3)
 │   │   │   ├── playable-ad-pipeline           [○] 可玩广告 Playable Ads 全流程：3 秒微循环设计、复用 PixiJS 玩法切片…
 │   │   │   ├── ua-campaign-ops                [○] 腾讯广告/巨量引擎/TikTok/Meta 买量计划架构、48h 止损与安全放量审计（严格…
 │   │   │   └── ua-creative-factory            [○] AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Ver…
-│   │   ├── 03-channel-aso/ (2)
+│   │   ├── 03-channel-aso/ (3)
 │   │   │   ├── channel-creator-publishing     [○] 抖音游戏发行人计划/星图达人矩阵（CPM/CPA/CPS 与防查重 AI 脚本包）及微信/…
+│   │   │   ├── gameplay-promo-pipeline        [●] 基于游戏真实实机自动化生产并校验微信/TapTap/抖音/Steam 渠道运营素材、推广图…
 │   │   │   └── storefront-aso-cro             [○] 微信搜索/TapTap 商店页与预约转正/Steam 及海外双端 Icon、五图、宣传视频…
 │   │   └── 04-compliance/ (1)
 │   │       └── minigame-release-compliance    [★] 微信/抖音/TapTap 提审清单、TapTap 敬请期待改正式上线、一体化软著材料校验、…

@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Declarative multi-platform operational & storefront media specification profiles (decoupled from any specific game or engine).",
+  "profiles": {
+    "wechat_mp": {
+      "label": "微信小游戏 MP 后台 · 运营素材管理",
+      "verified_at": "2026-12-05",
+      "image_slots": {
+        "common_cover": {
+          "label": "通用素材封面",
+          "width": 650,
+          "height": 250,
+          "formats": ["jpg", "jpeg"],
+          "max_kb": 80,
+          "min_count": 1,
+          "notes": "直角无圆角、严禁游戏名/Logo/宣传语/黑色蒙层；主体偏中右避开左侧 ~216px 系统信息区"
+        },
+        "vertical_posters": {
+          "label": "详细推广图（竖版）",
+          "width": 720,
+          "height": 1280,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 200,
+          "min_count": 3,
+          "notes": "竖排 9:16 推广图，后台要求上传 3 张"
+        },
+        "horizontal_posters": {
+          "label": "详细推广图（横版）",
+          "width": 1280,
+          "height": 720,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 200,
+          "min_count": 3,
+          "notes": "横排 16:9 推广图，后台要求上传 3 张；首张可直接复用为横版视频封面图"
+        },
+        "video_cover_horizontal": {
+          "label": "横版推广视频封面图",
+          "width": 1280,
+          "height": 720,
+          "formats": ["jpg", "jpeg", "png", "gif"],
+          "max_kb": 200,
+          "min_count": 0,
+          "notes": "16:9 体现真实玩法，≤200KB"
+        },
+        "video_cover_vertical": {
+          "label": "竖版推广视频封面图",
+          "width": 720,
+          "height": 1280,
+          "formats": ["jpg", "jpeg", "png", "gif"],
+          "max_kb": 200,
+          "min_count": 0,
+          "notes": "9:16 体现真实玩法，≤200KB"
+        },
+        "share_cards": {
+          "label": "分享图片（会话 5:4 卡片）",
+          "width": 500,
+          "height": 400,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 200,
+          "min_count": 1,
+          "notes": "5:4 比例；后台审核通过后客户端转发接口同时传 imageUrl 与 imageUrlId"
+        }
+      },
+      "video_slots": {
+        "promo_video_horizontal": {
+          "label": "推广视频（横版）",
+          "min_width": 1280,
+          "min_height": 720,
+          "aspect": "16:9",
+          "min_duration_sec": 10.0,
+          "max_duration_sec": 20.0,
+          "min_fps": 24.0,
+          "warn_below_fps": 29.0,
+          "video_codecs": ["h264"],
+          "audio_codecs": ["aac"],
+          "max_mb": 100.0,
+          "notes": "严格 10-20s，MP4 (H.264 + AAC)，码率建议 ≥1Mbps"
+        },
+        "promo_video_vertical": {
+          "label": "推广视频（竖版）",
+          "min_width": 720,
+          "min_height": 1280,
+          "aspect": "9:16",
+          "min_duration_sec": 10.0,
+          "max_duration_sec": 20.0,
+          "min_fps": 24.0,
+          "warn_below_fps": 29.0,
+          "video_codecs": ["h264"],
+          "audio_codecs": ["aac"],
+          "max_mb": 100.0,
+          "notes": "严格 10-20s，MP4 (H.264 + AAC)"
+        },
+        "pure_gameplay_video": {
+          "label": "推广视频（纯实机画面）",
+          "min_width": 720,
+          "min_height": 720,
+          "min_duration_sec": 10.0,
+          "max_duration_sec": 20.0,
+          "min_fps": 24.0,
+          "warn_below_fps": 29.0,
+          "video_codecs": ["h264"],
+          "audio_codecs": ["aac"],
+          "max_mb": 100.0,
+          "notes": "微信「素材类型：实机画面」专用，0秒起纯游戏实机，无片头/尾帧/大字遮挡"
+        }
+      },
+      "copy_limits": {
+        "promo_tagline": {
+          "label": "游戏介绍 · 推广文案",
+          "max_chars": 8,
+          "min_chars": 4,
+          "notes": "严格 ≤8 字（含标点，超出后台标红拦截）"
+        },
+        "video_captions": {
+          "label": "单条推广视频 · 推广文案",
+          "max_chars": 20,
+          "min_chars": 4,
+          "is_list": true,
+          "notes": "每条上传视频独立填写，严格 ≤20 字（含标点），可能直接展示给玩家"
+        },
+        "short_intro": {
+          "label": "游戏简介（搜索结果）",
+          "max_chars": 60,
+          "min_chars": 10,
+          "notes": "一句话直给核心玩法与爽点"
+        }
+      }
+    },
+    "taptap": {
+      "label": "TapTap 商店页 · 实机物料",
+      "verified_at": "2026-12-05",
+      "image_slots": {
+        "store_screenshots_portrait": {
+          "label": "竖版商店宣传图（5张）",
+          "width": 1080,
+          "height": 1920,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 2048,
+          "min_count": 5,
+          "notes": "实机为主，首 2 张决定 80% 转化，忌虚假买量图"
+        },
+        "store_screenshots_landscape": {
+          "label": "横版商店宣传图（5张）",
+          "width": 1920,
+          "height": 1080,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 2048,
+          "min_count": 5,
+          "notes": "横屏游戏或双竖屏组合宣传图"
+        },
+        "icon": {
+          "label": "游戏图标 Icon",
+          "width": 512,
+          "height": 512,
+          "formats": ["png"],
+          "max_kb": 1024,
+          "min_count": 1
+        }
+      },
+      "video_slots": {
+        "promo_pv": {
+          "label": "TapTap 实机宣传 PV",
+          "min_width": 1280,
+          "min_height": 720,
+          "min_duration_sec": 15.0,
+          "max_duration_sec": 60.0,
+          "min_fps": 29.0,
+          "warn_below_fps": 30.0,
+          "video_codecs": ["h264"],
+          "audio_codecs": ["aac"],
+          "max_mb": 200.0,
+          "notes": "前 3 秒无黑屏 Logo，直出最高燃实机循环"
+        }
+      },
+      "copy_limits": {
+        "one_liner": {
+          "label": "一句话简介",
+          "max_chars": 30,
+          "min_chars": 6
+        }
+      }
+    },
+    "douyin": {
+      "label": "抖音小游戏 · 推广与直玩素材",
+      "verified_at": "2026-12-05",
+      "image_slots": {
+        "vertical_posters": {
+          "label": "竖版推广图",
+          "width": 720,
+          "height": 1280,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 500,
+          "min_count": 3
+        },
+        "share_cards": {
+          "label": "分享图（5:4）",
+          "width": 500,
+          "height": 400,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 300,
+          "min_count": 1
+        }
+      },
+      "video_slots": {
+        "promo_video_vertical": {
+          "label": "竖版实机短视频",
+          "min_width": 720,
+          "min_height": 1280,
+          "aspect": "9:16",
+          "min_duration_sec": 10.0,
+          "max_duration_sec": 30.0,
+          "min_fps": 29.0,
+          "warn_below_fps": 30.0,
+          "video_codecs": ["h264"],
+          "audio_codecs": ["aac"],
+          "max_mb": 100.0
+        }
+      },
+      "copy_limits": {
+        "anchor_tagline": {
+          "label": "直玩锚点短文案",
+          "max_chars": 12,
+          "min_chars": 4
+        }
+      }
+    },
+    "steam": {
+      "label": "Steam Store Capsules & Gameplay Trailer",
+      "verified_at": "2026-12-05",
+      "image_slots": {
+        "header_capsule": {
+          "label": "Header Capsule",
+          "width": 920,
+          "height": 430,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 2048,
+          "min_count": 1
+        },
+        "main_capsule": {
+          "label": "Main Capsule",
+          "width": 1232,
+          "height": 706,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 2048,
+          "min_count": 1
+        },
+        "screenshots": {
+          "label": "Store Screenshots (16:9)",
+          "width": 1920,
+          "height": 1080,
+          "formats": ["jpg", "jpeg", "png"],
+          "max_kb": 4096,
+          "min_count": 5
+        }
+      },
+      "video_slots": {
+        "trailer": {
+          "label": "Gameplay Trailer",
+          "min_width": 1920,
+          "min_height": 1080,
+          "aspect": "16:9",
+          "min_duration_sec": 15.0,
+          "max_duration_sec": 90.0,
+          "min_fps": 30.0,
+          "warn_below_fps": 30.0,
+          "video_codecs": ["h264"],
+          "audio_codecs": ["aac"],
+          "max_mb": 500.0
+        }
+      },
+      "copy_limits": {
+        "short_description": {
+          "label": "Short Description",
+          "max_chars": 300,
+          "min_chars": 40
+        }
+      }
+    }
+  }
+}

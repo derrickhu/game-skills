@@ -82,6 +82,7 @@ description: >-
 | 可玩广告 Playable Ads、MRAID/微信抖音试玩规范、Pixi 轻量化切片 | `playable-ad-pipeline` |
 | 腾讯广告/巨量/千川/TikTok/Meta 买量结构、48h 止损与 ROAS 复盘（草稿优先） | `ua-campaign-ops` |
 | 微信搜索/TapTap 商店页、预约转正、Icon 五图宣传视频 ASO/CRO | `storefront-aso-cro` |
+| 微信/TapTap/抖音/Steam 实机运营素材包：30fps 实机录制、封面/推广图/5:4 分享卡、10–20s 流畅推广视频与规格校验 | `gameplay-promo-pipeline` |
 | 抖音游戏发行人计划/星图达人矩阵、AI 达人脚本包、多端/出海渠道政策 | `channel-creator-publishing` |
 | 微信/抖音/TapTap 提审清单、敬请期待改正式上线、软著、版号与隐私合规 | `minigame-release-compliance` |
 

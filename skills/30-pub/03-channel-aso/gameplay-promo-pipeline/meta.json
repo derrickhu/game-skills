@@ -1,0 +1,75 @@
+{
+  "id": "gameplay-promo-pipeline",
+  "domain": "30-pub",
+  "layer": "03-channel-aso",
+  "category": "channel-aso",
+  "roles": [
+    "publisher",
+    "ua",
+    "artist",
+    "engineer",
+    "producer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "基于游戏真实实机自动化生产并校验微信/TapTap/抖音/Steam 渠道运营素材、推广图、5:4 分享卡与真 30fps 流畅推广视频",
+  "aliases": [
+    "wechat-promo-pipeline",
+    "promo-media-pipeline"
+  ],
+  "keywords": [
+    "运营素材",
+    "推广图",
+    "通用素材封面",
+    "推广视频",
+    "实机画面",
+    "分享图片",
+    "实机录制",
+    "微信运营素材",
+    "650x250",
+    "720x1280",
+    "500x400",
+    "gameplay-promo-pipeline"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "taptap",
+    "douyin",
+    "steam"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "storefront-aso-cro",
+      "ua-creative-factory",
+      "social-viral-retention",
+      "player-community-ops",
+      "unity-tuanjie",
+      "pixijs-ts-minigame"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "00-game-context.md#core-hooks",
+    "00-game-context.md#target-audience-comps"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "WeChat MiniGame MP Operational Asset Live Upload Verification",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

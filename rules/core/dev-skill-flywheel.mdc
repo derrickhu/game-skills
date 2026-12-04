@@ -26,7 +26,9 @@ alwaysApply: true
 
 1. 凡任意项目在研发（画质/UI/手感/性能/架构）、运营（真实漏斗定位/A/B 胜出/商业化提效）或发行（爆款素材钩子/达人脚本转化/审核驳回破局/ROAS 改善）取得**实机或线上数据验证有效**的突破，主动回流 `$DEV_SKILL_ROOT`。
 2. 回流只沉淀**跨项目通用方法论、定量参数、检查清单与确定性脚本**，剥离单项目硬编码与敏感凭证。
-3. 严守演进纪律与**主动同步机制**：
+3. 严守演进纪律与**默认软链自动挂载机制**：
    - 优先评估扩充或下沉至既有 Skill 的 `references/`；确有独立边界时再通过 `skillctl.py new <domain>/<layer>/<skill-id>` 新增顶层 Skill。
    - 经真实项目验真后，同步更新 `meta.json` 的 `maturity`（`seed → validated → battle-tested`）、`version`、`last_audited` 与 `evolution/changelog.md`。
-   - **严禁把体检或同步命令丢给用户手动执行，也不要等用户主动追问**：凡改动 `game-skills` 中的 Skill、Rules 或 `skillctl.py`，Agent **必须在本轮内主动执行** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor`（确保 0 错误与路由回归 100%）与 `check-sync` / `sync --dry-run`；若存在待同步到各 IDE（Antigravity / Cursor / Claude Code）的差异，**主动列出变更摘要并询问用户是否立即执行同步**（用户只需决定同步与否，同意后由 Agent 直接执行 `--apply` 并验证）。
+   - **默认挂载端固定为 Antigravity 与 Cursor（不含 Claude Code，除非用户明确要求）**：
+     - 既有 Skill 内容修改通过软链直连实时生效，无需重新挂载；
+     - 凡新增/改名/归档 Skill 或修改 Rules（需重编译 Antigravity `AGENTS.md`），Agent **必须在本轮内先通过** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor`（确保 0 错误与路由回归 100%）与 `sync-readme`，随后**直接默认执行** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" sync --apply` 自动补齐 Antigravity（`~/.gemini/config/plugins/game-skills/`）与 Cursor（`~/.cursor/`）的软链和 Rules，并在回复中简明回报挂载结果；**无需再停下来反复向用户确认同步，也严禁把命令丢给用户手动执行**。

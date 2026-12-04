@@ -24,7 +24,7 @@ description: >-
 
 - 新工程 / 首次导出前读 [references/wechat-project-checklist.md](references/wechat-project-checklist.md)：`activeSubplatform: 1`、ugui、`WX.InitSDK`、symbols ignore、批处理必带 `-buildTarget WeixinMiniGame`、GUI 开着时导出走 `wechat-minigame-export` 影子目录（**绝不 kill GUI**）。
 - 开发前防坑与高频排错速查见 [references/pitfalls.md](references/pitfalls.md)（按编译导出 / GC 显存 / UI 与 TMP / 视觉音频活服分主题对照）。
-- 改功能/UI/美术后跑 **Unity MCP Play Mode 实机验收、双分辨率截图检查与微信包名认证标识修改**，见 [references/unity-mcp-verification.md](references/unity-mcp-verification.md)。
+- 改功能/UI/美术后跑 **Unity MCP Play Mode 实机验收、双分辨率截图检查与微信包名认证标识修改**，见 [references/unity-mcp-verification.md](references/unity-mcp-verification.md)（新工程一键安装/升级 `com.coplaydev.unity-mcp#v10.3.0` 可直接运行 `scripts/setup_unity_mcp.py`）。
 
 ```bash
 /Applications/Tuanjie/Tuanjie.app/Contents/MacOS/Tuanjie \

@@ -28,6 +28,7 @@
   "relations": {
     "related": [
       "game-product-context",
+      "gameplay-promo-pipeline",
       "ua-creative-factory",
       "player-community-ops",
       "minigame-release-compliance",

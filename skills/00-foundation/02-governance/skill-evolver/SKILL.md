@@ -53,5 +53,5 @@ python3 scripts/skillctl.py capture \
 - [ ] 3. 最小改动：一次只改一个 Skill 或一类漂移，更新 version / maturity / last_audited
 - [ ] 4. 确定性门禁：复跑 doctor 与 sync-readme；0 错误且路由 100% 才准保留，否则回滚
 - [ ] 5. A/B 盲测（重要改动或晋升时）：python3 scripts/skillctl.py eval-plan <skill-id>
-- [ ] 6. 记账与主动同步：更新 evolution/changelog.md 与 backlog.json，Agent 主动跑 check-sync / sync --dry-run，若存在多端差异则主动询问用户是否立即执行同步（不让用户手动执行）
+- [ ] 6. 记账与默认软链挂载：更新 evolution/changelog.md 与 backlog.json，直接执行 `skillctl.py doctor --sync`（或 `sync --apply`）自动补齐 Antigravity 与 Cursor 软链及 Rules（默认不挂 Claude Code）
 ```

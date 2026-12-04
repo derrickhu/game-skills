@@ -4,11 +4,20 @@
 
 ---
 
-## 1. 接入前提与多实例切换
+## 1. 接入前提、一键安装与多实例切换
 
-- 目标工程 `Packages/manifest.json` 已安装 `com.coplaydev.unity-mcp`（推荐 `v10.0.0`），并在对应版本 Unity / 团结编辑器中打开且连通本地 MCP 服务（默认 `http://127.0.0.1:8080/mcp`）。
-- 若本机同时打开多个 Unity/团结编辑器实例，**第一步必须调用 `set_active_instance` 明确切换到当前目标工程**，避免误操作其它工程。
-- 改完脚本后先调用 `refresh_unity` 触发重编译，再用 `read_console` 确认 **0 Errors** 后再进 Play Mode。
+- **Unity / 团结工程端**：目标工程 `Packages/manifest.json` 需安装 `com.coplaydev.unity-mcp`（推荐 **`v10.3.0`**，修复 Console 过滤器吞日志、冗余重发与启动扫描性能问题）。可直接用本技能自带脚本一键安装或升级：
+  ```bash
+  python3 "$DEV_SKILL_ROOT/skills/10-dev/02-engine/unity-tuanjie/scripts/setup_unity_mcp.py" \
+    --project <工程绝对路径> --apply --check-server
+  ```
+- **IDE 客户端接入**：
+  - **Antigravity IDE**：已由 `game-skills` 插件的 `mcp_config.json` 统一托管（`skillctl.py sync --target antigravity --apply` 自动写入 `unityMCP` -> `http://127.0.0.1:8080/mcp` 与 `cloudbase` MCP，并自动避让全局 `~/.gemini/config/mcp_config.json` 防止重名冲突）。
+  - **Cursor IDE**：在 `~/.cursor/mcp.json` 中配置 `unityMCP`（`http://127.0.0.1:8080/mcp`，`type: "http"`）。
+- **启动本地服务**：在对应版本 Unity / 团结编辑器中打开工程后，点击 `Window > MCP for Unity > Start Server`（默认监听 `http://127.0.0.1:8080/mcp`）。
+- **多实例切换**：若本机同时打开多个 Unity/团结编辑器实例，**第一步必须调用 `set_active_instance` 明确切换到当前目标工程**，避免误操作其它工程。
+- **先编译查错再进 Play Mode**：改完脚本后先调用 `refresh_unity` 触发重编译，再用 `read_console` 确认 **0 Errors** 后再进 Play Mode。
+- **与 Unity 官方插件（`using-unity`）的互补分工**：官方 `using-unity` 侧重 Unity 6 通用能力（SpriteAtlas / TMP / Audio / uGUI / Shader Graph 等）且其 `unity-pipeline` 面向 Unity 6+；针对团结 2022.3 LTS、微信小游戏红线与编辑器实时操控，一律以本技能 + `CoplayDev unity-mcp` 为准。
 
 ---
 
