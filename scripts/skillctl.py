@@ -973,7 +973,8 @@ def sync_antigravity_target(
     apply: bool,
 ) -> None:
     print(f"\n[antigravity] 配置文件: {config_path} | Profile: {profile}")
-    # 按选中的 Skill 所在父层目录聚合（若某层全部活跃 Skill 均选中则挂层目录，否则挂具体 Skill 目录）
+    # 按 Antigravity 官方 skills.json 规范写入 entries: [{path, include_only?}]
+    # 每个 entry.path 向下扫描一层目录：整层命中直接写 {path}，部分命中写 {path, include_only}
     all_skills = discover_skills()
     by_layer: dict[Path, list[dict[str, Any]]] = {}
     for s in all_skills:
@@ -981,33 +982,49 @@ def sync_antigravity_target(
             by_layer.setdefault(s["path"].parent.resolve(), []).append(s)
 
     selected_set = {s["path"].resolve() for s in active_sync}
-    mount_paths: list[str] = []
+    mount_entries: list[dict[str, Any]] = []
     for layer_path in sorted(by_layer.keys()):
         layer_skill_paths = {s["path"].resolve() for s in by_layer[layer_path]}
+        matched = sorted(layer_skill_paths & selected_set)
+        if not matched:
+            continue
         if layer_skill_paths.issubset(selected_set):
-            mount_paths.append(str(layer_path))
+            mount_entries.append({"path": str(layer_path)})
         else:
-            for sp in sorted(layer_skill_paths & selected_set):
-                mount_paths.append(str(sp))
+            mount_entries.append({
+                "path": str(layer_path),
+                "include_only": [sp.name for sp in matched],
+            })
 
     existing_data: dict[str, Any] = {}
     if config_path.exists():
         try:
-            existing_data = json.loads(config_path.read_text(encoding="utf-8"))
+            parsed = json.loads(config_path.read_text(encoding="utf-8"))
+            if isinstance(parsed, dict):
+                existing_data = parsed
         except Exception:
             existing_data = {}
 
-    # 兼容 skillsPaths / paths / skillDirs 键名，默认保留原键或使用 paths
-    key_name = next((k for k in ("paths", "skillsPaths", "skillDirs") if k in existing_data), "paths")
-    preserved = [
-        p
-        for p in (existing_data.get(key_name) or [])
-        if isinstance(p, str) and not p.startswith(str(ROOT))
-    ]
-    new_paths = preserved + mount_paths
-    print(f"  保留外部路径: {len(preserved)} 条 | 写入 dev-skill 路径: {len(mount_paths)} 条")
-    for mp in mount_paths:
-        print(f"    + {mp}")
+    def is_managed_path(p: str) -> bool:
+        if p.startswith(str(ROOT)):
+            return True
+        norm = p.replace("\\", "/")
+        return "/dev-skill/skills/" in norm or norm.endswith("/dev-skill/skills")
+
+    preserved_entries: list[dict[str, Any]] = []
+    raw_entries = existing_data.get("entries")
+    if isinstance(raw_entries, list):
+        for item in raw_entries:
+            if isinstance(item, dict) and isinstance(item.get("path"), str):
+                if not is_managed_path(item["path"]):
+                    preserved_entries.append(item)
+
+    new_entries = preserved_entries + mount_entries
+    print(f"  保留外部条目: {len(preserved_entries)} 条 | 写入本仓条目: {len(mount_entries)} 条")
+    for entry in mount_entries:
+        inc = entry.get("include_only")
+        suffix = f" (include_only={inc})" if inc else ""
+        print(f"    + {entry['path']}{suffix}")
 
     if apply:
         config_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1015,7 +1032,10 @@ def sync_antigravity_target(
             bak = config_path.with_suffix(f".bak-{datetime.now().strftime('%Y%m%d-%H%M%S')}.json")
             shutil.copy2(config_path, bak)
             print(f"  [BACKUP] 原配置已备份至 {bak}")
-        existing_data[key_name] = new_paths
+        # 移除旧版非标准键，仅保留标准 entries（以及 inherits 等官方字段）
+        for legacy_key in ("paths", "skillsPaths", "skillDirs"):
+            existing_data.pop(legacy_key, None)
+        existing_data["entries"] = new_entries
         config_path.write_text(json.dumps(existing_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"  [WRITTEN] 已更新 {config_path}")
 
