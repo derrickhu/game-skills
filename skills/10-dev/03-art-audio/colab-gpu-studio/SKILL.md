@@ -2,13 +2,14 @@
 name: colab-gpu-studio
 description: >-
   Deploy and operate remote open-source GPU AI workstations on Google Colab
-  (A100/L4/T4) for game video generation (MiniMax-H3 ref2va/fl2va audio+video)
-  and 2D art decomposition/matting/motion (See-Through PSD layering, BiRefNet
-  matting, LivePortrait micro-motion, Qwen-Image-Layered). Use when deploying
-  or calling Colab GPU models, troubleshooting Colab OOM/Python 3.13/T4 SDPA
-  issues, running MiniMax-H3 video batches, decomposing character/scene sprites
-  into PSD layers for skeletal rigging, or extending Colab pipelines to new
-  open-source models such as UniRig.
+  (A100/L4/T4) for game video generation (MiniMax-H3 ref2va/fl2va audio+video),
+  2D art decomposition/matting/motion (See-Through PSD layering, BiRefNet
+  matting, LivePortrait micro-motion, Qwen-Image-Layered), and AI 3D asset
+  generation (Hunyuan3D-2 / 2mini + local Blender 5.2 FBX & 32-dir comic
+  turntable). Use when deploying or calling Colab GPU models, troubleshooting
+  Colab OOM/Python 3.13/T4 SDPA/transformers 5.x issues, running MiniMax-H3
+  video batches, generating 3D GLB/FBX game vehicles or props from 2D art,
+  decomposing sprites into PSD layers, or extending Colab pipelines.
 ---
 
 # Colab GPU Studio（开源视频与 2D 美术远端算力工作站）
@@ -29,6 +30,7 @@ description: >-
 | **发丝高精度抠图（BiRefNet）** | `notebooks/colab_2d_studio.ipynb` | `scripts/studio_2d.py --mode birefnet` | T4 / L4 | T4 16G | 1024/2048px 无损透明 PNG（本机 `bria-rmbg` 可作轻量平替） |
 | **场景/UI 拆层（Qwen-Image-Layered）** | `notebooks/colab_2d_studio.ipynb` | `scripts/studio_2d.py --mode qwen_layered` | **A100 / L4 24G (4-bit)** | L4 24G | 场景、门店、UI 弹窗分层 PNG |
 | **微动效驱动（LivePortrait）** | `notebooks/colab_2d_studio.ipynb` | `scripts/studio_2d.py --mode liveportrait` | T4 / L4 | T4 16G | 表情/眨眼视频（**注意：2D 风格化游戏立绘实机观感易发假，见第 4 节质检红线**） |
+| **2D 转 3D 漫画资产（Hunyuan3D-2 / 2mini）** | `notebooks/colab_hunyuan3d.ipynb` | `scripts/hunyuan3d_cli.py` + `scripts/process_truck_3d_poc.py` | **L4 22G**（完整 2.0 + 贴图） | 免费 T4 16G（自动切 2mini） | 带 2048 贴图 `.glb` → 本机 Blender 5.2 自动产 **B1 实时 FBX (~280KB)** + **B2 32向 2:1 漫画转盘**（**`mori-rosa` 9 件资产实机验收通过**） |
 
 ## 2. 统一工作流（两大管线通用）
 
@@ -77,6 +79,7 @@ python3 ~/.cursor/skills/colab-gpu-studio/scripts/studio_2d.py \
 - **通用运维、GPU 选型与新模型扩展规范**：读 [references/colab-ops-playbook.md](references/colab-ops-playbook.md)
 - **MiniMax-H3 视频部署、40G A100 防 OOM 配方与批量 Audio-Gate 质检**：读 [references/video-minimax-h3.md](references/video-minimax-h3.md)
 - **2D Studio 避坑实录（Python 3.13 / MPLBACKEND / T4 SDPA OOM）与实机美术复盘**：读 [references/art2d-studio-engines.md](references/art2d-studio-engines.md)
+- **Hunyuan3D-2 + Blender 5.2 2D→3D 漫画载具管线与 B1 vs B2 实机对比**：读 [references/ai3d-hunyuan3d-blender.md](references/ai3d-hunyuan3d-blender.md)
 
 ## 4. 实战血泪红线（每次交付前必检）
 

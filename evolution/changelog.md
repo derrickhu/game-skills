@@ -1,5 +1,9 @@
 # Skill 研发体系演进日志
 
+## 2026-12-05 — v2.0.2 回流 `mori-rosa` 免费 Colab 混元 3D-2 + Blender 5.2 混合 3D-in-2D 漫画管线实战
+
+- **`10-dev/03-art-audio/colab-gpu-studio`**（v1.1.0）：新增轨道 C **Hunyuan3D-2 / 2mini + 本机 Blender 5.2.1**（纯 3 步隧道版 `notebooks/colab_hunyuan3d.ipynb`、`scripts/hunyuan3d_cli.py`、`scripts/process_truck_3d_poc.py`、`scripts/process_props_3d.py`、`references/ai3d-hunyuan3d-blender.md`），固化 5 大 Colab 避坑（`torch_constraints.txt` 防 `torchvision::nms` 错配、`transformers==4.46.3` 防 5.x DINOv2 key 失效、本地 NVMe 防 Drive FUSE `SafetensorError`、双子进程防 OOM、`HF_HUB_ENABLE_HF_TRANSFER` 清理）及 Blender 5.2 glTF `QUATERNION->XYZ` / Freestyle 外轮廓墨线 / Unity `ModelImporter.isReadable=true` 规范，并附 `mori-rosa` 9 件资产 Unity MCP 双分辨率实测结论（**B1 512×512 4×MSAA 实时 3D FBX + 独立旋转 3D 炮塔**在锐度、无级漂移与 46~51 DrawCalls 性能上完胜 B2 256px 32 向转盘）。
+
 ## 2026-12-04 — v2.0.1 迁移至 `game-skills` 仓库、修复多端同步并落地主动同步触发 Hook
 
 - **统一迁移至 `game-skills` 单一真源**：完成从历史 `dev-skill` 到 `game-skills` 的全量同步与仓库切换，更新 `README.md`、`rules/core/dev-skill-flywheel.mdc`、`studio-router`/`skill-author` 元数据及 `DRIFT_RULES`（同步拦截 `dev-skill` 与 `game-skills` 个人绝对路径硬编码）。
