@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-05 10:45:57",
+  "generated_at": "2026-12-05 12:57:20",
   "stats": {
     "total_skills": 45,
     "active_skills": 44,
@@ -1243,7 +1243,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "summary": "端到端美术管线 + 画面质感统一与冷暖分层、提示词硬经验、精灵表 QC、分层地图与等距装修参考",
       "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
@@ -1278,7 +1278,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-art-pipeline",
-      "md_lines": 91,
+      "md_lines": 92,
       "scripts": [
         "crop_trim.py",
         "split_grid.py"
@@ -1307,7 +1307,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-03"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "game-sfx-gen",
@@ -1376,9 +1376,9 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.1.0",
-      "summary": "rembg 抠图入库红线与 isnet-anime / BiRefNet 选型（禁用 CoreML / 色键入库）",
-      "description": "Remove image backgrounds to create transparent PNGs using rembg with BiRefNet / isnet-anime models. Supports single and batch processing. Use when the user needs background removal, image cutout, transparent PNG generation, matting, or rembg usage for game assets.",
+      "version": "1.2.0",
+      "summary": "rembg 零白边透明抠图红线：默认统一使用 BiRefNet (birefnet-general + CPU + alpha 杂尘清理)，禁用 CoreML / 色键 / flood-fill 入库",
+      "description": "Remove image backgrounds to create crisp, halo-free transparent PNGs using rembg with BiRefNet (birefnet-general default) on CPU. Supports single and batch processing with alpha-dust cleanup. Use when the user needs background removal, image cutout, transparent PNG generation, matting, or rembg usage for game assets.",
       "aliases": [],
       "keywords": [
         "抠图",
@@ -1400,7 +1400,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/remove-background",
-      "md_lines": 48,
+      "md_lines": 50,
       "scripts": [
         "rembg_batch.py",
         "rembg_single.py"
@@ -1420,7 +1420,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "vertex-media",

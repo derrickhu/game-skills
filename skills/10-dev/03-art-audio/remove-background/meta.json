@@ -10,8 +10,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
-  "summary": "rembg 抠图入库红线与 isnet-anime / BiRefNet 选型（禁用 CoreML / 色键入库）",
+  "version": "1.2.0",
+  "summary": "rembg 零白边透明抠图红线：默认统一使用 BiRefNet (birefnet-general + CPU + alpha 杂尘清理)，禁用 CoreML / 色键 / flood-fill 入库",
   "keywords": [
     "抠图",
     "去背景",
@@ -41,6 +41,6 @@
     "truth_sources": [],
     "rules": []
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

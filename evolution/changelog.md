@@ -1,5 +1,10 @@
 # Skill 研发体系演进日志
 
+## 2026-12-05 — v2.1.6 全域美术管线与抠图技能默认统一升级为 BiRefNet（`birefnet-general`）杜绝白边
+
+- **`10-dev/03-art-audio/remove-background`**（v1.2.0）：将 `birefnet-general`（`CPUExecutionProvider`）升级为全品类游戏资产唯一默认模型，`isnet-anime` 降级为极少数特例人工回退项，严禁默认用 `isnet-anime` 或手写 flood-fill / 色键导致抗锯齿白边与宽画幅地贴误抠；`rembg_single.py` / `rembg_batch.py` 内置 `--alpha-cutoff 12` 清理边缘微弱白尘杂点。
+- **`10-dev/03-art-audio/game-art-pipeline`**（v1.3.1）：Step 3–5 批量抠图命令切换为 `-m birefnet-general`，`crop_trim.py` 同步内置 `--alpha-cutoff 12` 防杂点拖大包围盒，Step 6 新增深色底板边缘零白边目检红线。
+
 ## 2026-12-05 — v2.1.5 回流 `mori-rosa` AI 3D 载具自动拆轮、独立转向滚转与 360° 贴地 Contact AO 实证经验
 
 - **`10-dev/03-art-audio/colab-gpu-studio`**（v1.2.0）：在 `references/ai3d-hunyuan3d-blender.md` 新增第 4 节并入库 `scripts/rig_truck_wheels.py`，系统沉淀 Hunyuan3D 单块融合载具在 Blender 5.2.1 下的 D 形轮拱 `EXACT` 布尔挖空 + 外侧浮空碎壳清理、高辨识度 3D 越野轮（顶点色保留）、`bake_space_transform=False` 导出前 180° Z 轴对齐防 Unity 倒车陷阱、以及 Unity 轮体分离挂点（车体弹簧侧倾、四轮贴地独立转向滚转）与离屏 RT 360° 贴地阴影 + 四轮 Contact AO 配方。

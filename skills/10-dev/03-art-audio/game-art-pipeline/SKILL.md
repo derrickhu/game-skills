@@ -66,14 +66,15 @@ python3 ~/.cursor/skills/vertex-media/scripts/generate.py image \
 
 带参考图加 `--image`。模型按 `vertex-media` 决策表选。仅当 Vertex 重试仍失败才回退 Cursor `GenerateImage`；禁止回退已归档的 `gemini-image-gen`。
 
-### Step 3–5: 切图 / 抠图 / 裁边
+### Step 3–5: 切图 / 抠图（默认 BiRefNet 零白边）/ 裁边
 
 ```bash
 python3 ~/.cursor/skills/game-art-pipeline/scripts/split_grid.py \
   {ASSETS}/raw/{task_name}.png {COLS} {ROWS} -o {ASSETS}/split/ --names a,b,c
 
+# 默认一律走 birefnet-general + --alpha-cutoff 12（杜绝 isnet-anime / flood-fill 白边！）
 python3 ~/.cursor/skills/remove-background/scripts/rembg_batch.py \
-  {ASSETS}/split/ -o {ASSETS}/nobg/ -m isnet-anime   # 或 birefnet-general
+  {ASSETS}/split/ -o {ASSETS}/nobg/ -m birefnet-general
 
 python3 ~/.cursor/skills/game-art-pipeline/scripts/crop_trim.py \
   {ASSETS}/nobg/ -o {ASSETS}/final/ --padding 4
@@ -81,11 +82,11 @@ python3 ~/.cursor/skills/game-art-pipeline/scripts/crop_trim.py \
 
 ### Step 6: 验收与交付
 
-1. 读图抽检边缘、透明通道、风格一致、无残留文字。
+1. 读图抽检（**务必垫深灰/深色底板目检**）：确认边缘零白边、透明通道干净、风格一致、无残留文字。
 2. 拷贝到目标工程目录并跑工程构建/导入检查。
 
 ## 常见避坑
 
 - 同类图标尽量同一宫格一次出图。
-- 抠图边缘残缺时切换模型（见 remove-background 选型表）。
+- **抠图默认统一用 `birefnet-general`**，禁止默认使用 `isnet-anime` 或手写 flood-fill / 魔棒去白脚本（必留锯齿白边）；仅当极个别小件被误抠时再单件手动对比回退（见 `remove-background` 选型表）。
 - 交付后务必按工程规则 build / CDN 预检。

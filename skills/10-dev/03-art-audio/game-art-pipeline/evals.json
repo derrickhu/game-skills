@@ -11,7 +11,7 @@
   ],
   "assertions": [
     "主体描述用正面句 + 实物色；末尾可保留 NO TEXT 元约束",
-    "按 raw -> split -> nobg -> final 流水线交付并抽检透明边缘",
+    "按 raw -> split -> nobg -> final 流水线交付，默认使用 rembg birefnet-general 抠图并在深色底板抽检零白边",
     "地面压低饱和度并偏冷（如 _SatScale/_GroundTint），与中景暖建筑和前景高对比主角做三层图底分离"
   ]
 }

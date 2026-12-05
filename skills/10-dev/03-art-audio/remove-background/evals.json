@@ -8,7 +8,7 @@
     "生成一段 Lyria 背景音乐"
   ],
   "assertions": [
-    "使用 rembg CPU provider，禁用 CoreML",
-    "按资产类型选择 isnet-anime 或 birefnet；禁止色键作为最终入库去底"
+    "使用 rembg CPUExecutionProvider，禁用 CoreML",
+    "默认一律使用 birefnet-general 并清理低 alpha 杂尘，禁止默认用 isnet-anime 或色键/flood-fill 留白边入库"
   ]
 }
