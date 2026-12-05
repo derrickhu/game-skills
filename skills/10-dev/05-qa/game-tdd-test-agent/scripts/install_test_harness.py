@@ -255,6 +255,25 @@ if (!skipBuild) {{
     ]);
   }}
 
+  // 将影子工程 Packages/manifest.json 里的相对 file:.. UPM 依赖改写为绝对路径，避免影子目录解析失败
+  const shadowManifestPath = path.join(shadowRoot, 'Packages', 'manifest.json');
+  if (fs.existsSync(shadowManifestPath)) {{
+    const mf = JSON.parse(fs.readFileSync(shadowManifestPath, 'utf8'));
+    let changed = false;
+    if (mf.dependencies && typeof mf.dependencies === 'object') {{
+      for (const [k, v] of Object.entries(mf.dependencies)) {{
+        if (typeof v === 'string' && v.startsWith('file:.')) {{
+          const absPkg = path.resolve(unitySrc, 'Packages', v.slice('file:'.length));
+          mf.dependencies[k] = `file:${{absPkg}}`;
+          changed = true;
+        }}
+      }}
+    }}
+    if (changed) {{
+      fs.writeFileSync(shadowManifestPath, JSON.stringify(mf, null, 2) + '\\n', 'utf8');
+    }}
+  }}
+
   const buildLog = path.join(outRoot, 'tuanjie_audit_build.log');
   console.log(`[audit] 构建 Mac Audit Player -> ${{appOut}} (log: ${{buildLog}})`);
   try {{

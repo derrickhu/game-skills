@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "2.1.0",
-  "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格 + L2 主视觉遮挡/实拍像素 WCAG 对比度/Art Bible 色域与舞台反差/孤儿断行 + L3 战斗动态实战与 0.35s 动画活力双帧差值 + L4 玩家视角 6 维评审与建设性提质）自闭环管线",
+  "version": "2.2.0",
+  "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格/跨容器文字防撞 + L2 主视觉遮挡/实拍像素 WCAG 对比度/角色纸娃娃帽子贴合与穿模像素级校验 + L3 动态实战/0.35s 动画活力/引导点击穿透闭环与空面板拦截/启动封面与闪屏洁净度 + L4 玩家视角 6 维评审）自闭环管线",
   "keywords": [
     "测试agent",
     "测试 Agent",
@@ -66,6 +66,10 @@
     },
     {
       "name": "code_4 刷宝大侠 v2.1 (44 screens incl. FTUE/battle/boss motion vitality: 2,036 P0 + 682 P1 -> 0/0, avgAesthetic 0 -> 100.0, 6-dim Player UX 16.3 -> 28.5/30, 45/45 tests + WeChat 0-byte export)",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "code_4 刷宝大侠 v2.2 (92 screens = 46 scenarios x 2 profiles incl. Loading, T1-T5 helmets rig pixel audit, stress dual-loot/slots, Martial guide click-through flow & 100% sub-tabs: 72 root causes / 143 P0 + 135 P1 -> 0 P0 / 0 P1, avgAesthetic 77.7 -> 100.0, 45/45 EditMode + 11/11 Base Kit)",
       "checked_at": "2026-12-05"
     },
     {

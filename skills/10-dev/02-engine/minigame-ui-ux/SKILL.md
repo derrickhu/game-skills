@@ -36,9 +36,12 @@ description: >-
 - **Unity uGUI**：非交互装饰关 `Raycast Target`；动静分离 Canvas；商业漫画 UI 精修、防进度条畸形、字号底线与 **TMP 中文字体子集烘焙 / `UnloadAllFontFaces` / `AlwaysIncludedShaders` 防粉块** 见 [references/comic-ui-polish-and-tmp.md](references/comic-ui-polish-and-tmp.md)。
 - **PixiJS**：TapTap 文字光栅遵守 `taptap-minigame-adapt`；弹窗打开时拦截底层指针穿透；可点对象显式 `hitArea`。点击/层级更多见 `pixijs-ts-minigame` 的 `wechat-harmony-runtime` 参考页。
 
-## 4. 业界标准启动 Loading 界面（立项研发期必做）
+## 4. 业界顶尖启动 Loading 界面与团队可复用套件（立项研发期必做）
 
-- 所有进入外壳/Sprint 1 阶段的小游戏必须内置合规启动 Loading 屏（全屏主视觉 KV + 游戏名 Logo + CADPA 适龄提示徽章 + 动态进度条 + 国家新闻出版署标准 48 字《健康游戏忠告》 + 著作权人/版本号声明，绝不伪造版号），并预留 `00_loading_screen` 自动化定帧验收口；严禁拖到提审或出软著阶段才补。完整布局与生命周期规范见 [references/loading-screen-standard.md](references/loading-screen-standard.md)。
+- 所有进入外壳/Sprint 1/线上重构阶段的小游戏必须按 [references/loading-screen-standard.md](references/loading-screen-standard.md)（v2.0 标杆标准）落地启动 Loading 屏，**严禁手写代码绘制粗糙适龄方块或生硬半透黑底盒**。
+- **直接复用本技能套件 `assets/loading/`**（官方 T/CADPA 1—2021 绿 `8+` / 蓝 `12+` / 黄 `16+` 徽章、雕塑进度条槽、光泽填充与流光星芒、无缝大气暗场底板、忠告菱纹饰线），通过项目 `loading-cover.json` + `scripts/compose_loading_cover.py` 一键合成 `1080×1920` 统一底图、同步微信 `game.js` 精确槽位坐标，并输出 `9:16 / 19.5:9 / 21:9` 三屏安全区验收图。
+- **合规资质「有多少加多少，无则自动隐藏，严禁伪造」**：必含 48 字《健康游戏忠告》、著作权人与动态版本号 `vX.Y.Z`；按真实持证情况完整呈现软著登记号、软著版本、证书号、小程序/ICP 备案号、版号信息与 IP 正版授权声明；并预留 `SetProgressForInspect` 自动化定帧验收口。
+- 如需新增主题套件（如科幻/暗黑），统一在 `scripts/render_loading_kit.py` 扩展矢量模板并重新生成入库，供全工作室项目复用。
 
 ## 5. 参考 UI 拆解
 

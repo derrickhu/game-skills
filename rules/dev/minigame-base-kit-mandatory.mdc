@@ -23,7 +23,7 @@ alwaysApply: true
 5. **微信官方隐私门 + 原生按钮防穿透 + 剪贴板**：通过统一包 `WxPrivacyGate`（单一 `PrivacyAgreed` 状态 + `timeScale` 暂停保护 + 25s 看门狗）、`WxClipboard.Copy`、`WxLoadingPage.Hide` 与 `WxPlatformBridge.Driver.CreateUserInfoButton`（物理像素、过滤 `"微信用户"`、拒权 `OpenSetting → GetUserInfo` 恢复、顶层弹窗遮挡自动 `SetVisible(false/true)`）。
 6. **合规设置页四件套 + 统一真实动态版本号**：音乐/音效调节 + 云端存档状态与「立即同步」+ 中性「玩家 ID」（优先 8 位短码）一键复制 + **动态版本号**（必须经统一包 `AppVersionInfo` / `resolveAppVersion` 驱动，正式版显示 `vX.Y.Z`、体验/开发版附环境标 `vX.Y.Z (体验版)`，**严禁硬编码 `"v1.0"`**），底部版本号绑定统一包 `FiveTapTrigger`（3 秒 5 连点）弹出中性「账号诊断信息」窗（首行含客户端版本与环境）+ 仅 `GmAllowed` 时显现的调试入口（对普通玩家禁现 `GM/测试/后门` 敏感词）。
 7. **激励/插屏广告与启动即开转发**：激励视频 `isAdShowing` 互斥、`isEnded === true` 验奖、播放静音、微信多广告位 `multiton: true`（抖音不传）；插屏冷启/冷却保护；首帧即开 `ShowShareMenu` + `OnShareAppMessage` + `OnShareTimeline` + 随包分享图。
-8. **合规启动 Loading 页与四端版本闭环**：全屏主视觉 + 游戏名 + 引用统一包 `ComplianceConstants.CadpaAge*` 与 48 字 `ComplianceConstants.HealthGameNotice` + 著作权人/软著号 + **角落低侵入真实版本号**（经 `AppVersionInfo` / `resolveAppVersion` 或导出脚本同步渲染，严禁伪造版号），揭封面调 `WxLoadingPage.Hide()`；发版流水线构建前自动同步写入 `ProjectSettings.bundleVersion` / `package.json`、启动封面与微信上传版本号，保证游戏内与后台四端严格一致。
+8. **业界顶尖合规启动 Loading 页与四端版本闭环**：全屏高清主视觉 + 清边超分 Logo + **直接复用 `minigame-ui-ux/assets/loading/` 套件与 `scripts/compose_loading_cover.py`**（官方 T/CADPA 1—2021 绿 `8+`/蓝 `12+`/黄 `16+` PNG、雕塑感进度槽与流光填充、无缝大气暗场底板、菱纹饰线；**严禁代码手绘粗糙适龄色块与生硬黑底矩形框**）+ 48 字 `ComplianceConstants.HealthGameNotice` + **真实资质「有多少加多少，无则藏、严禁伪造」**（著作权人、软著登记号/软著版本/证书号、小程序备案号、版号及未来 IP 授权声明）+ **底部安全区低侵入真实动态版本号**（经 `AppVersionInfo` / `resolveAppVersion` 与导出脚本同步渲染，微信与运行期同图零跳变），揭封面调 `WxLoadingPage.Hide()`；发版流水线构建前自动同步写入 `ProjectSettings.bundleVersion` / `package.json`、启动封面与微信上传版本号，保证游戏内与后台四端严格一致。
 
 ## 交付前一键体检门禁（必跑）
 

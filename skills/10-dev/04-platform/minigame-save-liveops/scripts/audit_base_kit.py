@@ -114,11 +114,21 @@ def check_unified_package_installed(engine: str, base_dir: Path) -> tuple[bool, 
             if not (pkg_root / "package.json").is_file() or not (pkg_root / "Runtime" / "Gp.PublishSdk.asmdef").is_file():
                 return False, f"com.gp.publish-sdk 指向路径无效或缺少 Gp.PublishSdk.asmdef: {pkg_root}", None
 
-        # 若工程下存在自定义 Runtime asmdef，要求显式引用 Gp.PublishSdk
-        asmdefs = [
-            p for p in (base_dir / "Assets" / "Scripts").rglob("*.asmdef")
-            if "Editor" not in p.parts and "Test" not in p.name
-        ] if (base_dir / "Assets" / "Scripts").is_dir() else []
+        # 若工程下存在自定义引擎 Runtime asmdef（排除 Editor / Test / 纯逻辑 noEngineReferences），要求显式引用 Gp.PublishSdk
+        asmdefs: list[Path] = []
+        if (base_dir / "Assets" / "Scripts").is_dir():
+            for p in (base_dir / "Assets" / "Scripts").rglob("*.asmdef"):
+                if "Editor" in p.parts or "Test" in p.name:
+                    continue
+                try:
+                    ad = json.loads(p.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if ad.get("noEngineReferences") is True:
+                    continue
+                if ad.get("includePlatforms") == ["Editor"]:
+                    continue
+                asmdefs.append(p)
         if asmdefs:
             has_ref = False
             for a in asmdefs:

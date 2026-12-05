@@ -21,8 +21,8 @@ description: >-
 
 ```
 - [ ] Step 1: 读取 `<工程>/docs/00-game-context.md`，确认商业化模式、阶段 Gate（D1/D7/完播门槛）与目标渠道
-- [ ] Step 2: 若为新游接入经分或更名换图标，**必须一次走完 [references/game-analysis-onboarding-checklist.md](references/game-analysis-onboarding-checklist.md) 7 步一站式闭环**：客户端埋点（`setAnalyticsUserId -> session_start` + `devtools` 过滤）+ `analytics-ingest` 白名单 + `game-analysis` 登记/广告位/正式 Icon + **微信/抖音流量主收入定时任务（`WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON`）** + 线上部署与 `/api/health` 验活（严禁只接埋点、把收入定时任务留到后面返工！）
-- [ ] Step 3: 获取原始导出数据（CSV/JSON 或 `game-analysis` 查询结果）；运行 `scripts/check_funnel.py` 自动计算步进转化率、累计转化率与断崖告警
+- [ ] Step 2: 若为新游接入经分或更名换图标，**必须一次走完 [references/game-analysis-onboarding-checklist.md](references/game-analysis-onboarding-checklist.md) 7 步一站式闭环**：客户端通过 `@gp/publish-sdk` / `com.gp.publish-sdk` v0.4+ 接入（自动归因触点、`session_end.duration_ms`、真实 `app_version`、`env` 隔离、启动与错误钩子）+ `analytics-ingest` 白名单 + `game-analysis` 登记/广告位/正式 Icon + **微信/抖音流量主收入定时任务（`WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON`）** + 线上部署与 `/api/health` 验活（严禁只接埋点、把收入定时任务留到后面返工！）
+- [ ] Step 3: 获取真实数据：优先调用 `game-analysis` AI 语义接口（`/api/ai/v1/studio-summary`、`/api/ai/v1/data-quality`、`/api/ai/v1/game-facts`、`/api/ai/v1/metric-catalog`、`/api/ai/v1/annotations`）核查口径与异常预警，再结合 `scripts/check_funnel.py` 计算步进转化率、累计转化率与断崖告警
 - [ ] Step 4: 按 `references/retention-funnel-diagnosis.md` 区分「加载流失 / 新手卡点 / 数值断崖 / 广告劝退 / 机型崩溃」五大根因
 - [ ] Step 5: 输出「实测数据 + 归因假设 + 优先级排期」报告，把研发缺陷单回流至 `10-dev/`（`game-perf-memory` / `game-balance-economy` / `systematic-debugging`）
 ```

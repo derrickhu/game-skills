@@ -1,11 +1,11 @@
 ---
-description: 改代码后必须执行项目 build，确保产物与源码同步
+description: 改代码后必须执行项目 build；通过品质绿灯的游戏工程，后续每次迭代默认自动执行完整微信体验版+CDN发版工作流
 alwaysApply: true
 ---
 
-# 改代码后必须 Build
+# 改代码后必须 Build（绿灯项目默认自动走微信体验版发版流）
 
-完成任何**源码、资源或构建相关配置**改动后，Agent **必须在本轮对话内实际执行**项目的构建命令，不得只口头提醒用户自行 build，也不得等用户催促。
+完成任何**源码、资源、音频、数值或构建相关配置**改动后，Agent **必须在本轮对话内实际执行**项目的构建与验收命令，不得只口头提醒用户自行 build，也不得等用户催促。
 
 ## 必做
 
@@ -14,21 +14,31 @@ alwaysApply: true
 3. **构建失败须先修复再继续**，不得向用户报告「已完成」并留下 broken 产物。
 4. **线上服务（云托管 / 云函数）改完必须同步部署并验活**：
    - 修改 `game-analysis`（CloudRun）、`publish_sdk/cloudfunctions/*` 或各游戏 `*-api` 云函数后，不得只停留在本地 build 让用户看不到效果；构建/单测通过后应直接执行部署（`tcb cloudrun deploy` / `tcb fn code update` / `tcb fn deploy`），并实测线上接口返回 HTTP 200 后再汇报完成（涉及破坏性库表变更、线上商业化/广告位或买量开关等高危操作仍须先二次确认）。
-   - 修改需在微信开发者工具验证的 Unity/团结小游戏代码且用户明确联调微信端时，同步完成 `wechat-minigame-export` 导出与 `upload_cdn.mjs` 上传。
+5. **Foundation 研发发布标准：品质绿灯标识 → 后续迭代默认自动导出微信 + 传 CDN + 上传体验版**：
+   - **品质绿灯签发（Quality Greenlight）**：当测试/QA 确认游戏在 **8 大品质维度**（基础底座合规、音乐/音效声学、美术/字体/动作、4 层 UI/纸娃娃/引导 TDD、玩法机制与数值平衡、工程单测与性能、埋点/活服、微信包体与 CDN）均已达标（`audit_release_readiness.py` 0 P0），通过 `--stamp-greenlight` 在目标工程落盘唯一标识 **`<工程>/docs/release-greenlight.json`**（`"greenlight": true`），并在 `<工程>/docs/00-game-context.md` 同步登记绿灯状态。
+   - **绿灯后的默认 Dev 发布工作流（Auto-Ship to WeChat Trial）**：凡存在 `<工程>/docs/release-greenlight.json` 且 `"greenlight": true` 的工程，后续**每一次版本迭代、Feature 开发、美术/音频/数值调优或 Bug 修复**（非纯文档或注释修改），Agent **无需用户再次提醒「导出微信 / 传 CDN / 传体验版」**，必须在本轮内自动走完完整 Dev 发布流：
+     1. 本地编译 + 单元测试（涉及 UI / 角色 / 视觉 / 引导改动时同步过 `game-tdd-test-agent` 门禁）；
+     2. 自动执行跨项目通用发版脚本：
+        `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs" --project <工程路径> --desc "<本轮迭代摘要>"`
+        （自动递增并同步四端版本号 → 影子工程导出微信小游戏不关 GUI → 增量上传 CDN 并校验 HTTP 200 → 经开发者工具 HTTP v2 自动上传微信开发/体验版通道）；
+     3. **Fail-Closed 熔断**：任一编译、单测、TDD P0 门禁或 CDN HTTP 200 失败立即停止上传并先修根因，严禁把坏包推上体验版。
+   - **未绿灯项目**：默认只做本地构建与单测；仅当用户明确要求联调微信端或发起全量上线门禁时执行微信导出与 CDN 上传。
 
 ## 可跳过的情况
 
-- 本轮仅阅读/解释，未改任何文件。
+- 本轮仅阅读/解释或仅修改纯 Markdown 文档/注释，未改任何运行产物。
+- 用户在本轮明确指示「先别导包 / 仅本地验证，暂不传微信体验版」。
 - 项目没有 build 脚本，且改动不影响可运行产物（须在回复中说明已跳过及原因）。
-- **团结 / Unity 编辑器正开着这个工程时，不得为了导出关掉它**（不要 `kill`、不要 SIGTERM、不要让它退出）。编辑器开着不影响导出：另起一条 `batchmode` 打同一个工程即可，GUI 编辑器留着。具体命令见 `~/.cursor/skills/wechat-minigame-export`。不要因为编辑器开着就跳过导出。
+- **团结 / Unity 编辑器正开着这个工程时，不得为了导出关掉它**（不要 `kill`、不要 SIGTERM、不要让它退出）。编辑器开着不影响导出：统一走影子目录 `batchmode` 导出（`wechat-minigame-export/scripts/release_wx.mjs` 已内置影子同步与本地 UPM 绝对路径改写）。不要因为编辑器开着就跳过导出。
 
 ## 额外验证（按改动类型）
 
 | 改动类型 | 额外命令 |
 |---------|---------|
-| 逻辑 / 公式 / 战斗 | 项目测试命令（如 `npm test`） |
+| 逻辑 / 公式 / 战斗 | 项目测试命令（如 `npm test` / Unity EditMode NUnit） |
 | 类型 / 模块拆分 | 类型检查（如 `npm run typecheck`） |
+| UI / 角色 / 视觉 / 引导 | `game-tdd-test-agent` 双分辨率门禁（`--gate aesthetic`） |
 
 ## 完成标准
 
-向用户汇报完成前，确认已执行 build 且 exit code 为 0；涉及已上线的云托管/云函数服务时，确认已部署上线且线上验活通过（或已明确说明阻塞原因）。
+向用户汇报完成前，确认已执行 build 且 exit code 为 0；绿灯工程须回报本次同步后的四端版本号、代码包/CDN HTTP 200 状态与微信体验版上传结果；涉及已上线的云托管/云函数服务时，确认已部署上线且线上验活通过（或已明确说明阻塞原因）。

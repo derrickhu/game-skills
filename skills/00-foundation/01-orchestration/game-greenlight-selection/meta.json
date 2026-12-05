@@ -12,8 +12,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "seed",
-  "version": "1.0.0",
-  "summary": "顶级IAA小游戏立项选品与投资决策管线（Stage 0）：立项专家CGO定位、全球/微信/抖音时间差扫盘、5条一票否决、6维100分量化评分、微信/抖音现金与180天激励双账单位经济压测及Gate 0A/0B/0C 14天低成本测款止损闭环",
+  "version": "1.2.0",
+  "summary": "顶级IAA小游戏立项选品与投资决策管线（Stage 0）：立项专家CGO定位、国内饱和度V6强查、6维评分与双平台现金/180天激励压测、玩法×活题材Plan A/B/C可视化决策看板与零纸片平移演示视频闭环",
   "keywords": [
     "game-greenlight-selection",
     "立项选品",

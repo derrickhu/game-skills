@@ -37,6 +37,7 @@ SKILLS_QA_DIR = SCRIPT_DIR.parent.parent  # .../10-dev/05-qa
 DEV_DOMAIN_DIR = SKILLS_QA_DIR.parent     # .../10-dev
 BASE_KIT_SCRIPT = DEV_DOMAIN_DIR / "04-platform" / "minigame-save-liveops" / "scripts" / "audit_base_kit.py"
 UPLOAD_WX_SCRIPT = DEV_DOMAIN_DIR / "04-platform" / "wechat-minigame-export" / "scripts" / "upload_wx.mjs"
+RELEASE_WX_SCRIPT = DEV_DOMAIN_DIR / "04-platform" / "wechat-minigame-export" / "scripts" / "release_wx.mjs"
 
 
 @dataclass
@@ -1209,8 +1210,11 @@ def main() -> int:
     parser.add_argument("--test-xml", default="", help="Optional path to NUnit/EditMode XML test result")
     parser.add_argument("--out-dir", default="", help="Output directory (default: <project>/tmp/release_gate)")
     parser.add_argument("--strict-p1", action="store_true", help="Also fail gate on any P1 warning")
-    parser.add_argument("--auto-upload", action="store_true", help="When gate is GREEN, automatically upload to WeChat via upload_wx.mjs")
-    parser.add_argument("--preview", action="store_true", help="When --auto-upload succeeds, also generate WeChat preview QR code")
+    parser.add_argument("--stamp-greenlight", action="store_true", help="When gate is GREEN, stamp <project>/docs/release-greenlight.json to activate automatic Dev-to-WeChat-Trial publishing on future iterations")
+    parser.add_argument("--check-greenlight", action="store_true", help="Check whether <project>/docs/release-greenlight.json has greenlight=true and exit 0/1 immediately")
+    parser.add_argument("--auto-upload", action="store_true", help="When gate is GREEN, automatically upload existing export to WeChat via upload_wx.mjs")
+    parser.add_argument("--ship", action="store_true", help="When gate is GREEN, run full release_wx.mjs pipeline (version bump -> shadow export -> CDN -> WeChat Trial upload)")
+    parser.add_argument("--preview", action="store_true", help="When --auto-upload/--ship succeeds, also generate WeChat preview QR code")
     parser.add_argument("--ver", default="", help="Optional explicit WeChat upload version")
     parser.add_argument("--desc", default="", help="Optional WeChat upload description")
     args = parser.parse_args()
@@ -1218,6 +1222,19 @@ def main() -> int:
     repo_root = Path(args.project).expanduser().resolve()
     if not repo_root.is_dir():
         print(f"[ERROR] Project directory not found: {repo_root}", file=sys.stderr)
+        return 1
+
+    gl_path = repo_root / "docs" / "release-greenlight.json"
+    if args.check_greenlight:
+        if gl_path.is_file():
+            try:
+                g = json.loads(gl_path.read_text(encoding="utf-8"))
+                if g.get("greenlight") is True:
+                    print(f"[GREENLIGHT: ON] {repo_root.name} v{g.get('approvedVersion', '?')} (approvedAt={g.get('approvedAt', '')}) -> {gl_path}")
+                    return 0
+            except Exception:
+                pass
+        print(f"[GREENLIGHT: OFF] {repo_root.name} 尚未点亮品质绿灯（{gl_path}）")
         return 1
 
     engine, engine_root, source_dirs = detect_project(repo_root, args.engine)
@@ -1239,7 +1256,29 @@ def main() -> int:
     gate_passed = (len(p0_fails) == 0) and (not args.strict_p1 or len(p1_warns) == 0)
 
     upload_result: dict[str, Any] | None = None
-    if args.auto_upload:
+    if args.ship:
+        if not gate_passed:
+            print(
+                f"[RELEASE GATE: RED] 拦截一键自动发版！P0 阻断={len(p0_fails)}，P1 警告={len(p1_warns)}（strict_p1={args.strict_p1}）",
+                file=sys.stderr,
+            )
+        elif RELEASE_WX_SCRIPT.is_file():
+            ship_cmd = ["node", str(RELEASE_WX_SCRIPT), "--project", str(repo_root)]
+            if args.ver:
+                ship_cmd.extend(["--ver", args.ver])
+            if args.desc:
+                ship_cmd.extend(["--desc", args.desc])
+            if args.preview:
+                ship_cmd.extend(["--preview", "--qr-out", str(out_dir / "wechat_preview_qr.png")])
+            ship_proc = run_cmd(ship_cmd, cwd=repo_root, timeout=900)
+            out_lines = (ship_proc.stderr or ship_proc.stdout or "").strip().splitlines()
+            upload_result = {
+                "ok": ship_proc.returncode == 0,
+                "version": args.ver or wx_info.get("nextVersion", ""),
+                "stdout": ship_proc.stdout.strip(),
+                "error": out_lines[-1].strip() if (ship_proc.returncode != 0 and out_lines) else "",
+            }
+    elif args.auto_upload:
         if not gate_passed:
             print(
                 f"[RELEASE GATE: RED] 拦截自动上传！P0 阻断={len(p0_fails)}，P1 警告={len(p1_warns)}（strict_p1={args.strict_p1}）",
@@ -1252,11 +1291,19 @@ def main() -> int:
             if args.desc:
                 up_cmd.extend(["--desc", args.desc])
             up_proc = run_cmd(up_cmd, cwd=repo_root, timeout=180)
+            raw_err = (up_proc.stderr or up_proc.stdout or "").strip()
+            first_line = raw_err.splitlines()[0].strip() if raw_err else ""
+            if "80082" in raw_err and "wxe5a48f1ed5f544b7" in raw_err:
+                first_line = (
+                    "微信错误码 80082：新 AppID 尚未开通官方 UnityPlugin (wxe5a48f1ed5f544b7) —— "
+                    "请登录 https://mp.weixin.qq.com → 能力地图 → 开发提效包 → 快适配 开通（或在 设置→第三方设置→插件管理 添加 wxe5a48f1ed5f544b7），"
+                    "5 秒生效后重跑本命令即可自动上传体验版"
+                )
             upload_result = {
                 "ok": up_proc.returncode == 0,
                 "version": args.ver or wx_info.get("nextVersion", ""),
                 "stdout": up_proc.stdout.strip(),
-                "error": up_proc.stderr.strip() if up_proc.returncode != 0 else "",
+                "error": first_line if up_proc.returncode != 0 else "",
             }
             if args.preview and up_proc.returncode == 0:
                 qr_out = out_dir / "wechat_preview_qr.png"
@@ -1268,6 +1315,53 @@ def main() -> int:
                 upload_result["previewOk"] = prev_proc.returncode == 0
                 if qr_out.is_file():
                     upload_result["previewQrPath"] = str(qr_out)
+
+    if args.stamp_greenlight and gate_passed:
+        pillar_status: dict[str, str] = {}
+        for it in items:
+            cur = pillar_status.get(it.pillar, "PASS")
+            if it.status == "FAIL":
+                pillar_status[it.pillar] = "FAIL"
+            elif it.status == "WARN" and cur != "FAIL":
+                pillar_status[it.pillar] = "WARN"
+            elif it.pillar not in pillar_status:
+                pillar_status[it.pillar] = it.status
+        approved_ver = args.ver or (upload_result.get("version") if upload_result else "") or wx_info.get("bundleVersion") or wx_info.get("nextVersion") or "1.0.0"
+        gl_payload = {
+            "schemaVersion": 1,
+            "greenlight": True,
+            "project": repo_root.name,
+            "engine": engine,
+            "appid": wx_info.get("appid", ""),
+            "approvedVersion": str(approved_ver).lstrip("v"),
+            "approvedAt": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "approvedBy": "game-release-readiness-gate",
+            "summary": {
+                "passed": sum(1 for i in items if i.status == "PASS"),
+                "total": len(items),
+                "p0Fail": len(p0_fails),
+                "p1Warn": len(p1_warns),
+                "uiScreens": ui_summary.get("totalScreens", 0),
+                "audioTracks": len(audio_metrics),
+            },
+            "pillars": pillar_status,
+            "autoPublishOnDevIteration": {
+                "enabled": True,
+                "platform": "wechat",
+                "versionBump": "patch",
+                "steps": [
+                    "build_and_unit_tests",
+                    "tdd_audit_on_ui_or_art_change",
+                    "wx_shadow_export",
+                    "cdn_upload_http200",
+                    "wx_trial_upload",
+                ],
+                "command": "node \"$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs\" --project <project> --desc \"<summary>\"",
+            },
+        }
+        gl_path.parent.mkdir(parents=True, exist_ok=True)
+        gl_path.write_text(json.dumps(gl_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"🟢 已点亮品质绿灯标识 -> {gl_path}（后续每次 Feature/Bugfix 迭代将默认自动走微信体验版发版流）")
 
     json_p, md_p, card_p = render_reports(out_dir, repo_root, engine, items, audio_metrics, wx_info, ui_summary, upload_result)
 

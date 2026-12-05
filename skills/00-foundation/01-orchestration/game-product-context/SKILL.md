@@ -30,7 +30,7 @@ description: >-
 
 ## 3. 必须包含的 5 个锚点段（供下游 Skill 按节引用）
 
-1. **Identity**：项目名、当前阶段、引擎栈、目标平台、软著/前置备案/版号状态。
+1. **Identity**：项目名、当前阶段、引擎栈、目标平台、**发布绿灯状态（`docs/release-greenlight.json` 决定后续每次迭代是否默认自动走微信体验版+CDN 发版流）**、软著/前置备案/版号状态。
 2. **Core Hooks**：15 字一句话卖点、30 秒核心循环、买量副玩法/剧情钩子、3 个情绪标签。
 3. **Target Audience & Comps**：核心人群、2–3 款竞品锚点（学什么/避什么）、禁用词与 IP 合规红线。
 4. **Monetization & North Star**：IAA/IAP/混变模式、Top 3 变现点位、当前阶段定量 Gate（CTR/CPI/D1/D7/eCPM/ROAS）。

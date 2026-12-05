@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
-  "summary": "ElevenLabs 批量生成游戏短音效（去静音/压限）+ 三层响度基准与 Unity/微信分级压缩防断音",
+  "version": "1.3.0",
+  "summary": "ElevenLabs 批量生成游戏短音效 + 确定性三层 EBU R128/True-Peak/Crest 音频母带脚本 master_audio.py + 微信防断音规范",
   "keywords": [
     "短音效",
     "sfx",
@@ -41,6 +41,6 @@
     ],
     "rules": []
   },
-  "last_audited": "2026-12-03",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

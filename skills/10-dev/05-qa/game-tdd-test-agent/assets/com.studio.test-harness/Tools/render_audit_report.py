@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cross-project Studio Test Harness v2.1 — 4-Layer Mechanical + Aesthetic + Experience + L4 UX Audit Renderer.
+Cross-project Studio Test Harness v2.2 — 4-Layer Mechanical + Aesthetic + Rig Consistency + Flow Contract + Boot Hygiene + L4 UX Audit Renderer.
 Reads one or more audit_report.json files (e.g. std_9x16 + tall_195_wx):
   1. Binary TTF/OTF cmap verification (catches subset tofu boxes masked by macOS fallback fonts)
   2. Real-pixel perceptual & aesthetic audit on rendered GPU screenshots:
@@ -421,6 +421,391 @@ def augment_with_pixel_aesthetic_audit(prof_dir: Path, rep: dict):
                     )
 
 
+def index_project_art_sprites(assets_dir: Path | None) -> dict[str, Path]:
+    """Index PNG art assets under Assets/Resources/Art and Assets/ArtCdn by filename stem."""
+    out: dict[str, Path] = {}
+    if not assets_dir or not assets_dir.exists():
+        return out
+    for sub_name in ("Resources/Art", "ArtCdn"):
+        root = assets_dir / sub_name
+        if not root.exists():
+            continue
+        for p in root.rglob("*.png"):
+            out[p.stem] = p
+    return out
+
+
+def _connected_components_mask(mask: list[list[bool]]) -> list[list[tuple[int, int]]]:
+    h = len(mask)
+    w = len(mask[0]) if h else 0
+    vis = [[False] * w for _ in range(h)]
+    comps: list[list[tuple[int, int]]] = []
+    for y in range(h):
+        row = mask[y]
+        vrow = vis[y]
+        for x in range(w):
+            if not row[x] or vrow[x]:
+                continue
+            stack = [(x, y)]
+            vrow[x] = True
+            pts = []
+            while stack:
+                cx, cy = stack.pop()
+                pts.append((cx, cy))
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = cx + dx, cy + dy
+                    if 0 <= nx < w and 0 <= ny < h and mask[ny][nx] and not vis[ny][nx]:
+                        vis[ny][nx] = True
+                        stack.append((nx, ny))
+            comps.append(pts)
+    return comps
+
+
+def _transform_opaque_pixels(im: Image.Image, pivot_x: float, pivot_y: float, ppu: float, sx: float, sy: float, lx: float, ly: float, rot_deg: float, step: int = 2):
+    """Return list of (ux, uy) in anchor-local world units for opaque pixels (alpha > 40)."""
+    rgba = im.convert("RGBA")
+    w, h = rgba.size
+    pix = rgba.load()
+    rad = math.radians(rot_deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    inv_ppu = 1.0 / max(1.0, ppu)
+    pts = []
+    for py in range(0, h, step):
+        wy0 = ((h - 1 - py) - pivot_y * h) * inv_ppu * sy
+        for px in range(0, w, step):
+            if pix[px, py][3] > 40:
+                wx0 = (px - pivot_x * w) * inv_ppu * sx
+                rx = wx0 * ca - wy0 * sa + lx
+                ry = wx0 * sa + wy0 * ca + ly
+                pts.append((rx, ry))
+    return pts
+
+
+def augment_with_rig_consistency_audit(profile_dir: Path, rep: dict, art_index: dict[str, Path]):
+    """v2.2 L2.5: Deterministic pixel-tight 2D paperdoll rig alignment & sprite matting integrity audit."""
+    if not art_index:
+        return
+    checked_sprite_artifacts: set[str] = set()
+    for sc in rep.get("screens", []):
+        rigs = sc.get("rigChecks") or []
+        if not rigs:
+            continue
+        for rc in rigs:
+            name = rc.get("name", "RigPart")
+            kind = rc.get("attachmentKind", "hat")
+            host_name = rc.get("hostSpriteName", "")
+            part_name = rc.get("partSpriteName", "")
+            host_box = rc.get("hostBox") or {"x": 0.1, "y": 0.3, "w": 0.15, "h": 0.15}
+            part_box = rc.get("partBox") or host_box
+            if not rc.get("hostEnabled") or not rc.get("partEnabled"):
+                append_issue(
+                    rep, sc, "P0", "RIG_PART_DETACHED", "aesthetic",
+                    f"角色部位 '{name}' 渲染器未激活或贴图缺失（host={host_name or 'null'}, part={part_name or 'null'}）",
+                    f"HeroRig/{name}", host_box,
+                )
+                continue
+
+            host_path = art_index.get(host_name)
+            part_path = art_index.get(part_name)
+            if not host_path or not part_path:
+                continue
+
+            host_im = Image.open(host_path).convert("RGBA")
+            part_im = Image.open(part_path).convert("RGBA")
+
+            # 1) Sprite matting artifact check (un-matted pure-white cutout blocks + detached stray islands)
+            if rc.get("checkNoWhiteArtifact", True) and part_name not in checked_sprite_artifacts:
+                checked_sprite_artifacts.add(part_name)
+                pw, ph = part_im.size
+                ppix = part_im.load()
+                pure_white_mask = [[False] * pw for _ in range(ph)]
+                opaque_mask = [[False] * pw for _ in range(ph)]
+                for y in range(ph):
+                    for x in range(pw):
+                        r, g, b, a = ppix[x, y]
+                        if a > 40:
+                            opaque_mask[y][x] = True
+                        if a >= 245 and r >= 251 and g >= 251 and b >= 251:
+                            pure_white_mask[y][x] = True
+                w_comps = _connected_components_mask(pure_white_mask)
+                big_white = [c for c in w_comps if len(c) >= 60]
+                if big_white:
+                    largest_w = max(len(c) for c in big_white)
+                    append_issue(
+                        rep, sc, "P1", "RIG_SPRITE_WHITE_ARTIFACT", "aesthetic",
+                        f"装备贴图 '{part_name}.png' 存在未抠净的纯白破洞色块（最大连通纯白 {largest_w}px），穿戴后露白穿帮",
+                        f"HeroRig/{name}/{part_name}", part_box,
+                        detail="请修补透明通道与边缘纹理，严禁残留纯白 #FFFFFF 抠图破洞",
+                    )
+                o_comps = _connected_components_mask(opaque_mask)
+                if len(o_comps) > 1:
+                    o_comps.sort(key=len, reverse=True)
+                    main_comp = o_comps[0]
+                    main_set = set(main_comp)
+                    stray_count = 0
+                    for comp in o_comps[1:]:
+                        if len(comp) > 45:
+                            continue
+                        # Check min Manhattan distance from comp centroid to main_comp bbox/samples
+                        cx = sum(p[0] for p in comp) / len(comp)
+                        cy = sum(p[1] for p in comp) / len(comp)
+                        min_d2 = min((cx - mx) ** 2 + (cy - my) ** 2 for mx, my in main_comp[::max(1, len(main_comp) // 400)])
+                        if min_d2 > 81:  # > 9px detached floating speck
+                            stray_count += 1
+                    if stray_count > 0:
+                        append_issue(
+                            rep, sc, "P1", "RIG_SPRITE_WHITE_ARTIFACT", "aesthetic",
+                            f"装备贴图 '{part_name}.png' 存在 {stray_count} 处悬空孤立杂点/残线，穿戴后漂浮在脸部附近",
+                            f"HeroRig/{name}/{part_name}", part_box,
+                            detail="请清除切图周围的孤立残线与杂点像素",
+                        )
+
+            # 2) Tight-alpha anchor-space anatomical fit verification
+            h_pts = _transform_opaque_pixels(
+                host_im,
+                rc.get("hostPivotX", 0.5), rc.get("hostPivotY", 0.5),
+                rc.get("hostPixelsPerUnit", 256.0),
+                rc.get("hostScaleX", 1.0), rc.get("hostScaleY", 1.0),
+                0.0, 0.0, 0.0, step=2,
+            )
+            p_pts = _transform_opaque_pixels(
+                part_im,
+                rc.get("partPivotX", 0.5), rc.get("partPivotY", 0.5),
+                rc.get("partPixelsPerUnit", 256.0),
+                rc.get("partScaleX", 1.0), rc.get("partScaleY", 1.0),
+                rc.get("partLocalPosX", 0.0), rc.get("partLocalPosY", 0.0),
+                rc.get("partLocalRotZ", 0.0), step=2,
+            )
+            if len(h_pts) < 20 or len(p_pts) < 20:
+                continue
+
+            h_min_x = min(p[0] for p in h_pts)
+            h_max_x = max(p[0] for p in h_pts)
+            h_min_y = min(p[1] for p in h_pts)
+            h_max_y = max(p[1] for p in h_pts)
+            h_h = max(0.01, h_max_y - h_min_y)
+
+            # Isolate face/skull core (lower 52% of head height excludes trailing back ponytail!)
+            lower_face = [p for p in h_pts if p[1] <= h_min_y + 0.52 * h_h]
+            if len(lower_face) < 10:
+                lower_face = h_pts
+            face_min_x = min(p[0] for p in lower_face)
+            face_max_x = max(p[0] for p in lower_face)
+            face_w = max(0.01, face_max_x - face_min_x)
+            skull_min_x = face_min_x - 0.14 * face_w
+            skull_max_x = face_max_x
+            skull_cx = (skull_min_x + skull_max_x) * 0.5
+            skull_w = max(0.01, skull_max_x - skull_min_x)
+            skull_pts = [p for p in h_pts if skull_min_x <= p[0] <= skull_max_x]
+            skull_top_y = max(p[1] for p in skull_pts) if skull_pts else h_max_y
+
+            p_min_x = min(p[0] for p in p_pts)
+            p_max_x = max(p[0] for p in p_pts)
+            p_min_y = min(p[1] for p in p_pts)
+            p_max_y = max(p[1] for p in p_pts)
+            p_h = max(0.01, p_max_y - p_min_y)
+
+            # A. Coverage over skull width
+            over_skull = [p for p in p_pts if skull_min_x <= p[0] <= skull_max_x]
+            if not over_skull:
+                append_issue(
+                    rep, sc, "P0", "RIG_PART_DETACHED", "aesthetic",
+                    f"头饰 '{name}' ({part_name}) 完全脱离头部水平范围，未戴在头上",
+                    f"HeroRig/{name}", part_box,
+                )
+                continue
+
+            # B. Vertical seating: check lowest hat pixel over forehead/skull core AND front brow (catches tilted floating hats!)
+            core_hat_pts = [p for p in p_pts if (skull_min_x + 0.15 * skull_w) <= p[0] <= (skull_max_x - 0.10 * skull_w)]
+            if core_hat_pts:
+                upper_band_hat = [p for p in core_hat_pts if p[1] >= h_min_y + 0.42 * h_h]
+                front_brow_hat = [p for p in upper_band_hat if p[0] >= skull_cx]
+                if upper_band_hat:
+                    rim_y = sorted(p[1] for p in upper_band_hat)[int(len(upper_band_hat) * 0.08)]
+                    float_above_forehead = (rim_y - (skull_top_y - 0.22 * h_h)) / h_h
+                    front_float = 0.0
+                    if len(front_brow_hat) >= 6:
+                        front_rim_y = sorted(p[1] for p in front_brow_hat)[int(len(front_brow_hat) * 0.08)]
+                        front_float = (front_rim_y - (skull_top_y - 0.18 * h_h)) / h_h
+                    if kind in ("hat", "helmet_full") and (float_above_forehead > 0.14 or front_float > 0.14):
+                        eff_float = max(float_above_forehead, front_float)
+                        append_issue(
+                            rep, sc, "P0", "RIG_PART_DETACHED", "aesthetic",
+                            f"帽子/头盔 '{name}' ({part_name}) 位置偏高浮空（帽檐距额顶高出 +{eff_float * 100:.0f}% 头高）",
+                            f"HeroRig/{name}", part_box,
+                            detail=f"localPos=({rc.get('partLocalPosX',0):.3f},{rc.get('partLocalPosY',0):.3f}) scale={rc.get('partScaleX',1):.2f} rot={rc.get('partLocalRotZ',0):.1f}",
+                        )
+
+            # C. Bamboo hat / hat chin-strap alignment check: if part extends down below mid-face as a narrow strap
+            if kind == "hat":
+                strap_pts = [p for p in p_pts if p[1] < h_min_y + 0.38 * h_h]
+                if len(strap_pts) >= 12:
+                    strap_cx = sum(p[0] for p in strap_pts) / len(strap_pts)
+                    if strap_cx < face_min_x - 0.02 * face_w:
+                        append_issue(
+                            rep, sc, "P0", "RIG_PART_DETACHED", "aesthetic",
+                            f"帽子 '{name}' ({part_name}) 帽绳/下沿严重左偏悬空在耳后（未贴合下颌，偏移 {(face_min_x - strap_cx) / face_w * 100:.0f}% 脸宽）",
+                            f"HeroRig/{name}", part_box,
+                            detail="斗笠/帽子系绳必须自然落于下颌位置，不得脱脸悬空在后脑空气中",
+                        )
+
+            # D. Full helmet front cheek-guard overhang & rear ponytail clipping check
+            if kind == "helmet_full":
+                front_lower = [p for p in p_pts if p[1] <= h_min_y + 0.50 * h_h and p[0] > skull_cx]
+                if front_lower:
+                    front_max_x = max(p[0] for p in front_lower)
+                    overhang = (front_max_x - face_max_x) / face_w
+                    max_over = rc.get("maxFrontOverhangRatio", 0.16) or 0.16
+                    if overhang > max_over:
+                        append_issue(
+                            rep, sc, "P0", "RIG_PART_OVERHANG_GAP", "aesthetic",
+                            f"战盔 '{name}' ({part_name}) 前护颊向前悬空伸出脸颊外 +{overhang * 100:.0f}% 脸宽（上限 {max_over * 100:.0f}%）",
+                            f"HeroRig/{name}", part_box,
+                            detail="请收紧头盔面窗/前护颊宽度或向左微调定位，使护颊紧贴面庞不浮空",
+                        )
+
+            if rc.get("checkNoHairClip", False):
+                # Check if host hair/ponytail sticks far out behind helmet rear wall
+                rear_hair_protrude = (p_min_x - h_min_x) / skull_w
+                if rear_hair_protrude > 0.22:
+                    append_issue(
+                        rep, sc, "P1", "RIG_HAIR_CLIPPING_HELMET", "aesthetic",
+                        f"全包战盔 '{name}' ({part_name}) 穿戴时裸头长马尾穿透实心头盔后壳（外露 {rear_hair_protrude * 100:.0f}% 头宽）",
+                        f"HeroRig/{name}", host_box,
+                        detail="穿戴全封闭金属战盔时应切换为无马尾头模，杜绝人物穿模不一致",
+                    )
+
+
+def build_rig_closeup_sheet(profile_dir: Path, rep: dict, out_path: Path) -> Path | None:
+    """Render a 4x magnified character rig closeup contact sheet for all screens with rigChecks."""
+    tiles = []
+    font = load_cjk_font(18)
+    for sc in rep.get("screens", []):
+        rigs = sc.get("rigChecks") or []
+        if not rigs:
+            continue
+        shot_rel = sc.get("screenshotFile", "")
+        shot_p = profile_dir / shot_rel
+        if not shot_rel or not shot_p.exists():
+            continue
+        im = Image.open(shot_p).convert("RGB")
+        w, h = im.size
+        rc = rigs[0]
+        hb = rc.get("hostBox") or {"x": 0.1, "y": 0.3, "w": 0.12, "h": 0.12}
+        pb = rc.get("partBox") or hb
+        x0 = min(hb["x"], pb["x"])
+        y0 = min(hb["y"], pb["y"])
+        x1 = max(hb["x"] + hb["w"], pb["x"] + pb["w"])
+        y1 = max(hb["y"] + hb["h"], pb["y"] + pb["h"])
+        cx = (x0 + x1) * 0.5 * w
+        cy = (y0 + y1) * 0.5 * h
+        half = max((x1 - x0) * w, (y1 - y0) * h, w * 0.14) * 1.15
+        crop = im.crop((
+            max(0, int(cx - half)),
+            max(0, int(cy - half)),
+            min(w, int(cx + half)),
+            min(h, int(cy + half)),
+        )).resize((360, 360), Image.Resampling.NEAREST)
+        tile = Image.new("RGB", (360, 404), (24, 24, 28))
+        dr = ImageDraw.Draw(tile)
+        rig_bad = sum(1 for i in sc.get("issues", []) if i.get("code", "").startswith("RIG_"))
+        dr.rectangle([0, 0, 360, 44], fill=(155, 32, 32) if rig_bad else (34, 108, 52))
+        dr.text((10, 10), f"{rc.get('name', sc['screenId'])} ({'FAIL ' + str(rig_bad) if rig_bad else 'PASS'})", fill=(255, 255, 255), font=font)
+        tile.paste(crop, (0, 44))
+        tiles.append(tile)
+    if not tiles:
+        return None
+    cols = min(5, len(tiles))
+    rows = math.ceil(len(tiles) / cols)
+    pad = 12
+    sheet = Image.new("RGB", (cols * 360 + (cols + 1) * pad, rows * 404 + (rows + 1) * pad), (18, 18, 22))
+    for i, t in enumerate(tiles):
+        r, c = divmod(i, cols)
+        sheet.paste(t, (pad + c * (360 + pad), pad + r * (404 + pad)))
+    sheet.save(out_path, quality=95)
+    return out_path
+
+
+def augment_with_boot_hygiene_audit(rep: dict, assets_dir: Path | None):
+    """v2.2: Verify single-loading-screen boot hygiene (no Unity splash, no monitor modal, no Unity logo, clean preload cover)."""
+    if not assets_dir or not assets_dir.exists():
+        return
+    proj_root = assets_dir.parent
+    screens = rep.get("screens") or []
+    if not screens:
+        return
+    target_sc = next((s for s in screens if "loading" in s.get("screenId", "").lower()), screens[0])
+    full_box = {"x": 0.04, "y": 0.04, "w": 0.92, "h": 0.14}
+
+    ps_path = proj_root / "ProjectSettings" / "ProjectSettings.asset"
+    if ps_path.exists():
+        txt = ps_path.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"m_ShowUnitySplashScreen:\s*1\b", txt) or re.search(r"m_ShowUnitySplashLogo:\s*1\b", txt):
+            append_issue(
+                rep, target_sc, "P1", "BOOT_UNITY_SPLASH_ENABLED", "experience",
+                "ProjectSettings 仍开启 Unity/团结 内置启动闪屏，会在自定义 Loading 界面前多出一屏引擎弹窗/闪屏",
+                "ProjectSettings/ProjectSettings.asset", full_box,
+                detail="请将 m_ShowUnitySplashScreen 与 m_ShowUnitySplashLogo 均设为 0，仅展示游戏自有 Loading 界面",
+            )
+
+    for cfg_rel in (
+        "Assets/WX-WASM-SDK-V2/Editor/MiniGameConfig.asset",
+        "Packages/com.qq.weixin.minigame/Editor/MiniGameConfig.asset",
+    ):
+        cfg_p = proj_root / cfg_rel
+        if cfg_p.exists():
+            txt = cfg_p.read_text(encoding="utf-8", errors="ignore")
+            if re.search(r"showMonitorSuggestModal:\s*1\b", txt):
+                append_issue(
+                    rep, target_sc, "P0", "BOOT_MONITOR_MODAL_ENABLED", "experience",
+                    f"{cfg_rel} 开启了 showMonitorSuggestModal=1，启动或运行时可能弹出引擎优化建议弹窗",
+                    cfg_rel, full_box,
+                    detail="请关闭 showMonitorSuggestModal（设为 0）",
+                )
+
+    wx_game_js = proj_root / "wechat-minigame" / "minigame" / "game.js"
+    if wx_game_js.exists():
+        js = wx_game_js.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r"iconConfig:\s*\{[^}]*visible:\s*true", js, re.S)
+        if m and "unity_logo" in js:
+            append_issue(
+                rep, target_sc, "P1", "BOOT_UNITY_LOGO_VISIBLE", "experience",
+                "微信小游戏前置加载页仍显示 Unity Logo（iconConfig.visible: true）",
+                "wechat-minigame/minigame/game.js", full_box,
+                detail="导出脚本应将 loadingPageConfig.iconConfig.visible 置为 false，保持纯净自有品牌首屏",
+            )
+
+    # Check visual consistency between WeChat pre-loading background.jpg and in-game ui_loading_kv.png
+    kv_path = assets_dir / "Resources" / "Art" / "UI" / "ui_loading_kv.png"
+    wx_bg_path = proj_root / "tools" / "wx_assets" / "background.jpg"
+    if not wx_bg_path.exists():
+        wx_bg_path = assets_dir / "WX-WASM-SDK-V2" / "Runtime" / "wechat-default" / "images" / "background.jpg"
+    if kv_path.exists() and wx_bg_path.exists():
+        try:
+            kv = Image.open(kv_path).convert("RGB").resize((180, 320), Image.Resampling.BILINEAR)
+            bg = Image.open(wx_bg_path).convert("RGB").resize((180, 320), Image.Resampling.BILINEAR)
+            kp, bp = kv.load(), bg.load()
+            # Compare central artwork band (y=25%..72%, x=10%..90%) where title/footer aren't drawn
+            diff_sum = 0.0
+            n = 0
+            for y in range(80, 230, 2):
+                for x in range(18, 162, 2):
+                    kr, kg, kb = kp[x, y]
+                    br, bgc, bb = bp[x, y]
+                    diff_sum += (abs(kr - br) + abs(kg - bgc) + abs(kb - bb)) / (3.0 * 255.0)
+                    n += 1
+            mean_diff = diff_sum / max(1, n)
+            if mean_diff > 0.16:
+                append_issue(
+                    rep, target_sc, "P1", "BOOT_PRELOAD_COVER_MISMATCH", "experience",
+                    f"微信前置加载封面 background.jpg 与游戏内 Loading 主视觉视觉差异过大（中央画面均差 {mean_diff * 100:.1f}% > 16%），进场前闪现杂乱双屏",
+                    str(wx_bg_path.relative_to(proj_root)), full_box,
+                    detail="请用同一张 ui_loading_kv.png 生成安静统一的微信前置封面，杜绝战斗飘字杂图抢镜",
+                )
+        except Exception:
+            pass
+
+
 def compute_aesthetic_scores(rep: dict):
     """Compute 0-100 composite quality & aesthetic telemetry score per screen and per profile."""
     scores = []
@@ -563,7 +948,7 @@ def build_contact_sheets(image_paths: list[Path], out_dir: Path, prefix: str, co
 
 def generate_markdown(reports: list[tuple[str, Path, dict]], out_md: Path):
     lines = []
-    lines.append("# UI + 审美 + 体验四层自动化体检报告（Studio Test Harness v2.1）")
+    lines.append("# UI + 审美 + 体验四层自动化体检报告（Studio Test Harness v2.2）")
     lines.append("")
 
     total_p0 = sum(r.get("totalP0", 0) for _, _, r in reports)
@@ -828,7 +1213,7 @@ def build_issue_ledger(reports: list[tuple[str, Path, dict]]) -> dict:
     min_aes = min((r.get("minAestheticScore", 0.0) for _, _, r in reports), default=0.0)
 
     return {
-        "harnessVersion": "2.1.0",
+        "harnessVersion": "2.2.0",
         "totalP0": sum(r.get("totalP0", 0) for _, _, r in reports),
         "totalP1": sum(r.get("totalP1", 0) for _, _, r in reports),
         "totalP2": sum(r.get("totalP2", 0) for _, _, r in reports),
@@ -845,15 +1230,23 @@ def build_before_after_diff(
     after_root: Path,
     after_reports: list[tuple[str, Path, dict]],
     font_cmaps: dict[str, set[int]],
+    assets_dir: Path | None = None,
     ux_review: dict | None = None,
 ):
     before_reports = {}
+    art_index = index_project_art_sprites(assets_dir)
+    boot_audited_b = False
     for sub in sorted(before_root.iterdir()):
+        aug_f = sub / "augmented_report.json"
         rf = sub / "audit_report.json"
-        if sub.is_dir() and rf.exists():
+        if sub.is_dir() and aug_f.exists():
+            rep = json.loads(aug_f.read_text(encoding="utf-8"))
+            before_reports[sub.name] = (sub, rep)
+        elif sub.is_dir() and rf.exists():
             rep = json.loads(rf.read_text(encoding="utf-8"))
             augment_with_ttf_glyph_audit(rep, font_cmaps)
             augment_with_pixel_aesthetic_audit(sub, rep)
+            augment_with_rig_consistency_audit(sub, rep, art_index)
             compute_aesthetic_scores(rep)
             before_reports[sub.name] = (sub, rep)
 
@@ -924,7 +1317,7 @@ def build_before_after_diff(
             ))
 
     md = [
-        "# TDD 自闭环 UI + 审美体验体检结案报告（Before vs After · v2.1）",
+        "# TDD 自闭环 UI + 审美体验体检结案报告（Before vs After · v2.2）",
         "",
         "## 1. 闭环总指标对照",
         "",
@@ -982,10 +1375,14 @@ def main():
     audit_root = Path(args.audit_root).resolve()
     assets_dir = Path(args.unity_assets).resolve() if args.unity_assets else None
     font_cmaps = index_project_ttf_fonts(assets_dir)
+    art_index = index_project_art_sprites(assets_dir)
     if font_cmaps:
         print(f"[render_audit_report] Indexed {len(font_cmaps)} TTF/OTF font cmaps: {', '.join(sorted(font_cmaps.keys()))}")
+    if art_index:
+        print(f"[render_audit_report] Indexed {len(art_index)} PNG art sprites for rig & matting verification")
 
     reports = []
+    boot_audited = False
     for sub in sorted(audit_root.iterdir()):
         if not sub.is_dir():
             continue
@@ -995,6 +1392,10 @@ def main():
         rep = json.loads(rep_file.read_text(encoding="utf-8"))
         augment_with_ttf_glyph_audit(rep, font_cmaps)
         augment_with_pixel_aesthetic_audit(sub, rep)
+        augment_with_rig_consistency_audit(sub, rep, art_index)
+        if not boot_audited:
+            augment_with_boot_hygiene_audit(rep, assets_dir)
+            boot_audited = True
         compute_aesthetic_scores(rep)
         reports.append((sub.name, sub, rep))
 
@@ -1003,6 +1404,7 @@ def main():
         sys.exit(1)
 
     for name, prof_dir, rep in reports:
+        (prof_dir / "augmented_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
         ann_dir = prof_dir / "annotated"
         ann_paths = []
         fail_paths = []
@@ -1016,10 +1418,11 @@ def main():
 
         sheets = build_contact_sheets(ann_paths, audit_root, f"all_{name}", cols=4, thumb_w=380)
         fail_sheets = build_contact_sheets(fail_paths, audit_root, f"issues_{name}", cols=3, thumb_w=460)
+        rig_sheet = build_rig_closeup_sheet(prof_dir, rep, audit_root / f"rig_closeup_{name}.png")
         print(
             f"[render_audit_report] {name}: annotated={len(ann_paths)} failing={len(fail_paths)} "
             f"avgAesthetic={rep.get('avgAestheticScore', 0):.1f} minAesthetic={rep.get('minAestheticScore', 0):.1f} "
-            f"sheets={len(sheets)} fail_sheets={len(fail_sheets)}"
+            f"sheets={len(sheets)} fail_sheets={len(fail_sheets)} rig_sheet={'yes' if rig_sheet else 'no'}"
         )
 
     out_md = audit_root / "AUDIT_REPORT.md"
@@ -1044,7 +1447,7 @@ def main():
     if args.baseline:
         base_path = Path(args.baseline).resolve()
         if base_path.exists():
-            build_before_after_diff(base_path, audit_root, reports, font_cmaps, ux_review=ux_review)
+            build_before_after_diff(base_path, audit_root, reports, font_cmaps, assets_dir=assets_dir, ux_review=ux_review)
 
     # TDD Gate exit code enforcement (L1 + L2 + L3 + optional L4 UX Score Gate)
     p0 = ledger["totalP0"]

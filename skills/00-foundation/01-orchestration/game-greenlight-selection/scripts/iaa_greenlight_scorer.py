@@ -31,6 +31,7 @@ VETO_LABELS = {
     "V3_3s_hook_unclear": "V3 首屏3秒不可理解死线",
     "V4_non_native_iaa": "V4 激励点非原生死线",
     "V5_velocity_mismatch": "V5 产能与窗口错配死线",
+    "V6_domestic_saturated": "V6 国内双端饱和红海死线",
 }
 
 
@@ -188,7 +189,23 @@ def simulate_scenario(
 
 
 def evaluate_candidate(cand: dict[str, Any]) -> dict[str, Any]:
-    scores = cand["scores"]
+    scores = dict(cand["scores"])
+    saturation = cand.get("saturation", {})
+    dom_months = float(saturation.get("domestic_age_months", 0))
+    dom_clones = int(saturation.get("domestic_clones_est", 0))
+    has_structural_fusion = bool(saturation.get("has_structural_fusion", False))
+    saturation_warning = ""
+
+    # Domestic Saturation Audit Gate: if base mechanic >4 months in WeChat/Douyin with >=10 clones
+    # and no structural multi-mechanic fusion / aesthetic blue-ocean shift, hard-cap window_edge <= 6
+    if dom_months > 4 and dom_clones >= 10 and not has_structural_fusion:
+        if float(scores.get("window_edge", 0)) > 6:
+            saturation_warning = (
+                f"饱和度强纠偏：母玩法国内已上线 {dom_months:.0f} 月且换皮约 {dom_clones}+ 款，"
+                f"窗口分由 {scores['window_edge']} 自动封顶压至 6"
+            )
+            scores["window_edge"] = 6
+
     total_score = 0.0
     for key, max_pts in WEIGHTS.items():
         val = float(scores.get(key, 0))
@@ -254,6 +271,12 @@ def evaluate_candidate(cand: dict[str, Any]) -> dict[str, Any]:
         if not any(x.startswith("V2") for x in triggered_vetoes):
             triggered_vetoes.append(v2_label)
 
+    # Auto V6 rule: extreme domestic saturation (>6 months & >=25 clones without structural fusion)
+    if dom_months >= 6 and dom_clones >= 25 and not has_structural_fusion:
+        v6_label = f"{VETO_LABELS['V6_domestic_saturated']}（已上线{dom_months:.0f}月/约{dom_clones}+换皮）"
+        if not any(x.startswith("V6") for x in triggered_vetoes):
+            triggered_vetoes.append(v6_label)
+
     if triggered_vetoes:
         verdict = "KILL（一票否决）"
     elif total_score >= 78:
@@ -270,6 +293,8 @@ def evaluate_candidate(cand: dict[str, Any]) -> dict[str, Any]:
         "scores": scores,
         "total_score": total_score,
         "triggered_vetoes": triggered_vetoes,
+        "saturation_warning": saturation_warning,
+        "saturation": saturation,
         "verdict": verdict,
         "sim_pess": sim_pess,
         "sim_base": sim_base,
@@ -311,6 +336,13 @@ def render_markdown(project: str, results: list[dict[str, Any]]) -> str:
         lines.append(f"### {r['name']}（{r['genre']} · 总分 {r['total_score']:.0f} · {r['verdict']}）\n")
         if r["notes"]:
             lines.append(f"- 核心定位：{r['notes']}")
+        if r.get("saturation_warning"):
+            lines.append(f"- ⚠️ **{r['saturation_warning']}**")
+        sat = r.get("saturation", {})
+        if sat:
+            lines.append(
+                f"- 国内双端饱和度实查：母玩法国内上线约 `{sat.get('domestic_age_months', '?')} 个月` · 估算换皮数 `{sat.get('domestic_clones_est', '?')}+ 款` · 具备结构性跨机制/题材代差：`{'是' if sat.get('has_structural_fusion') else '否'}`"
+            )
         sb = r["sim_base"]
         lines.append(
             f"- 微信激励选档自动判定（基准）：`LT(180)/LT(30) = {sb['lt_ratio_180_30']:.2f}` → 推荐 **`{sb['better_wx_option']}`**"

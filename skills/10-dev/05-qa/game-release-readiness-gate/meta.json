@@ -10,9 +10,9 @@
   ],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "validated",
-  "version": "1.0.0",
-  "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿自动触发微信上传并生成负责人体验版验收单",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿签发品质绿灯标识（docs/release-greenlight.json）并激活后续迭代默认自动导出微信+CDN+体验版发版流",
   "keywords": [
     "体验清单",
     "完整性检查",
@@ -27,7 +27,11 @@
     "全绿自动发版",
     "release readiness",
     "handoff card",
-    "验收单"
+    "验收单",
+    "品质绿灯",
+    "绿灯标识",
+    "release-greenlight",
+    "自动发版"
   ],
   "engines": [
     "unity-tuanjie",
@@ -78,7 +82,7 @@
       "checked_at": "2026-12-05"
     },
     {
-      "name": "Live dual-project validation on code_4 (25/30 PASS, caught Base Kit + WeChat audio recovery + 11 acoustic loudness items) & xiaochu2 (caught 121ms/80ms SFX leading silence + dynamic version gaps)",
+      "name": "Live dual-project validation on code_4 (closed 25/30 -> 30/30 PASS, 0 P0 / 0 P1 after unified com.gp.publish-sdk migration + master_audio.py 20-track mastering + WeChat audio recovery + 44-screen 100.0 aesthetic + 45/45 NUnit + CDN HTTP 200) & xiaochu2 (caught 121ms/80ms SFX leading silence + dynamic version gaps)",
       "checked_at": "2026-12-05"
     }
   ],

@@ -6,9 +6,9 @@
   "roles": ["ops", "analyst", "producer", "designer"],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "validated",
-  "version": "1.1.0",
-  "summary": "标准化小游戏埋点事件字典、game-analysis 一站式接入（含白名单/正式图标/微信抖音流量主收入定时任务同步）与留存/关卡漏斗自动化断崖诊断",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "标准化小游戏埋点事件字典（publish_sdk v0.4+）、game-analysis 永久 DWD 事实表与 AI 语义接口接入、自动数据质量巡检与留存/漏斗断崖诊断",
   "keywords": [
     "埋点",
     "数据埋点",
@@ -55,6 +55,6 @@
       "checked_at": "2026-12-04"
     }
   ],
-  "last_audited": "2026-12-04",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

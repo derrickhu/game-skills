@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-05 14:09:40",
+  "generated_at": "2026-12-05 16:14:30",
   "stats": {
     "total_skills": 50,
     "active_skills": 49,
@@ -16,8 +16,8 @@
       "99-archive": 1
     },
     "by_maturity": {
-      "battle-tested": 28,
-      "validated": 8,
+      "battle-tested": 30,
+      "validated": 6,
       "seed": 13
     }
   },
@@ -149,8 +149,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "seed",
-      "version": "1.0.0",
-      "summary": "顶级IAA小游戏立项选品与投资决策管线（Stage 0）：立项专家CGO定位、全球/微信/抖音时间差扫盘、5条一票否决、6维100分量化评分、微信/抖音现金与180天激励双账单位经济压测及Gate 0A/0B/0C 14天低成本测款止损闭环",
+      "version": "1.2.0",
+      "summary": "顶级IAA小游戏立项选品与投资决策管线（Stage 0）：立项专家CGO定位、国内饱和度V6强查、6维评分与双平台现金/180天激励压测、玩法×活题材Plan A/B/C可视化决策看板与零纸片平移演示视频闭环",
       "description": "Top-tier IAA minigame greenlight and product-selection orchestration pipeline (Stage 0 before game-product-context and genre-benchmark-pipeline): defines the Chief Greenlight Officer (CGO) mandate, runs global-to-WeChat/Douyin arbitrage track scanning, enforces 5 fatal vetoes, scores candidates on a 6-axis 100-point rubric with deterministic IAA unit-economics stress testing (cash-only vs 180-day incentive ROAS, eCPM decay, breakeven CPI), and governs the 14-day Gate 0A/0B/0C creative-first and prototype kill funnel. Use when selecting a new IAA game concept, evaluating greenlight feasibility, running Stage-0 product selection, or deciding Go/Pivot/Kill before full production.",
       "aliases": [],
       "keywords": [
@@ -180,13 +180,15 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/game-greenlight-selection",
-      "md_lines": 95,
+      "md_lines": 100,
       "scripts": [
+        "build_decision_board.py",
         "iaa_greenlight_scorer.py"
       ],
       "references": [
         "cgo-role-and-scorecard.md",
-        "gate-0-templates.md"
+        "gate-0-templates.md",
+        "living-theme-and-demo-craft.md"
       ],
       "relations": {
         "depends_on": [],
@@ -490,7 +492,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 103,
+      "md_lines": 104,
       "scripts": [],
       "references": [],
       "relations": {
@@ -942,8 +944,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
-      "summary": "竖屏安全区、胶囊避让真机细则、业界标准启动Loading屏（游戏名/适龄提示/进度条/48字健康忠告）、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙",
+      "version": "1.4.0",
+      "summary": "竖屏安全区、胶囊避让真机细则、业界顶尖启动Loading屏标准与团队可复用套件(官方CADPA/槽框/暗场底板/compose_loading_cover.py)、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -966,7 +968,13 @@
         "SDF烘焙",
         "进度条变形",
         "Width-First",
-        "文字居中"
+        "文字居中",
+        "启动页",
+        "loading界面",
+        "CADPA",
+        "适龄提示",
+        "健康游戏忠告",
+        "软著版本号"
       ],
       "engines": [
         "any"
@@ -980,8 +988,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 45,
-      "scripts": [],
+      "md_lines": 48,
+      "scripts": [
+        "compose_loading_cover.py",
+        "render_loading_kit.py"
+      ],
       "references": [
         "comic-ui-polish-and-tmp.md",
         "loading-screen-standard.md",
@@ -1001,7 +1012,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-03"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "paperdoll-2d-ik-rig",
@@ -1526,8 +1537,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
-      "summary": "ElevenLabs 批量生成游戏短音效（去静音/压限）+ 三层响度基准与 Unity/微信分级压缩防断音",
+      "version": "1.3.0",
+      "summary": "ElevenLabs 批量生成游戏短音效 + 确定性三层 EBU R128/True-Peak/Crest 音频母带脚本 master_audio.py + 微信防断音规范",
       "description": "Generate short game sound effects (clicks, hits, pickups, skill casts) via ElevenLabs, then compress them to minigame-ready mp3. Use for those short SFX only. Background music and voiceover go to vertex-media (Lyria and Gemini TTS), not Suno.",
       "aliases": [],
       "keywords": [
@@ -1548,9 +1559,10 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-sfx-gen",
-      "md_lines": 162,
+      "md_lines": 183,
       "scripts": [
-        "gen_sfx.py"
+        "gen_sfx.py",
+        "master_audio.py"
       ],
       "references": [],
       "relations": {
@@ -1567,7 +1579,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-03"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "remove-background",
@@ -2036,8 +2048,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.1",
-      "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏、上传 CDN 并经开发者工具 HTTP v2 零私钥全自动上传微信版本",
+      "version": "1.3.0",
+      "summary": "跨项目零硬编码微信小游戏一条龙发版（scripts/release_wx.mjs：四端版本号同步 → 不关 GUI 影子导出/构建 → CDN 增量上传 HTTP 200 → HTTP v2 自动上传微信体验版，支持品质绿灯自动触发）",
       "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
       "keywords": [
@@ -2063,8 +2075,9 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 92,
+      "md_lines": 101,
       "scripts": [
+        "release_wx.mjs",
         "upload_wx.mjs"
       ],
       "references": [
@@ -2223,9 +2236,9 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.0.0",
-      "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿自动触发微信上传并生成负责人体验版验收单",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿签发品质绿灯标识（docs/release-greenlight.json）并激活后续迭代默认自动导出微信+CDN+体验版发版流",
       "description": "Industry-top 8-pillar full-game release readiness and completeness gate before uploading a WeChat MiniGame Trial build (Base Kit & Compliance, Audio BGM/SFX acoustics & WeChat lifecycle, Art/Font/Animation craft, 4-layer UI & Aesthetic TDD audit, Gameplay/FTUE/Juice, Engineering/GC/Tests, Telemetry/LiveOps, and WeChat package/CDN HTTP 200). Runs deterministic audits via audit_release_readiness.py, blocks upload on any P0 defect, and when all P0 gates are GREEN automatically triggers wechat-minigame-export/scripts/upload_wx.mjs and generates a 1-page Owner Trial Handoff Card so the producer only validates subjective fun and polish on the live WeChat Trial build. Use when asked for a comprehensive game completeness checklist, pre-release experience audit, audio/BGM/art/base-kit full check, or gated auto-publish to WeChat Trial.",
       "aliases": [],
       "keywords": [
@@ -2242,7 +2255,11 @@
         "全绿自动发版",
         "release readiness",
         "handoff card",
-        "验收单"
+        "验收单",
+        "品质绿灯",
+        "绿灯标识",
+        "release-greenlight",
+        "自动发版"
       ],
       "engines": [
         "unity-tuanjie",
@@ -2255,7 +2272,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-release-readiness-gate",
-      "md_lines": 91,
+      "md_lines": 97,
       "scripts": [
         "audit_release_readiness.py"
       ],
@@ -2301,7 +2318,7 @@
           "checked_at": "2026-12-05"
         },
         {
-          "name": "Live dual-project validation on code_4 (25/30 PASS, caught Base Kit + WeChat audio recovery + 11 acoustic loudness items) & xiaochu2 (caught 121ms/80ms SFX leading silence + dynamic version gaps)",
+          "name": "Live dual-project validation on code_4 (closed 25/30 -> 30/30 PASS, 0 P0 / 0 P1 after unified com.gp.publish-sdk migration + master_audio.py 20-track mastering + WeChat audio recovery + 44-screen 100.0 aesthetic + 45/45 NUnit + CDN HTTP 200) & xiaochu2 (caught 121ms/80ms SFX leading silence + dynamic version gaps)",
           "checked_at": "2026-12-05"
         }
       ],
@@ -2319,8 +2336,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.1.0",
-      "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格 + L2 主视觉遮挡/实拍像素 WCAG 对比度/Art Bible 色域与舞台反差/孤儿断行 + L3 战斗动态实战与 0.35s 动画活力双帧差值 + L4 玩家视角 6 维评审与建设性提质）自闭环管线",
+      "version": "2.2.0",
+      "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格/跨容器文字防撞 + L2 主视觉遮挡/实拍像素 WCAG 对比度/角色纸娃娃帽子贴合与穿模像素级校验 + L3 动态实战/0.35s 动画活力/引导点击穿透闭环与空面板拦截/启动封面与闪屏洁净度 + L4 玩家视角 6 维评审）自闭环管线",
       "description": "Industry-top 4-layer TDD-driven autonomous game testing -> root-cause ledger -> aesthetic & player-UX optimization -> single Before/After closure report pipeline for Unity/Tuanjie projects. Covers L1 geometry/font/9-slice/LRU/safe-area gates, L2 semantic focal-art occlusion, real-screenshot pixel WCAG contrast, art-bible palette/stage contrast, orphan line/punctuation wrap, tall-screen dead-space & debug-UI leak checks, L3 live combat/gacha action & 0.35s motion-vitality delta, and L4 6-dimension player-perspective UX critic & constructive polish proposals. Use when building a self-closing Test Agent loop, auditing UI/UX aesthetics and playability, fixing naked-eye visual or combat UX defects via TDD, or onboarding com.studio.test-harness into any Unity game.",
       "aliases": [],
       "keywords": [
@@ -2385,6 +2402,10 @@
         },
         {
           "name": "code_4 刷宝大侠 v2.1 (44 screens incl. FTUE/battle/boss motion vitality: 2,036 P0 + 682 P1 -> 0/0, avgAesthetic 0 -> 100.0, 6-dim Player UX 16.3 -> 28.5/30, 45/45 tests + WeChat 0-byte export)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "code_4 刷宝大侠 v2.2 (92 screens = 46 scenarios x 2 profiles incl. Loading, T1-T5 helmets rig pixel audit, stress dual-loot/slots, Martial guide click-through flow & 100% sub-tabs: 72 root causes / 143 P0 + 135 P1 -> 0 P0 / 0 P1, avgAesthetic 77.7 -> 100.0, 45/45 EditMode + 11/11 Base Kit)",
           "checked_at": "2026-12-05"
         },
         {
@@ -2460,9 +2481,9 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.1.0",
-      "summary": "标准化小游戏埋点事件字典、game-analysis 一站式接入（含白名单/正式图标/微信抖音流量主收入定时任务同步）与留存/关卡漏斗自动化断崖诊断",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "标准化小游戏埋点事件字典（publish_sdk v0.4+）、game-analysis 永久 DWD 事实表与 AI 语义接口接入、自动数据质量巡检与留存/漏斗断崖诊断",
       "description": "Design standardized minigame telemetry event taxonomies, connect with the studio's game-analysis dashboard, and run deterministic cohort retention, level-funnel drop-off, and churn root-cause diagnostics without fabricating metrics. Use when designing client tracking events, auditing D1/D7 retention, diagnosing tutorial or level cliff drops, or writing post-launch data reviews.",
       "aliases": [],
       "keywords": [
@@ -2534,7 +2555,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "liveops-ab-and-release",

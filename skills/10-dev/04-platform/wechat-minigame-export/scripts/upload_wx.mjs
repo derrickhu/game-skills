@@ -369,21 +369,33 @@ function patchUnityWeChatSdkBridge(projectDir) {
   }
 }
 
-function httpGetJson(urlStr, timeoutMs = 240000) {
-  return new Promise((resolve, reject) => {
-    const req = http.get(urlStr, { timeout: timeoutMs }, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => {
-        const raw = Buffer.concat(chunks).toString('utf-8');
-        let json = null;
-        try { json = JSON.parse(raw); } catch (_) {}
-        resolve({ status: res.statusCode || 0, raw, json });
+function httpGetJson(urlStr, timeoutMs = 240000, maxRedirects = 40) {
+  const deadline = Date.now() + timeoutMs;
+  const step = (currentUrl, remaining) =>
+    new Promise((resolve, reject) => {
+      const leftMs = Math.max(1000, deadline - Date.now());
+      const req = http.get(currentUrl, { timeout: leftMs }, (res) => {
+        const status = res.statusCode || 0;
+        const loc = res.headers?.location;
+        if ((status === 301 || status === 302 || status === 303 || status === 307 || status === 308) && loc && remaining > 0) {
+          res.resume();
+          const nextUrl = new URL(loc, currentUrl).toString();
+          step(nextUrl, remaining - 1).then(resolve, reject);
+          return;
+        }
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          const raw = Buffer.concat(chunks).toString('utf-8');
+          let json = null;
+          try { json = JSON.parse(raw); } catch (_) {}
+          resolve({ status, raw, json });
+        });
       });
+      req.on('error', reject);
+      req.on('timeout', () => req.destroy(new Error(`HTTP timeout: ${currentUrl}`)));
     });
-    req.on('error', reject);
-    req.on('timeout', () => req.destroy(new Error(`HTTP timeout: ${urlStr}`)));
-  });
+  return step(urlStr, maxRedirects);
 }
 
 async function detectDevToolsServicePort(explicitPort = 0) {
@@ -460,13 +472,14 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
   const qs = new URLSearchParams({ project: projectDir, version, desc });
   console.log(`[DevTools HTTP :${port}] 正在上传版本 ${version} 到微信公众平台...`);
   let res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
-  // 微信开发者工具 Electron v2.02 已知缺陷：直接调 /v2/upload 时跳过 initElectronBackend，
-  // 导致 _winIdAndProjectPathMap 找不到 winId；自动调一次 /v2/preview 完成后端进程预热后再重传即可 100% 命中。
-  if (res.status !== 200 && /_winIdAndProjectPathMap/.test(res.raw || '')) {
-    console.log(`[DevTools HTTP :${port}] 检测到 Electron 窗口映射未预热，自动预热项目后端后重传...`);
-    const warmQs = new URLSearchParams({ project: projectDir, 'qr-format': 'base64' });
-    const warmRes = await httpGetJson(`http://127.0.0.1:${port}/v2/preview?${warmQs.toString()}`, 240000);
-    assertDevToolsOk('预热', warmRes);
+  // 微信开发者工具 Electron v2.02 已知缺陷：未打开目标项目窗口时直接调 /v2/upload，
+  // 可能报 _winIdAndProjectPathMap 或等待 RENDERER_PROJECT 超时；自动 /v2/open 预热窗口后再重传即可稳定命中。
+  if (res.status !== 200 && /_winIdAndProjectPathMap|RENDERER_PROJECT/.test(res.raw || '')) {
+    console.log(`[DevTools HTTP :${port}] 检测到项目窗口未就绪，自动调用 /v2/open 预热项目后重传...`);
+    const openQs = new URLSearchParams({ project: projectDir });
+    const openRes = await httpGetJson(`http://127.0.0.1:${port}/v2/open?${openQs.toString()}`, 30000);
+    assertDevToolsOk('打开项目预热', openRes);
+    await new Promise((r) => setTimeout(r, 3500));
     res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
   }
   assertDevToolsOk('上传', res);

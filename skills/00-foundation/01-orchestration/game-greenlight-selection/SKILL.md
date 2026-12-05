@@ -31,14 +31,18 @@ description: >-
 
 ## 2. Stage 0 三道门禁工作流（14 天精锐漏斗）
 
-完整 CGO 能力模型、大厂决策机制拆解、6 维逐档评分锚点与 2026 双端 IAA 赛道基准库见 [references/cgo-role-and-scorecard.md](references/cgo-role-and-scorecard.md)；立项评审报告与 7 天测款验收模板见 [references/gate-0-templates.md](references/gate-0-templates.md)。
+完整 CGO 能力模型、大厂决策机制拆解、6 维逐档评分锚点与 2026 双端 IAA 赛道基准库见 [references/cgo-role-and-scorecard.md](references/cgo-role-and-scorecard.md)；立项评审报告与 7 天测款验收模板见 [references/gate-0-templates.md](references/gate-0-templates.md)；**活题材包装矩阵（Plan A/B/C）与老板级演示视频 6 条硬红线（零静态纸片平移）**见 [references/living-theme-and-demo-craft.md](references/living-theme-and-demo-craft.md)。
 
 ```
 - [ ] Gate 0A（Day 1–2，纸面选品与经济过筛）：
       1) 盘点工作室已有项目组合、引擎/美术/底座优势与组合风险敞口
-      2) 扫描 8–12 个当前赛道，剔除红海固化 / 伪IAA / 产能黑洞，锁定 Top 3 候选
-      3) 编写候选 JSON，运行 scripts/iaa_greenlight_scorer.py 执行 5 票否决 + 6 维评分 + 三情景(悲观/基准/乐观) IAA 经济压测
-      4) 产出 <工程>/docs/00-立项选品评审报告.md，明确唯一 #1 主推、#2 备选与 Go 拍板清单
+      2) 扫描 8–12 个当前赛道，强制执行国内双端饱和度实查（V6），锁定高赔率玩法内核与候选方向
+      3) 编写候选 JSON，运行 scripts/iaa_greenlight_scorer.py 执行 6 票否决 + 6 维评分 + 三情景 IAA 经济压测
+      4) 产出 <工程>/docs/00-立项选品评审报告.md
+- [ ] Gate 0.25（Day 2–4，玩法内核 × 活题材 Plan A / B / C 可视化决策包）：
+      1) 拒绝死板抽象方块！针对已锁定玩法内核，至少产出 Plan A / B / C 三套差异化「活题材」包装方案（含实景主概念图）
+      2) 严格遵循 references/living-theme-and-demo-craft.md（严禁静态 PNG 纸片平移，必须具备骨骼蠕动/软体形变/多帧循环）制作高质感 15s 演示视频
+      3) 运行 scripts/build_decision_board.py 输出交互式 decision_board.html + 三方案横向对比大图，供老板一眼横向拍板
 - [ ] Gate 0B（Day 3–9，Creative-First 吸量预演 + 7 天真手感切片）：
       1) 吸量前置：先出 3 条 15s 核心循环演示视频（联动 ua-creative-factory），验 3 秒视觉奇观与 ≥10 个钩子脚本产能
       2) 7 天核心白盒（联动 game-prototype-floors F1–F3）：实装核心机制、前 5 关、关键 ASMR/打击反馈与 ≥3 个原生激励点
@@ -62,6 +66,7 @@ description: >-
 | `V3` | **3 秒不可理解死线** | 静音看 3 秒实机/概念视频无法瞬间看懂目标、操作与爽点（买量 CTR 必崩） |
 | `V4` | **激励点非原生死线** | 缺少 ≥4 个玩家心甘情愿触发的自然痛点激励位，只能靠强插屏或死局硬卡逼看广告 |
 | `V5` | **产能与窗口错配死线** | 7–14 天出不了核心可玩切片，或 45 天内完不成商业上线版，或强依赖海量手工关卡/非本团队擅长的高模 3D 管线 |
+| `V6` | **国内双端饱和度死线** | 必须实搜微信/抖音母玩法**首发月数与在投换皮数**：凡国内已爆发 **`> 4 个月` 且仿品 `≥ 10 款`** 的单机制老品类（如螺丝/挪车/箭头/沙画/纯 Pixel Flow 换皮），若未做出**跨机制化学耦合或强题材美学代差**，窗口分强制封顶 `≤ 6/15` 并拦截单机制换皮 |
 
 ## 4. 六维 100 分量化评分卡（加权总分制）
 

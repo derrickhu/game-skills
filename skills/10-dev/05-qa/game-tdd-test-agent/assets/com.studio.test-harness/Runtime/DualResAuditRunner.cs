@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Studio.TestHarness
 {
     /// <summary>
-    /// 通用全界面巡检与双分辨率实机采图执行器（v2.1：支持动画活力双帧差值 + ArtStyleProfile 风格基线 + 100% 向下兼容 v1.0 驱动）：
+    /// 通用全界面巡检与双分辨率实机采图执行器（v2.2：支持动画活力双帧差值 + ArtStyleProfile + 纸娃娃贴合采样 + L3 引导闭环契约 + 100% 向下兼容 v1.0 驱动）：
     /// 挂载到任意实现 IGameAuditDriver / IAestheticAuditDriver 的游戏即可一键输出：
     /// - 全页面/全弹窗真实渲染 PNG 截图
     /// - L1+L2+L3 确定性 UI 布局/文字/缺字/主视觉遮挡/安全区/贴图/孤儿断行/对比度/体验体检报告（audit_report.json）
@@ -116,7 +116,7 @@ namespace Studio.TestHarness
                 artStyle = aestheticDriver.GetArtStyleProfile() ?? new ArtStyleProfile();
             }
 
-            Debug.Log($"[StudioAudit] 启动 v2.1 四层审美与体验巡检 profile={_profileName} screen={Screen.width}x{Screen.height} design={designW:0}x{designH:0} capsule={_simulateCapsule} style={artStyle.styleName}");
+            Debug.Log($"[StudioAudit] 启动 v2.2 四层审美与体验巡检 profile={_profileName} screen={Screen.width}x{Screen.height} design={designW:0}x{designH:0} capsule={_simulateCapsule} style={artStyle.styleName}");
 
             yield return _driver.WaitUntilGameReady();
 
@@ -128,7 +128,7 @@ namespace Studio.TestHarness
 
             var report = new AuditReport
             {
-                harnessVersion = "2.1.0",
+                harnessVersion = "2.2.0",
                 projectName = _driver.ProjectName,
                 profileName = _profileName,
                 timestampUtc = DateTime.UtcNow.ToString("o"),
@@ -195,6 +195,7 @@ namespace Studio.TestHarness
                     SimulateWeChatCapsule = _simulateCapsule,
                     IsGameplayStage = sc.IsGameplayStage,
                     IsFtueStart = sc.IsFtueStart,
+                    IsLoadingScreen = sc.IsLoadingScreen,
                     EnforceNoDebugUi = true,
                 };
 
@@ -203,6 +204,54 @@ namespace Studio.TestHarness
                     sc.Label,
                     config,
                     _currentScreenErrors);
+
+                // v2.2 L2.5 角色纸娃娃部位贴合采样（供 Python 精确紧致 Alpha 校验 + 4× 局部特写拼图）
+                if (sc.ResolveRigChecks != null)
+                {
+                    try
+                    {
+                        var rigSpecs = sc.ResolveRigChecks();
+                        if (rigSpecs != null)
+                        {
+                            for (int r = 0; r < rigSpecs.Count; r++)
+                            {
+                                var sample = UiLayoutAuditor.CaptureRigAttachmentSample(rigSpecs[r]);
+                                if (sample != null) screenResult.rigChecks.Add(sample);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogError($"[StudioAudit] 角色部位采样异常 ({sc.Id}): {ex.Message}");
+                    }
+                }
+
+                // v2.2 L3 引导/红点/交互落地契约断言（抓死路引导、空界面、假红点）
+                if (sc.VerifyFlowContract != null)
+                {
+                    try
+                    {
+                        var flowIssues = sc.VerifyFlowContract();
+                        if (flowIssues != null)
+                        {
+                            for (int fi = 0; fi < flowIssues.Count; fi++)
+                            {
+                                var iss = flowIssues[fi];
+                                if (iss == null) continue;
+                                iss.screenId = sc.Id;
+                                iss.id = $"{sc.Id}#{screenResult.issues.Count + 1}";
+                                screenResult.issues.Add(iss);
+                                if (iss.severity == "P0") screenResult.p0Count++;
+                                else if (iss.severity == "P1") screenResult.p1Count++;
+                                else screenResult.p2Count++;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogError($"[StudioAudit] 交互契约校验异常 ({sc.Id}): {ex.Message}");
+                    }
+                }
 
                 screenResult.isGameplayStage = sc.IsGameplayStage;
                 screenResult.isFtueStart = sc.IsFtueStart;

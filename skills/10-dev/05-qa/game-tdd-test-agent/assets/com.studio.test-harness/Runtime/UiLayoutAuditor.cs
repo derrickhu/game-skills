@@ -682,6 +682,31 @@ namespace Studio.TestHarness
             // 6d. L2 卡片微排版检测：同父容器内文字与兄弟功能组件（充能条/锁图标/按钮胶囊）碰撞
             CheckSiblingElementCollisions(result, auditedTexts, auditedImages, designToScreen);
 
+            // 6d-2. v2.2 跨容器文字与前景功能控件碰撞检测 + 卡片内上下文字紧贴压线检测
+            CheckCrossContainerTextCollisions(result, auditedTexts, auditedImages, phoneRoot, designToScreen);
+            CheckTextVerticalCramping(result, auditedTexts, designToScreen);
+
+            // 6d-3. v2.2 打开的弹窗/系统页空内容检测（防引导或入口点进去空空如也）
+            if (!config.IsLoadingScreen && scopeRoot != phoneRoot && result.inspectedButtons <= 1)
+            {
+                int totalBodyChars = 0;
+                for (int ti = 0; ti < auditedTexts.Count; ti++)
+                {
+                    if (auditedTexts[ti].PlainText != null)
+                        totalBodyChars += auditedTexts[ti].PlainText.Length;
+                }
+                if (result.inspectedTexts <= 1 || totalBodyChars < 28)
+                {
+                    AddIssue(
+                        result, "P0", "EMPTY_CONTENT_PANEL",
+                        $"打开的目标面板 '{scopeRoot.name}' 疑似内容为空（仅检测到 {result.inspectedTexts} 处文本、共 {totalBodyChars} 字、{result.inspectedButtons} 个可点按钮）",
+                        GetHierarchyPath(scopeRoot, phoneRoot),
+                        NormalizedRect.FromScreenRect(GetScreenRect(scopeRoot as RectTransform ?? phoneRoot), Screen.width, Screen.height),
+                        detail: "系统页面或引导目标页必须展示真实可操作内容，严禁空白壳体",
+                        category: "experience");
+                }
+            }
+
             // 6e. L2 全面屏垂直构图平衡检测：核心主视觉与下方 HUD 之间出现超大空洞（常见于硬编码 DesignH）
             if (screenAspect > 1.85f && scopeRoot == phoneRoot)
             {
@@ -952,6 +977,7 @@ namespace Studio.TestHarness
                 if (parent == null) continue;
 
                 string lowName = g.name.ToLowerInvariant();
+                string parentLowName = parent.name.ToLowerInvariant();
                 bool looksLikeModalBlocker =
                     lowName.Contains("scrim") ||
                     lowName.Contains("dim") ||
@@ -962,6 +988,8 @@ namespace Studio.TestHarness
                     lowName.Contains("modal") ||
                     lowName.Contains("fullsystem") ||
                     lowName.Contains("fullpanel") ||
+                    lowName.Contains("loading") ||
+                    parentLowName.Contains("loading") ||
                     g.GetComponent<Button>() != null;
 
                 // 情况 A：全屏弹窗/全屏系统面板的阻断底板本身直接挂在 PhoneRoot 或主层下且自带子界面（如 SubModalDim / CenterModalDim / FullSystemPanel）
@@ -1596,6 +1624,236 @@ namespace Studio.TestHarness
                         detail: "同卡片内标签文字与进度条/锁图标/角标应分区排布，杜绝重叠遮挡");
                 }
             }
+        }
+
+        private static readonly string[] CrossContainerForegroundKeywords =
+        {
+            "box", "check", "toggle", "icon", "dot", "arrow", "lock", "padlock", "crest", "orb", "swords", "hourglass", "thumb", "wavetrack", "bossdot", "badge"
+        };
+
+        private static readonly string[] BackdropOnlyKeywords =
+        {
+            "bg", "background", "backdrop", "panel", "card", "frame", "ribbon", "streak", "fill", "strip", "band", "socket", "tray", "header", "scrim", "dim", "glow", "halo", "shadow", "mask", "rim", "border", "line", "sep", "divider", "rays", "shine", "gloss", "aura", "paper", "parchment"
+        };
+
+        private static void CheckCrossContainerTextCollisions(
+            ScreenAuditResult result,
+            List<AuditedTextEntry> texts,
+            List<AuditedImageEntry> images,
+            RectTransform phoneRoot,
+            float designToScreen)
+        {
+            for (int i = 0; i < texts.Count; i++)
+            {
+                var txt = texts[i];
+                if (txt.InScrollRect) continue;
+                float tArea = Mathf.Max(1f, txt.VisibleRect.width * txt.VisibleRect.height);
+                Transform txtTop = GetTopGroupUnder(txt.Text.transform, phoneRoot);
+
+                for (int j = 0; j < images.Count; j++)
+                {
+                    var img = images[j];
+                    if (img.IsFullCoverBg || img.InScrollRect || img.EffectiveAlpha < 0.40f) continue;
+                    if (IsSelfOrRelated(txt.Text.transform, img.Image.transform)) continue;
+                    // 同父已由 CheckSiblingElementCollisions 检过，避免重复报
+                    if (img.Image.transform.parent == txt.Text.transform.parent) continue;
+
+                    string imgLow = (img.Image.name ?? "").ToLowerInvariant();
+                    string imgPathLow = (img.Path ?? "").ToLowerInvariant();
+                    if (NameContainsAny(imgLow, BackdropOnlyKeywords)) continue;
+
+                    Transform imgTop = GetTopGroupUnder(img.Image.transform, phoneRoot);
+                    bool diffTopGroup = txtTop != null && imgTop != null && txtTop != imgTop;
+                    bool isForegroundWidget = NameContainsAny(imgLow, CrossContainerForegroundKeywords) ||
+                        imgPathLow.Contains("autosalvrow/box") || imgPathLow.Contains("stagepanel/dot") ||
+                        imgPathLow.Contains("stagepanel/wavetrack") || imgPathLow.Contains("stagepanel/bossdot");
+
+                    if (!isForegroundWidget && !diffTopGroup) continue;
+                    // 不同顶层组时，只关注明确的前景功能图标/点/条，跳过底板类大图
+                    if (diffTopGroup && img.VisibleRect.width * img.VisibleRect.height > (Screen.width * Screen.height * 0.12f)) continue;
+
+                    Rect inter = IntersectRects(txt.VisibleRect, img.VisibleRect);
+                    float iw = inter.width / designToScreen;
+                    float ih = inter.height / designToScreen;
+                    if (iw < 4f || ih < 4f) continue;
+
+                    float iArea = Mathf.Max(1f, img.VisibleRect.width * img.VisibleRect.height);
+                    // 若图片位于文字下方且完全包住文字，视为底托而非碰撞
+                    bool enclosesText =
+                        img.DrawOrder < txt.DrawOrder &&
+                        img.VisibleRect.xMin <= txt.VisibleRect.xMin + 2f &&
+                        img.VisibleRect.xMax >= txt.VisibleRect.xMax - 2f &&
+                        img.VisibleRect.yMin <= txt.VisibleRect.yMin + 2f &&
+                        img.VisibleRect.yMax >= txt.VisibleRect.yMax - 2f &&
+                        iArea > tArea * 1.25f;
+                    if (enclosesText) continue;
+
+                    float ratio = (inter.width * inter.height) / Mathf.Min(tArea, iArea);
+                    if (ratio < 0.10f) continue;
+
+                    string sev = (ratio >= 0.25f || (iw >= 8f && ih >= 8f)) ? "P0" : "P1";
+                    AddIssue(
+                        result, sev, "CROSS_CONTAINER_TEXT_COLLISION",
+                        $"文字 \"{TruncatePreview(txt.PlainText, 14)}\" 跨容器撞压前景组件 '{img.Image.name}'（{iw:0}×{ih:0}px，重叠 {ratio * 100f:0}%）",
+                        txt.Path,
+                        NormalizedRect.FromScreenRect(txt.VisibleRect, Screen.width, Screen.height),
+                        otherNodePath: img.Path,
+                        hasOtherBox: true,
+                        otherBox: NormalizedRect.FromScreenRect(img.VisibleRect, Screen.width, Screen.height),
+                        detail: "跨层级文字与复选框/图标/进度点/顶栏组件必须严格分区，严禁遮挡重叠",
+                        category: "mechanical");
+                }
+            }
+        }
+
+        private static void CheckTextVerticalCramping(
+            ScreenAuditResult result,
+            List<AuditedTextEntry> texts,
+            float designToScreen)
+        {
+            float minGapPx = 2.0f * designToScreen;
+            for (int i = 0; i < texts.Count; i++)
+            {
+                var a = texts[i];
+                if (a.InScrollRect) continue;
+                for (int j = i + 1; j < texts.Count; j++)
+                {
+                    var b = texts[j];
+                    if (b.InScrollRect) continue;
+                    if (IsSelfOrRelated(a.Text.transform, b.Text.transform)) continue;
+                    // 只在同一卡片/弹窗子树内（祖父以内共享容器），且不与已报重叠的重复
+                    Transform lca = FindLowestCommonAncestor(a.Text.transform, b.Text.transform, 3);
+                    if (lca == null) continue;
+                    string lcaLow = (lca.name ?? "").ToLowerInvariant();
+                    if (!(lcaLow.Contains("card") || lcaLow.Contains("parchment") || lcaLow.Contains("modal") || lcaLow.Contains("slot") || lcaLow.Contains("panel") || lcaLow.Contains("row")))
+                        continue;
+
+                    // 已有实质重叠的交给 TEXT_OVERLAP 处理
+                    Rect inter = IntersectRects(a.VisibleRect, b.VisibleRect);
+                    if (inter.width >= 4f * designToScreen && inter.height >= 4f * designToScreen) continue;
+
+                    float xOverlap = Mathf.Min(a.VisibleRect.xMax, b.VisibleRect.xMax) - Mathf.Max(a.VisibleRect.xMin, b.VisibleRect.xMin);
+                    float minW = Mathf.Min(a.VisibleRect.width, b.VisibleRect.width);
+                    if (minW < 8f || xOverlap < minW * 0.25f) continue;
+
+                    float vGap = Mathf.Max(a.VisibleRect.yMin - b.VisibleRect.yMax, b.VisibleRect.yMin - a.VisibleRect.yMax);
+                    if (vGap >= -3.5f * designToScreen && vGap < minGapPx)
+                    {
+                        // 仅当分属不同子控件（例如词缀区贴死下方勾选行）时报警，避免把故意紧凑的标题/副标题误报
+                        if (a.Text.transform.parent == b.Text.transform.parent && vGap > 0.5f * designToScreen) continue;
+                        AddIssue(
+                            result, "P1", "TEXT_VERTICAL_GAP_CRAMPED",
+                            $"上下文字紧贴压线（\"{TruncatePreview(a.PlainText, 12)}\" 与 \"{TruncatePreview(b.PlainText, 12)}\" 间距仅 {vGap / designToScreen:0.0}px）",
+                            a.Path,
+                            NormalizedRect.FromScreenRect(a.VisibleRect, Screen.width, Screen.height),
+                            otherNodePath: b.Path,
+                            hasOtherBox: true,
+                            otherBox: NormalizedRect.FromScreenRect(b.VisibleRect, Screen.width, Screen.height),
+                            detail: "卡片内相邻不同功能区块文字应保留至少 4px 以上清晰垂直呼吸间距",
+                            category: "aesthetic");
+                    }
+                }
+            }
+        }
+
+        private static Transform GetTopGroupUnder(Transform t, Transform root)
+        {
+            Transform cur = t;
+            while (cur != null && cur.parent != null && cur.parent != root)
+                cur = cur.parent;
+            return cur;
+        }
+
+        private static Transform FindLowestCommonAncestor(Transform a, Transform b, int maxDepth)
+        {
+            var ancA = new List<Transform>(maxDepth + 1);
+            Transform ca = a.parent;
+            for (int i = 0; i < maxDepth && ca != null; i++, ca = ca.parent) ancA.Add(ca);
+            Transform cb = b.parent;
+            for (int j = 0; j < maxDepth && cb != null; j++, cb = cb.parent)
+            {
+                if (ancA.Contains(cb)) return cb;
+            }
+            return null;
+        }
+
+        public static RigAttachmentSample CaptureRigAttachmentSample(RigAttachmentSpec spec)
+        {
+            if (spec == null || spec.HostRenderer == null || spec.PartRenderer == null) return null;
+            Camera cam = spec.WorldCamera != null ? spec.WorldCamera : Camera.main;
+            var hostSr = spec.HostRenderer;
+            var partSr = spec.PartRenderer;
+
+            Rect hostRect = ComputeSpriteScreenRect(hostSr, cam);
+            Rect partRect = ComputeSpriteScreenRect(partSr, cam);
+            Vector2 hostPivot = hostSr.sprite != null && hostSr.sprite.rect.width > 0f && hostSr.sprite.rect.height > 0f
+                ? new Vector2(hostSr.sprite.pivot.x / hostSr.sprite.rect.width, hostSr.sprite.pivot.y / hostSr.sprite.rect.height)
+                : new Vector2(0.5f, 0.5f);
+            Vector2 partPivot = partSr.sprite != null && partSr.sprite.rect.width > 0f && partSr.sprite.rect.height > 0f
+                ? new Vector2(partSr.sprite.pivot.x / partSr.sprite.rect.width, partSr.sprite.pivot.y / partSr.sprite.rect.height)
+                : new Vector2(0.5f, 0.5f);
+
+            // 计算 part 相对 host 父节点（或 host 自身）的局部变换
+            Transform anchor = hostSr.transform.parent != null ? hostSr.transform.parent : hostSr.transform;
+            Vector3 relPos = anchor.InverseTransformPoint(partSr.transform.position);
+            float relRotZ = Mathf.DeltaAngle(anchor.eulerAngles.z, partSr.transform.eulerAngles.z);
+
+            return new RigAttachmentSample
+            {
+                name = spec.Name ?? $"{hostSr.name}->{partSr.name}",
+                attachmentKind = string.IsNullOrEmpty(spec.AttachmentKind) ? "hat" : spec.AttachmentKind,
+                hostSpriteName = hostSr.sprite != null ? hostSr.sprite.name : "",
+                partSpriteName = partSr.sprite != null ? partSr.sprite.name : "",
+                hostEnabled = hostSr.enabled && hostSr.gameObject.activeInHierarchy && hostSr.sprite != null,
+                partEnabled = partSr.enabled && partSr.gameObject.activeInHierarchy && partSr.sprite != null,
+                hostBox = NormalizedRect.FromScreenRect(hostRect, Screen.width, Screen.height),
+                partBox = NormalizedRect.FromScreenRect(partRect, Screen.width, Screen.height),
+                hostScaleX = hostSr.transform.localScale.x,
+                hostScaleY = hostSr.transform.localScale.y,
+                partScaleX = partSr.transform.localScale.x,
+                partScaleY = partSr.transform.localScale.y,
+                partLocalPosX = relPos.x,
+                partLocalPosY = relPos.y,
+                partLocalRotZ = relRotZ,
+                hostPivotX = hostPivot.x,
+                hostPivotY = hostPivot.y,
+                partPivotX = partPivot.x,
+                partPivotY = partPivot.y,
+                hostPixelsPerUnit = hostSr.sprite != null ? hostSr.sprite.pixelsPerUnit : 256f,
+                partPixelsPerUnit = partSr.sprite != null ? partSr.sprite.pixelsPerUnit : 256f,
+                maxHorizCenterOffsetRatio = spec.MaxHorizCenterOffsetRatio,
+                maxFrontOverhangRatio = spec.MaxFrontOverhangRatio,
+                checkNoHairClip = spec.CheckNoHairClip,
+                checkNoWhiteArtifact = spec.CheckNoWhiteArtifact,
+            };
+        }
+
+        private static Rect ComputeSpriteScreenRect(SpriteRenderer sr, Camera cam)
+        {
+            if (sr == null || sr.sprite == null || cam == null) return new Rect(0f, 0f, 0f, 0f);
+            Bounds lb = sr.sprite.bounds;
+            Vector3 min = lb.min;
+            Vector3 max = lb.max;
+            Vector3[] localCorners =
+            {
+                new Vector3(min.x, min.y, 0f),
+                new Vector3(min.x, max.y, 0f),
+                new Vector3(max.x, max.y, 0f),
+                new Vector3(max.x, min.y, 0f),
+            };
+            float sxMin = float.MaxValue, syMin = float.MaxValue;
+            float sxMax = float.MinValue, syMax = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 wp = sr.transform.TransformPoint(localCorners[i]);
+                Vector3 sp = cam.WorldToScreenPoint(wp);
+                if (sp.x < sxMin) sxMin = sp.x;
+                if (sp.x > sxMax) sxMax = sp.x;
+                if (sp.y < syMin) syMin = sp.y;
+                if (sp.y > syMax) syMax = sp.y;
+            }
+            if (sxMax <= sxMin || syMax <= syMin) return new Rect(0f, 0f, 0f, 0f);
+            return Rect.MinMaxRect(sxMin, syMin, sxMax, syMax);
         }
 
         private static void CheckTallScreenDeadSpaceImbalance(

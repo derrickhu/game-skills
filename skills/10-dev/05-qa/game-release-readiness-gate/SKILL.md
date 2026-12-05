@@ -29,7 +29,10 @@ description: >-
     4. 读取并核验 `game-tdd-test-agent`（`com.studio.test-harness` v2.1）的 44/50 屏实机 `issue_ledger.json`、`audit_report.json`（帧耗时/内存）与 `ux_review.json`（6 维 30 分评审）；
     5. 工程健康快扫（`Missing Script == 0`、`Update()` 高频 GC 反模式、无版号禁 IAP、硬编码 `"v1.0"` 版本号拦截）；
     6. 调用 `wechat-minigame-export/scripts/upload_wx.mjs --check` 校验包体、首包 CDN HTTP 200 与开发者工具登录态；
-  - 全部 **P0 == 0** 且指定 `--auto-upload` 时，自动触发 `upload_wx.mjs` 上传微信开发版（可选 `--preview` 同时生成预览码），并输出一页 `TRIAL_HANDOFF_CARD.md`。
+  - 全部 **P0 == 0** 时支持三档自动化动作：
+    - `--stamp-greenlight`：签发项目品质绿灯标识 **`<工程>/docs/release-greenlight.json`**（`"greenlight": true`），表明音乐/音效/美术/玩法机制/数值/UI/工程 8 维品质全部达标；**点亮绿灯后，该工程后续每一次 Feature/版本迭代将由全局规则 `build-after-change.mdc` 自动触发微信导出 + CDN + 体验版上传工作流**；
+    - `--ship`：自动执行跨项目通用 `wechat-minigame-export/scripts/release_wx.mjs`（四端版本号递增 → 影子导出 → CDN 上传 → 微信上传 + 预览码）；
+    - `--auto-upload`：对已有最新导出直接调用 `upload_wx.mjs` 上传微信开发版，并输出一页 `TRIAL_HANDOFF_CARD.md`。
 - **不做什么**：
   - 不替代 `game-tdd-test-agent` 执行多轮 UI 截屏自修（先跑完 4 层审美闭环，再进本总闸门）；
   - 不在 P0 未清零时绕过拦截强行上传微信版本，也严禁在无版号游戏放行任何 IAP 支付逻辑。
@@ -59,19 +62,22 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
   --ux-review "<可选: docs/ux_review.json>" \
   --test-xml "<可选: EditMode测试结果.xml>"
 
-# 2. 门禁全绿（0 P0）自动上传微信开发版（若任何 P0 失败则自动拦停返回 exit 2，绝不传坏包）
+# 2. 8 维全绿（0 P0）后签发品质绿灯 + 一键导出微信 + 上传 CDN + 上传体验版（推荐首次提测/达标立标）
 python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" \
   --project "<游戏工程根目录>" \
   --ux-review "<可选: docs/ux_review.json>" \
-  --auto-upload \
-  --desc "体验版提测：8维全绿闭环"
+  --strict-p1 --ship --stamp-greenlight --preview \
+  --desc "品质绿灯首版：8维全绿闭环"
 
-# 3. 极严模式：连 P1 也必须清零才允许自动上传，同时生成预览二维码
+# 3. 快速检测某工程是否已点亮品质绿灯（返回 0=已绿灯需默认自动发微信体验版，1=未绿灯）
+python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" \
+  --project "<游戏工程根目录>" --check-greenlight
+
+# 4. 仅对已有最新导出做门禁并上传微信开发版（跳过重导）
 python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" \
   --project "<游戏工程根目录>" \
-  --strict-p1 \
   --auto-upload --preview \
-  --desc "精品体验版"
+  --desc "体验版提测：8维全绿闭环"
 ```
 
 ## 三、标准交付闭环（Agent 执行 SOP）

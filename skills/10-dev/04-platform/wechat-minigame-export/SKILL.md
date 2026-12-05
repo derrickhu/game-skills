@@ -73,13 +73,22 @@ node tools/upload_cdn.mjs
 
 ```bash
 # 自检服务端口、登录态、包体与首包 CDN
-node tools/upload_wx.mjs --check
-# 一条龙：影子导出 → 传 CDN → 自动上传微信开发版本
-node tools/release_wx.mjs --desc "版本说明"
-# 仅上传任意已有导出目录（跨项目通用）
-node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/upload_wx.mjs" --project <导出目录> --desc "版本说明"
-# 推荐：先过 8 维全量完整性总门禁，全绿（0 P0）自动上传微信并生成《负责人体验版验收单》
-python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" --project <工程根目录> --auto-upload --desc "体验版提测"
+node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/upload_wx.mjs" --project <导出目录> --check
+
+# 【推荐·跨项目通用一条龙】四端版本号递增同步 → 影子导出微信（不关 GUI）→ 增量上传 CDN → 自动上传微信开发/体验版
+node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs" \
+  --project <工程根目录> \
+  --desc "版本迭代说明" --preview
+
+# 仅在品质已点亮绿灯（docs/release-greenlight.json）时触发自动发版（供 Dev 默认发布流调用）
+node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs" \
+  --project <工程根目录> \
+  --require-greenlight \
+  --desc "feat: 迭代说明"
+
+# 推荐：先过 8 维全量完整性总门禁，全绿（0 P0）签发品质绿灯并一键自动出包传 CDN + 微信体验版
+python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" \
+  --project <工程根目录> --ship --stamp-greenlight --desc "体验版提测"
 ```
 
 ## 不要做的事

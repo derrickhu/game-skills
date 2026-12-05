@@ -8,6 +8,7 @@
 - **当前阶段**：`立项调研 | 白盒原型 | 软测吸量 (Soft Launch) | 买量扩量 | 长线活服`
 - **引擎与技术栈**：`Unity/团结 2022.3 LTS` | `PixiJS + TS + Vite`
 - **目标发行平台**：`微信小游戏` / `抖音小游戏` / `TapTap` / `快手` / `华为` / `出海 (Poki/Steam/AppStore/GP)`
+- **发布绿灯状态（Release Greenlight）**：`🟡 未绿灯（仅本地迭代） | 🟢 已绿灯（docs/release-greenlight.json，后续每次 Feature/版本迭代默认自动导出微信 + 上传 CDN + 上传体验版）`
 - **资质与合规状态**：软著（`未申请/办理中/已下证`）· 前置备案（`未提交/已通过`）· 版号（`无版号仅IAA / 已获版号可IAP`）
 
 ## 2. 核心玩法与前 3 分钟钩子（Core Hooks）

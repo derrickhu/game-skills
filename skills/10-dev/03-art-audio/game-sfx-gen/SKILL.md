@@ -145,10 +145,31 @@ API 的 `duration_seconds` 下限是 0.5s，但 UI 点击这类需要 0.15~0.2s�
 - **短音效必须留在包内**，不要走 CDN。它们要求按下即响，且一旦 CDN 清单漏登记就会整局静音。只有 BGM 值得走 CDN。
 - 生成后核对实际字节数、前导静音（目标 `0.0ms`）与峰值响度（目标 `-0.5 ~ -3.5 dB`，警惕模型偶尔吐出 `-40dB` 级别的近哑音废条，需用脚本自动审计并重制）。
 - 微信小游戏用 mp3 最稳；运行期必须监听 `WX.OnAudioInterruptionBegin` / `OnAudioInterruptionEnd` 与 `OnHide` / `OnShow`，并在首次触摸解锁 WebAudio，防止来电或切后台后永久断音。
-- **三层音轨响度与 Unity 分级压缩参考**（`mori-rosa` 58 轨实测基准）：
-  - **BGM（Lyria）**：按精确 BPM 小节做 `1.5~2.4s` 交叉淡化无缝循环 + 两遍 EBU R128 归一化至 **`-16.4 LUFS`**；Unity 导入用 `Stereo + CompressedInMemory + Vorbis q=0.38 + 32000Hz`；捷报/Boss/弹窗自动触发 BGM 闪避（Ducking）。
-  - **环境底噪（ElevenLabs `--loop`）**：归一化至 **`-20 ~ -21 LUFS`**；Unity 导入用 `Mono + CompressedInMemory + 22050Hz`；弹窗打开压低底噪。
+- **三层音轨响度与 Unity 分级压缩参考**（`mori-rosa` 58 轨 & `code_4` 20 轨实测基准）：
+  - **BGM（Lyria）**：按精确 BPM 小节做 `1.5~2.4s` 交叉淡化无缝循环 + 两遍 EBU R128 归一化至 **`-16.4 LUFS`（True Peak `-1.5 dBTP`）**；Unity 导入用 `Stereo + CompressedInMemory + Vorbis q=0.38 + 32000Hz`；捷报/Boss/弹窗自动触发 BGM 闪避（Ducking）。
+  - **环境底噪（ElevenLabs `--loop`）**：归一化至 **`-20.5 LUFS`**；Unity 导入用 `Mono + CompressedInMemory + 22050Hz`；弹窗打开压低底噪。
   - **短 SFX（ElevenLabs）**：Unity 导入用 `Mono + DecompressOnLoad`；其中 `sfx_ui_*` / 对白打字音保留 **`44100Hz`** 以守住清脆高频瞬态，其余世界/战斗音可压至 `22050Hz`；连拾/连击配合 `PlayCombo` 递增变调提爽感。
+
+## 一键音频母带精调与声学自检（`scripts/master_audio.py`）
+
+无论音频是 ElevenLabs 新生成、Lyria-002 导出，还是存量旧资产，上线前必须跑一遍确定性母带脚本 `scripts/master_audio.py`，把 BGM、环境底噪、UI 点击音与战斗/爆装 SFX 自动对齐到三层商业广播响度标准，并用 16kHz PCM 实测门禁拦截废条：
+
+```bash
+# 1. 只检不改：输出 16kHz PCM 前导静音(ms)、Peak/RMS/Crest(dB) 与声学告警表
+python3 {SKILL_DIR}/scripts/master_audio.py --dir /path/to/Sfx --audit-only
+
+# 2. 整目录原地母带精调（自动备份原文件，单条过门禁后才原子替换）
+python3 {SKILL_DIR}/scripts/master_audio.py --dir /path/to/Sfx --in-place --backup-dir /tmp/sfx_bak
+
+# 3. 单首新生成 Lyria BGM 做 2.0s 等功率无缝循环交叉淡化 + EBU R128 (-16.4 LUFS) 压限
+python3 {SKILL_DIR}/scripts/master_audio.py --input raw_boss.wav --output bgm_boss.mp3 --role bgm --loop-crossfade 2.0
+```
+
+核心声学红线（脚本自动执行并复核）：
+1. **严禁使用 `ffmpeg -write_xing 0`**：剥掉 LAME Xing/Info 头会让解码器无法跳过 1105 样本（~25ms）编码延迟，直接让 `click.mp3` 产生 24ms 迟滞感；保持默认 gapless 头可实现实测 `0.0ms` 起音。
+2. **BGM vs SFX 三层响度隔离**：BGM 两遍 EBU R128 至 `-16.4 LUFS`（RMS 约 `-16 ~ -19 dBFS`，Peak `<= -1.5 dBFS`）；SFX 峰值硬限位 `-1.8 dBFS` 且 RMS 上限 `-10.5 dBFS`，杜绝传说掉落音相对 BGM 突跳 `+20 dB` 炸耳。
+3. **自适应峰均比收紧**：对 `>= 0.25s` 且 `Crest > 17 dB` 的战斗/技能 SFX 自动做快起音动态压限（UI 点击音除外，严禁压平瞬态），让手机外放听出厚重打击主体而非尖刺。
+4. **微信中断恢复与双轨混音**：客户端音频管理器必须挂 `WX.OnAudioInterruptionBegin/End`、`WX.OnHide/OnShow` 及 `OnApplicationPause/Focus`（避让激励视频播放期 `IsAdShowing`），并在设置页提供独立持久化的 BGM / SFX 双开关。
 
 ## BGM
 

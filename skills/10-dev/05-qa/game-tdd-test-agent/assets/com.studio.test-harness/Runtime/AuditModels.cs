@@ -119,6 +119,52 @@ namespace Studio.TestHarness
 
         public List<AuditIssue> issues = new List<AuditIssue>();
         public List<RenderedTextSample> renderedTexts = new List<RenderedTextSample>();
+        public List<RigAttachmentSample> rigChecks = new List<RigAttachmentSample>();
+    }
+
+    /// <summary>v2.2 角色纸娃娃部位贴合度与一致性采样子结构（供 Python 紧致 Alpha 像素精确校验）。</summary>
+    [Serializable]
+    public sealed class RigAttachmentSample
+    {
+        public string name;
+        public string attachmentKind;       // headband | hat | helmet_full | armor | weapon
+        public string hostSpriteName;
+        public string partSpriteName;
+        public bool hostEnabled;
+        public bool partEnabled;
+        public NormalizedRect hostBox;
+        public NormalizedRect partBox;
+        public float hostScaleX;
+        public float hostScaleY;
+        public float partScaleX;
+        public float partScaleY;
+        public float partLocalPosX;
+        public float partLocalPosY;
+        public float partLocalRotZ;
+        public float hostPivotX;
+        public float hostPivotY;
+        public float partPivotX;
+        public float partPivotY;
+        public float hostPixelsPerUnit;
+        public float partPixelsPerUnit;
+        public float maxHorizCenterOffsetRatio;
+        public float maxFrontOverhangRatio;
+        public bool checkNoHairClip;
+        public bool checkNoWhiteArtifact;
+    }
+
+    /// <summary>v2.2 运行时角色纸娃娃部位校验声明（由具体游戏 AuditDriver 提供）。</summary>
+    public sealed class RigAttachmentSpec
+    {
+        public string Name;
+        public string AttachmentKind = "hat"; // headband | hat | helmet_full | armor | weapon
+        public SpriteRenderer HostRenderer;
+        public SpriteRenderer PartRenderer;
+        public Camera WorldCamera;
+        public float MaxHorizCenterOffsetRatio = 0.24f;
+        public float MaxFrontOverhangRatio = 0.16f;
+        public bool CheckNoHairClip;
+        public bool CheckNoWhiteArtifact = true;
     }
 
     [Serializable]
@@ -145,7 +191,7 @@ namespace Studio.TestHarness
     [Serializable]
     public sealed class AuditReport
     {
-        public string harnessVersion = "2.1.0";
+        public string harnessVersion = "2.2.0";
         public string projectName;
         public string profileName;
         public string timestampUtc;
@@ -186,6 +232,7 @@ namespace Studio.TestHarness
         public bool AuditAesthetics = true;
         public bool IsGameplayStage;
         public bool IsFtueStart;
+        public bool IsLoadingScreen;
         public float MinReadableFontDesignPx = 15f;
         public float MinInnerTextPaddingDesignPx = 2.5f;
         public int MaxFtueRedDots = 2;
@@ -205,10 +252,15 @@ namespace Studio.TestHarness
         // v2.1 体验与审美场景标签
         public bool IsGameplayStage;
         public bool IsFtueStart;
+        public bool IsLoadingScreen;
         public bool CheckMotionVitality;
         public float MotionSampleDelaySec = 0.35f;
         /// <summary>归一化舞台区域（默认上半屏战斗区域），用于帧间动画活力与前背景层次检测。</summary>
         public NormalizedRect StageViewportBox = new NormalizedRect { x = 0.04f, y = 0.15f, w = 0.92f, h = 0.40f };
+
+        // v2.2 角色骨骼部位贴合检测 + L3 交互/引导契约断言
+        public Func<List<RigAttachmentSpec>> ResolveRigChecks;
+        public Func<List<AuditIssue>> VerifyFlowContract;
     }
 
     /// <summary>各具体游戏工程只需实现这一个薄接口，即可接入全套跨项目体检能力（100% 兼容 v1.0 驱动）。</summary>
