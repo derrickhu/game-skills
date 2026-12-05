@@ -42,3 +42,4 @@
 | 离屏 3D 载具在 2D 路面有明显悬浮感或转向后阴影错位 | 车底叠固定角度淡色 2D 椭圆影；多子件 FBX 用 raw `mesh.bounds` 归一化 | 在离屏 3D 舞台内用 `Sprites/Default`（`renderQueue 2990~2995` + `ZTest LEqual`）直渲 360° 车体斜投影 + 四轮超暗 Contact AO（alpha 0.88），并用 `InverseTransformPoint(TransformPoint(...))` 求多子件总包围盒 |
 | 切后台/来电后 BGM 静音或音效发虚 | 未监听微信 `onShow`/音频中断；把 UI 音效压成低码率流式 | UI 短 SFX 保持 `44100Hz DecompressOnLoad`、响度 `-0.5~-3.5dB`，监听切回恢复 |
 | 云存档网关请求 404 或清本地后进度丢 | `CreateCloudBaseGWAPI` 漏设 `PathTransmission: 1`；空云档覆盖本地 | 开启 `PathTransmission: 1` + 本地主备双槽轮转 + 空云档保本地标脏上行 |
+| 新导入 2048 精灵图集在实机发虚（`mip=12`）或微信打包被压成 `512 ASTC_6x6` | 同一次 `AssetDatabase.Refresh` 中新 PNG 先于刚改的 `AssetPostprocessor` 导入，且导出器 `EnsureWeixinTextureCompression` 未同步白名单 | 编译完成后对新图集目录执行 `AssetDatabase.ImportAsset(..., ForceUpdate)` 校验 `mipmapCount == 1`，且导出前白名单与 `AssetPostprocessor` 必须双处同步维护 `2048 / ASTC_4x4 / mip=false` |

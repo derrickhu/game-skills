@@ -1,5 +1,10 @@
 # Skill 研发体系演进日志
 
+## 2026-12-05 — v2.1.7 回流 AI 3D 人形自动绑骨 + 8 向多动作赛璐璐图集管线与 Colab `kernels`/CUDA 13.0 避坑实证
+
+- **`10-dev/03-art-audio/colab-gpu-studio`**（v1.3.0，`validated -> battle-tested`）：在 `references/ai3d-hunyuan3d-blender.md` 新增第 5 节并入库 `scripts/bake_humanoid_8dir_atlas.py`，沉淀经 `mori-rosa` 5 大丧尸兵种 + Boss（85 只同屏 93~96 DrawCalls）实机验真的「A-Pose + BiRefNet → Hunyuan3D-2 → Blender 5.2.1 17 骨自动绑骨 + 角色空间骨骼方向求解 + 双层漫画墨线（3D 反面外扩 + 2D 抗锯齿外部描边）→ 2048×2048 8 向 12 帧图集与精准脚底锚点」完整方案；同步补充 Colab 避坑 #6（卸载 `requirements.txt` 残留孤儿包 `kernels` 防毒害 `setuptools`、CUDA 13.0 `_check_cuda_version` 绕过与客户端强制校验 `texture_ready: true`）。
+- **`10-dev/02-engine/unity-tuanjie`**（v1.4.2）：在 `references/pitfalls.md` 新增「新导入 2048 图集同拍未吃新 `AssetPostprocessor` 导致 `mip=12` 发虚与微信导出白名单双处同步」红线。
+
 ## 2026-12-05 — v2.1.6 全域美术管线与抠图技能默认统一升级为 BiRefNet（`birefnet-general`）杜绝白边
 
 - **`10-dev/03-art-audio/remove-background`**（v1.2.0）：将 `birefnet-general`（`CPUExecutionProvider`）升级为全品类游戏资产唯一默认模型，`isnet-anime` 降级为极少数特例人工回退项，严禁默认用 `isnet-anime` 或手写 flood-fill / 色键导致抗锯齿白边与宽画幅地贴误抠；`rembg_single.py` / `rembg_batch.py` 内置 `--alpha-cutoff 12` 清理边缘微弱白尘杂点。

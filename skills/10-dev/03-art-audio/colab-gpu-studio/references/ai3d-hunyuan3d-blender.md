@@ -34,6 +34,9 @@
    - **根治**：子进程环境显式 `env.pop("HF_HUB_ENABLE_HF_TRANSFER", None)`。
 5. **T4 16GB / L4 22GB 显存隔离与 `Hunyuan3DPaintPipeline` 接口**
    - **根治**：Shape 与 Paint 拆分为**两个独立 Python 子进程**（阶段 1 几何完成立即退出进程归还 100% 显存 → 阶段 2 再加载贴图烘焙）；`Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")` 不传多余 `subfolder` 参数；L4 22GB 上 `octree=320 / max_faces=28000` 单车约 3 分钟，`octree=256 / max_faces=18000` 约 2 分钟。
+6. **Colab 新版镜像贴图插件编译遇阻（`kernels` 孤儿包毒害 `setuptools` + CUDA 13.0 版本校验 + `.ipynb` 内联 `-c` 换行转义）**
+   - **根因**：`Hunyuan3D-2/requirements.txt` 会拖入新版 HuggingFace `kernels` 包；随后降级 `huggingface-hub==0.30.2` 后 `kernels` 仍残留在 `site-packages` 中并注册了 `setuptools` 入口插件，导致每次 `setup.py install` 均在导入阶段报 `ModuleNotFoundError: No module named 'huggingface_hub.dataclasses'` 并静默降级为纯白模（`texture_ready: false`）。此外 Colab 升级至 CUDA 13.0 后 `torch 2.5.1 (cu124)` 的 `_check_cuda_version` 会拦截 `custom_rasterizer` 编译。
+   - **根治**：装完核心锁版本包后立刻 `uv pip uninstall kernels`；编译 `custom_rasterizer` / `differentiable_renderer` 时优先探测 `/usr/local/cuda-12*`，并注入 `ce._check_cuda_version = lambda *a, **k: None` + `TORCH_CUDA_ARCH_LIST="7.5;8.0;8.6;8.9"`；所有 `.ipynb` 内的 `python -c` 短脚本严禁使用 `\n`（改用多条 `print(...)` 防 JSON→Python 二次展开截断），且客户端批量拉模前必须断言 `/v1/health` 返回 `"texture_ready": true`。
 
 ---
 
@@ -72,3 +75,22 @@ Hunyuan3D 产出的战车默认是**单块融合网格（轮胎与车体焊死�
      - `_isoStage` 下沿太阳光方向偏斜 `(+0.22, -0.025, -0.20)` 并随 `_currentYawDeg` 同步旋转的 **360° 车体斜投矩形影（alpha 0.68）**；
      - `_yawRoot` 正下方 `Y = -0.015` 的 **车底深暗 AO（alpha 0.80）**；
      - 四轮轴心正底 `Y = -0.008` 的 **4 枚超暗轮胎接触阴影（alpha 0.88，前两轮随转向角同步微偏）**。
+
+---
+
+## 5. AI 3D 人形怪/角色自动绑骨与 8 向多动作赛璐璐图集管线（大群同屏 60FPS 实机验证）
+
+当 2D 割草/动作游戏同屏需要 **60~100 只怪物** 与 3D 载具/场景完全统一画风与立体光影，又不愿承受 100 个实时 SkinnedMesh 的移动端 WebGL 开销时，采用 **「A-Pose 概念图 → BiRefNet 透明抠图 → Hunyuan3D-2 带贴图 GLB → 本机 Blender 5.2.1 自动绑骨烘焙 2048×2048（8 向×12 帧）漫画精灵图集」**（参考脚本 `scripts/bake_humanoid_8dir_atlas.py`，已于 `mori-rosa` 5 大丧尸兵种 + Boss 实机验证，85 只同屏仅 **93~96 DrawCalls**）：
+
+1. **输入稿铁律（决定 3D 建模与绑骨成功率 95% 以上）**：
+   - 必须使用**严格正面、左右对称的 A-Pose 全身图**（双臂外展 40°~45°、双腿明显分叉、腋下与裆部留出清晰白缝），经 `rembg` **`birefnet-general`** 抠为 1024×1024 透明 PNG。
+   - **Boss/精英武器严禁画在 2D 概念图手里**（AI 3D 会把武器与手臂粘连畸变）；让角色空手握拳建模，在 Blender 中将硬表面 3D 武器（如工字钢巨锤）作为独立刚体挂接到 `Hand.R` 骨骼，挥砸棱角锋利且绝不形变！
+2. **17 骨人形骨架拟合 + 角色空间骨骼方向求解（彻底消灭反向弯膝与斜臂乱飞）**：
+   - 按顶点高度切片自动测量肩宽、腕高与胯宽拟合 17 根人形骨；优先 `ARMATURE_AUTO` 热权重蒙皮（A-Pose 洁净网格实测 5/5 一次成功），失败自动回退「分肢隔离胶囊平滑权重」。
+   - **严禁对斜向 A-Pose 手臂直接写死骨骼局部 Euler 角**（不同 AI 模型外展角不同必致手肘/膝盖反折）；统一在角色空间（`+X` 右 / `+Y` 前 / `+Z` 上）通过 `aim_bone_char_dir` 用四元数最短弧把骨骼直接指向目标解剖方向，实现 100% 跨模型稳定的屈膝迈步、低重心前倾狂奔、过顶砸锤与空中大字翻滚。
+3. **双层漫画墨线（比 Freestyle 快 5 倍且 100% 免疫 AI 非流形网格）**：
+   - 在骨架修改器之后叠加 **3D Inverted-Hull Solidify**（`offset=1.0`, `use_flip_normals=True`, `use_backface_culling=True`）提供手臂/头胸交叠处的立体内墨线；
+   - 再对单帧 RGBA 叠加 **1.8~2.0px 抗锯齿外部描边**，保证 8 个方向轮廓绝对不断线（5 兵种 × 96 帧 = 480 帧在 M 系 Mac 上总烘焙仅 ~1 分 40 秒）。
+4. **2048×2048 POT 黄金打包与零漂移脚底锚点**：
+   - **绝不 `flipX` 镜像**（会反转左上主光方向）；原生渲染 8 个真实方向 × 12 帧（`6f 步态 + 4f 攻击/蓄力重砸 + 1f 受击后仰 + 1f 撞飞滞空翻滚` = 96 帧），排入 `10×10` 网格 @ `204×204px`（96% 空间利用率，精确 2 次幂 `ASTC_4x4` 友好）。
+   - Unity 端按 Blender 30° 俯视正交相机精确推导脚底锚点 `pivotY = 0.5 - (0.48 * cos(30°)) / orthoPad` 与统一像素密度 `ppu = (cellSize * cos(30°) / orthoPad) / targetWorldHeight`，并配合 `seedIdx` 生成 ±6% 体型微差 + 3 组自然冷暖色偏消灭尸群克隆感；同时**务必先跑 20 秒 `--fast-preview` 4 向拼图**验明朝向与武器不裁边，再全量烘焙。
