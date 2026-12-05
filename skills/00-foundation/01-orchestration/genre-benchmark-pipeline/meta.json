@@ -1,0 +1,85 @@
+{
+  "id": "genre-benchmark-pipeline",
+  "domain": "00-foundation",
+  "layer": "01-orchestration",
+  "category": "orchestration",
+  "roles": [
+    "producer",
+    "designer",
+    "engineer",
+    "ops",
+    "publisher"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.1.0",
+  "summary": "品类顶级对标与五阶段工业化研发管线：分阶段竞品视频拆解、水下四表逆向、多模态工业化量产、15分钟FTUE与14天三画像数值仿真门禁、买量验证与五维漏斗闭环",
+  "keywords": [
+    "genre-benchmark-pipeline",
+    "品类顶级",
+    "顶级对标",
+    "工业化研发管线",
+    "研发管线",
+    "水下四表",
+    "分阶段拆解",
+    "14天仿真",
+    "前15分钟FTUE",
+    "渐进解锁",
+    "沉淀研发管线",
+    "对标业界顶级"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [],
+    "related": [
+      "studio-router",
+      "game-research-ref",
+      "game-balance-economy",
+      "game-sfx-gen",
+      "game-art-pipeline",
+      "game-prototype-floors",
+      "minigame-ui-ux",
+      "paperdoll-2d-ik-rig",
+      "game-telemetry-analytics",
+      "publishing-gtm-economics",
+      "skill-evolver"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "dev-skill-flywheel.mdc",
+      "build-after-change.mdc",
+      "no-fabricated-metrics.mdc",
+      "project-docs-location.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "core_loop",
+    "target_audience",
+    "monetization_model",
+    "kpi_targets"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "Tier-1 Idle-ARPG / Hybrid-Casual mini-game benchmarks",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "code_4 Sprint 1 empirical validation (19 SFX + FTUE + 14-day 3-archetype sim)",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

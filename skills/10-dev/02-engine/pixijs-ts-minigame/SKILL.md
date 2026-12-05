@@ -37,7 +37,7 @@ description: >-
 - [references/tutorial-architecture.md](references/tutorial-architecture.md) — Tutorial 三件套 + 账号级完成态
 - [references/pitfalls.md](references/pitfalls.md) — 主题化踩坑速查
 
-存档云同步、多激励广告位、启动转发、GM 真机封锁见 `minigame-save-liveops`。安全区与胶囊细则见 `minigame-ui-ux`。
+存档双槽与云同步、统一登录、经分埋点、旁路远程 GM/认领码、微信隐私门/剪贴板、多激励广告位、启动转发与一键基础底座体检（`audit_base_kit.py --strict`）**只能通过统一包 `@gp/publish-sdk` 接入（严禁手写或拷贝）**，按 `minigame-save-liveops` 及 `rules/dev/minigame-base-kit-mandatory.mdc` 执行。安全区与胶囊细则见 `minigame-ui-ux`。
 
 ## 4. 新开 Pixi 小游戏检查清单（摘要）
 

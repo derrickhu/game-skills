@@ -8,9 +8,21 @@ description: >-
   completion flags, rewarded video ads, or CloudBase backends.
 ---
 
-# 小游戏存档安全、广告与活服接入（Save & LiveOps）
+# 小游戏通用基础底座：登录、存档、经分、远程 GM、隐私门与广告（Save & LiveOps Base Kit）
 
-覆盖线上最高频事故：**本地/云存档丢失、激励视频重入/错位、多端隔离、分享未开、真机漏 GM**。
+**全工作室新游与重构默认必接底座（对齐常驻红线 `rules/dev/minigame-base-kit-mandatory.mdc`），且只能通过唯一统一包接入（Unity 接 UPM 包 `com.gp.publish-sdk`；PixiJS/TS 接 `@gp/publish-sdk`），严禁在游戏仓库手写或拷贝底座代码**，一次性收口高频漏接与线上事故：**统一登录与 `[Identity]` 日志、双槽本地与云存档、经分埋点与看板、旁路远程 GM/5 连点认领码、微信官方隐私门与防穿透原生按钮、激励视频重入/错位、分享未开与合规设置/启动页**。
+
+## 0. 统一包唯一接入与一键体检门禁（交付必跑）
+
+- **Unity / 团结**：`Packages/manifest.json` 声明 `"com.gp.publish-sdk": "file:.../publish_sdk/packages/sdk-unity"` + 业务 `.asmdef` 引用 `"Gp.PublishSdk"`（同包内 `Gp.PublishSdk.WeChat` 在安装微信小游戏 SDK 时自动编译并注册 `WxRuntimeDriver`）。
+- **PixiJS / TS**：`package.json` 声明 `"@gp/publish-sdk": "file:../publish_sdk/packages/sdk-ts"`。
+- **严禁拷贝/重造轮子**：禁止将 `PublishAuthClient.cs`、`WxPrivacyGate.cs`、`GameManageClient.cs`、`PublishAnalyticsClient.cs`、`LocalDualSlotStore.cs`、`CloudBaseHttpClient.cs` 拷贝进业务目录，也禁止在业务层硬编码 `tcloudbase.com` 域名、`/analytics-ingest/track`、`/game-analysis/api/client/v1/*` 或直调微信隐私/剪贴板/封面 API。
+
+```bash
+python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict
+```
+
+任意 Unity/团结 或 PixiJS/TS 工程跑完即得 11 项确定性 PASS/FAIL 报告（含 `0a` 统一包安装与 `0b` 零手写/拷贝拦截），缺项或违规必须清零后方可交付。
 
 ## 1. 本地存档铁律
 
@@ -30,6 +42,7 @@ description: >-
 - 首帧后立刻开转发；分享图随包
 - GM 只认 `devtools` 或经分远程授权（`IsDevEnv || RemoteEnabled`），按钮/入口/列表/残留局四层挡；广告兜底与游戏圈模拟仍仅看 `IsDevEnv`
 - **统一登录主/旁路隔离与 OpenID/UnionID 必接管线**：登录主路径走独立 `publish_sdk`（`publish-auth` 无状态云函数）或游戏自有 `*-api`（透传 `unionId`，不重复 `wx.login`），严禁挂到旁路 `game-analysis`；登录就绪必打 `[Identity]` 本地日志（含缓存命中）；设置页提供合规 ID 复制 + 版本号 5 连点 6 位认领码
+- **经分与收入定时任务一次接齐**：凡新游戏接入 `publish_sdk` 与 `game-analysis`，必须同步按 `game-telemetry-analytics` 的 7 步一站式清单配齐 `analytics-ingest` 白名单、正式图标、广告位口径与 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON` 每小时收入定时任务并部署验活，避免上线后再补接收入
 - `session_start` 在 `setAnalyticsUserId` 之后
 
 ## 3. CloudBase 与防刷

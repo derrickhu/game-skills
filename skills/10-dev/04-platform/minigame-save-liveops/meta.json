@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.3.2",
-  "summary": "版本化存档迁移、主/旁路隔离统一登录(publish_sdk)与 OpenID/UnionID/认领码必接管线、Unity/Pixi 云存档、微信激励 multiton、启动转发与双轨 GM",
+  "version": "1.5.0",
+  "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ 11项严格静态审计脚本",
   "keywords": [
     "存档",
     "云存档",
@@ -68,7 +68,9 @@
   },
   "grounding": {
     "truth_sources": [],
-    "rules": []
+    "rules": [
+      "rules/dev/minigame-base-kit-mandatory.mdc"
+    ]
   },
   "last_audited": "2026-12-05",
   "owner": "dk-studio"

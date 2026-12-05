@@ -1,0 +1,17 @@
+{
+  "skill_id": "game-tdd-test-agent",
+  "positive_prompts": [
+    "给这个 Unity 项目接入测试 Agent 和双分辨率 UI 体检底座，跑一遍 TDD 自闭环修复并给我单份结案报告",
+    "用 com.studio.test-harness 跑全屏红框巡检，按 issue_ledger 自动修复所有 P0/P1 UI 布局问题直到绿灯",
+    "把 xiaochu2 这套 TDD 驱动的 UI 自动化测试闭环扩展安装到 code_3 上"
+  ],
+  "negative_prompts": [
+    "生成微信小游戏推广视频和 5:4 分享图",
+    "设计这个游戏的 14 天数值成长曲线和装备爆率"
+  ],
+  "assertions": [
+    "通过 install_test_harness.py 或复用 com.studio.test-harness 零污染接入（STUDIO_TEST_HARNESS 隔离）",
+    "按基线快照 -> issue_ledger 根因修复 -> --gate p1 循环复测直至退出码 0（或触发 3 轮熔断）",
+    "绿灯后使用 read_file 抽检 Before/After 差异图并跑工程完整编译单测，最后仅交付单份结案报告"
+  ]
+}

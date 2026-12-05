@@ -36,6 +36,10 @@ description: >-
 - **Unity uGUI**：非交互装饰关 `Raycast Target`；动静分离 Canvas；商业漫画 UI 精修、防进度条畸形、字号底线与 **TMP 中文字体子集烘焙 / `UnloadAllFontFaces` / `AlwaysIncludedShaders` 防粉块** 见 [references/comic-ui-polish-and-tmp.md](references/comic-ui-polish-and-tmp.md)。
 - **PixiJS**：TapTap 文字光栅遵守 `taptap-minigame-adapt`；弹窗打开时拦截底层指针穿透；可点对象显式 `hitArea`。点击/层级更多见 `pixijs-ts-minigame` 的 `wechat-harmony-runtime` 参考页。
 
-## 4. 参考 UI 拆解
+## 4. 业界标准启动 Loading 界面（立项研发期必做）
+
+- 所有进入外壳/Sprint 1 阶段的小游戏必须内置合规启动 Loading 屏（全屏主视觉 KV + 游戏名 Logo + CADPA 适龄提示徽章 + 动态进度条 + 国家新闻出版署标准 48 字《健康游戏忠告》 + 著作权人/版本号声明，绝不伪造版号），并预留 `00_loading_screen` 自动化定帧验收口；严禁拖到提审或出软著阶段才补。完整布局与生命周期规范见 [references/loading-screen-standard.md](references/loading-screen-standard.md)。
+
+## 5. 参考 UI 拆解
 
 从截图/竞品提炼可复用布局与配色时，按 [references/ui-case-method.md](references/ui-case-method.md) 执行（大面积 vs 点缀色、可模仿 vs 不能抄）。

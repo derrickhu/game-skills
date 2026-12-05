@@ -33,7 +33,9 @@ description: >-
 | 意图信号 | 加载 Skill |
 |---|---|
 | 选 Skill、跨城路由、体系分层、旧名 `gamedev-router` | `studio-router` |
+| **Stage 0 立项选品与投资决策**（顶级 IAA 立项专家定位、扫盘、一票否决、6 维评分、微信/抖音双账经济压测、14 天 Gate 0A/0B/0C 测款止损） | `game-greenlight-selection` |
 | 维护/初始化 `00-game-context.md`、对齐研运发卖点与定位 | `game-product-context` |
+| 品类顶级竞品对标、五阶段工业化研发管线（水下四表/15m FTUE/14天仿真/漏斗闭环） | `genre-benchmark-pipeline` |
 | 复杂多文件需求/运营或投放方案拆解与两阶段自审 | `plan-and-review` |
 | 造 Skill、改 Skill、归档、同步 Cursor / Antigravity / Claude | `skill-author` |
 | 踩坑沉淀、漂移体检、A/B 盲测、成熟度晋升、业界雷达巡检 | `skill-evolver` |
@@ -62,6 +64,8 @@ description: >-
 | 本地/CloudBase 云存档、激励视频 multiton、转发、GM 封锁 | `minigame-save-liveops` |
 | 疑难 Bug/黑屏/闪退四阶段根因排错 | `systematic-debugging` |
 | 分引擎防坑与交付自测门禁、构建单测新鲜证据闭环 | `game-qa-verification` |
+| Unity 4 层审美与玩家体验 TDD 测试 Agent（L1 几何/字库 + L2 主视觉遮挡/实拍 WCAG 对比度/画风色域 + L3 战斗动画活力 + L4 6 维玩家评审，`com.studio.test-harness` v2.1） | `game-tdd-test-agent` |
+| 发版前 8 维全量完整性体验体检清单（基础底座/BGM与SFX声学/美术/UI审美/玩法/性能/活服/包体CDN）与全绿自动上传微信体验版 + 负责人验收单 | `game-release-readiness-gate` |
 | 启动/过场提速、并发限流、DrawCall、ASTC 显存与 GC | `game-perf-memory` |
 
 ### 20-ops（运营域）
@@ -84,7 +88,8 @@ description: >-
 | 微信搜索/TapTap 商店页、预约转正、Icon 五图宣传视频 ASO/CRO | `storefront-aso-cro` |
 | 微信/TapTap/抖音/Steam 实机运营素材包：30fps 实机录制、封面/推广图/5:4 分享卡、10–20s 流畅推广视频与规格校验 | `gameplay-promo-pipeline` |
 | 抖音游戏发行人计划/星图达人矩阵、AI 达人脚本包、多端/出海渠道政策 | `channel-creator-publishing` |
-| 微信/抖音/TapTap 提审清单、敬请期待改正式上线、软著、版号与隐私合规 | `minigame-release-compliance` |
+| 一句话全自动出游戏软著材料：实机自主跑游戏采图、60页纯代码源程序PDF、一体化设计说明书PDF、申请信息与合规审计 | `game-softcopyright-pipeline` |
+| 微信/抖音/TapTap 提审清单、敬请期待改正式上线、软著规则、版号与隐私合规 | `minigame-release-compliance` |
 
 ## 3. 加载顺序与命令行验证
 

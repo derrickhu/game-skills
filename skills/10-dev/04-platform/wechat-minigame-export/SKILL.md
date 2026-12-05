@@ -2,7 +2,9 @@
 name: wechat-minigame-export
 description: >-
   Export Tuanjie/Unity WeChat minigames via a shadow project without closing the
-  open GUI editor. Use when the user says 导出微信, 打微信包, 微信小游戏导出, or asks
+  open GUI editor, upload CDN packages, and automatically upload versions to
+  WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use
+  when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks
   to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill
   or quit the GUI editor.
 ---
@@ -57,9 +59,34 @@ node tools/upload_cdn.mjs
 
 同传两类：首包 `{md5}.webgl.data.unityweb.bin.txt`（缺则 404 起不来）与 `StreamingAssets`（缺则角色/场景缺失）。详见 `minigame-cdn-subpkg`。
 
+6. **全自动上传微信版本（免私钥、全游戏通用、免手动点开发者工具）**：
+
+通用零依赖脚本位于本技能 `scripts/upload_wx.mjs`（各工程也可放 `tools/upload_wx.mjs` + `tools/release_wx.mjs`）：
+- **原理**：自动读取本机微信开发者工具服务端口文件 `~/Library/Application Support/微信开发者工具/<hash>/Default/.ide`（需用户在开发者工具一次性开启「设置 → 安全设置 → 服务端口」），直接调用官方 HTTP v2 接口 `GET http://127.0.0.1:<port>/v2/upload?project=<minigameDir>&version=<ver>&desc=<desc>`，**完全绕过 macOS Electron 版官方 `cli` 缺 `Contents/MacOS/node` 的打包缺陷**，且全机所有游戏共用、无需逐个游戏去公众平台下私钥或配 IP 白名单。
+- **关键实证避坑（Electron v2.02.x）**：
+  1. HTTP v2 的项目目录参数名是 **`project`**（不是 v1 的 `projectpath`，传错会报 `code 31 缺失参数 'project / appid'`）。
+  2. Electron v2.02 存在官方缺陷：首次直接调 `/v2/upload` 时跳过了 `initElectronBackend`，导致报错 `winId is not found in _winIdAndProjectPathMap in electron mode`；脚本检测到该错误后自动先调一次 `/v2/preview?project=<dir>&qr-format=base64` 完成窗口映射预热，再重调 `/v2/upload` 即可 100% 上传成功。
+- **内置防坑保险丝**：
+  - **四端版本号单一真相源**：发版流水线（`release_wx.mjs`）导出前自动递增/同步 `ProjectSettings/ProjectSettings.asset` 的 `bundleVersion`，使构建进 WASM 的 `Application.version`、微信启动封面水印、游戏内 Loading/设置页（统一由 `Gp.PublishSdk.AppVersionInfo` 渲染）及微信后台上传版本号 100% 一致。
+  - **影子工程本地 UPM 路径自动改写**：若工程 `Packages/manifest.json` 含相对 `file:..` 依赖（如 `com.gp.publish-sdk`），同步到 `/tmp/*` 影子目录后自动改写为绝对路径，避免影子 batchmode 找不到本地包。
+  - 上传前强制解析 `game.js` 首包 URL 并校验 CDN 返回 HTTP 200，拦截忘传 CDN 的 404 坏包。
+
+```bash
+# 自检服务端口、登录态、包体与首包 CDN
+node tools/upload_wx.mjs --check
+# 一条龙：影子导出 → 传 CDN → 自动上传微信开发版本
+node tools/release_wx.mjs --desc "版本说明"
+# 仅上传任意已有导出目录（跨项目通用）
+node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/upload_wx.mjs" --project <导出目录> --desc "版本说明"
+# 推荐：先过 8 维全量完整性总门禁，全绿（0 P0）自动上传微信并生成《负责人体验版验收单》
+python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" --project <工程根目录> --auto-upload --desc "体验版提测"
+```
+
 ## 不要做的事
 
 - 不要对 GUI 编辑器发 `kill`。
 - 不要因为编辑器开着就回复「导出未跑」。
+- 不要自己修改 `WeappLocalData` 绕过开发者工具「服务端口」安全开关。
+- 不要在本地多游戏工作室场景要求逐个游戏去公众平台维护 `private.<appid>.key`；统一走开发者工具官方 HTTP v2 服务端口即可。
 - 包体超限只汇报，不当导出失败，也不降贴图。
 - 开发者工具报错用 `wechat-devtools-logs`。

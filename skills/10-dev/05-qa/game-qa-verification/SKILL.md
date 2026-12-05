@@ -26,6 +26,7 @@ description: >-
 
 - **PixiJS / TS 工程**：读 [references/self-check-pixi.md](references/self-check-pixi.md)（60 FPS 热循环零深拷贝/零每帧 `Graphics.clear()`、新场景大图离场回收、常驻主场景与高频弹窗保活防闪兜底、过场最小首屏集、全局 CDN 并发限流 ≤6、复用容器防 `_parentID` 空指针、CDN `--dry-run` 核对）。
 - **团结 / Unity 工程**：读 [references/self-check-unity.md](references/self-check-unity.md)（0 编译错与零 Missing Script、`Update` 零高频 GC、ASTC 4x4 与换局卸载、Unity MCP Play Mode + 双分辨率实机截图 6 项视觉红线、认证包名四处对齐）。
+- **整包发微信体验版前总闸门**：在单次改动自检之外，准备提测微信体验版给负责人体验验证前，必须衔接 `game-release-readiness-gate` 跑通 8 维全量完整性门禁（基础底座 + BGM/SFX 声学 + 美术 + 4 层 UI 审美 + 玩法手感 + 性能 + 活服 + 包体 CDN），全绿（0 P0）后自动触发微信上传并交付《负责人体验版验收单》。
 
 ## 3. 交付前五步门禁
 

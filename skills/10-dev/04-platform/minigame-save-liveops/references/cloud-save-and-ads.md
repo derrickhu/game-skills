@@ -128,7 +128,10 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
    - **主/旁路同源**：登录主路径与旁路 `GameManage` 必须复用同一主备请求器，杜绝「主路径用 `service`，旁路单写 `app`」导致关调试后 GM 失效的分裂态。
 3. **Unity / 团结微信接口直调红线**：
    - `WX.Login`、`WX.OnShow`、`WX.OnHide`、`WX.GetSystemInfoSync`、`WX.GetDeviceInfo` 等统一在条件编译宏（如 `#if (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || TUANJIE_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN) && !UNITY_EDITOR`）下直接调用 `WeChatWASM.WX`，**禁止**使用 `Type.GetType` + `MakeGenericMethod` 反射调用，避免 IL2CPP AOT 裁剪或泛型实例化异常。
-   - **微信游戏圈 `WX.GetGameClubData` 必传 `subKey = ""`**：WeChatWASM 桥接层 `formatJsonStr` 仅删除顶层 `null`、不处理 `dataTypeList` 数组元素内的 `subKey: null`，真机（尤其 iOS 严格基础库）会直接参数校验失败导致加圈回来领不到奖；必须显式 `new DataType { type = 1, subKey = "" }`，并用统一 `Synced` 事件 + 排队机制刷新弹窗、在点击「未完成」时触发交互式同步与 `auth deny → OpenSetting` 引导。
+   - **微信游戏圈四步授权闭环与 WeChatWASM 桥接三大自动补丁**：
+     1. **MP 后台硬前置**：仅开启「隐私授权弹窗」不够，必须在微信公众平台「设置 → 服务内容声明 → 用户隐私保护指引 → 去完善」显式添加并过审**「收集你的游戏圈信息」**，否则微信直接以 `errno 112`（`api scope is not declared in the privacy agreement`）拒掉 `wx.getGameClubData`。
+     2. **WeChatWASM 导出桥接三大缺陷自动修补**（已内置于 `wechat-minigame-export/scripts/upload_wx.mjs` 并在所有 Unity 游戏上传前自动执行）：① `unity-sdk/resType.js` 定义 `AuthSetting: {}` 缺 `anyKeyWord`，会把 `WX.GetSetting` / `WX.OpenSetting` 的 `authSetting` 全删空，须在 `utils.js` 对 `AuthSetting` 直接透传；② `sdk.js` 对 `getGameClubData` 剥离空/`null` `subKey`（C# 仍传 `subKey = ""` 作双保险），确保微信收到规范 `[{ type: 1 }, ...]`；③ `sdk.js` `fail(res)` 在 `formatResponse` 清理前将 `res.errno`/`res.errCode` 拼入 `res.errMsg`，防止 `112` 等隐私错误码被静默吞掉。
+     3. **客户端四步同步与错误分流**：`RequirePrivacyAuthorize` → `WX.GetSetting` 检查 `scope.gameClubData`（未问过则主动调 `WX.Authorize({ scope = "scope.gameClubData" })`，曾拒绝则弹框 `WX.OpenSetting`）→ `WX.GetGameClubData` → 后端 AES-128-CBC 解密（400/`DECRYPT_FAIL` 自动重登重试一次）；严格区分 `errno 112`（后台指引未声明）、`privacy permission is not authorized`（未点同意隐私弹窗，重置 `PrivacyAgreed`，严禁误匹配 `"authorize"` 错跳 `OpenSetting`）与 `auth deny`（`scope.gameClubData` 拒权），切回首拍用交互态同步，排队调用必须透传真实错误且暴露诊断摘要。
 4. **真机验收门禁**：体验版提测/交付前，**必须在真机关闭「开发调试」的状态下**完整实测：冷启动拿 OpenID、云存档拉取、远程 GM 入口显隐与 5 连点 6 位认领码全部正常。
 
 ## 10. 微信官方隐私弹窗与原生按钮（`WXUserInfoButton` / `WXGameClubButton`）标准接入规范

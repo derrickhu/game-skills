@@ -1,30 +1,32 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-05 12:57:20",
+  "generated_at": "2026-12-05 14:03:25",
   "stats": {
-    "total_skills": 45,
-    "active_skills": 44,
-    "cursor_synced_skills": 44,
+    "total_skills": 50,
+    "active_skills": 49,
+    "cursor_synced_skills": 49,
     "archived_skills": 1,
-    "global_rules": 8,
-    "relation_edges": 162,
+    "global_rules": 9,
+    "relation_edges": 206,
     "by_domain": {
-      "00-foundation": 5,
-      "10-dev": 25,
+      "00-foundation": 7,
+      "10-dev": 27,
       "20-ops": 6,
-      "30-pub": 8,
+      "30-pub": 9,
       "99-archive": 1
     },
     "by_maturity": {
-      "battle-tested": 26,
-      "validated": 5,
+      "battle-tested": 27,
+      "validated": 9,
       "seed": 13
     }
   },
   "domains": {
     "00-foundation": {
       "01-orchestration": [
+        "game-greenlight-selection",
         "game-product-context",
+        "genre-benchmark-pipeline",
         "plan-and-review",
         "studio-router"
       ],
@@ -67,6 +69,8 @@
       "05-qa": [
         "game-perf-memory",
         "game-qa-verification",
+        "game-release-readiness-gate",
+        "game-tdd-test-agent",
         "systematic-debugging"
       ]
     },
@@ -101,6 +105,7 @@
         "storefront-aso-cro"
       ],
       "04-compliance": [
+        "game-softcopyright-pipeline",
         "minigame-release-compliance"
       ]
     },
@@ -118,6 +123,7 @@
     "dev": [
       "rules/dev/art-quality-over-package-size.mdc",
       "rules/dev/build-after-change.mdc",
+      "rules/dev/minigame-base-kit-mandatory.mdc",
       "rules/dev/vertex-image-proxy.mdc"
     ],
     "ops": [
@@ -129,6 +135,111 @@
     ]
   },
   "skills": [
+    {
+      "id": "game-greenlight-selection",
+      "domain": "00-foundation",
+      "layer": "01-orchestration",
+      "category": "orchestration",
+      "roles": [
+        "producer",
+        "designer",
+        "ops",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "顶级IAA小游戏立项选品与投资决策管线（Stage 0）：立项专家CGO定位、全球/微信/抖音时间差扫盘、5条一票否决、6维100分量化评分、微信/抖音现金与180天激励双账单位经济压测及Gate 0A/0B/0C 14天低成本测款止损闭环",
+      "description": "Top-tier IAA minigame greenlight and product-selection orchestration pipeline (Stage 0 before game-product-context and genre-benchmark-pipeline): defines the Chief Greenlight Officer (CGO) mandate, runs global-to-WeChat/Douyin arbitrage track scanning, enforces 5 fatal vetoes, scores candidates on a 6-axis 100-point rubric with deterministic IAA unit-economics stress testing (cash-only vs 180-day incentive ROAS, eCPM decay, breakeven CPI), and governs the 14-day Gate 0A/0B/0C creative-first and prototype kill funnel. Use when selecting a new IAA game concept, evaluating greenlight feasibility, running Stage-0 product selection, or deciding Go/Pivot/Kill before full production.",
+      "aliases": [],
+      "keywords": [
+        "game-greenlight-selection",
+        "立项选品",
+        "选品判断",
+        "立项专家",
+        "立项评估",
+        "IAA立项",
+        "赛道选择",
+        "选品决策",
+        "一票否决",
+        "Gate 0",
+        "新游选品",
+        "立项评审"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "web",
+        "poki",
+        "crazygames"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/01-orchestration/game-greenlight-selection",
+      "md_lines": 95,
+      "scripts": [
+        "iaa_greenlight_scorer.py"
+      ],
+      "references": [
+        "cgo-role-and-scorecard.md",
+        "gate-0-templates.md"
+      ],
+      "relations": {
+        "depends_on": [],
+        "related": [
+          "studio-router",
+          "game-product-context",
+          "genre-benchmark-pipeline",
+          "game-research-ref",
+          "game-design-doc",
+          "game-prototype-floors",
+          "publishing-gtm-economics",
+          "minigame-monetization-ops",
+          "ua-creative-factory",
+          "social-viral-retention"
+        ],
+        "verify_with": [
+          "publishing-gtm-economics"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "dev-skill-flywheel.mdc",
+          "project-docs-location.mdc",
+          "no-fabricated-metrics.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "monetization_model",
+        "target_audience",
+        "kpi_targets"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "WeChat MiniGame IAA 2026-08-20 Policy (50% cash + 180d 35% / 30d 40% ad credits + Changwan VIP)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Douyin MiniGame 2026 IAA Settlement Guide (60% organic / 90% paid cash + 5% ad credits + creator bonus)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Voodoo / SayGames / Supercent / Hortor Stage-Gate Greenlight & Marketability-First Methodology",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "2026 Q3-Q4 AppMagic / Sensor Tower / DataEye / Gravity Engine IAA MiniGame Charts",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
+    },
     {
       "id": "game-product-context",
       "domain": "00-foundation",
@@ -196,6 +307,98 @@
         }
       ],
       "last_audited": "2026-12-04"
+    },
+    {
+      "id": "genre-benchmark-pipeline",
+      "domain": "00-foundation",
+      "layer": "01-orchestration",
+      "category": "orchestration",
+      "roles": [
+        "producer",
+        "designer",
+        "engineer",
+        "ops",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.1.0",
+      "summary": "品类顶级对标与五阶段工业化研发管线：分阶段竞品视频拆解、水下四表逆向、多模态工业化量产、15分钟FTUE与14天三画像数值仿真门禁、买量验证与五维漏斗闭环",
+      "description": "Orchestrate the 5-stage genre-top benchmark and industrial game production pipeline: lifecycle-sliced competitor video analysis, 4-table underwater teardown (15m FTUE, 14-day multi-archetype economy, tiered audio dopamine, BD vs boss counters), multimodal asset/system production, deterministic FTUE/14-day simulation + visual screenshot gates, and soft-launch 5-funnel surgery. Use when benchmarking a game against Tier-1 genre leaders, planning a systematic full-aspect upgrade, or codifying a reusable production pipeline.",
+      "aliases": [],
+      "keywords": [
+        "genre-benchmark-pipeline",
+        "品类顶级",
+        "顶级对标",
+        "工业化研发管线",
+        "研发管线",
+        "水下四表",
+        "分阶段拆解",
+        "14天仿真",
+        "前15分钟FTUE",
+        "渐进解锁",
+        "沉淀研发管线",
+        "对标业界顶级"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/00-foundation/01-orchestration/genre-benchmark-pipeline",
+      "md_lines": 79,
+      "scripts": [],
+      "references": [
+        "pipeline-templates.md"
+      ],
+      "relations": {
+        "depends_on": [],
+        "related": [
+          "studio-router",
+          "game-research-ref",
+          "game-balance-economy",
+          "game-sfx-gen",
+          "game-art-pipeline",
+          "game-prototype-floors",
+          "minigame-ui-ux",
+          "paperdoll-2d-ik-rig",
+          "game-telemetry-analytics",
+          "publishing-gtm-economics",
+          "skill-evolver"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "dev-skill-flywheel.mdc",
+          "build-after-change.mdc",
+          "no-fabricated-metrics.mdc",
+          "project-docs-location.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "core_loop",
+        "target_audience",
+        "monetization_model",
+        "kpi_targets"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Tier-1 Idle-ARPG / Hybrid-Casual mini-game benchmarks",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "code_4 Sprint 1 empirical validation (19 SFX + FTUE + 14-day 3-archetype sim)",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
     },
     {
       "id": "plan-and-review",
@@ -287,7 +490,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 98,
+      "md_lines": 103,
       "scripts": [],
       "references": [],
       "relations": {
@@ -739,8 +942,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
-      "summary": "竖屏安全区、胶囊避让真机细则、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙、参考案例拆解",
+      "version": "1.3.0",
+      "summary": "竖屏安全区、胶囊避让真机细则、业界标准启动Loading屏（游戏名/适龄提示/进度条/48字健康忠告）、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -777,10 +980,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 41,
+      "md_lines": 45,
       "scripts": [],
       "references": [
         "comic-ui-polish-and-tmp.md",
+        "loading-screen-standard.md",
         "safe-area-capsule.md",
         "ui-case-method.md"
       ],
@@ -1061,7 +1265,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/unity-tuanjie",
-      "md_lines": 42,
+      "md_lines": 43,
       "scripts": [
         "setup_unity_mcp.py"
       ],
@@ -1635,8 +1839,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.2",
-      "summary": "版本化存档迁移、主/旁路隔离统一登录(publish_sdk)与 OpenID/UnionID/认领码必接管线、Unity/Pixi 云存档、微信激励 multiton、启动转发与双轨 GM",
+      "version": "1.5.0",
+      "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ 11项严格静态审计脚本",
       "description": "Implement resilient minigame persistence, versioned save migration, CloudBase cloud sync, rewarded ad guards (WeChat multiton), share-menu boot, GM-only-on-devtools, and leaderboard integration across WeChat, Douyin, and TapTap. Use when designing save schemas, fixing lost progress, tutorial completion flags, rewarded video ads, or CloudBase backends.",
       "aliases": [],
       "keywords": [
@@ -1687,8 +1891,10 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-save-liveops",
-      "md_lines": 44,
-      "scripts": [],
+      "md_lines": 57,
+      "scripts": [
+        "audit_base_kit.py"
+      ],
       "references": [
         "cloud-save-and-ads.md"
       ],
@@ -1701,7 +1907,9 @@
       },
       "grounding": {
         "truth_sources": [],
-        "rules": []
+        "rules": [
+          "rules/dev/minigame-base-kit-mandatory.mdc"
+        ]
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
@@ -1827,14 +2035,17 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.1.0",
-      "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏并上传 CDN",
-      "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor. Use when the user says 导出微信, 打微信包, 微信小游戏导出, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
+      "version": "1.2.1",
+      "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏、上传 CDN 并经开发者工具 HTTP v2 零私钥全自动上传微信版本",
+      "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
       "keywords": [
         "导出微信",
         "打微信包",
         "微信小游戏导出",
+        "上传微信版本",
+        "自动上传体验版",
+        "服务端口",
         "wxminigame",
         "影子工程",
         "batchmode",
@@ -1851,8 +2062,10 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 65,
-      "scripts": [],
+      "md_lines": 92,
+      "scripts": [
+        "upload_wx.mjs"
+      ],
       "references": [
         "parameterized-export.md"
       ],
@@ -1876,7 +2089,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "game-perf-memory",
@@ -1972,7 +2185,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-qa-verification",
-      "md_lines": 44,
+      "md_lines": 45,
       "scripts": [],
       "references": [
         "self-check-pixi.md",
@@ -1996,6 +2209,189 @@
       "shared_context_reads": [],
       "benchmark_sources": [],
       "last_audited": "2026-12-04"
+    },
+    {
+      "id": "game-release-readiness-gate",
+      "domain": "10-dev",
+      "layer": "05-qa",
+      "category": "qa",
+      "roles": [
+        "engineer",
+        "qa",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿自动触发微信上传并生成负责人体验版验收单",
+      "description": "Industry-top 8-pillar full-game release readiness and completeness gate before uploading a WeChat MiniGame Trial build (Base Kit & Compliance, Audio BGM/SFX acoustics & WeChat lifecycle, Art/Font/Animation craft, 4-layer UI & Aesthetic TDD audit, Gameplay/FTUE/Juice, Engineering/GC/Tests, Telemetry/LiveOps, and WeChat package/CDN HTTP 200). Runs deterministic audits via audit_release_readiness.py, blocks upload on any P0 defect, and when all P0 gates are GREEN automatically triggers wechat-minigame-export/scripts/upload_wx.mjs and generates a 1-page Owner Trial Handoff Card so the producer only validates subjective fun and polish on the live WeChat Trial build. Use when asked for a comprehensive game completeness checklist, pre-release experience audit, audio/BGM/art/base-kit full check, or gated auto-publish to WeChat Trial.",
+      "aliases": [],
+      "keywords": [
+        "体验清单",
+        "完整性检查",
+        "游戏完整性",
+        "上线体检",
+        "发版门禁",
+        "上线前全检",
+        "音频体检",
+        "bgm音效检查",
+        "体验版验收",
+        "自动上传体验版",
+        "全绿自动发版",
+        "release readiness",
+        "handoff card",
+        "验收单"
+      ],
+      "engines": [
+        "unity-tuanjie",
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/05-qa/game-release-readiness-gate",
+      "md_lines": 91,
+      "scripts": [
+        "audit_release_readiness.py"
+      ],
+      "references": [
+        "industry-experience-checklist.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "game-qa-verification",
+          "minigame-save-liveops",
+          "wechat-minigame-export"
+        ],
+        "related": [
+          "game-tdd-test-agent",
+          "game-sfx-gen",
+          "game-art-pipeline",
+          "game-prototype-floors",
+          "minigame-release-compliance"
+        ],
+        "verify_with": [
+          "game-qa-verification",
+          "wechat-minigame-export"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "build-after-change.mdc",
+          "minigame-base-kit-mandatory.mdc",
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "docs/00-game-context.md"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Tencent WeChat MiniGame WeTest & Boutique Quality Standards (2026)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Nintendo Lotcheck / EBU R128 Mobile Game Audio & WCAG 2.1 Standards",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Live dual-project validation on code_4 (25/30 PASS, caught Base Kit + WeChat audio recovery + 11 acoustic loudness items) & xiaochu2 (caught 121ms/80ms SFX leading silence + dynamic version gaps)",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
+    },
+    {
+      "id": "game-tdd-test-agent",
+      "domain": "10-dev",
+      "layer": "05-qa",
+      "category": "qa",
+      "roles": [
+        "engineer",
+        "qa"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "2.1.0",
+      "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格 + L2 主视觉遮挡/实拍像素 WCAG 对比度/Art Bible 色域与舞台反差/孤儿断行 + L3 战斗动态实战与 0.35s 动画活力双帧差值 + L4 玩家视角 6 维评审与建设性提质）自闭环管线",
+      "description": "Industry-top 4-layer TDD-driven autonomous game testing -> root-cause ledger -> aesthetic & player-UX optimization -> single Before/After closure report pipeline for Unity/Tuanjie projects. Covers L1 geometry/font/9-slice/LRU/safe-area gates, L2 semantic focal-art occlusion, real-screenshot pixel WCAG contrast, art-bible palette/stage contrast, orphan line/punctuation wrap, tall-screen dead-space & debug-UI leak checks, L3 live combat/gacha action & 0.35s motion-vitality delta, and L4 6-dimension player-perspective UX critic & constructive polish proposals. Use when building a self-closing Test Agent loop, auditing UI/UX aesthetics and playability, fixing naked-eye visual or combat UX defects via TDD, or onboarding com.studio.test-harness into any Unity game.",
+      "aliases": [],
+      "keywords": [
+        "测试agent",
+        "测试 Agent",
+        "tdd 闭环",
+        "tdd 驱动",
+        "自闭环修复",
+        "ui 体检",
+        "审美测试",
+        "体验评审",
+        "动画活力",
+        "对比度检测",
+        "双分辨率巡检",
+        "全屏 ui 巡检",
+        "test-harness",
+        "com.studio.test-harness",
+        "红框体检",
+        "结案报告",
+        "issue_ledger"
+      ],
+      "engines": [
+        "unity-tuanjie"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/05-qa/game-tdd-test-agent",
+      "md_lines": 76,
+      "scripts": [
+        "install_test_harness.py"
+      ],
+      "references": [
+        "ux-critic-rubric.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "unity-tuanjie"
+        ],
+        "related": [
+          "game-qa-verification",
+          "minigame-ui-ux",
+          "portrait-minigame-standard",
+          "systematic-debugging"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "build-after-change.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [
+        {
+          "name": "xiaochu2 Unity Refactor v2.0 (50 screens incl. 5 live combat/gacha scenarios: 19 P0 + 51 P1 -> 0/0, 6-dim Player UX 18.0 -> 28.3/30)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "code_4 刷宝大侠 v2.1 (44 screens incl. FTUE/battle/boss motion vitality: 2,036 P0 + 682 P1 -> 0/0, avgAesthetic 0 -> 100.0, 6-dim Player UX 16.3 -> 28.5/30, 45/45 tests + WeChat 0-byte export)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Anthropic Harness Design for Long-Running Apps (2026)",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
     },
     {
       "id": "systematic-debugging",
@@ -2063,14 +2459,18 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "seed",
-      "version": "1.0.0",
-      "summary": "标准化小游戏埋点事件字典、对接 game-analysis 看板与留存/关卡漏斗自动化断崖诊断",
+      "maturity": "validated",
+      "version": "1.1.0",
+      "summary": "标准化小游戏埋点事件字典、game-analysis 一站式接入（含白名单/正式图标/微信抖音流量主收入定时任务同步）与留存/关卡漏斗自动化断崖诊断",
       "description": "Design standardized minigame telemetry event taxonomies, connect with the studio's game-analysis dashboard, and run deterministic cohort retention, level-funnel drop-off, and churn root-cause diagnostics without fabricating metrics. Use when designing client tracking events, auditing D1/D7 retention, diagnosing tutorial or level cliff drops, or writing post-launch data reviews.",
       "aliases": [],
       "keywords": [
         "埋点",
         "数据埋点",
+        "接入经分",
+        "经分",
+        "收入定时任务",
+        "流量主收入",
         "留存分析",
         "次留",
         "7留",
@@ -2094,12 +2494,13 @@
       ],
       "cursor_sync": true,
       "path": "skills/20-ops/01-analytics/game-telemetry-analytics",
-      "md_lines": 45,
+      "md_lines": 47,
       "scripts": [
         "check_funnel.py"
       ],
       "references": [
         "event-taxonomy.md",
+        "game-analysis-onboarding-checklist.md",
         "retention-funnel-diagnosis.md"
       ],
       "relations": {
@@ -3069,6 +3470,94 @@
       "last_audited": "2026-12-04"
     },
     {
+      "id": "game-softcopyright-pipeline",
+      "domain": "30-pub",
+      "layer": "04-compliance",
+      "category": "compliance",
+      "roles": [
+        "publisher",
+        "producer",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.2.0",
+      "summary": "一句话完成游戏软著全套材料生产与合规校验（真实控游采图、60页纯代码源程序PDF与精确页码索引、纯黑白普通Word风格设计说明书+每项功能关键代码与源程序页码自动前后呼应、登记表与去AI味审计）",
+      "description": "End-to-end China software copyright (软著) production pipeline for any game project (Unity/Tuanjie or PixiJS/Web): autonomously run and control the live game to capture clean, visually verified screenshots, generate a 60-page pure-code source PDF (52 lines/page, comments stripped), generate an integrated design specification PDF (gameplay + paired screenshots + real source excerpts), emit exact-word-count CPCC registration info, and run automated compliance + PDF visual page audits. Use when the user asks to 一句话生成软著材料, 出软著, 制作软著源程序和设计说明书, or 跑游戏截软著图并校验软著合规.",
+      "aliases": [
+        "softcopyright-pipeline",
+        "ruanzhu-pipeline"
+      ],
+      "keywords": [
+        "出软著",
+        "软著材料",
+        "软著源程序",
+        "软著设计说明书",
+        "软著申请信息",
+        "一句话生成软著",
+        "软著截屏",
+        "软著校验",
+        "软件著作权",
+        "CPCC",
+        "softcopyright-pipeline",
+        "game-softcopyright-pipeline"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "steam"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/04-compliance/game-softcopyright-pipeline",
+      "md_lines": 100,
+      "scripts": [
+        "build_doc_pdf.py",
+        "build_info_and_audit.py",
+        "build_source_pdf.py",
+        "run_pipeline.py",
+        "sc_common.py"
+      ],
+      "references": [
+        "live-capture-adapters.md",
+        "manifest-schema.md"
+      ],
+      "relations": {
+        "related": [
+          "minigame-release-compliance",
+          "game-product-context",
+          "unity-tuanjie",
+          "pixijs-ts-minigame",
+          "gameplay-promo-pipeline"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "code_4/softcopyright/刷宝大侠软著申请信息.txt"
+        ],
+        "rules": [
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks",
+        "00-game-context.md#compliance"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "China Copyright Protection Center (CPCC) Software Copyright Examination Standard",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
+    },
+    {
       "id": "minigame-release-compliance",
       "domain": "30-pub",
       "layer": "04-compliance",
@@ -3114,7 +3603,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/04-compliance/minigame-release-compliance",
-      "md_lines": 32,
+      "md_lines": 33,
       "scripts": [],
       "references": [
         "privacy-and-rejection-guide.md",
@@ -3186,6 +3675,61 @@
   ],
   "edges": [
     {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "studio-router"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "genre-benchmark-pipeline"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "game-research-ref"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "game-design-doc"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "game-prototype-floors"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "publishing-gtm-economics"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "related",
+      "to": "social-viral-retention"
+    },
+    {
+      "from": "game-greenlight-selection",
+      "type": "verify_with",
+      "to": "publishing-gtm-economics"
+    },
+    {
       "from": "game-product-context",
       "type": "related",
       "to": "studio-router"
@@ -3209,6 +3753,66 @@
       "from": "game-product-context",
       "type": "related",
       "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "studio-router"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "game-research-ref"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "game-prototype-floors"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "minigame-ui-ux"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "paperdoll-2d-ik-rig"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "publishing-gtm-economics"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "related",
+      "to": "skill-evolver"
+    },
+    {
+      "from": "genre-benchmark-pipeline",
+      "type": "verify_with",
+      "to": "game-qa-verification"
     },
     {
       "from": "plan-and-review",
@@ -3626,6 +4230,86 @@
       "to": "pixijs-ts-minigame"
     },
     {
+      "from": "game-release-readiness-gate",
+      "type": "depends_on",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "depends_on",
+      "to": "minigame-save-liveops"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "depends_on",
+      "to": "wechat-minigame-export"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "related",
+      "to": "game-tdd-test-agent"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "related",
+      "to": "game-prototype-floors"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "related",
+      "to": "minigame-release-compliance"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-release-readiness-gate",
+      "type": "verify_with",
+      "to": "wechat-minigame-export"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "depends_on",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "related",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "related",
+      "to": "minigame-ui-ux"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "related",
+      "to": "portrait-minigame-standard"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "related",
+      "to": "systematic-debugging"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
       "from": "systematic-debugging",
       "type": "related",
       "to": "game-qa-verification"
@@ -3969,6 +4653,31 @@
       "from": "storefront-aso-cro",
       "type": "related",
       "to": "game-art-pipeline"
+    },
+    {
+      "from": "game-softcopyright-pipeline",
+      "type": "related",
+      "to": "minigame-release-compliance"
+    },
+    {
+      "from": "game-softcopyright-pipeline",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "game-softcopyright-pipeline",
+      "type": "related",
+      "to": "unity-tuanjie"
+    },
+    {
+      "from": "game-softcopyright-pipeline",
+      "type": "related",
+      "to": "pixijs-ts-minigame"
+    },
+    {
+      "from": "game-softcopyright-pipeline",
+      "type": "related",
+      "to": "gameplay-promo-pipeline"
     },
     {
       "from": "minigame-release-compliance",

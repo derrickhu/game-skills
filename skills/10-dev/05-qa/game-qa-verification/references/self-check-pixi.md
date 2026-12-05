@@ -21,7 +21,7 @@
 
 ## 三、过场加载与 CDN 并发自检（防进场慢 / 卡超时）
 
-- [ ] **过场最小阻塞集合**：进入任意场景的 `OutingCurtain` / Loading 阻塞清单只放**首屏立即可见**的底图、核心壳体与当前已摆/当前页资产；仓库未摆项、商店次级图、局内小游戏大图一律拆出并在进场后后台静默落盘预热。
+- [ ] **过场最小阻塞集合与业界标准启动 Loading 屏**：首次冷启动必须具备含**游戏名、主视觉、CADPA 适龄标、动态加载进度条、标准 48 字《健康游戏忠告》与著作权人/版本号**的合规 Loading 界面（零错字、零虚假版号，详见 `minigame-ui-ux/references/loading-screen-standard.md`）；进入任意场景的 `OutingCurtain` / Loading 阻塞清单只放**首屏立即可见**的底图、核心壳体与当前已摆/当前页资产；仓库未摆项、商店次级图、局内小游戏大图一律拆出并在进场后后台静默落盘预热。
 - [ ] **全局下载并发信号量（≤ 6）**：底层 `CdnAssetService` 的 `downloadFile` 必须带全局并发上限（建议 `6`，微信硬上限 `10`），严禁 `preloadTextures` / `gameTexture` 一次性并发打穿连接上限触发失败重试风暴与 8 秒超时。
 - [ ] **单图超时与 CDN 增量核对**：单图加载必带超时兜底；凡新增/修改 CDN 目录资产，打包前必跑 `node scripts/upload_cdn.js --dry-run`，若 `新增/更新 > 0` 必须先上传再出包。
 
@@ -29,6 +29,7 @@
 
 - [ ] **复用容器退场先摘除**：若场景持有跨次复用的子组件（如常驻托盘、工具栏、共享弹窗），`onExit` 中**必须**先从父容器 `removeChild` 再对父容器执行 `destroyDisplayChildren`，彻底避免再次进入报 `Cannot set properties of null (setting '_parentID')`。
 - [ ] **监听器成对注销**：`onExit` / `close` 必须清理 `Game.ticker`、`EventBus`、`setInterval`/`setTimeout`、`TweenManager.cancelTarget`、`attachCanvasMoveUp` 及后台预热 epoch 令牌。
+- [ ] **统一包 `@gp/publish-sdk` 唯一接入与合规门禁**：通用登录、双槽存档、经分埋点、旁路远程 GM/认领码与微信隐私门/剪贴板一律通过 `@gp/publish-sdk` 接入（禁止手写/拷贝），交付前运行 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict`。
 - [ ] **平台、合法域名与商业化红线**：平台判定先 `tt` 后 `wx`；CloudBase 主域名首选工作室已加微信 `request 合法域名` 白名单的 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status===0` 兜底），体验版必在**关闭「开发调试」**状态实测登录/云存档/远程 GM；微信多激励广告位配 `multiton: true`；GM 入口只认 `devtools`（或经分远程授权）；无跨模块未授权硬编码 `??`（视目标工程构建要求）。
 
 ## 五、交付前必跑命令与快速静态扫雷

@@ -1,0 +1,78 @@
+{
+  "id": "game-tdd-test-agent",
+  "domain": "10-dev",
+  "layer": "05-qa",
+  "category": "qa",
+  "roles": [
+    "engineer",
+    "qa"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "2.1.0",
+  "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格 + L2 主视觉遮挡/实拍像素 WCAG 对比度/Art Bible 色域与舞台反差/孤儿断行 + L3 战斗动态实战与 0.35s 动画活力双帧差值 + L4 玩家视角 6 维评审与建设性提质）自闭环管线",
+  "keywords": [
+    "测试agent",
+    "测试 Agent",
+    "tdd 闭环",
+    "tdd 驱动",
+    "自闭环修复",
+    "ui 体检",
+    "审美测试",
+    "体验评审",
+    "动画活力",
+    "对比度检测",
+    "双分辨率巡检",
+    "全屏 ui 巡检",
+    "test-harness",
+    "com.studio.test-harness",
+    "红框体检",
+    "结案报告",
+    "issue_ledger"
+  ],
+  "engines": [
+    "unity-tuanjie"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "unity-tuanjie"
+    ],
+    "related": [
+      "game-qa-verification",
+      "minigame-ui-ux",
+      "portrait-minigame-standard",
+      "systematic-debugging"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "build-after-change.mdc"
+    ]
+  },
+  "shared_context_reads": [],
+  "benchmark_sources": [
+    {
+      "name": "xiaochu2 Unity Refactor v2.0 (50 screens incl. 5 live combat/gacha scenarios: 19 P0 + 51 P1 -> 0/0, 6-dim Player UX 18.0 -> 28.3/30)",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "code_4 刷宝大侠 v2.1 (44 screens incl. FTUE/battle/boss motion vitality: 2,036 P0 + 682 P1 -> 0/0, avgAesthetic 0 -> 100.0, 6-dim Player UX 16.3 -> 28.5/30, 45/45 tests + WeChat 0-byte export)",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "Anthropic Harness Design for Long-Running Apps (2026)",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

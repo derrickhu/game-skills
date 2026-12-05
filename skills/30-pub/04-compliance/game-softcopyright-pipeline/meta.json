@@ -1,0 +1,75 @@
+{
+  "id": "game-softcopyright-pipeline",
+  "domain": "30-pub",
+  "layer": "04-compliance",
+  "category": "compliance",
+  "roles": [
+    "publisher",
+    "producer",
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.2.0",
+  "summary": "一句话完成游戏软著全套材料生产与合规校验（真实控游采图、60页纯代码源程序PDF与精确页码索引、纯黑白普通Word风格设计说明书+每项功能关键代码与源程序页码自动前后呼应、登记表与去AI味审计）",
+  "aliases": [
+    "softcopyright-pipeline",
+    "ruanzhu-pipeline"
+  ],
+  "keywords": [
+    "出软著",
+    "软著材料",
+    "软著源程序",
+    "软著设计说明书",
+    "软著申请信息",
+    "一句话生成软著",
+    "软著截屏",
+    "软著校验",
+    "软件著作权",
+    "CPCC",
+    "softcopyright-pipeline",
+    "game-softcopyright-pipeline"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "huawei",
+    "steam"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "minigame-release-compliance",
+      "game-product-context",
+      "unity-tuanjie",
+      "pixijs-ts-minigame",
+      "gameplay-promo-pipeline"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "code_4/softcopyright/刷宝大侠软著申请信息.txt"
+    ],
+    "rules": [
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "00-game-context.md#core-hooks",
+    "00-game-context.md#compliance"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "China Copyright Protection Center (CPCC) Software Copyright Examination Standard",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

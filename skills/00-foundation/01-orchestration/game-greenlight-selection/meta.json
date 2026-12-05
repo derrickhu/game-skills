@@ -1,0 +1,95 @@
+{
+  "id": "game-greenlight-selection",
+  "domain": "00-foundation",
+  "layer": "01-orchestration",
+  "category": "orchestration",
+  "roles": [
+    "producer",
+    "designer",
+    "ops",
+    "publisher"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "顶级IAA小游戏立项选品与投资决策管线（Stage 0）：立项专家CGO定位、全球/微信/抖音时间差扫盘、5条一票否决、6维100分量化评分、微信/抖音现金与180天激励双账单位经济压测及Gate 0A/0B/0C 14天低成本测款止损闭环",
+  "keywords": [
+    "game-greenlight-selection",
+    "立项选品",
+    "选品判断",
+    "立项专家",
+    "立项评估",
+    "IAA立项",
+    "赛道选择",
+    "选品决策",
+    "一票否决",
+    "Gate 0",
+    "新游选品",
+    "立项评审"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "web",
+    "poki",
+    "crazygames"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [],
+    "related": [
+      "studio-router",
+      "game-product-context",
+      "genre-benchmark-pipeline",
+      "game-research-ref",
+      "game-design-doc",
+      "game-prototype-floors",
+      "publishing-gtm-economics",
+      "minigame-monetization-ops",
+      "ua-creative-factory",
+      "social-viral-retention"
+    ],
+    "verify_with": [
+      "publishing-gtm-economics"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "dev-skill-flywheel.mdc",
+      "project-docs-location.mdc",
+      "no-fabricated-metrics.mdc",
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "monetization_model",
+    "target_audience",
+    "kpi_targets"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "WeChat MiniGame IAA 2026-08-20 Policy (50% cash + 180d 35% / 30d 40% ad credits + Changwan VIP)",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "Douyin MiniGame 2026 IAA Settlement Guide (60% organic / 90% paid cash + 5% ad credits + creator bonus)",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "Voodoo / SayGames / Supercent / Hortor Stage-Gate Greenlight & Marketability-First Methodology",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "2026 Q3-Q4 AppMagic / Sensor Tower / DataEye / Gravity Engine IAA MiniGame Charts",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

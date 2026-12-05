@@ -10,6 +10,141 @@
 - **`10-dev/03-art-audio/colab-gpu-studio`**（v1.2.0）：在 `references/ai3d-hunyuan3d-blender.md` 新增第 4 节并入库 `scripts/rig_truck_wheels.py`，系统沉淀 Hunyuan3D 单块融合载具在 Blender 5.2.1 下的 D 形轮拱 `EXACT` 布尔挖空 + 外侧浮空碎壳清理、高辨识度 3D 越野轮（顶点色保留）、`bake_space_transform=False` 导出前 180° Z 轴对齐防 Unity 倒车陷阱、以及 Unity 轮体分离挂点（车体弹簧侧倾、四轮贴地独立转向滚转）与离屏 RT 360° 贴地阴影 + 四轮 Contact AO 配方。
 - **`10-dev/02-engine/unity-tuanjie`**（v1.4.1）：在 `references/pitfalls.md` 新增两项实机高复用红线——离屏 3D-in-2D 载具零悬浮阴影与多子件局部包围盒归一化规范、以及 MCP Play Mode 验收必扫 TMP SDF 缺字警告（防生僻字/Emoji 静默变空格）。
 
+## 2026-12-05 — v2.1.18 沉淀微信游戏圈四步授权闭环与 WeChatWASM 桥接三项根因自动补丁（`code_2` 实证回流）
+
+针对微信小游戏真机「已加游戏圈却领不到奖励、即便已开启隐私授权弹窗仍静默失败」的跨项目隐患，完成客户端、Unity WeChatWASM 桥接层与发版工具全链路加固并升级工作室通用基础设施：
+
+- **定位并自动修补 WeChatWASM 导出层三大隐藏缺陷**：
+  1. `unity-sdk/resType.js` 中 `AuthSetting: {}` 未标 `anyKeyWord`，导致 `WX.GetSetting` / `WX.OpenSetting` 回传 C# 前把 `scope.gameClubData` / `scope.userInfo` 全部删空；在 `wechat-minigame-export/scripts/upload_wx.mjs` 内置幂等 `patchUnityWeChatSdkBridge()`，所有 Unity 游戏上传前自动对 `utils.js` 透传 `AuthSetting`（同时在 `publish_sdk` `WxRuntimeDriver.OfferOpenSettingRecovery` 增加空表兜底）。
+  2. `sdk.js` 在 `getGameClubData` 自动剥离空/`null` `subKey`，向微信传规范 `[{ type: 1 }, ...]`。
+  3. `sdk.js` `WX_OneWayFunction` 的 `fail(res)` 在 `formatResponse` 删字段前将 `errno` / `errCode` 拼入 `errMsg`，避免 `errno 112`（MP 后台《用户隐私保护指引》未声明「收集你的游戏圈信息」）被静默吞掉。
+- **游戏圈四步同步与错误精准分流**：在 `unity-tuanjie/references/pitfalls.md`、`wechat-project-checklist.md` 与 `minigame-save-liveops/references/cloud-save-and-ads.md` 固化「`RequirePrivacyAuthorize` → `GetSetting` + `Authorize('scope.gameClubData')` / `OpenSetting` → `GetGameClubData` → 后端解密」闭环，明确区分 `112`（隐私指引未声明）、`privacy permission is not authorized`（未同意隐私弹窗，严禁误匹配 `"authorize"`）与 `auth deny`。
+- **`code_2`（《宋江别慌张》）全量实证**：113/113 EditMode 单测全绿，`biehuang-api` 已更新部署（新增 `biehuang_wxSessions` 同步诊断落库）且 `/health` HTTP 200，`v1.0.4` 一条龙阴影导出、CDN HTTP 200 验活并自动上传至微信公众平台。
+
+## 2026-12-05 — v2.1.17 新增全维度游戏上线体验完整性门禁与微信全绿自动发版闭环 `10-dev/05-qa/game-release-readiness-gate`（v1.0.0，`validated`）
+
+补齐工作室从“分项 QA 检查”到“整包发体验版给负责人验玩”的最后一道总闸门，把基础能力底座、BGM/SFX 声学质量、美术画质、4 层 UI 审美、玩法手感、工程性能、活服埋点与微信包/CDN 统一收拢为自动化门禁，全绿自动衔接微信版本上传并输出《负责人体验版验收单》：
+
+- **新增 `10-dev/05-qa/game-release-readiness-gate`（v1.0.0，`maturity: validated`）**：
+  - **业界顶级 8 维 42 项完整性清单 `references/industry-experience-checklist.md`**：对标 Nintendo Lotcheck / 腾讯微信小游戏 WeTest / Supercell & Habby IAA / EBU R128 移动音频与 WCAG 2.1 标准，并固化《负责人微信体验版 5 分钟终验清单》（只验高价值主观体验）。
+  - **零三方依赖自动化审计与自动发版总控 `scripts/audit_release_readiness.py`**：串联 `audit_base_kit.py`（11 项基础底座）+ 新增 **16kHz PCM `ffmpeg`/`ffprobe` 全音频声学实测**（循环 BGM、5 大核心动词 SFX、哑音废条、首部死静音延迟 `<=35ms`、响度与峰均比、未压缩大 WAV 及微信切后台/来电音频中断恢复）+ 美术 ASTC 4×4/字库/动作/5:4 分享图与启动封面校验 + `com.studio.test-harness` 4 层实机账本与 L4 6 维评分核验 + `Missing Script`/`Update()` GC/单测 XML/帧耗时预算 + `upload_wx.mjs --check`；仅当全部 **P0 == 0** 且指定 `--auto-upload` 时自动调用 `wechat-minigame-export/scripts/upload_wx.mjs` 上传微信版本并生成 `READINESS_REPORT.md` 与 `TRIAL_HANDOFF_CARD.md`。
+- **双项目真机工程实测验真**：在 `code_4`（25/30 PASS，精准拦出统一包未迁移与 `ProceduralSfx.cs` 缺微信音频中断恢复 2 项真 P0，以及 BGM 偏轻 `-25.6dB` / `hit.mp3` 峰均比 `20.8dB` 等 11 处声学 P1）与 `xiaochu2`（21/30 PASS，精准拦出 `boss.mp3` 121ms / `pet_skill.mp3` 80ms 短音效前导静音延迟与 2 处动态版本号缺口）上全链路实测通过，零报错零误判。
+- **联动更新**：接入 `studio-router`、`game-qa-verification` 与 `wechat-minigame-export`，经 `skillctl.py doctor`、`sync-readme` 与 `sync --apply` 自动同步至 Antigravity 与 Cursor 双端。
+
+## 2026-12-05 — v2.1.16 融合升级 `game-tdd-test-agent` 至 v2.1.0 并晋升 `battle-tested`（双项目 94 屏实证：新增画风色域/舞台反差/0.35s 动画活力与 `code_4` 44 屏全绿闭环）
+
+在 `xiaochu2`（50 屏）与 `code_4`（《刷宝大侠》，44 屏）两个不同画风与架构（`.asmdef` vs `Assembly-CSharp`、根级工程 vs `unity/` 子目录）的 Unity/团结 商业小游戏中完成跨项目交叉验真，将 `10-dev/05-qa/game-tdd-test-agent` 与 `com.studio.test-harness` 合并升级至 **v2.1.0** 并正式晋升为 **`maturity: battle-tested`**：
+
+- **合并补齐 31 项 L1+L2+L3 确定性硬校验 + L4 体验硬门禁**：
+  - 完整保留 `xiaochu2` 沉淀的 `FOCAL_ART_OCCLUDED` / `DECOR_ART_COLLISION` / `SIBLING_ELEMENT_COLLISION` / 容器限域实拍 WCAG 2.1 对比度（含描边补救） / `ORPHAN_LINE_WRAP` / `DEAD_SPACE_IMBALANCE` / `DEBUG_UI_LEAK` / `--ux-review` 6 维评审门禁；
+  - 融合新增 `IAestheticAuditDriver` & `ArtStyleProfile`（按画风声明过曝/霓虹/对比度上限）、`STAGE_FROZEN_ANIMATION`（0.35s 双帧实机动画活力差值防静态木桩）、`STAGE_FLAT_CONTRAST`（主舞台冷暖与明暗动态跨度）、`PALETTE_STYLE_DRIFT`、`DEAD_VOID_BAND`、`TEXT_TOO_SMALL`、`TEXT_CRAMPED_PADDING`、`PLACEHOLDER_PRIMITIVE_LEAK`、`RED_DOT_SPAM`（精准过滤灰态波次圆点）、`BUTTON_NO_FEEDBACK`、`TYPOGRAPHY_FRAGMENTATION`、孤儿标点换行（尾行独留 `！/。`）、单屏 `0-100` 综合审美分与 `--gate aesthetic`；
+  - 修复 `Studio.TestHarness.Runtime.asmdef` `autoReferenced: true`（零污染兼容 `Assembly-CSharp` 工程）、`ResolveActiveScopeRoot` 直挂 `PhoneRoot` 全屏弹窗/面板作用域、`.scene` 兜底与 `install_test_harness.py` 跨工程脚手架。
+- **`code_4`（《刷宝大侠》）44 屏全量闭环实证**：
+  - 初轮基线拦出 **2,036 P0 + 682 P1**（518 处微信子集缺字、84 处胶囊遮挡与 154 处底栏侵入、44 处魂晶祭坛裁切、110 处羊皮纸低对比度、242 处 6 套贴图缺 9-Slice、218 处触控热区偏小、主界面任务条与聊天气泡互叠 65%、5 组字图微碰撞与武学横幅孤儿标点 `！`）；
+  - 根因清零后达到 **44/44 屏 0 P0 / 0 P1 / 0 P2 / 0 Console Err**，审美均分 **0.0 → 100.0**，6 维玩家体验评分 **16.3 → 28.5 / 30（+12.2）**，45/45 EditMode 单测全绿，微信 0 字节生产导包（10.63 MB）与首包 CDN HTTP 200 验活通过。
+
+## 2026-12-05 — v2.1.15 沉淀 Stage 0「顶级 IAA 游戏立项选品与投资决策管线」（`00-foundation/01-orchestration/game-greenlight-selection`）
+
+补齐工作室工业化研发管线最前置的 **Stage 0 选品总闸门**（位于 `game-product-context` 与 `genre-benchmark-pipeline` 之前），面向纯 IAA 小游戏团队确立标准化的立项专家定位、扫盘淘汰与财务压测体系，并以 `code_5` 作为首个试点跑通 Gate 0A：
+
+- **新增顶层编排技能 `00-foundation/01-orchestration/game-greenlight-selection`（v1.0.0，`maturity: seed`）**：
+  - **顶级立项专家（CGO）定位手册 `references/cgo-role-and-scorecard.md`**：界定 CGO 为「不对称赔率下的资本配置官 + 第一止损杀手」，拆解 Voodoo/SayGames/Supercent/豪腾/腾讯/莉莉丝决策哲学与五大认知死穴，固化 2026-08-20 微信 IAA 分成（`50% 现金 + 180天 35% / 30天 40% 广告金`、`累计活跃>3分钟`、`畅玩玩家权益`）与抖音 IAA 分成（`60% 自然 / 90% 投广现金 + 5% 投放金`）硬口径、eCPM 阶梯衰减曲线与 6 维 100 分逐档锚点。
+  - **零依赖确定性评分与压测脚本 `scripts/iaa_greenlight_scorer.py`**：强制执行 5 条一票否决（含 V2 自动财务拦截）、6 维加权评分、eCPM 阶梯衰减折算，以及悲观/基准/乐观三情景下的微信裸现金 ROAS、微信 180 天含激励 ROAS、微信 30 天 vs 180 天选档对比、抖音投广 ROAS、K 因子自然量摊薄与盈亏平衡 CPI 测算。
+  - **14 天 Gate 0A / 0B / 0C 低成本测款止损模板 `references/gate-0-templates.md`**：固化 Creative-First 3 秒概念视频预演、7 天可玩切片 6 项盲测硬检与 Gate 0C 小流 Go/Pivot/Kill 终裁表。
+- **联动更新**：接入 `studio-router` 基座域总路由表，并通过 `skillctl.py doctor`、`sync-readme` 与 `sync --apply` 自动挂载至 Antigravity 与 Cursor 双端。
+
+## 2026-12-05 — v2.1.14 将小游戏通用基础底座升级为「唯一统一包强制接入」标准（`com.gp.publish-sdk` / `@gp/publish-sdk` v0.2.0）
+
+彻底消除“文档虽有规范但各游戏仍靠复制粘贴/手写导致反复漏项与协议漂移”的结构性隐患，将全部通用基础能力收拢进工作室唯一统一包并在 Rule 与审计脚本中强制唯一入口：
+
+- **统一包全量升级（`publish_sdk` v0.2.0）**：
+  - **Unity UPM 包 `com.gp.publish-sdk`**（`packages/sdk-unity`）：拆分为零外部依赖核心程序集 `Gp.PublishSdk.asmdef`（内置零依赖 `PublishJson`、`CloudBaseHttpClient` 双域容灾、`PublishAuthClient` + `[Identity]`、`LocalDualSlotStore` 主备双槽、`PublishAnalyticsClient` 经分队列与死信、`GameManageClient` 远程 GM/短码/6 位认领码、`WxPrivacyGate`、`WxClipboard`、`WxLoadingPage`、`FiveTapTrigger`、`ComplianceConstants` 与一站式 `PublishSdk` 入口）+ 可选微信驱动 `Gp.PublishSdk.WeChat.asmdef`（安装 `com.qq.weixin.minigame` 时自动编译并通过 `SubsystemRegistration` 注册 `WxRuntimeDriver`，附 `link.xml` 防 IL2CPP 裁剪）。
+  - **TS 统一包 `@gp/publish-sdk`**（`packages/sdk-ts`）：同步补齐 `CloudBaseHttpClient`、`DualSlotStorage`、`PublishAnalyticsClient`、`GameManageClient`、`FiveTapTrigger`、`WxPrivacyGate`、`copyToClipboard`、`hideWxLoadingPage` 与 `HEALTH_GAME_NOTICE`，并通过 `tsc` 与 Vitest 5/5 单测。
+- **标准与门禁收紧为「仅限统一包接入」**：
+  - 更新常驻红线 `rules/dev/minigame-base-kit-mandatory.mdc`、`minigame-save-liveops`（v1.5.0）、`unity-tuanjie`、`pixijs-ts-minigame` 与 `self-check-unity.md` / `self-check-pixi.md`。
+  - 升级 `audit_base_kit.py` 至 **v2.0（11 项硬门禁）**：新增 `0a` 强制校验 `manifest.json`/`package.json` 依赖统一包及 `.asmdef` 引用、`0b` 静态拦截业务代码内拷贝统一包文件或硬编码 CloudBase 域名/经分/GameManage/微信隐私与剪贴板重复实现。
+- **`xiaochu2` Unity 工程标杆实证**：接入 `com.gp.publish-sdk` 并删除工程内拷贝的 `PublishSdk/` 与 `WxPrivacyGate.cs`（净消 ~1,200 行重复代码）；9 个程序集（含零外部依赖 `Gp.PublishSdk` 与真实微信 `Gp.PublishSdk.WeChat`）全绿编译、29/29 NUnit 全过、`audit_base_kit.py v2.0 --strict` **11/11 全绿**。
+
+## 2026-12-05 — v2.1.13 升级 `game-tdd-test-agent` 至 v2.0.0：4 层业界顶配体验与审美测试 Agent（视觉遮挡 + 实拍 WCAG 对比度 + 实战交互 + 玩家 6 维建设性评审）
+
+针对 v1.0 仅覆盖基础重叠/溢出、仍可能漏放“血条与名匾压怪物脸、实拍对比度泛白、动态战斗状态溢出、全面屏中部空洞与玩家体验细节”的覆盖盲区，将 `10-dev/05-qa/game-tdd-test-agent` 与 `com.studio.test-harness` 全面升级至 **v2.0.0**：
+
+- **L2 审美、遮挡与实拍像素硬校验（新增 7 项，总计 24 项）**：`FOCAL_ART_OCCLUDED`（绘制序+等比主视觉遮挡）、`DECOR_ART_COLLISION`（弹层 `×` 撞标题云纹）、`SIBLING_ELEMENT_COLLISION`（卡片内字撞充能条/锁图标）、`TEXT_LOW_CONTRAST`（实拍 GPU 截屏容器内局部像素 WCAG 2.1 对比度 + 描边补救验算）、`ORPHAN_LINE_WRAP`（短标签/昵称单字孤儿换行）、`DEAD_SPACE_IMBALANCE`（全面屏 >18% 主视觉垂直断层空洞）、`DEBUG_UI_LEAK`（正式态禁露 GM 按钮）。
+- **L3 动态交互实战剧本**：实操驱动矮宽杂兵/高挑 Boss 双体型战斗、技能满能就绪态、技能气泡弹窗、真实施法掉血/破防角标态与十连抽揭晓结算屏。
+- **L4 玩家视角 6 维评审与建设性优化门禁**：新增 [`references/ux-critic-rubric.md`](../skills/10-dev/05-qa/game-tdd-test-agent/references/ux-critic-rubric.md) 与 `--ux-review` / `--min-ux-score` 硬门禁，强制输出并落地 P0/P1/P2 建设性玩家体验升级提案。
+- **`xiaochu2` 50 屏全量实证**：将 v1.0 误报全绿版本精准拦成 **19 P0 + 51 P1**，根因重构并落地全套玩家体验升级后清零至 **50/50 屏 0 P0 / 0 P1 / 0 P2 / 0 Console Err**，6 维玩家体验综合分从 **18.0 → 28.3 / 30**，`npm run unity:verify` 29/29 全绿。
+
+## 2026-12-05 — v2.1.12 沉淀「小游戏通用基础能力底座八件套」常驻红线 Rule 与一键体检脚本 `audit_base_kit.py`
+
+针对新立项与重构项目在通用基础设施（登录、云存档、经分、旁路远程 GM/5 连点认领码、微信官方隐私门/防穿透原生按钮、剪贴板、合规设置页、广告/转发与合规启动页）上容易分散在多个 Skill 参考页、导致频繁漏接的系统性痛点，将通用基础底座正式提升为全局常驻红线与自动化门禁：
+
+- **新增常驻红线 `rules/dev/minigame-base-kit-mandatory.mdc`（`alwaysApply: true`）**：固化任意 Unity/团结 与 PixiJS/TS 小游戏进入 F5 外壳/重构/提审阶段默认必接的「基础底座八件套」与交付前必跑的一键体检命令。
+- **升级 `10-dev/04-platform/minigame-save-liveops`（v1.4.0）**：新增零依赖跨引擎确定性静态体检脚本 `scripts/audit_base_kit.py`（自动识别 Unity / PixiJS，输出 9 项 PASS/FAIL 证据表及 `--strict` 门禁退出码），并联动更新 `unity-tuanjie`、`pixijs-ts-minigame` 与 `game-qa-verification/references/self-check-unity.md`。
+- **`xiaochu2`（Unity 重构版）实证闭环**：用 `audit_base_kit.py` 一次性抓出并补齐旁路 `GameManageService`（远程 GM 白名单 + 8 位短码 + 版本号 5 连点 6 位认领码）、`WxPrivacyGate`（揭封面即调 `WX.RequirePrivacyAuthorize` + 25s 看门狗）、`WX.SetClipboardData`、`WXUserInfoButton` 防穿透与拒权恢复、合规设置页四件套及启动页 CADPA 8+ 适龄标，最终 9/9 全绿通过。
+
+## 2026-12-05 — v2.1.11 沉淀跨项目 Unity 自闭环 TDD 测试 Agent 底座与技能 `10-dev/05-qa/game-tdd-test-agent`
+
+针对游戏开发与重构中“肉眼可见 UI/布局/字库/9宫格/安全区问题多轮返工”的痛点，沉淀一套可跨 Unity/Tuanjie 工程一键复用的白盒自闭环测试 Agent 管线并在 `xiaochu2`（Unity 重构版）完成全量实证清零：
+
+- **新增 `10-dev/05-qa/game-tdd-test-agent`（v1.0.0，`maturity: validated`）**：
+  - **可复用零侵入 UPM 底座 `assets/com.studio.test-harness/`**：全部源码由 `defineConstraints: ["STUDIO_TEST_HARNESS"]` 隔离（正式包/微信包 0 字节污染）；提供无水印 macOS 影子构建器 `AuditBuildAndRunEditor`、强制后台运行防失焦的 `DualResAuditRunner`、17 项确定性白盒审计器 `UiLayoutAuditor`（含二进制 TTF/OTF `cmap` 真缺字检测、9-Slice 变形、LRU 白块、胶囊/底栏安全区、长屏黑边、按钮重叠/遮挡/无 Raycast）及 `render_audit_report.py`（红框标注、去重根因 `issue_ledger.json`、TDD 门禁退出码 `--gate p0|p1|all`、Before/After 视觉差异图与单份结案报告）。
+  - **一键跨工程安装器 `scripts/install_test_harness.py`**：一行命令即可将 `com.studio.test-harness`、工程专属 `AuditDriver` 骨架与影子构建 CLI 跑批脚本装进任意 Unity 工程（零硬编码个人路径）。
+  - **`xiaochu2` 全闭环实证**：40 屏（20 界面/弹窗 × `std_9x16` & `tall_195_wx`）基线检出 **38 P0 + 159 P1**（图鉴 12 张 LRU 自驱逐白块、`MaShanZheng` 缺字、爬塔按钮重叠、长屏顶部 196px 黑带、20 处底栏安全区侵入、12 张贴图缺 9-Slice），经 TDD 自闭环修复 + 实图复核微调（血条/体力条 9-Slice 内缩对齐）后全部清零至 **0 P0 / 0 P1 / 0 Console Err**，产出 36 张 Before/After 实机对比图。
+- **联动更新**：接入 `studio-router` 开发域路由表，并通过 `skillctl.py doctor`、`sync-readme` 与 `sync --apply` 自动挂载至 Antigravity 与 Cursor 双端。
+
+## 2026-12-05 — v2.1.10 固化「经分接入 = 埋点 + 白名单 + 正式图标 + 流量主收入定时任务」一站式闭环（`game-telemetry-analytics` 晋升 `validated`）
+
+解决以往新游戏接入 `game-analysis` 经分时只接事件上报、事后漏配 `analytics-ingest` 白名单与微信/抖音流量主收入定时任务导致反复返工的痛点：
+
+- **`20-ops/01-analytics/game-telemetry-analytics`（v1.1.0，晋升 `maturity: validated`）**：新增 [`references/game-analysis-onboarding-checklist.md`](../skills/20-ops/01-analytics/game-telemetry-analytics/references/game-analysis-onboarding-checklist.md) 7 步一站式闭环清单（客户端时序 → `analytics-ingest` `ANALYTICS_GAME_KEYS` 白名单 → `games.ts` / `ecpm.ts` / `SCENE_LABELS` 登记 → 同风格正式 Icon 多规格落盘与 `icons:check` → 本地 `.env` 与线上 CloudRun `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON` 收入定时任务同步 → `publish-auth` & 平台导出配置对齐 → 构建、CloudRun 部署保 VPC 与 `/api/health` `publisherSync` 验活）。
+- **`10-dev/04-platform/minigame-save-liveops`**：同步联动提醒，在接入 `publish_sdk` + `game-analysis` 时一并完成收入定时任务闭环，绝不拆分返工。
+- **`code_4`（《刷宝大侠》）实证验真**：补齐水墨重剑正式 Icon（1024/512/256/144 + `game-analysis/public/game-icons/mohuo.png`）、替换经分游戏名与 `wechatAppId`、`analytics-ingest` 白名单追加 `mohuo`、线上 `game-analysis` CloudRun 接入 `mohuo` 微信流量主每小时收入定时任务并部署验活通过。
+
+## 2026-12-05 — v2.1.9 将「业界标准启动 Loading 界面（游戏名 + 适龄标 + 进度条 + 48 字健康忠告）」前置固化进研发、QA 与软著全管线
+
+补齐小游戏立项研发期易漏做启动 Loading 合规首屏（拖到软著/提审才临时补做）的系统性短板，将该标准同步沉淀进 5 个核心 Skill 形成事前强制门禁：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.3.0）**：新增 [`references/loading-screen-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/loading-screen-standard.md)，明确竖屏启动 Loading 界面 6 项强制要素（9:16 留白主视觉 KV、安全区游戏大标题、左上 CADPA 适龄提示标、9-Slice 动态进度条 + 小贴士、国家新闻出版署标准 48 字《健康游戏忠告》、著作权人与版本号声明且严禁伪造版号）、1.2–1.6s 非阻塞淡出生命周期及 `SetProgressForInspect` 自动化定帧口。
+- **`10-dev/01-design/game-prototype-floors` & `00-foundation/01-orchestration/genre-benchmark-pipeline`**：将合规启动 Loading 界面前移固化至 F5 外壳底线、Sprint 1 水下地基清单与 Stage 4 四态实机截图门禁（`00_loading_screen` 必检）。
+- **`10-dev/05-qa/game-qa-verification`**：`references/self-check-unity.md` 与 `references/self-check-pixi.md` 同步新增启动 Loading 界面逐项核验项。
+- **`30-pub/04-compliance/game-softcopyright-pipeline`（v1.2.0）**：`SKILL.md`、`references/live-capture-adapters.md` 与 `scripts/build_info_and_audit.py` 新增 `require_loading_shot`（默认开启）硬拦截，强制软著首图包含实机 Loading 界面；并在 `code_4`（全工程更名《刷宝大侠》）完成 `LoadingOverlayView.cs` 实装、38/38 单测、实机视觉修复与软著全套重制验收。
+
+## 2026-12-05 — v2.1.8 回流 `code_4` Sprint 2 实证：3×3 BD×Boss 确定性克制矩阵与全怪物连续帧拼图视觉监督门禁
+
+- **`00-foundation/01-orchestration/genre-benchmark-pipeline`**（v1.1.0，`maturity: validated`）：
+  - 在 `references/pipeline-templates.md` 回流 `code_4` Sprint 2 实战验真的两套跨项目硬门禁：
+    1. **3×3 BD 流派 × 首领机制确定性对位矩阵单测**（同装同资源强制断言对角线 `[i,i]` 克制流派 TTK 全面胜出：狂刃 `8.0s` 破炎魔护盾、墨风 `9.4s` 墨焰穿玄铁金身、霸体 `11.4s`/12 次反震反杀嗜血四连袭），配套首领预览一键切流派 UI、战中护盾/机制/叠层微章与 15 枚符文文案 100% 对齐审计；
+    2. **零依赖 `ffmpeg tile=4x3` 全怪物连续动作帧拼图质检与两轮视觉监督返工闭环**（在 `code_4` 实机 40 图 + 60 帧全 5 怪巡检中主动拦下切关胜利横幅遮挡、右锚点一键切流派按钮重叠、长中文飘字截断与 Boss 击破硬编码称号 4 项真瑕疵并全部二次回归清零）。
+
+## 2026-12-05 — v2.1.7 升级 `game-softcopyright-pipeline`（v1.1.0）：去 AI 味纯黑白普通 Word 版式与功能-源程序页码自动前后呼应
+
+依据《墨火问剑》实测审阅反馈，彻底去除设计说明书的花哨彩色样式与 AI 套话，并打通说明书功能描述与 60 页源程序文档的精确页码互证：
+
+- **纯黑白普通 Word `.docx` 版式（`scripts/build_doc_pdf.py`）**：全面取消彩色标题/彩条/彩色底纹框与斑马纹，统一采用 A4 对称边距、纯黑宋体（四号/小四/五号）、中文首行缩进两字、黑白实线网格表、黑白线框自适应架构图与纯白细黑框代码清单（智能规避 1–3 行孤立尾部折页）。
+- **源程序 60 页精确页码索引与前后呼应引擎（`scripts/build_source_pdf.py` + `build_doc_pdf.py`）**：`build_source_pdf.py` 输出每个源码文件与代码行的 1–60 页映射表；`build_doc_pdf.py` 支持 `file + symbol` 大括号配对自动抽提真实关键代码（精准排除 `=>` 转发调用行）并自动标注 `（文件名，对应源程序文档第X-Y页）`，同时支持正文/表格 `{ref:file#symbol}` 强校验内联引用（无法落盘匹配即阻断，杜绝编造页码）。
+- **去 AI 味工程写作门禁（`SKILL.md` + `scripts/build_info_and_audit.py`）**：新增 AI 营销套话词扫描告警、未解析 `{ref:...}` 阻断检查与最少关键代码段校验；`code_4`（《墨火问剑》）同步完成全本朴素工程语体重写与 25 页全页目检验收（23 张实机图 + 26 段真实关键代码，其中 25 段精确呼应 60 页源程序页码 + 正文 36 处页码互证，0 错误 0 告警）。
+
+## 2026-12-05 — v2.1.6 沉淀跨项目品类顶级对标与五阶段工业化研发管线 `00-foundation/01-orchestration/genre-benchmark-pipeline`
+
+基于 `code_4`（《墨火问剑》对标《无尽宝藏》《英雄没有闪》等品类 T0 竞品）Sprint 1 全链路实证落地，将「只抄表面 UI 易漏 60% 水下护城河」的行业痛点固化为一套跨引擎、可编排、带确定性双门禁的五阶段工业化研运发总管线：
+
+- **新增 `00-foundation/01-orchestration/genre-benchmark-pipeline`**（v1.0.0，`maturity: validated`）：
+  - **五阶段流水线编排**：① 分生命周期竞品切片采样（前 15 分钟 / D3 中期 / D7–D14 卡点 / 商业化触发瞬间）→ ② 「水下四表」可执行规格（15m FTUE 逐分钟渐进解锁、14 天三画像经济边界、15–20 轨情绪音画多巴胺分层、3 流派 × 3 机制 BD 克制矩阵，见 `references/pipeline-templates.md`）→ ③ 多模态资产与系统分 Sprint 并行量产（优先补齐音效/FTUE/仿真地基再铺视觉）→ ④ 确定性 15m FTUE + 14 天三画像仿真单测与影子构建多态截图目检（`00_ftue_start` / `00b_ftue_unlock_ceremony` / `midgame_full`）→ ⑤ 小流买量五维漏斗外科手术与跨项目回流 `$DEV_SKILL_ROOT` 飞轮闭环。
+  - **`code_4` Sprint 1 实证验真**：
+    - 商业采样音效库 19 轨（ElevenLabs + `ffmpeg volumedetect` 响度过闸 `-0.0 ~ -3.2 dB`，自动抓出并重制初版 `-11.7 dB` 静音 `click.mp3`）+ 连点升调 `PlayCombo` / 稀有度掉落音 + BGM Ducking / Boss 压迫切轨 + `ArtImporter` v14 音频分级压缩；
+    - 10 项系统渐进解锁 + 非阻塞金色呼吸引导 + 解锁庆祝横幅 + 禁用未解锁红点 + 老存档兼容迁移，并修复 Quest 7/8 解锁倒置隐患；
+    - 用真实 `GameSession + BattleSim` 编写 `ProgressionSimTests.cs`（15m FTUE + 14 天三画像仿真），直接拦截真机前不易察觉的 `BattleSim.BossReady` 在 `StageClear` 窗口重复刷第 1 关 Boss 的真实 Bug，同时消除线性英雄升级（D14 炸至 `HLv.790`）、分解粉尘膨胀与首日满境界通膨（37/37 单测 0.62s 全绿，macOS 构建 0 错，37 帧真机截图 0 异常且三态目检通过）。
+- **联动更新**：接入 `studio-router` 基座域总路由表，并通过 `skillctl.py doctor --sync` 自动挂载至 Antigravity 与 Cursor 双端。
+
+## 2026-12-05 — v2.1.5 沉淀跨引擎软著全自动出件流水线 `30-pub/04-compliance/game-softcopyright-pipeline`
+
+复用工作室 12 款历史小游戏软著合规口径并在 `code_4`（《墨火问剑》）上完成全链路真机实测与两轮视觉质检迭代，将「一句出软著」沉淀为跨引擎、100% 配置驱动的通用自动化 Skill：
+
+- **新增 `30-pub/04-compliance/game-softcopyright-pipeline`**（v1.0.0，`maturity: validated`）：
+  - **四阶段确定性流水线**：① 实机运行并程序化控制游戏抓图（Unity/Tuanjie APFS 影子克隆 + 命令行 `-shots` 剧本、PixiJS/Web Playwright、微信模拟器等，见 `references/live-capture-adapters.md`）→ 强制 `read_file` 逐图视觉质检与清弹层迭代（严禁伪造图/线框占位）→ ② `scripts/build_source_pdf.py` 纯代码 60 页（前 30 + 后 30，52 行/页，词法级去注释/去空行/去 GM 及抓图测试方法，自动宽换行零截断）→ ③ `scripts/build_doc_pdf.py` 集成设计说明书（原生宋体 Regular/Bold 双字重、中英混排避头尾换行、原生矢量架构图 `arch_layers`、真机双竖图带边框配对、真实源码片段、零占位硬门禁）→ ④ `scripts/build_info_and_audit.py` 生成 `<简称>软著申请信息.txt` 并做 CPCC 360° 硬阻断审计 + PyMuPDF 全页拼图目检；支持 `scripts/run_pipeline.py` 一键串行出件与自带 Python 环境自动切换（`sc_common.py`）。
+  - **`code_4`（《墨火问剑》）实证交付**：捕获 37 帧真机画面并在第 1 轮视觉巡检中定位/修复 `GameApp.RunAutoShots` 装备对比弹窗遮挡 Boss/胜利/设置页缺陷，最终精选 23 张 540×960 真机实景图交付 `软著源程序-墨火问剑-V1.0.0.pdf`（60 页 / 41 文件 / 16,260 纯代码行）、`软著文档-墨火问剑-V1.0.0.pdf`（16 页 / 23 图 / 矢量架构图）与 `墨火问剑软著申请信息.txt`，审计 0 错误 0 警告。
+- **联动更新**：在 `minigame-release-compliance`、`studio-router` 与 `scripts/skillctl.py` 的 `30-pub` 意图词表中完成清晰分工（提审策略/前置备案/上线状态流转归 `minigame-release-compliance`，软著全套文档+源程序+实机截图出件归 `game-softcopyright-pipeline`）。
+
 ## 2026-12-05 — v2.1.4 沉淀《墨火问剑》放置刷宝 ARPG 数值架构与防崩盘实战指南
 
 - **`10-dev/01-design/game-balance-economy`**（v1.2.0）：新增 [`references/idle-arpg-loot-balance.md`](../skills/10-dev/01-design/game-balance-economy/references/idle-arpg-loot-balance.md)，回流 `code_4`（《墨火问剑》对标《无尽宝藏》）实证验证的 4 大刷宝数值架构与 6 项确定性 NUnit 回归断言——双曲线防御减伤 $D/(D+160\cdot 1.30^{s-1})$（含 Boss 蓄力重砸破盾心跳律）、指数关卡/Boss/爬塔曲线对齐玩家指数成长、三桶属性聚合与硬上限封顶（唯一 `CalcHeroPower` 真源防漂移）、20 阶炼炉爆率曲线 + 双防非酋保底（10 紫 / 28 橙）+ 幸运科技质量迁移、以及 100% IAA 词缀洗炼/锁词条与 2/4/6 套装长线消耗闭环；同步清理 `meta.json` 个人绝对路径漂移。

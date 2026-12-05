@@ -9,12 +9,15 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
-  "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏并上传 CDN",
+  "version": "1.2.1",
+  "summary": "不关 GUI，影子工程参数化导出任意团结微信小游戏、上传 CDN 并经开发者工具 HTTP v2 零私钥全自动上传微信版本",
   "keywords": [
     "导出微信",
     "打微信包",
     "微信小游戏导出",
+    "上传微信版本",
+    "自动上传体验版",
+    "服务端口",
     "wxminigame",
     "影子工程",
     "batchmode",
@@ -48,6 +51,6 @@
       "art-quality-over-package-size.mdc"
     ]
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

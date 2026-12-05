@@ -26,11 +26,13 @@
   3. 9-Slice 边框无锯齿，进度条在 0%/30%/100% 形态正常；
   4. 场景冷暖分层清晰、无调试色块/异常发光圈、正式态无残留 GM；
   5. TMP 中文字体若重新烘焙，确认已执行 `FontEngine.UnloadAllFontFaces()` 且 `AlwaysIncludedShaders` 含 `Distance Field`；
-  6. 交付回复中**直接向用户展示实机截图**。
+  6. **业界标准启动 Loading 屏必检**：确认游戏启动具备含**游戏名、主视觉、CADPA 适龄标、动态进度条、标准 48 字《健康游戏忠告》与著作权人/版本号**的 Loading 界面（零错字、零虚假版号、不阻塞首屏进入）；
+  7. 交付回复中**直接向用户展示实机截图**。
 
 ## 四、微信小游戏平台与发布核对
 
 - [ ] **包名认证四处对齐**（如涉及改包名）：`ProjectSettings.asset` 中 `companyName`、`productName`、`expectedBundleIdentifier` 及 `applicationIdentifier` 各平台覆盖项全部同步。
+- [ ] **通用基础能力底座统一包唯一接入体检通过**：确认 `Packages/manifest.json` 已依赖统一包 `com.gp.publish-sdk` 且业务目录零拷贝/零手写重复协议，执行 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict` 确认 **11/11 全绿（0 P0 缺项/违规）**。
 - [ ] **微信前置项与合法域名**：`activeSubplatform: 1`、`com.unity.ugui` 完整、运行时调用 `WX.InitSDK`、`symbols` 在 `packOptions.ignore`；`BaseUrl` 首选 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status==0` 兜底），微信 API 走条件编译直调无反射泛型；启动揭封面即调 `WX.RequirePrivacyAuthorize` 且全模块共享 `PrivacyAgreed`，设置页打开即自动预铺 `WXUserInfoButton`（含防穿透监听），`GetGameClubData` 显式传 `subKey = ""`；体验版**关开发调试**真机验证隐私弹窗 / 头像授权 / 游戏圈领奖 / OpenID / 远程 GM。
 - [ ] **CDN 与音频**：新增/更新 `ArtCdn` / 远端资源已核对上传脚本（`--dry-run`）；新音频符合响度基线且切后台恢复正常。
 

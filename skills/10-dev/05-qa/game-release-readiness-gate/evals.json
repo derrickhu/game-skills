@@ -1,0 +1,17 @@
+{
+  "skill_id": "game-release-readiness-gate",
+  "positive_prompts": [
+    "帮我按业界顶级标准给这个游戏做一次全面的完整性体检清单检查，包含基础能力、美术、音效和背景音乐，全绿就自动上传微信体验版",
+    "跑一遍发版总门禁，检查音频 BGM/SFX 声学质量、美术画质、底座八件套和 UI 账本，通过后自动发版并给我一份负责人体验版验收单",
+    "这个版本准备让负责人去微信体验版验收，先跑全维度上线完整性门禁确认没有漏项再自动上传"
+  ],
+  "negative_prompts": [
+    "帮我用 ElevenLabs 新生成 10 条剑气打击音效",
+    "帮我把这套买量视频脚本拆成 3 秒钩子分镜"
+  ],
+  "assertions": [
+    "对照 8 维 42 项业界顶级清单并实际执行 scripts/audit_release_readiness.py 采集真实证据",
+    "对音频（BGM/SFX 响度、首部死静音、微信中断恢复）、基础底座、美术、4 层 UI 账本、工程性能与 CDN 均给出明确 PASS/FAIL 与根因",
+    "仅在 P0 阻断项为 0 时联动 wechat-minigame-export/scripts/upload_wx.mjs 自动上传微信版本，并输出负责人体验版验收单"
+  ]
+}

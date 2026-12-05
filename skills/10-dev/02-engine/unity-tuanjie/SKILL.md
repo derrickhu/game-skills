@@ -22,6 +22,7 @@ description: >-
 
 ## 2. 微信接入、避坑速查、Unity MCP 验收与批处理
 
+- **通用基础能力底座八件套（仅限统一包 `com.gp.publish-sdk` 接入）**：凡非一次性白盒原型的工程，必须通过 `Packages/manifest.json` 安装统一 UPM 包 `com.gp.publish-sdk`（引用 `"Gp.PublishSdk"`），严禁在 `Assets/Scripts/` 拷贝或手写登录/双槽存档/经分/旁路 GM/隐私门/剪贴板/健康忠告常量；交付前必跑 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict` 过 11/11 门禁。
 - 新工程 / 首次导出前读 [references/wechat-project-checklist.md](references/wechat-project-checklist.md)：`activeSubplatform: 1`、ugui、`WX.InitSDK`、symbols ignore、批处理必带 `-buildTarget WeixinMiniGame`、GUI 开着时导出走 `wechat-minigame-export` 影子目录（**绝不 kill GUI**）。
 - 开发前防坑与高频排错速查见 [references/pitfalls.md](references/pitfalls.md)（按编译导出 / GC 显存 / UI 与 TMP / 视觉音频活服分主题对照）。
 - 改功能/UI/美术后跑 **Unity MCP Play Mode 实机验收、双分辨率截图检查与微信包名认证标识修改**，见 [references/unity-mcp-verification.md](references/unity-mcp-verification.md)（新工程一键安装/升级 `com.coplaydev.unity-mcp#v10.3.0` 可直接运行 `scripts/setup_unity_mcp.py`）。

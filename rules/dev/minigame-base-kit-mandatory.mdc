@@ -1,0 +1,36 @@
+---
+description: 小游戏通用基础能力底座八件套必须且仅能通过统一包（com.gp.publish-sdk / @gp/publish-sdk）接入，严禁业务工程手写或拷贝
+alwaysApply: true
+---
+
+# 小游戏通用基础能力底座：统一包唯一接入标准（Minigame Base Kit）
+
+凡进入**可玩外壳（F5） / 重构替换线上包 / 提审发布**阶段的任意 Unity/团结 或 PixiJS/TS 小游戏工程，**必须一次接齐通用基础底座八件套，且只能接入工作室唯一统一包**（仅白盒单问题原型 F1–F2 阶段可显式豁免）。
+
+## 0. 统一包唯一接入红线（禁止手写、禁止拷贝）
+
+- **Unity / 团结工程**：必须通过 `Packages/manifest.json` 安装统一 UPM 包 `com.gp.publish-sdk`（本地仓路径 `"com.gp.publish-sdk": "file:.../publish_sdk/packages/sdk-unity"`），并在业务 `.asmdef` 引用 `"Gp.PublishSdk"`（同包内可选程序集 `Gp.PublishSdk.WeChat` 在安装微信小游戏 SDK 时自动编译注册微信驱动）。
+- **PixiJS / TS 工程**：必须通过 `package.json` 依赖统一包 `@gp/publish-sdk`（`file:../publish_sdk/packages/sdk-ts`）。
+- **严禁拷贝或重造轮子**：**严禁**将 `PublishAuthClient.cs`、`WxPrivacyGate.cs`、`GameManageClient.cs`、`PublishAnalyticsClient.cs`、`LocalDualSlotStore.cs`、`CloudBaseHttpClient.cs` 拷贝进业务 `Assets/Scripts/` 或 `src/`；**严禁**在业务代码里重复硬编码 CloudBase 主备域名、`/publish-auth/v1/auth/login`、`/analytics-ingest/track`、`/game-analysis/api/client/v1/game-config`、`/claim-code` 或直接手写 `WX.RequirePrivacyAuthorize` / `WX.SetClipboardData` / `WX.HideLoadingPage` / `WX.CreateUserInfoButton` 恢复流。
+- **游戏侧只允许极薄业务适配**：仅保留 `gameKey` 配置、游戏专属业务埋点便捷方法、游戏专属云存档 Schema 迁移与换肤 UI 对接。
+
+## 必接八件套（全部经统一包驱动，缺一不可）
+
+1. **统一登录主路径 + `[Identity]` 日志**：通过 `PublishAuthClient` / `PublishAuth` 对接独立高可靠 `publish-auth`（已有独立托管 `session_key` 的游戏如 `*-api/login` 需透传 `unionId` 并调用 `PublishAuthClient.SyncSession` + `LogIdentity`），**严禁挂旁路 `game-analysis`**；CloudBase 域名统一经 `CloudBaseHttpClient` / `PublishSdkConfig` 自动主域优先（`*.service.tcloudbase.com`）、`status == 0` 才兜底回退。
+2. **本地主备双槽 + CloudBase 云存档**：通过 `LocalDualSlotStore` / `DualSlotStorage` 实现主槽写前轮转 `_bak`、损坏自动回退；业务云同步严守 `prewarm → awaitStartupSync(≥6s) → load`、`cacheOnly` 禁上行、空云档留本地标脏、`baseRemoteUpdatedAt` 409 下行覆盖与 `onHide` 落盘冲刷。
+3. **经分埋点 + `game-analysis` 7 步闭环**：通过 `PublishAnalyticsClient` 严守 `SetUserId → TrackSessionStart` 时序、本地待发/死信队列持久化与周期冲刷；新游/改名必须同步完成 `game-telemetry-analytics` 7 步清单（白名单、看板登记、广告位文案、正式 Icon、流量主收入定时任务）。
+4. **旁路通用游戏管理与双轨 GM**：通过 `GameManageClient` 异步拉取远程 GM 白名单 + 8 位短码 + 版本号 5 连点 6 位一次性认领码（缺 `UnionId` 自动刷新主身份）；真机门控固定为 `GmAllowed = IsDevEnv || RemoteGmEnabled`（fail-closed），与开发期广告跳过严格隔离。
+5. **微信官方隐私门 + 原生按钮防穿透 + 剪贴板**：通过统一包 `WxPrivacyGate`（单一 `PrivacyAgreed` 状态 + `timeScale` 暂停保护 + 25s 看门狗）、`WxClipboard.Copy`、`WxLoadingPage.Hide` 与 `WxPlatformBridge.Driver.CreateUserInfoButton`（物理像素、过滤 `"微信用户"`、拒权 `OpenSetting → GetUserInfo` 恢复、顶层弹窗遮挡自动 `SetVisible(false/true)`）。
+6. **合规设置页四件套 + 统一真实动态版本号**：音乐/音效调节 + 云端存档状态与「立即同步」+ 中性「玩家 ID」（优先 8 位短码）一键复制 + **动态版本号**（必须经统一包 `AppVersionInfo` / `resolveAppVersion` 驱动，正式版显示 `vX.Y.Z`、体验/开发版附环境标 `vX.Y.Z (体验版)`，**严禁硬编码 `"v1.0"`**），底部版本号绑定统一包 `FiveTapTrigger`（3 秒 5 连点）弹出中性「账号诊断信息」窗（首行含客户端版本与环境）+ 仅 `GmAllowed` 时显现的调试入口（对普通玩家禁现 `GM/测试/后门` 敏感词）。
+7. **激励/插屏广告与启动即开转发**：激励视频 `isAdShowing` 互斥、`isEnded === true` 验奖、播放静音、微信多广告位 `multiton: true`（抖音不传）；插屏冷启/冷却保护；首帧即开 `ShowShareMenu` + `OnShareAppMessage` + `OnShareTimeline` + 随包分享图。
+8. **合规启动 Loading 页与四端版本闭环**：全屏主视觉 + 游戏名 + 引用统一包 `ComplianceConstants.CadpaAge*` 与 48 字 `ComplianceConstants.HealthGameNotice` + 著作权人/软著号 + **角落低侵入真实版本号**（经 `AppVersionInfo` / `resolveAppVersion` 或导出脚本同步渲染，严禁伪造版号），揭封面调 `WxLoadingPage.Hide()`；发版流水线构建前自动同步写入 `ProjectSettings.bundleVersion` / `package.json`、启动封面与微信上传版本号，保证游戏内与后台四端严格一致。
+
+## 交付前一键体检门禁（必跑）
+
+完成功能交付或重构验收前，必须执行严格模式静态审计脚本（自动校验统一包安装、禁止手写重复协议、八件套接入完整度）并向用户汇报结果：
+
+```bash
+python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict
+```
+
+详细协议与统一包源码见 `publish_sdk` 仓库及 `minigame-save-liveops` / `game-telemetry-analytics`。
