@@ -11,8 +11,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "validated",
-  "version": "1.1.0",
-  "summary": "基于 Google Colab GPU（A100/L4/T4）部署远程开源音画视频（MiniMax-H3）、2D 美术拆层/抠图/微动效（See-Through/BiRefNet/LivePortrait/Qwen-Image-Layered）及 AI 3D 资产生成（Hunyuan3D-2 + Blender 5.2 B1/B2 漫画管线）工作站",
+  "version": "1.2.0",
+  "summary": "基于 Google Colab GPU（A100/L4/T4）部署远程开源音画视频（MiniMax-H3）、2D 美术拆层/抠图/微动效（See-Through/BiRefNet/LivePortrait/Qwen-Image-Layered）及 AI 3D 资产生成（Hunyuan3D-2 + Blender 5.2 拆轮/3D贴地阴影漫画管线）工作站",
   "keywords": [
     "colab",
     "minimax-h3",
@@ -56,6 +56,6 @@
       "~/.config/studio_2d/endpoint.json"
     ]
   },
-  "last_audited": "2026-12-03",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

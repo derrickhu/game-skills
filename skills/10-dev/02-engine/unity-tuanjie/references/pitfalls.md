@@ -28,6 +28,7 @@
 | 微信真机中文变粉块或缺失 | 打包未保留 TMP Shader；中文字库烘焙未清字体缓存 | `AlwaysIncludedShaders` 注册 `TextMeshPro/Distance Field`；烘焙前调 `FontEngine.UnloadAllFontFaces()` |
 | 全面屏被右上角胶囊挡住或 16:9 上下挤压 | 只在单一分辨率调 UI | `Width-First`（`matchWidthOrHeight=0`）+ MCP 必验 `1170×2532` 与 `720×1280` 双分辨率 |
 | 微信默认字体显示方块或奇怪间距 | 依赖系统空格字形或生僻符号 | 中文 HUD 走项目字体子集，符号用独立图标/图形绘制 |
+| TMP 中文字库子集漏字变成空白（如 `兜`/`丢`/`⚠`/`🔥`） | 新文案上线后不查 `read_console` 的缺字警告 | 每次 MCP Play Mode 验收必查 `read_console`，确认 0 条 `not found in the [...] font asset` 警告，缺字即换用已烘焙常用字或重烘子集 |
 | 进度条低进度变成菱形/尖角 | 对过小的圆角 Sprite 用 `Sliced` 缩放宽度 | 使用 `Filled` 模式或保证最小圆角安全宽度并实机检 0%/30%/100% |
 
 ## 视觉、音频与线上活服
@@ -38,5 +39,6 @@
 | 微信真机加了游戏圈回来领不到奖励 | `new DataType { type = 1 }` 漏设 `subKey = ""`（WeChatWASM `formatJsonStr` 只删顶层 `null`，嵌套 `subKey: null` 被微信参数校验拒掉）；或后台 `OnShow` 抢先同步不刷弹窗且无手动刷新/授权引导 | 每个 `DataType` 显式设 `subKey = ""`；用统一 `Synced` 事件+排队刷新任意打开中的游戏圈弹窗；复用统一 `PrivacyAgreed` 并处理 `auth deny -> OpenSetting`；点击「未完成」主动触发同步并给出明确原因提示 |
 | 微信进游戏不弹隐私弹窗，或点设置页「授权」点不出头像授权框 | 启动未调 `WX.RequirePrivacyAuthorize`；打开设置页未提前铺 `WXUserInfoButton`，把 `Cover()` 挂在点击里还先 `Hide()` 致连点死循环；或混用物理像素与 CSS 逻辑像素 | 揭封面后立即调统一 `EnsurePrivacy(true)`（战斗中先暂停 `timeScale`）全工程共享 `PrivacyAgreed`；打开设置页停稳后自动预铺透明 `WXUserInfoButton`（传物理像素，区别于游戏圈按钮传 CSS 像素）并挂 `OverlayWatcher` 跟随顶层显隐与关窗销毁；拒权后 `OpenSetting -> GetUserInfo` 自动回填 |
 | 画面发闷脏灰、主角和背景糊成一团 | 全屏盖半透暖黄滤镜或背景与前景同饱和度 | 地面降饱和偏冷托起前景暖色主体（见 `game-art-pipeline` 冷暖分层） |
+| 离屏 3D 载具在 2D 路面有明显悬浮感或转向后阴影错位 | 车底叠固定角度淡色 2D 椭圆影；多子件 FBX 用 raw `mesh.bounds` 归一化 | 在离屏 3D 舞台内用 `Sprites/Default`（`renderQueue 2990~2995` + `ZTest LEqual`）直渲 360° 车体斜投影 + 四轮超暗 Contact AO（alpha 0.88），并用 `InverseTransformPoint(TransformPoint(...))` 求多子件总包围盒 |
 | 切后台/来电后 BGM 静音或音效发虚 | 未监听微信 `onShow`/音频中断；把 UI 音效压成低码率流式 | UI 短 SFX 保持 `44100Hz DecompressOnLoad`、响度 `-0.5~-3.5dB`，监听切回恢复 |
 | 云存档网关请求 404 或清本地后进度丢 | `CreateCloudBaseGWAPI` 漏设 `PathTransmission: 1`；空云档覆盖本地 | 开启 `PathTransmission: 1` + 本地主备双槽轮转 + 空云档保本地标脏上行 |

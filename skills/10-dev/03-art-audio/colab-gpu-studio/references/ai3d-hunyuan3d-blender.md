@@ -48,3 +48,27 @@
    - 导出 FBX 务必设 `embed_textures=False`（贴图走侧边 PNG），4,800 面战车可从 3.0 MB 压至 **~280 KB**。
    - Unity `AssetPostprocessor.OnPreprocessModel()` 必须对 `Resources/Models/*.fbx` 强制设 `mi.isReadable = true` 且 `materialImportMode = None`，否则运行时为 `Inverted-Hull` 漫画描边烘焙平滑平均法线到 `mesh.tangents` 会在微信小游戏真机抛出不可读异常（同时注意：切勿用 `mr.bounds` 世界包围盒归一化倾斜 30° 舞台下的模型，应使用 `mesh.bounds` 局部包围盒！）。
 5. **朝向质检红线**：Hunyuan3D 单图生成默认大概率车头朝 `-Y`（需 `--yaw-offset 180` 对齐 Unity `+Z`），但偶发个别模型偏 90°（如 T3 需 `--yaw-offset 270`），务必先看 4 视角拼图核对朝向一致后再入游戏。
+
+---
+
+## 4. AI 3D 载具自动拆轮、独立转向滚转与 360° 零悬浮贴地投影（实机验证）
+
+Hunyuan3D 产出的战车默认是**单块融合网格（轮胎与车体焊死）**，直接入游会出现“轮子不转 + 2D 固定椭圆影错位导致悬浮感”。经 `mori-rosa` 三阶战车（T1/T2/T3）实机验证的工业化根治方案（参考脚本 `scripts/rig_truck_wheels.py`）：
+
+1. **Blender 5.2.1 D 形轮拱布尔挖空 + 外侧碎壳清理**：
+   - 切勿用过宽圆柱或双几何自交体切轮拱（易误伤保险杠/格栅或产生非流形伪影）；应构造**单个无自交 D 形截面体**（上半平滑圆拱 + 下半向下敞口切槽至 `z = -0.18`），且严格把内侧 X 边界锁在车架大梁之外（`|x| >= inner_x`，如 `0.335~0.355`），仅向外侧延伸切净旧融合胎。
+   - 布尔采用 `solver = "EXACT"`，完成后用 `bmesh` 连通分量遍历仅剔除 `< 120` 面且质心位于轮拱外侧（`|cx| > 0.34, cz < wr * 1.15`）的浮空轮胎碎壳，100% 保留前防撞铲与排气管。
+2. **高转速辨识度 3D 漫画越野轮（顶点色保留）**：
+   - 为每个轮位生成独立子件 `Wheel_FL / Wheel_FR / Wheel_RL / Wheel_RR`（半履带车型保留后履带，在后驱轮位装独立旋转驱动轮毂盖），包含 **12 枚真实 3D 越野胎块 + 凹面轮毂 + 5 颗螺栓（其中 1 颗涂亮黄防滑标记色）**，颜色写入顶点色层 `Col`。
+   - Unity 运行时为 `Wheel_*` 烘焙 `Inverted-Hull` 平滑描边法线时，**必须保留原 `mesh.colors32` 的 RGB 仅覆写 Alpha 描边权重**，并配用 `Texture2D.whiteTexture` 的 `MoriComicToon` 材质。
+3. **多子件 FBX 坐标陷阱（`bake_space_transform=False` 必防 180° 反转）**：
+   - 为保留每个 `Wheel_*` 的局部原点在精确轮轴心，FBX 导出必须设 `bake_space_transform=False`；但在此模式下 Blender `(X, Y, Z)` 导入 Unity 会映射为 `(-X, Z, -Y)`——若车头在 Blender 朝 `+Y`，进 Unity 会整车倒退 180° 且炮塔悬到引擎盖前！
+   - **根治**：在 `export_scene.fbx` 前统一对 `Body` 网格与所有 `Wheel_*` 的 `(x, y)` 与 `rotation_euler[2]` 绕世界 Z 轴旋转 180°，导入 Unity 后即可精确满足 `Wheel_FL = (-X, +Y, +Z)`、`Body` 正面向 `+Z`！
+4. **Unity 轮体分离挂载与局部空间包围盒归一化**：
+   - 严禁仅靠子网 raw `mesh.bounds` 归一化带 `-90° X` 子件旋转的多子件 FBX；必须将各子网 8 个角点经 `inst.InverseTransformPoint(mf.TransformPoint(corner))` 统一投影回根局部空间求总包围盒。
+   - 缩放定位完成后，将 `Wheel_FL/FR/RL/RR` 从弹簧悬挂体 `_suspBody` 剥离，挂到 `_yawRoot` 下的轴对齐 `SteerPivot`（绕 `+Y` 前轮转向 ±34°）与 `SpinPivot`（绕 `+X` 正向滚动，再 `wTr.SetParent(spinPivot, worldPositionStays: true)`）：实现**车体随加减速/弯道/路沿颠簸侧倾回弹，四轮始终死死贴地滚转转向**！
+5. **离屏 RT 内置 360° 锁定 3D 贴地投影 + 四轮 Contact AO（根治悬浮感）**：
+   - 彻底弃用固定角度的 2D 软椭圆阴影；直接在离屏 `_rigCam` 舞台绘制三层水平阴影面片（使用 `Sprites/Default`，`renderQueue = 2990~2995`，`ZTest LEqual` 让不透明轮胎自动遮挡投影，且天然输出预乘 Alpha 与 `MoriPremulQuad` 零黑边无缝合成）：
+     - `_isoStage` 下沿太阳光方向偏斜 `(+0.22, -0.025, -0.20)` 并随 `_currentYawDeg` 同步旋转的 **360° 车体斜投矩形影（alpha 0.68）**；
+     - `_yawRoot` 正下方 `Y = -0.015` 的 **车底深暗 AO（alpha 0.80）**；
+     - 四轮轴心正底 `Y = -0.008` 的 **4 枚超暗轮胎接触阴影（alpha 0.88，前两轮随转向角同步微偏）**。
