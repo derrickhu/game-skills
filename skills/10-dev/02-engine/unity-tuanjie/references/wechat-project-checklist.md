@@ -18,6 +18,13 @@
 - 同工程第二实例会报 `another Tuanjie instance is running with this project open` → 导出走 `wechat-minigame-export` 影子目录流程。
 - 纯编检：GUI 未占用时可直接 `-batchmode -nographics -quit`；GUI 占用时用影子目录或 Unity MCP 刷新。
 
+## 线上域名与真机非调试态验收
+
+1. **CloudBase 域名统一**：客户端 `BaseUrl`（`*-api` / `publish-auth` / `game-analysis` / `Analytics`）首选工作室已入微信公众平台白名单的 `https://<env>.service.tcloudbase.com`，`*.ap-shanghai.app.tcloudbase.com` 仅作为 `status == 0` 兜底 `AltUrl`，且登录与旁路 `GameManage` 共用同一主备请求器。
+2. **微信公众平台核对**：「开发管理 → 开发设置 → 服务器域名 → `request 合法域名`」必含 `https://<env>.service.tcloudbase.com`。
+3. **体验版必验非调试态**：真机**关闭「开发调试」**后冷启动验证 OpenID、云存档与远程 GM 权限（开启开发调试会绕过域名白名单校验，严禁只凭开调试态判定通过）。
+4. **隐私弹窗与原生按钮闭环**：揭掉微信启动封面后必须调用统一 `WX.RequirePrivacyAuthorize` 并全模块共享 `PrivacyAgreed`；微信公众平台「用户隐私保护指引」须已声明用户信息（昵称/头像）、游戏圈数据、剪切板；设置/排行榜页打开停稳即自动预铺 `WXUserInfoButton`（物理像素 + `OverlayWatcher` 防穿透），`WXGameClubButton` 传 CSS 逻辑像素，`WX.GetGameClubData` 每个 `DataType` 显式传 `subKey = ""`。
+
 ## 资源与着色器（摘要）
 
 - 微信贴图 ASTC 4x4 原尺寸质量优先（见 `art-quality-over-package-size`）。

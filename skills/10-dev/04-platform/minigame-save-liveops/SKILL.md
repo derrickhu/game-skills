@@ -28,7 +28,8 @@ description: >-
 - `wxSessions` 缺表只 warn，不拖死 login
 - 微信 ≥2 个激励位必须 `multiton: true`；抖音不要传
 - 首帧后立刻开转发；分享图随包
-- GM 只认 `devtools`，按钮/入口/列表/残留局四层挡
+- GM 只认 `devtools` 或经分远程授权（`IsDevEnv || RemoteEnabled`），按钮/入口/列表/残留局四层挡；广告兜底与游戏圈模拟仍仅看 `IsDevEnv`
+- **统一登录主/旁路隔离与 OpenID/UnionID 必接管线**：登录主路径走独立 `publish_sdk`（`publish-auth` 无状态云函数）或游戏自有 `*-api`（透传 `unionId`，不重复 `wx.login`），严禁挂到旁路 `game-analysis`；登录就绪必打 `[Identity]` 本地日志（含缓存命中）；设置页提供合规 ID 复制 + 版本号 5 连点 6 位认领码
 - `session_start` 在 `setAnalyticsUserId` 之后
 
 ## 3. CloudBase 与防刷

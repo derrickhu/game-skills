@@ -12,6 +12,9 @@ alwaysApply: true
 1. 识别当前项目的构建命令（优先 `package.json` 的 `scripts.build`，如 `npm run build` / `pnpm build` / `yarn build`）。
 2. 在改动完成后立刻执行该命令。
 3. **构建失败须先修复再继续**，不得向用户报告「已完成」并留下 broken 产物。
+4. **线上服务（云托管 / 云函数）改完必须同步部署并验活**：
+   - 修改 `game-analysis`（CloudRun）、`publish_sdk/cloudfunctions/*` 或各游戏 `*-api` 云函数后，不得只停留在本地 build 让用户看不到效果；构建/单测通过后应直接执行部署（`tcb cloudrun deploy` / `tcb fn code update` / `tcb fn deploy`），并实测线上接口返回 HTTP 200 后再汇报完成（涉及破坏性库表变更、线上商业化/广告位或买量开关等高危操作仍须先二次确认）。
+   - 修改需在微信开发者工具验证的 Unity/团结小游戏代码且用户明确联调微信端时，同步完成 `wechat-minigame-export` 导出与 `upload_cdn.mjs` 上传。
 
 ## 可跳过的情况
 
@@ -28,4 +31,4 @@ alwaysApply: true
 
 ## 完成标准
 
-向用户汇报完成前，确认已执行 build 且 exit code 为 0（或已明确说明无法构建的原因）。
+向用户汇报完成前，确认已执行 build 且 exit code 为 0；涉及已上线的云托管/云函数服务时，确认已部署上线且线上验活通过（或已明确说明阻塞原因）。

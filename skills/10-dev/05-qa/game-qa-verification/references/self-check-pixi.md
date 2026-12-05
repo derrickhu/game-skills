@@ -29,7 +29,7 @@
 
 - [ ] **复用容器退场先摘除**：若场景持有跨次复用的子组件（如常驻托盘、工具栏、共享弹窗），`onExit` 中**必须**先从父容器 `removeChild` 再对父容器执行 `destroyDisplayChildren`，彻底避免再次进入报 `Cannot set properties of null (setting '_parentID')`。
 - [ ] **监听器成对注销**：`onExit` / `close` 必须清理 `Game.ticker`、`EventBus`、`setInterval`/`setTimeout`、`TweenManager.cancelTarget`、`attachCanvasMoveUp` 及后台预热 epoch 令牌。
-- [ ] **平台与商业化红线**：平台判定先 `tt` 后 `wx`；微信多激励广告位配 `multiton: true`；GM 入口只认 `devtools`；无跨模块未授权硬编码 `??`（视目标工程构建要求）。
+- [ ] **平台、合法域名与商业化红线**：平台判定先 `tt` 后 `wx`；CloudBase 主域名首选工作室已加微信 `request 合法域名` 白名单的 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status===0` 兜底），体验版必在**关闭「开发调试」**状态实测登录/云存档/远程 GM；微信多激励广告位配 `multiton: true`；GM 入口只认 `devtools`（或经分远程授权）；无跨模块未授权硬编码 `??`（视目标工程构建要求）。
 
 ## 五、交付前必跑命令与快速静态扫雷
 
@@ -47,4 +47,5 @@ node scripts/upload_cdn.js --dry-run
 # 4. 快速静态扫雷（重点查本次改动的 Scene / Overlay / System）
 rg -n "Game\.ticker\.add|setInterval|Graphics\(\)|\.clear\(\)" src/scenes/ src/systems/ src/gameobjects/
 rg -n "destroyDisplayChildren" src/scenes/
+rg -n "ap-shanghai\.app\.tcloudbase\.com" src/   # 仅允许作 fallback，严禁作首选主域名
 ```

@@ -34,6 +34,9 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 微信真机开「开发调试」正常/变GM，关「开发调试」后无OpenID或失去GM | `CloudConfig` / `GameManage` / `PublishAuth` 首选或单写 `*.ap-shanghai.app.tcloudbase.com`（未进公众平台 request 白名单）；或反射 `MakeGenericMethod` 调 `WX.Login` | `BaseUrl` 首选工作室白名单 `*.service.tcloudbase.com` + 仅 `status==0` 自动回退 `AltUrl` 并会话记忆；登录与旁路 `GameManage` 共用同一请求器；微信接口条件编译直调 `WeChatWASM.WX`；体验版**关开发调试**实机验收 |
+| 微信真机加了游戏圈回来领不到奖励 | `new DataType { type = 1 }` 漏设 `subKey = ""`（WeChatWASM `formatJsonStr` 只删顶层 `null`，嵌套 `subKey: null` 被微信参数校验拒掉）；或后台 `OnShow` 抢先同步不刷弹窗且无手动刷新/授权引导 | 每个 `DataType` 显式设 `subKey = ""`；用统一 `Synced` 事件+排队刷新任意打开中的游戏圈弹窗；复用统一 `PrivacyAgreed` 并处理 `auth deny -> OpenSetting`；点击「未完成」主动触发同步并给出明确原因提示 |
+| 微信进游戏不弹隐私弹窗，或点设置页「授权」点不出头像授权框 | 启动未调 `WX.RequirePrivacyAuthorize`；打开设置页未提前铺 `WXUserInfoButton`，把 `Cover()` 挂在点击里还先 `Hide()` 致连点死循环；或混用物理像素与 CSS 逻辑像素 | 揭封面后立即调统一 `EnsurePrivacy(true)`（战斗中先暂停 `timeScale`）全工程共享 `PrivacyAgreed`；打开设置页停稳后自动预铺透明 `WXUserInfoButton`（传物理像素，区别于游戏圈按钮传 CSS 像素）并挂 `OverlayWatcher` 跟随顶层显隐与关窗销毁；拒权后 `OpenSetting -> GetUserInfo` 自动回填 |
 | 画面发闷脏灰、主角和背景糊成一团 | 全屏盖半透暖黄滤镜或背景与前景同饱和度 | 地面降饱和偏冷托起前景暖色主体（见 `game-art-pipeline` 冷暖分层） |
 | 切后台/来电后 BGM 静音或音效发虚 | 未监听微信 `onShow`/音频中断；把 UI 音效压成低码率流式 | UI 短 SFX 保持 `44100Hz DecompressOnLoad`、响度 `-0.5~-3.5dB`，监听切回恢复 |
 | 云存档网关请求 404 或清本地后进度丢 | `CreateCloudBaseGWAPI` 漏设 `PathTransmission: 1`；空云档覆盖本地 | 开启 `PathTransmission: 1` + 本地主备双槽轮转 + 空云档保本地标脏上行 |

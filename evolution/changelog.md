@@ -1,5 +1,24 @@
 # Skill 研发体系演进日志
 
+## 2026-12-05 — v2.1.4 沉淀《墨火问剑》放置刷宝 ARPG 数值架构与防崩盘实战指南
+
+- **`10-dev/01-design/game-balance-economy`**（v1.2.0）：新增 [`references/idle-arpg-loot-balance.md`](../skills/10-dev/01-design/game-balance-economy/references/idle-arpg-loot-balance.md)，回流 `code_4`（《墨火问剑》对标《无尽宝藏》）实证验证的 4 大刷宝数值架构与 6 项确定性 NUnit 回归断言——双曲线防御减伤 $D/(D+160\cdot 1.30^{s-1})$（含 Boss 蓄力重砸破盾心跳律）、指数关卡/Boss/爬塔曲线对齐玩家指数成长、三桶属性聚合与硬上限封顶（唯一 `CalcHeroPower` 真源防漂移）、20 阶炼炉爆率曲线 + 双防非酋保底（10 紫 / 28 橙）+ 幸运科技质量迁移、以及 100% IAA 词缀洗炼/锁词条与 2/4/6 套装长线消耗闭环；同步清理 `meta.json` 个人绝对路径漂移。
+
+## 2026-12-05 — v2.1.3 沉淀微信真机「开开发调试正常/变GM，关开发调试失效」系统性根因与 CloudBase 主备域名铁律
+
+- **跨项目根因复盘与源头统一修复**：`code_3` 与 `code_2` 均踩过微信真机关闭「开发调试」后被 `request 合法域名` 白名单拦截的坑——工作室全线小游戏公众平台统一登记的是 `*.service.tcloudbase.com`，但 `code_2/CloudConfig.cs`、`game-analysis`（`GameManageClient.ts` / `ManagePage.tsx`）与 `publish_sdk`（`PublishAuth.ts` / `PublishAuthTypes.cs` / `auth-protocol.md`）误将未入白名单的 `*.ap-shanghai.app.tcloudbase.com` 设为首选域名且无 `status == 0` 兜底，导致关调试后 `Backend` 登录失败或旁路 `GameManage` fail-closed 失活失去 GM。已将全线主域名统一为 `*.service.tcloudbase.com` 并补齐 `status == 0` 自动回退 `AltUrl`（会话记忆）与 Unity 微信 API 条件编译直调。
+- **沉淀到通用技能与门禁文档**：
+  - `10-dev/04-platform/minigame-save-liveops`（v1.3.1）：`references/cloud-save-and-ads.md` 新增 §9.3「微信真机 `request 合法域名` 铁律、CloudBase 双域名主备回退与 IL2CPP 微信直调」；
+  - `10-dev/02-engine/unity-tuanjie`：`references/pitfalls.md` 与 `references/wechat-project-checklist.md` 新增该高频踩坑条目与「非调试态实机验收」前置检查；
+  - `10-dev/05-qa/game-qa-verification`：`references/self-check-unity.md` 与 `references/self-check-pixi.md` 新增 `ap-shanghai.app.tcloudbase.com` 静态扫雷命令与关开发调试真机门禁。
+  - 同步沉淀微信游戏圈 `WX.GetGameClubData` 必须显式传 `subKey = ""`（防 WeChatWASM 桥接保留嵌套 `null` 被参数校验拒掉）、统一 `Synced` 事件防 `OnShow` 竞态吞刷新、交互态直调 `RequirePrivacyAuthorize` 与 `auth deny → OpenSetting` 引导。
+  - 新增 `minigame-save-liveops`（v1.3.2）§10「微信官方隐私弹窗与原生按钮标准接入规范」并联动更新 `unity-tuanjie` / `game-qa-verification` / `minigame-release-compliance`：固化揭封面即拉起 `WX.RequirePrivacyAuthorize` + 全工程共享单一 `PrivacyAgreed`（含 25s 看门狗）、`WXUserInfoButton` 打开即自动预铺与 `OverlayWatcher` 防穿透、`WXUserInfoButton`（物理像素）与 `WXGameClubButton`（CSS 逻辑像素）坐标系区分、`OpenSetting → GetUserInfo` 拒权自动恢复闭环。
+
+## 2026-12-05 — v2.1.2 固化主/旁路隔离统一发行登录（publish_sdk + OpenID/UnionID/认领码）与改后部署验活研发管线
+
+- **`rules/dev/build-after-change.mdc`**：新增线上服务部署必做要求——改动 `game-analysis`（CloudRun）、`publish_sdk/cloudfunctions/*` 或各游戏 `*-api` 云函数后，构建/单测通过必须直接部署上线并实测 HTTP 200 验活，不再停留在本地 build 让用户看不到效果；涉及微信开发者工具联调的团结小游戏改动同步导出并上传 CDN。
+- **`10-dev/04-platform/minigame-save-liveops`（v1.3.0）**：在 `references/cloud-save-and-ads.md` 与 `SKILL.md` 新增第 9 节「统一发行登录主路径、OpenID/UnionID 获取与旁路 GM 管控（全游戏必接管线）」——固化主/旁路物理隔离（登录走独立无状态 `publish_sdk/publish-auth` 或各游戏自有 `*-api` 透传 `unionId`，严禁挂到旁路 `game-analysis`）、`[Identity]` 启动必打本地日志（含命中缓存）、合规设置页 ID 复制 + 版本号 5 连点 6 位认领码（自动重登破 7 天缓存刷 UnionID）、以及 `game-analysis` 同时支持 UnionID 全局通配与单游戏 OpenID / 8 位短码双轨配置。
+
 ## 2026-12-05 — v2.1.1 补齐 Antigravity Unity MCP / CloudBase MCP 插件托管与工程一键升级脚手架
 
 - **`game-skills` 插件原生托管 `mcp_config.json`（`scripts/skillctl.py`）**：

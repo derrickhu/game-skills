@@ -37,7 +37,7 @@ game-skills/
 │   │       └── skill-evolver                  [★] Skill 体系双轮演化：研运发踩坑回流、漂移审计、分域 KPI 盲测、三阶成熟度晋升与业…
 │   ├── 10-dev/                # 开发域（策划、双引擎、AI 美术音频、多端平台与工程 QA） (25)
 │   │   ├── 01-design/ (4)
-│   │   │   ├── game-balance-economy           [★] 战斗/经济数值调优、日产出预算检查清单与 [balance] 调参记录格式
+│   │   │   ├── game-balance-economy           [★] 战斗/经济数值调优、放置刷宝 ARPG 数值架构（双曲线减伤/20阶炼炉/三桶硬上限）与 …
 │   │   │   ├── game-design-doc                [★] 立项方案、系统策划案与重构方案编写规范及工程 docs/ 序号管理
 │   │   │   ├── game-prototype-floors          [●] 单问题白盒快速原型验证与 F1-F6 六层游戏品质底线（运行包 Done Gate）
 │   │   │   └── game-research-ref              [★] 海内外热门游戏榜单调研、asset_manager 高清参考视频采集与竞品玩法拆解
@@ -58,7 +58,7 @@ game-skills/
 │   │   ├── 04-platform/ (6)
 │   │   │   ├── minigame-cdn-subpkg            [★] 首包/分包/ArtCdn 与构建前 CDN dry-run、打包 Hook 模板
 │   │   │   ├── minigame-multiplatform-build   [★] 多平台隔离构建、先 tt 后 wx、抖音/华为渠道差异与版本水印打包
-│   │   │   ├── minigame-save-liveops          [★] 版本化存档迁移、Unity/Pixi 双端 CloudBase 云存档与离线结算、微信激励…
+│   │   │   ├── minigame-save-liveops          [★] 版本化存档迁移、主/旁路隔离统一登录(publish_sdk)与 OpenID/Union…
 │   │   │   ├── taptap-minigame-adapt          [★] TapTap Android 裸 JSC + 自绘 WebGL 小游戏适配 7 条铁律与 …
 │   │   │   ├── wechat-devtools-logs           [★] 读取本机微信开发者工具日志与模拟器启动诊断，排查 80051、编译与启动报错
 │   │   │   └── wechat-minigame-export         [★] 不关 GUI，影子工程参数化导出任意团结微信小游戏并上传 CDN

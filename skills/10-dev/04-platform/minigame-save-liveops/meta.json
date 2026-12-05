@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
-  "summary": "版本化存档迁移、Unity/Pixi 双端 CloudBase 云存档与离线结算、微信激励 multiton、启动转发与 GM 封锁",
+  "version": "1.3.2",
+  "summary": "版本化存档迁移、主/旁路隔离统一登录(publish_sdk)与 OpenID/UnionID/认领码必接管线、Unity/Pixi 云存档、微信激励 multiton、启动转发与双轨 GM",
   "keywords": [
     "存档",
     "云存档",
@@ -32,7 +32,23 @@
     "三个激励",
     "广告位",
     "播第一个",
-    "激励广告位"
+    "激励广告位",
+    "openid",
+    "unionid",
+    "publish_sdk",
+    "publish-auth",
+    "认领码",
+    "玩家短码",
+    "远程GM",
+    "合法域名",
+    "开发调试",
+    "service.tcloudbase.com",
+    "app.tcloudbase.com",
+    "隐私弹窗",
+    "RequirePrivacyAuthorize",
+    "WXUserInfoButton",
+    "头像授权",
+    "CreateUserInfoButton"
   ],
   "engines": [
     "any"
@@ -54,6 +70,6 @@
     "truth_sources": [],
     "rules": []
   },
-  "last_audited": "2026-12-03",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

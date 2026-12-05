@@ -11,8 +11,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
-  "summary": "战斗/经济数值调优、日产出预算检查清单与 [balance] 调参记录格式",
+  "version": "1.2.0",
+  "summary": "战斗/经济数值调优、放置刷宝 ARPG 数值架构（双曲线减伤/20阶炼炉/三桶硬上限）与 [balance] 调参记录格式",
   "keywords": [
     "数值平衡",
     "经济循环",
@@ -29,7 +29,12 @@
     "检查清单",
     "广告领金币",
     "领金币",
-    "经济检查"
+    "经济检查",
+    "刷宝ARPG",
+    "炼炉爆率",
+    "双曲线减伤",
+    "词缀洗炼",
+    "战力公式"
   ],
   "engines": [
     "any"
@@ -48,12 +53,13 @@
   },
   "grounding": {
     "truth_sources": [
-      "/Users/huyi/dk_proj/code_2/docs/15-局外养成资源循环与中轻度难度调优方案.md"
+      "code_2/docs/15-局外养成资源循环与中轻度难度调优方案.md",
+      "code_4/docs/04-无尽宝藏全功能对标与数值重调方案.md"
     ],
     "rules": [
       "build-after-change.mdc"
     ]
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

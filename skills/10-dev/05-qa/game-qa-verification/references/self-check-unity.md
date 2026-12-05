@@ -31,7 +31,7 @@
 ## 四、微信小游戏平台与发布核对
 
 - [ ] **包名认证四处对齐**（如涉及改包名）：`ProjectSettings.asset` 中 `companyName`、`productName`、`expectedBundleIdentifier` 及 `applicationIdentifier` 各平台覆盖项全部同步。
-- [ ] **微信前置项**：`activeSubplatform: 1`、`com.unity.ugui` 完整、运行时调用 `WX.InitSDK`、`symbols` 在 `packOptions.ignore`。
+- [ ] **微信前置项与合法域名**：`activeSubplatform: 1`、`com.unity.ugui` 完整、运行时调用 `WX.InitSDK`、`symbols` 在 `packOptions.ignore`；`BaseUrl` 首选 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status==0` 兜底），微信 API 走条件编译直调无反射泛型；启动揭封面即调 `WX.RequirePrivacyAuthorize` 且全模块共享 `PrivacyAgreed`，设置页打开即自动预铺 `WXUserInfoButton`（含防穿透监听），`GetGameClubData` 显式传 `subKey = ""`；体验版**关开发调试**真机验证隐私弹窗 / 头像授权 / 游戏圈领奖 / OpenID / 远程 GM。
 - [ ] **CDN 与音频**：新增/更新 `ArtCdn` / 远端资源已核对上传脚本（`--dry-run`）；新音频符合响度基线且切后台恢复正常。
 
 ## 五、交付前快速检查命令
@@ -40,8 +40,9 @@
 # 1. Missing Script 扫描
 rg -n "m_Script: \{fileID: 0\}" Assets/
 
-# 2. Update 高频 GC 风险快扫（聚焦本次改动目录）
+# 2. Update 高频 GC 与误用默认 CloudBase 域名快扫（聚焦本次改动目录）
 rg -n "GameObject\.Find|FindObjectOfType|\.ToList\(|\.Where\(|\.Select\(" Assets/Scripts/
+rg -n "ap-shanghai\.app\.tcloudbase\.com" Assets/Scripts/   # 仅允许出现在 AltUrl/Fallback 兜底，严禁作 BaseUrl 主域名
 
 # 3. 无头编译检查（GUI 未占用或影子目录）
 /Applications/Tuanjie/Tuanjie.app/Contents/MacOS/Tuanjie \

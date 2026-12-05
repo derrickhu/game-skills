@@ -22,7 +22,7 @@ description: >-
 
 ## 2. 调优工作流
 
-完整检查项与记录格式见 [references/tuning-checklist.md](references/tuning-checklist.md)。
+完整检查项与记录格式见 [references/tuning-checklist.md](references/tuning-checklist.md)；放置刷宝 ARPG（炼炉爆率、双曲线减伤、三桶属性硬上限、词缀洗炼与自动化数值回归断言）专项范式见 [references/idle-arpg-loot-balance.md](references/idle-arpg-loot-balance.md)。
 
 ```
 - [ ] 1. 明确目标指标（通关率、单局时长、零氪 3 日曲线、日产出预算）
