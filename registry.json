@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 12:47:53",
+  "generated_at": "2026-12-06 13:22:54",
   "stats": {
     "total_skills": 53,
     "active_skills": 52,
@@ -3104,7 +3104,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "validated",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
       "description": "Optimize minigame IAA (rewarded video, interstitial, banner eCPM, placement funnels, WeChat 180-day incentives and ad-free VIP pass) and Hybrid-Casual IAP monetization (starter packs, battlepass, pricing tiers, repeat purchase) without hurting retention. Use when designing ad placements, diagnosing eCPM or ARPDAU drops, leveraging WeChat/Douyin official monetization incentives, or tuning hybrid IAP/IAA balance.",
       "aliases": [],
@@ -3116,6 +3116,8 @@
         "混变",
         "hybrid-casual",
         "广告点位",
+        "战斗倍速",
+        "倍速广告",
         "畅玩权益",
         "180天激励",
         "arpdau",
@@ -3167,7 +3169,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "player-community-ops",
