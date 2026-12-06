@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.53 确立业界顶级「头像个人中心一体枢纽」与低频设置收口标准（`minigame-ui-ux` v1.16.0 + `rules/dev/minigame-base-kit-mandatory.mdc`）
+
+应制作人要求对标业界顶级小游戏主城极简范式，沉淀并实证于《灵宠消消塔》（`xiaochu2`）：主城不再为「设置/音效」等低频功能单占独立按钮位，统一收口至左上角玩家头像+昵称一体化点击区（配右下角微型齿轮徽章），点击直接展开四区「个人中心」弹窗（玩家名片+微信原生授权防穿透+玩家 ID 复制+3 项实时战绩 / 音乐音效滑条+持久化触感震动开关 / 云存档立即同步+隐私授权+好友分享 / 动态版本号 5 连点账号诊断+条件调试入口），同时解决微信未授权时首页原生按钮劫持头像导致无法进设置的死锁并释放主城边栏空间，经 **双分辨率实机 UI 审计 GREEN（0 P0 / 0 P1 / 0 consoleErr，avgAesthetic 99.9）+ 11/11 Base Kit 严审**验真后回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.16.0）**：新增 [`references/avatar-profile-hub-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/avatar-profile-hub-standard.md) 并在 `SKILL.md` §2 登记头像枢纽入口规范、四区弹窗标准结构与验收清单。
+- **`rules/dev/minigame-base-kit-mandatory.mdc`**：升级第 6 条为「头像『个人中心』一体枢纽与合规设置四件套（主城免独立设置钮）」。
+
 ## 2026-12-06 — v2.1.52 新增全局规则「改完验证通过必须同步推送远端」（`rules/core/git-sync-after-change.mdc`）
 
 应制作人要求，杜绝已验证完成的 Feature、Bug 修复与 Skill 沉淀滞留本地未同步到远端的问题，新增全局红线规则：

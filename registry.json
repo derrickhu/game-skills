@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 12:15:37",
+  "generated_at": "2026-12-06 12:45:39",
   "stats": {
     "total_skills": 53,
     "active_skills": 52,
@@ -1057,8 +1057,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.15.2",
-      "summary": "竖屏安全区、胶囊避让、去AI说教图形化优先与资源获取引导卡、文字-框体协调、章节通关宝箱总览、手绘主界面UI与圆体艺术字、4×超采9-Slice套件、1080p≥22px可读性与启动Loading屏套件",
+      "version": "1.16.0",
+      "summary": "竖屏安全区、胶囊避让、头像个人中心一体枢纽（设置/授权/音效震动/云档收口）、去AI说教图形化优先与资源获取引导卡、文字-框体协调、章节通关宝箱总览、手绘主界面UI与圆体艺术字、4×超采9-Slice套件、1080p≥22px可读性与启动Loading屏套件",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -1112,7 +1112,11 @@
         "圆体字体",
         "艺术字",
         "字集裁剪",
-        "wx.loadFont"
+        "wx.loadFont",
+        "个人中心",
+        "头像展开",
+        "头像枢纽",
+        "设置收口"
       ],
       "engines": [
         "any"
@@ -1126,7 +1130,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 64,
+      "md_lines": 65,
       "scripts": [
         "compose_loading_cover.py",
         "render_ad_button_kit.py",
@@ -1134,6 +1138,7 @@
       ],
       "references": [
         "anti-ai-copy-and-visual-clarity.md",
+        "avatar-profile-hub-standard.md",
         "comic-ui-polish-and-tmp.md",
         "handcrafted-ui-and-display-typography.md",
         "loading-screen-standard.md",
@@ -1161,7 +1166,9 @@
           "code_5/tools/build_code5_ui_kit.py",
           "code_5/src/game/UiPrimitives.ts",
           "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleLayoutMetrics.cs",
-          "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleHudView.cs"
+          "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleHudView.cs",
+          "xiaochu2/unity/Assets/Scripts/UI/ChromeWidgets.cs",
+          "xiaochu2/unity/Assets/Scripts/UI/ModalOverlays.cs"
         ],
         "rules": []
       },
