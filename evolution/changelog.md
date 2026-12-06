@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.63 沉淀「全游无圆框体积背光角色展示与四阶宝石全画幅立绘卡标准」（`minigame-ui-ux` v1.19.0 + `liveops-event-and-config` v1.1.2）
+
+结合《灵宠消消塔》（`xiaochu2` v2.16.0 制作人直指「霓裳与灵宠背后圆框很丑」后的全游系统性视觉重构实证，40/40 NUnit + 11/11 Base Kit + 44×2 双分辨率 GPU 实机审美门禁 **100.0/100 · 0 P0/P1/P2** + 人工逐张终审全过），将跨项目角色展示美学规范沉淀回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.19.0）**：新增 [`references/ringless-character-showcase-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/ringless-character-showcase-standard.md) 并在 `SKILL.md` §6 登记，确立三大硬性反模式（禁用带圆环描边的通用光晕、禁用 AI 舞台原画中的发光圆圈、禁用脚下同心圆靶环底座及展位内嵌方底头像）与三大业界顶级替代支柱（纯多阶高斯体积漫射背光 + 地台光池与接地接触影、四阶宝石全画幅辐射光束收集卡 + `0.615` 金属细线天鹅绒铭牌、全游全身透明立绘统一）。
+- **`20-ops/02-liveops/liveops-event-and-config`（v1.1.2）**：在 [`references/multi-style-shop-and-trigger-offers.md`](../skills/20-ops/02-liveops/liveops-event-and-config/references/multi-style-shop-and-trigger-offers.md) 追加第 8 条「全舞台零圆框 + 零同心靶环地台」硬性铁律。
+
 ## 2026-12-06 — v2.1.62 沉淀「Unity/团结多系统长线解耦、原子跨系统联动与可扩展框架标准」（`unity-tuanjie` v1.5.0）
 
 结合《刷宝大侠》（`code_4` v1.0.22）全工程技术架构深度审查与重构实证——系统性消灭 49 处散落红点重算与 24 处手写属性/解锁/任务样板、2,157 行 `GameSession` 与 2,801 行 `BattleHudView` 巨型单文件、过程式 210 行战力函数以及跨 6 文件的解锁/锁标硬编码漂移，经 **117/117 EditMode 单测**（含 5 项新增 `ArchitectureFrameworkTests` 动态注册第 11 套系统实证）+ **98/98 双分辨率 TDD 审美门禁（100.0/100 · 0 P0/P1/P2）** + **11/11 统一底座严审**验真后回流：

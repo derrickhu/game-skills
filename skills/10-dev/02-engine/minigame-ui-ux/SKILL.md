@@ -64,3 +64,4 @@ description: >-
 
 - 从截图/竞品提炼可复用布局与配色时，按 [references/ui-case-method.md](references/ui-case-method.md) 执行（大面积 vs 点缀色、可模仿 vs 不能抄）。
 - 涉及全服排行榜系统升级与多榜规划时，严格按 [references/flagship-leaderboard-hall-standard.md](references/flagship-leaderboard-hall-standard.md) 落地（全屏 2-1-3 高台殿堂 + 四榜全民覆盖 + 5 宠/主力阵容名片 + 每日点赞领奖 + 冲榜进度奖励宝箱 + 云端高水位回填）。
+- 涉及角色/灵宠展示、图鉴卡片、换装舞台与活动展台时，严格按 [references/ringless-character-showcase-standard.md](references/ringless-character-showcase-standard.md) 执行（全游零圆框/零同心靶环：纯高斯体积漫射背光 + 地台光池与接地接触影 + 建筑光柱无圆环舞台原画 + 四阶宝石全画幅收集卡 + 全身透明立绘统一）。

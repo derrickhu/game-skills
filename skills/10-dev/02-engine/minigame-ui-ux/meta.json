@@ -11,8 +11,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.18.0",
-  "summary": "竖屏安全区、胶囊避让、纯净头像个人中心一体枢纽（无外层齿轮/无手动云同步/无设置内Debug）、旗舰全屏多榜大厅（2-1-3高台/阵容名片/点赞领奖/冲榜宝箱）、去AI说教图形化优先、章节通关宝箱、4×超采9-Slice套件与启动Loading屏套件",
+  "version": "1.19.0",
+  "summary": "竖屏安全区、胶囊避让、纯净头像个人中心一体枢纽、旗舰全屏多榜大厅、全游无圆框体积背光与四阶宝石全画幅立绘卡标准、去AI说教图形化优先、章节通关宝箱、4×超采9-Slice套件与启动Loading屏套件",
   "keywords": [
     "安全区",
     "胶囊按钮",
