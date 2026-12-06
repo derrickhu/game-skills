@@ -7,7 +7,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "validated",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "summary": "小游戏活服活动日历、多风格商店皮肤屋与场景触发式限时活动设计，及远程热更配置 Schema 与防事故自动校验",
   "keywords": [
     "活服",
