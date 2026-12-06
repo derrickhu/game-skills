@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
-  "summary": "立项方案、系统策划案与重构方案编写规范及工程 docs/ 序号管理",
+  "version": "1.2.0",
+  "summary": "立项方案、系统策划案、重构方案与制作人通用首版上线范围/内容跑道/经济闭环标准件及工程 docs/ 序号管理",
   "keywords": [
     "立项方案",
     "策划案",
@@ -19,7 +19,14 @@
     "GDD",
     "重构方案",
     "工程docs",
-    "玩法设计文档"
+    "玩法设计文档",
+    "首版上线标准",
+    "版本规划",
+    "制作人标准件",
+    "内容跑道",
+    "上线范围",
+    "内容丰富度",
+    "版本管理"
   ],
   "engines": [
     "any"
@@ -38,12 +45,13 @@
   "grounding": {
     "truth_sources": [
       "/Users/huyi/dk_proj/code_2/docs",
-      "/Users/huyi/dk_proj/code_3/docs"
+      "/Users/huyi/dk_proj/code_3/docs",
+      "/Users/huyi/dk_proj/code_4/docs"
     ],
     "rules": [
       "game-docs-location.mdc"
     ]
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }

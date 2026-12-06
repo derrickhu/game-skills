@@ -11,7 +11,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿签发品质绿灯标识（docs/release-greenlight.json）并激活后续迭代默认自动导出微信+CDN+体验版发版流",
   "keywords": [
     "体验清单",
@@ -50,6 +50,7 @@
       "wechat-minigame-export"
     ],
     "related": [
+      "game-design-doc",
       "game-tdd-test-agent",
       "game-sfx-gen",
       "game-art-pipeline",

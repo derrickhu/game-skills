@@ -2,10 +2,13 @@
 name: game-design-doc
 description: >-
   Author and maintain structured game design documents, pitch proposals,
-  feature specs, and refactoring plans inside the target project's docs/ folder
-  using the studio's numbered naming convention, backed by genre pitfall
-  references (tower-defense roguelike, match/merge puzzle). Use when explicitly
-  asked to write or update game design docs, pitch docs, or system specs.
+  feature specs, refactoring plans, and producer v1.0 launch scope / content
+  runway / economy closure plans inside the target project's docs/ folder
+  using the studio's numbered naming convention, backed by universal producer
+  launch standards and genre pitfall references. Use when writing or updating
+  game design docs, planning v1.0 launch scope and version cut lines, auditing
+  content richness or 30-day growth runways, or designing cross-system economy
+  closure.
 ---
 
 # 游戏立项与策划文档规范
@@ -19,13 +22,17 @@ description: >-
 - **禁止**在根目录 `dk_proj/docs/` 新建某款具体游戏的文档（根目录只放跨工程踩坑记录和公共提示词）。
 - 工程切换方向重新立项时，先清理旧方向文档再写新版，不留互相打架的陈旧方案。
 
-## 2. 立项方案最小必备结构（一页能拍板）
+## 2. 立项方案与版本规划最小必备结构（一页能拍板）
 
 1. **一句话定位 & 对标基准**：品类、核心体验、明确对标产品与差异化钩子。
 2. **核心局内循环（30 秒能看懂）**：单局目标、操作方式、成长节奏、胜负条件（配合 `game-prototype-floors` 先验白盒）。
-3. **局外留存与变现骨架**：核心养成线（控在 2–4 条以内）、资源产出与消耗闭环、广告/内购埋点。
-4. **美术风格与资产体量估算**：主视角、角色/场景/UI 资产清单、首包 vs CDN 切分。
-5. **MVP 切片与里程碑**：第 1 周可玩白盒验收标准，明确砍掉的非核心功能（Cut List）。
+3. **局外留存与变现骨架**：核心养成线、全货币源汇闭环、商业化杠杆与 ROAS 测算。
+4. **制作人首版内容规划与跑道标准件（跨品类/任意系统数必读）**：
+   - 凡规划版本范围（v1.0 首版上线做到什么度、哪些进 v1.1/v2.0 Cut List）、设计 D1–D30 内容跑道、审查全系统经济闭环与 30 天三画像仿真门禁，**必须先按通用制作人标准件执行**：
+   - 完整标准件与开工/发版前置自检表见 [references/producer-v1-launch-scope-standard.md](references/producer-v1-launch-scope-standard.md)
+   - 核心铁律：**「三刀切范围」+「55/80/15 跑道防提前毕业」+「六大经济联动红线（零死货币 / 阶段动态缩放 / 高阶吞吐阀 / 商业化零漏水与真实特权 / 战败破壁诊断 / 零漂移零降战）」+「30 天三画像确定性仿真门禁」**。
+5. **美术风格与资产体量估算**：主视角、角色/场景/UI 资产清单、首包 vs CDN 切分。
+6. **MVP 切片与里程碑**：第 1 周可玩白盒验收标准，明确砍掉的非核心功能（Cut List）。
 
 ## 3. 跨品类节奏心法与避坑参考（按需读取）
 
