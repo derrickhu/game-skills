@@ -1,31 +1,47 @@
 #!/usr/bin/env python3
 """
 零依赖买量投放报表审计与 48h 止损/放量草稿建议脚本（Draft-Only，绝不调用任何投放写 API）
-输入 CSV 列：campaign,channel,spend_cny,impressions,clicks,installs,d1_rev_cny,d7_rev_cny,hours_live
+支持两种输入（按扩展名自动识别）：
+  1. CSV 报表：campaign,channel,spend_cny,impressions,clicks,installs,d1_rev_cny,d7_rev_cny,hours_live
+  2. game-analysis `/api/publishing/digest` 导出的 JSON（自动抽取 channel_groups / campaign_rows）
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="买量投放 ROAS 审计与 48h 止损/放量草稿建议（Draft-Only）")
-    ap.add_argument("csv_file", help="投放计划报表 CSV 文件")
-    ap.add_argument("--max-cpi", type=float, required=True, help="目标上限 CPI（元）")
-    ap.add_argument("--min-d1-roas", type=float, default=0.30, help="目标 D1 ROAS（小数，默认 0.30）")
-    ap.add_argument("--min-d7-roas", type=float, default=0.75, help="目标 D7 ROAS（小数，默认 0.75）")
-    ap.add_argument("--kill-hours", type=float, default=48.0, help="止损观察窗口（小时，默认 48）")
-    args = ap.parse_args()
+def load_rows(p: Path) -> list[dict]:
+    rows: list[dict] = []
+    if p.suffix.lower() == ".json":
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        src = doc.get("campaign_rows") or doc.get("channel_groups") or (doc if isinstance(doc, list) else [])
+        for r in src:
+            name = str(r.get("campaign") or r.get("label") or r.get("channel_group") or "").strip()
+            if not name:
+                continue
+            spend = float(r.get("spend_cny") or r.get("cost_cny") or 0)
+            users = int(float(r.get("installs") or r.get("new_users") or 0))
+            est_rev = float(r.get("d1_rev_cny") or r.get("ad_revenue_estimated_cny") or 0)
+            d7_rev = float(r.get("d7_rev_cny") or est_rev)
+            rows.append(
+                {
+                    "campaign": name,
+                    "channel": str(r.get("channel") or r.get("channel_group") or "-").strip(),
+                    "spend": spend,
+                    "imp": int(float(r.get("impressions") or 0)),
+                    "clicks": int(float(r.get("clicks") or 0)),
+                    "installs": users,
+                    "d1_rev": est_rev,
+                    "d7_rev": d7_rev,
+                    "hours": float(r.get("hours_live") or (float(r.get("sample_days") or 2) * 24.0)),
+                }
+            )
+        return rows
 
-    p = Path(args.csv_file)
-    if not p.exists():
-        print(f"错误：文件不存在: {p}", file=sys.stderr)
-        return 1
-
-    rows = []
     with p.open("r", encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
             if not r.get("campaign"):
@@ -43,6 +59,24 @@ def main() -> int:
                     "hours": float(r.get("hours_live", 0) or 0),
                 }
             )
+    return rows
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="买量投放 ROAS 审计与 48h 止损/放量草稿建议（Draft-Only）")
+    ap.add_argument("csv_file", help="投放计划报表 CSV 或 game-analysis digest JSON 文件")
+    ap.add_argument("--max-cpi", type=float, required=True, help="目标上限 CPI（元）")
+    ap.add_argument("--min-d1-roas", type=float, default=0.30, help="目标 D1 ROAS（小数，默认 0.30）")
+    ap.add_argument("--min-d7-roas", type=float, default=0.75, help="目标 D7 ROAS（小数，默认 0.75）")
+    ap.add_argument("--kill-hours", type=float, default=48.0, help="止损观察窗口（小时，默认 48）")
+    args = ap.parse_args()
+
+    p = Path(args.csv_file)
+    if not p.exists():
+        print(f"错误：文件不存在: {p}", file=sys.stderr)
+        return 1
+
+    rows = load_rows(p)
     if not rows:
         print("错误：未解析到有效投放数据行。", file=sys.stderr)
         return 1

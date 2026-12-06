@@ -87,6 +87,7 @@ description: >-
 | 意图信号 | 加载 Skill |
 |---|---|
 | 发行立项测算、吸量 CPI 测试、LTV/ROAS 回本周期与 Soft-Launch 门禁 | `publishing-gtm-economics` |
+| 四轨全渠道归因协议（广告/UTM/微信Scene/小红书B站口令码反向染色）、创意基因台账与经分 BI 回流复盘 | `publishing-attribution-loop` |
 | 买量短视频脚本、3 秒钩子/短剧反差、AI 批量出片、5 天素材衰减迭代 | `ua-creative-factory` |
 | 可玩广告 Playable Ads、MRAID/微信抖音试玩规范、Pixi 轻量化切片 | `playable-ad-pipeline` |
 | 腾讯广告/巨量/千川/TikTok/Meta 买量结构、48h 止损与 ROAS 复盘（草稿优先） | `ua-campaign-ops` |

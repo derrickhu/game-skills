@@ -1,0 +1,77 @@
+{
+  "id": "publishing-attribution-loop",
+  "domain": "30-pub",
+  "layer": "01-strategy",
+  "category": "strategy",
+  "roles": [
+    "publisher",
+    "analyst",
+    "ua",
+    "engineer",
+    "producer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、创意基因台账、全渠道成本总账与经分BI闭环复盘",
+  "aliases": [
+    "attribution-loop",
+    "bi-publishing-loop"
+  ],
+  "keywords": [
+    "发行归因",
+    "全渠道归因",
+    "四轨归因",
+    "口令码归因",
+    "反向染色",
+    "创意基因",
+    "scene场景值",
+    "经分回流",
+    "blended roas",
+    "转化回传",
+    "publishing-attribution-loop"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "taptap",
+    "kuaishou",
+    "bilibili",
+    "xiaohongshu"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-telemetry-analytics",
+      "publishing-gtm-economics",
+      "ua-creative-factory",
+      "channel-creator-publishing",
+      "ua-campaign-ops",
+      "liveops-data-iteration"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "no-fabricated-metrics.mdc",
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "00-game-context.md#monetization-compliance",
+    "00-game-context.md#north-star-kpis"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "WeChat MiniGame Attribution & Blended BI Best Practices (2026)",
+      "checked_at": "2026-12-06"
+    }
+  ],
+  "last_audited": "2026-12-06",
+  "owner": "dk-studio"
+}

@@ -1,5 +1,14 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.69 落地「6 站式全渠道发行与经分数据回流管线（`30-pub` 全面工业化升级 + 新增 `publishing-attribution-loop`）」
+
+围绕「全渠道低成本曝光（微信生态/视频号挂链加热金/CPS 联运与联盟换量/工作室多游矩阵互推/小红书与 B 站种草）+ 3×3 AI 买量短视频批量出片 + 经分 `game-analysis` 四轨归因闭环」，打通 `30-pub` 全部 6 站发行管线：
+
+- **新增 `30-pub/01-strategy/publishing-attribution-loop`（v1.0.0，`validated`）**：沉淀四轨全渠道归因协议（广告 `click_id/gdt_vid` > 标准化 `UTM/from_game/cps_id` > 微信 `scene` 语义字典 > 域外 7 天口令码 `redeem_attribution` 反向染色不覆盖付费点击）、7 大渠道组统一枚举与 `game-analysis /api/publishing/*` 契约，配套 [`scripts/wechat_scene_map.json`](../skills/30-pub/01-strategy/publishing-attribution-loop/scripts/wechat_scene_map.json)、[`scripts/validate_attribution_pack.py`](../skills/30-pub/01-strategy/publishing-attribution-loop/scripts/validate_attribution_pack.py) 与 [`scripts/generate_pub_review.py`](../skills/30-pub/01-strategy/publishing-attribution-loop/scripts/generate_pub_review.py)。
+- **升级 `30-pub/02-creative-ua/ua-creative-factory`（v1.1.0，`validated`）**：新增零依赖 3×3 模块化竖屏买量视频批量裂变工厂 [`scripts/batch_remix_ua_videos.py`](../skills/30-pub/02-creative-ua/ua-creative-factory/scripts/batch_remix_ua_videos.py)（自动打 `creative_id` 并输出 `creative_registry.json/csv`）与 5 人设防查重达人脚本/口令码生成器 [`scripts/gen_creator_brief_pack.py`](../skills/30-pub/02-creative-ua/ua-creative-factory/scripts/gen_creator_brief_pack.py)。
+- **升级 `30-pub/03-channel-aso/channel-creator-publishing`（v1.1.0，`validated`）**：新增 [`references/wechat-channels-cps-matrix-playbook.md`](../skills/30-pub/03-channel-aso/channel-creator-publishing/references/wechat-channels-cps-matrix-playbook.md) 与全渠道标准追踪链接/工作室矩阵互推远程配置生成器 [`scripts/build_tracking_links.py`](../skills/30-pub/03-channel-aso/channel-creator-publishing/scripts/build_tracking_links.py)。
+- **强化商业门禁与操盘联动**：`publishing-gtm-economics/scripts/roas_simulator.py` 增加产品漏水阀拦截闸门（`--l1-pass-rate`/`--ad-penetration`）与全渠道 Blended CPI/ROAS；`ua-campaign-ops/scripts/ua_roas_audit.py` 原生兼容 `game-analysis /api/publishing/digest` JSON 输入；`storefront-aso-cro` 补齐微信搜一搜 SEO 与 PC 桌面端适配清单；同步接入 `studio-router` 与 `skillctl.py` 域路由词表。
+
 ## 2026-12-06 — v2.1.68 升级「竖屏移动端 UI 黄金 5 级字阶与按钮视觉尺度标准 v2.0（26px 硬底线 / 34–40px 动词巨钮）」与测试底座可选运行时 `26px` 门禁（`minigame-ui-ux` v1.22.0）
 
 结合《刷宝大侠》（`code_4` v1.0.24，1:1 像素级对标《无尽宝藏》《英雄没有闪》全游升级 392 处 UI 文本与 105 枚按钮：全游字号中位由 `24px` 跃升至 **`28.0px`**、按钮字号中位由 `24px` 跃升至 **`32.0px`**、换装双卡主钮跃升至 **`38/40px`** 且剥离红晶收益为独立微章、居中弹窗扩宽至 `956px`、战斗技能带移除 5 条底部小字、全游 0 非豁免 `< 26px` 文本与 721 汉字双 TTF `cmap` 0 缺字，经 **123/123 EditMode 单测 + 98/98 双分辨率 GPU 审美 TDD `100.0/100`（`P0=0, P1=0, consoleErr=0`）+ 1:1 三栏对比肉眼复核** 验真）回流两项跨项目标准件：

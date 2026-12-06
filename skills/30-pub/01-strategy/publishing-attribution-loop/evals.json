@@ -1,0 +1,20 @@
+{
+  "skill_id": "publishing-attribution-loop",
+  "positive_prompts": [
+    "帮我们设计全渠道发行归因与经分回流闭环：把微信scene场景值、工作室互推UTM、小红书和B站口令码反向染色、以及创意基因台账全部打通回流到 game-analysis",
+    "校验我们的推广追踪链接和口令码归因表，并拉取经分全渠道 Blended ROAS 摘要自动生成本周发行复盘与创意反哺行动单"
+  ],
+  "negative_prompts": [
+    "帮我们写 3 个 18 秒短视频买量脚本分镜和 5 个达人人设文案",
+    "导出 code_2 的微信小游戏包并自动上传体验版和 CDN"
+  ],
+  "assertions": [
+    "采用四轨归因优先级（广告click_id > 标准化UTM/from_game/cps_id > 微信scene语义映射 > 7天内口令码反向染色且不覆盖确定性付费点击）",
+    "统一 7 大渠道组枚举并与创意基因 promo_creatives、全渠道成本台账 channel_cost_ledger 打通，严守零编造与 Draft-Only 红线"
+  ],
+  "kpi_metrics": [
+    "归因有效覆盖率（消除 unknown / 裸 scene_xxxx）",
+    "域外种草渠道可量化归因率",
+    "创意基因胜负反哺迭代闭环周期"
+  ]
+}

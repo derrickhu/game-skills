@@ -23,14 +23,23 @@ description: >-
 
 ```
 - [ ] Step 1: 读取 `<工程>/docs/00-game-context.md`，确认主力变现模式（IAA/混变）、渠道优先级与可用发行预算
-- [ ] Step 2: 制定多端发行阵地分工（参照 `references/douyin-creator-and-channels.md`）：
-      - 抖音阵地：设计「游戏发行人计划」任务阶梯（冷启 CPM 冲声量 → 稳定期 CPA/CPS 按激活与收益结算）
-      - 微信阵地：吃满 180 天长线激励 + 视频号短视频/直播挂链 + 游戏圈/搜一搜联动
-      - TapTap / 华为 / 快手：利用预约/测试期攒评分与免费推荐位
-- [ ] Step 3: 破解达人同质化内卷：按 5 类达人人设（搞笑整活 / 硬核攻略 / 剧情演绎 / 解压实况 / 测评种草）批量输出**防查重脚本 Brief 与分镜素材包**（每套附带明确前 3 秒钩子 + 锚点口播指引）
-- [ ] Step 4: 按渠道复盘单条视频播放、锚点点击率、直玩转化与单人有效成本，淘汰低效选题并放大蓝海角度
+- [ ] Step 2: 制定多端曝光与合作阵地分工（参照 `references/douyin-creator-and-channels.md` 与 `references/wechat-channels-cps-matrix-playbook.md`）：
+      - 微信阵地：吃满 180 天长线激励（3 分钟活跃门槛）+ 视频号自营挂链加热金自循环 + 视频号直播 CPS + 搜一搜/游戏圈/PC 桌面端；
+      - 零现金/后付费合作杠杆：工作室多游矩阵互推（共享 `UnionID` + 远程热配）+ 微信 CPS 推荐组件/服务商分销（30%–45% 分成）+ 非竞品 1:1 联盟换量；
+      - 抖音阵地：设计「游戏发行人计划」任务阶梯（冷启 CPM 冲声量 → 稳定期 CPA/CPS 按激活与收益结算）；
+      - 域外种草与商店：小红书 KOC + B站独立开发 Vlog/挑战整活（统一配专属口令码反向染色归因）+ TapTap/华为/快手铺包
+- [ ] Step 3: 用 `scripts/build_tracking_links.py` 统一生成全渠道标准 UTM 链接、矩阵互推远程配置与口令码表；配合 `ua-creative-factory/scripts/gen_creator_brief_pack.py` 按 5 类达人人设输出防查重脚本与实机切片包
+- [ ] Step 4: 经 `publishing-attribution-loop` 在 `game-analysis` 按渠道组、达人、口令码复盘真实留存、LTV 与 Blended ROAS，淘汰低效渠道并放大赢家阵地
 ```
 
-## 3. 关键参考
+## 3. 全渠道追踪链接与矩阵互推配置脚本
 
+```bash
+python3 "$DEV_SKILL_ROOT/skills/30-pub/03-channel-aso/channel-creator-publishing/scripts/build_tracking_links.py" \
+  <distribution_plan.json> --out-dir <out_dir>/tracking
+```
+
+## 4. 关键参考
+
+- 微信视频号挂链加热金永动机、CPS 推荐组件与联运换量、工作室矩阵互推及小红书/B站口令码 SOP：[references/wechat-channels-cps-matrix-playbook.md](references/wechat-channels-cps-matrix-playbook.md)
 - 抖音游戏发行人计划（CPM/CPA/CPS）实操、AI 达人脚本防查重矩阵与 2026 国内+出海全渠道政策对照：[references/douyin-creator-and-channels.md](references/douyin-creator-and-channels.md)

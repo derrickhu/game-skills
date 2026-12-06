@@ -1,24 +1,24 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 16:41:00",
+  "generated_at": "2026-12-06 17:13:09",
   "stats": {
-    "total_skills": 54,
-    "active_skills": 53,
-    "cursor_synced_skills": 53,
+    "total_skills": 55,
+    "active_skills": 54,
+    "cursor_synced_skills": 54,
     "archived_skills": 1,
     "global_rules": 11,
-    "relation_edges": 231,
+    "relation_edges": 242,
     "by_domain": {
       "00-foundation": 8,
       "10-dev": 29,
       "20-ops": 7,
-      "30-pub": 9,
+      "30-pub": 10,
       "99-archive": 1
     },
     "by_maturity": {
       "battle-tested": 34,
-      "validated": 8,
-      "seed": 11
+      "validated": 11,
+      "seed": 9
     }
   },
   "domains": {
@@ -96,6 +96,7 @@
     },
     "30-pub": {
       "01-strategy": [
+        "publishing-attribution-loop",
         "publishing-gtm-economics"
       ],
       "02-creative-ua": [
@@ -580,7 +581,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 108,
+      "md_lines": 109,
       "scripts": [],
       "references": [],
       "relations": {
@@ -3427,6 +3428,93 @@
       "last_audited": "2026-12-04"
     },
     {
+      "id": "publishing-attribution-loop",
+      "domain": "30-pub",
+      "layer": "01-strategy",
+      "category": "strategy",
+      "roles": [
+        "publisher",
+        "analyst",
+        "ua",
+        "engineer",
+        "producer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、创意基因台账、全渠道成本总账与经分BI闭环复盘",
+      "description": "Establish and audit the end-to-end four-track game publishing attribution and BI feedback loop connecting publish_sdk and game-analysis: deterministic ad click_id/gdt_vid, standardized UTM/matrix/CPS tracking links, WeChat scene semantic classification, cross-platform gift-code reverse backfill (Xiaohongshu/Bilibili/KOL), creative-gene registries, all-channel Blended ROAS cost ledgers, and automated 48h/weekly publishing reviews. Use when wiring channel attribution into game-analysis, attributing Xiaohongshu/Bilibili or Video Channels traffic, auditing Blended ROAS across channels, or building the creative-to-BI feedback flywheel.",
+      "aliases": [
+        "attribution-loop",
+        "bi-publishing-loop"
+      ],
+      "keywords": [
+        "发行归因",
+        "全渠道归因",
+        "四轨归因",
+        "口令码归因",
+        "反向染色",
+        "创意基因",
+        "scene场景值",
+        "经分回流",
+        "blended roas",
+        "转化回传",
+        "publishing-attribution-loop"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "bilibili",
+        "xiaohongshu"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/01-strategy/publishing-attribution-loop",
+      "md_lines": 77,
+      "scripts": [
+        "generate_pub_review.py",
+        "validate_attribution_pack.py",
+        "wechat_scene_map.json"
+      ],
+      "references": [
+        "four-track-attribution-spec.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-telemetry-analytics",
+          "publishing-gtm-economics",
+          "ua-creative-factory",
+          "channel-creator-publishing",
+          "ua-campaign-ops",
+          "liveops-data-iteration"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#monetization-compliance",
+        "00-game-context.md#north-star-kpis"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "WeChat MiniGame Attribution & Blended BI Best Practices (2026)",
+          "checked_at": "2026-12-06"
+        }
+      ],
+      "last_audited": "2026-12-06"
+    },
+    {
       "id": "publishing-gtm-economics",
       "domain": "30-pub",
       "layer": "01-strategy",
@@ -3670,8 +3758,8 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "seed",
-      "version": "1.0.0",
+      "maturity": "validated",
+      "version": "1.1.0",
       "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
       "description": "Run an industrialized AI-powered UA ad creative production pipeline for minigames: dissect winning competitor hooks (with game-research-ref), write 3-second hook / mini-drama / sub-gameplay contrast scripts and storyboards, batch-produce video and image variations via vertex-media and colab-gpu-studio (MiniMax-H3), and systematically replace creatives against 5-day ad fatigue. Use when creating UA ad scripts, video storyboards, ad creative matrices, or refreshing fatigued creatives.",
       "aliases": [],
@@ -3700,8 +3788,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/02-creative-ua/ua-creative-factory",
-      "md_lines": 38,
-      "scripts": [],
+      "md_lines": 51,
+      "scripts": [
+        "batch_remix_ua_videos.py",
+        "gen_creator_brief_pack.py"
+      ],
       "references": [
         "hook-formulas-2026.md"
       ],
@@ -3712,6 +3803,8 @@
           "vertex-media",
           "colab-gpu-studio",
           "game-sfx-gen",
+          "gameplay-promo-pipeline",
+          "publishing-attribution-loop",
           "playable-ad-pipeline",
           "ua-campaign-ops"
         ]
@@ -3734,7 +3827,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "channel-creator-publishing",
@@ -3748,9 +3841,9 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "seed",
-      "version": "1.0.0",
-      "summary": "抖音游戏发行人计划/星图达人矩阵（CPM/CPA/CPS 与防查重 AI 脚本包）及微信/TapTap/快手/出海多端渠道发行",
+      "maturity": "validated",
+      "version": "1.1.0",
+      "summary": "全渠道曝光与合作发行：微信视频号挂链加热金循环、CPS联运/换量、工作室矩阵互推、小红书/B站口令码种草、抖音发行人计划及出海多端分发",
       "description": "Execute multi-channel game distribution and creator/KOL publishing across Douyin Game Creator Program x Xingtu (CPM/CPA/CPS task design, anti-saturation topic picking, AI-generated differentiated creator script packs), WeChat 180-day incentives and Video Channels, TapTap/Kuaishou/Huawei channels, and overseas Web/Steam portals (Poki, CrazyGames). Use when launching creator campaigns, configuring Douyin 发行人计划 tasks, or planning multi-channel publishing strategy.",
       "aliases": [],
       "keywords": [
@@ -3763,6 +3856,12 @@
         "kol发行",
         "渠道发行",
         "多端发行",
+        "视频号挂链",
+        "cps分销",
+        "联盟换量",
+        "矩阵互推",
+        "小红书种草",
+        "b站vlog",
         "poki",
         "crazygames",
         "channel-creator-publishing"
@@ -3777,20 +3876,26 @@
         "kuaishou",
         "huawei",
         "bilibili",
+        "xiaohongshu",
         "poki",
         "crazygames",
         "steam"
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/03-channel-aso/channel-creator-publishing",
-      "md_lines": 36,
-      "scripts": [],
+      "md_lines": 45,
+      "scripts": [
+        "build_tracking_links.py"
+      ],
       "references": [
-        "douyin-creator-and-channels.md"
+        "douyin-creator-and-channels.md",
+        "wechat-channels-cps-matrix-playbook.md"
       ],
       "relations": {
         "related": [
           "game-product-context",
+          "gameplay-promo-pipeline",
+          "publishing-attribution-loop",
           "ua-creative-factory",
           "storefront-aso-cro",
           "minigame-multiplatform-build",
@@ -3813,7 +3918,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "gameplay-promo-pipeline",
@@ -5097,6 +5202,41 @@
       "to": "game-telemetry-analytics"
     },
     {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "publishing-gtm-economics"
+    },
+    {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "channel-creator-publishing"
+    },
+    {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "ua-campaign-ops"
+    },
+    {
+      "from": "publishing-attribution-loop",
+      "type": "related",
+      "to": "liveops-data-iteration"
+    },
+    {
       "from": "publishing-gtm-economics",
       "type": "related",
       "to": "game-product-context"
@@ -5194,6 +5334,16 @@
     {
       "from": "ua-creative-factory",
       "type": "related",
+      "to": "gameplay-promo-pipeline"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
+      "to": "publishing-attribution-loop"
+    },
+    {
+      "from": "ua-creative-factory",
+      "type": "related",
       "to": "playable-ad-pipeline"
     },
     {
@@ -5205,6 +5355,16 @@
       "from": "channel-creator-publishing",
       "type": "related",
       "to": "game-product-context"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "gameplay-promo-pipeline"
+    },
+    {
+      "from": "channel-creator-publishing",
+      "type": "related",
+      "to": "publishing-attribution-loop"
     },
     {
       "from": "channel-creator-publishing",

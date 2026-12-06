@@ -6,9 +6,9 @@
   "roles": ["publisher", "ua", "producer"],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "seed",
-  "version": "1.0.0",
-  "summary": "抖音游戏发行人计划/星图达人矩阵（CPM/CPA/CPS 与防查重 AI 脚本包）及微信/TapTap/快手/出海多端渠道发行",
+  "maturity": "validated",
+  "version": "1.1.0",
+  "summary": "全渠道曝光与合作发行：微信视频号挂链加热金循环、CPS联运/换量、工作室矩阵互推、小红书/B站口令码种草、抖音发行人计划及出海多端分发",
   "keywords": [
     "发行人计划",
     "游戏发行人计划",
@@ -19,16 +19,24 @@
     "kol发行",
     "渠道发行",
     "多端发行",
+    "视频号挂链",
+    "cps分销",
+    "联盟换量",
+    "矩阵互推",
+    "小红书种草",
+    "b站vlog",
     "poki",
     "crazygames",
     "channel-creator-publishing"
   ],
   "engines": ["any"],
-  "platforms": ["douyin", "wechat", "taptap", "kuaishou", "huawei", "bilibili", "poki", "crazygames", "steam"],
+  "platforms": ["douyin", "wechat", "taptap", "kuaishou", "huawei", "bilibili", "xiaohongshu", "poki", "crazygames", "steam"],
   "cursor_sync": true,
   "relations": {
     "related": [
       "game-product-context",
+      "gameplay-promo-pipeline",
+      "publishing-attribution-loop",
       "ua-creative-factory",
       "storefront-aso-cro",
       "minigame-multiplatform-build",
@@ -46,6 +54,6 @@
       "checked_at": "2026-12-04"
     }
   ],
-  "last_audited": "2026-12-04",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }
