@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.56 净化升级「头像个人中心一体枢纽」标准：去外层齿轮、去手动云同步、去设置内 Debug 入口（`minigame-ui-ux` v1.18.0 + `audit_base_kit.py` + `rules/dev/minigame-base-kit-mandatory.mdc`）
+
+应制作人拍板进一步打磨玩家视角纯净度，升级并固化为全工作室通用研发标准：
+
+- **外层头像零装饰干扰**：首页左上角头像+昵称保持纯净一体，不再叠加外层齿轮小图标，点击直接展开「个人中心」。
+- **个人中心零基础设施/研发噪音**：移除面向玩家的「云端存档状态 / 立即同步」行（云存档本就应在后台默认静默自动完成），同时彻底移除弹窗底部的「调试工坊 / Debug / GM」按钮，底部仅保留整行纯净动态版本号（静默绑定 3 秒 5 连点唤起隐藏「账号诊断信息」窗）。
+- 同步升级 `minigame-ui-ux`（v1.18.0、`references/avatar-profile-hub-standard.md`）、`rules/dev/minigame-base-kit-mandatory.mdc`、`game-release-readiness-gate` 清单与 `audit_base_kit.py` Check #6。
+
 ## 2026-12-06 — v2.1.55 补齐业界顶级「战斗倍速（Speed-up）纯 IAA 限时+封顶分层商业化标准」（`minigame-monetization-ops` v1.2.0）
 
 结合 2025–2026 微信小游戏头部塔防/肉鸽纯 IAA 发行最佳实践与《宋江别慌张》（`code_2`）推广池首日实盘（84.9% 零广告多数 vs 过首关玩家均时 26.2 分钟），补齐此前广告点位矩阵缺失的「战斗倍速商业化分层标准」：

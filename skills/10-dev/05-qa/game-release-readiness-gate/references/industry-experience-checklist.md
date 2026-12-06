@@ -24,7 +24,7 @@
 | **B2** | 统一登录主路径 + `[Identity]` 日志 + 合法主域名 | `P0` | `audit_base_kit.py` | 主路径直连 `publish-auth`（严禁挂旁路 `game-analysis`），主域固定 `*.service.tcloudbase.com`，`*.app.tcloudbase.com` 仅作 `status==0` 兜底 |
 | **B3** | 本地主备双槽 + CloudBase 云存档防坏档 | `P0` | `audit_base_kit.py` | 写前轮转 `_bak` + 损坏回退；冷启 `prewarm → awaitStartupSync → load`、409 冲突安全覆盖、`onHide` 落盘冲刷 |
 | **B4** | 微信官方隐私门 + 原生按钮防穿透 + 剪贴板 | `P0` | `audit_base_kit.py` | 单一 `PrivacyAgreed` 状态 + 25s 看门狗；顶层弹窗打开自动隐藏原生用户信息按钮防穿透；剪贴板走统一封装 |
-| **B5** | 合规设置页四件套 + 四端真实动态版本号 | `P0` | `audit_base_kit.py` + 静态扫描 | 音量/静音开关 + 云档状态与立即同步 + 中性「玩家 ID」一键复制 + 真实动态版本号（严禁硬编码 `"v1.0"`）；底部 5 连点中性诊断窗 |
+| **B5** | 纯净头像「个人中心」枢纽 + 四端真实动态版本号 | `P0` | `audit_base_kit.py` + 静态扫描 | 主城无独立设置钮、外层头像无齿轮；点开头像展示名片/授权/ID复制 + 音乐音效震动 + 隐私/分享 + 整行纯净动态版本号（严禁硬编码 `"v1.0"`、严禁暴露手动云同步与 Debug/GM 按钮）；底部静默 5 连点中性诊断窗 |
 | **B6** | 正式态零 GM/Debug 泄露 & 无版号禁 IAP | `P0` | `UiLayoutAuditor` + 源码扫描 | 真机门控 `IsDevEnv \|\| RemoteGmEnabled`（fail-closed）；对普通玩家禁现 `GM/后门/测试` 词；无版号小游戏严禁任何计费支付调用 |
 | **B7** | 合规启动 Loading 页 + 著作权/适龄声明 + 包名四处对齐 | `P0` | `audit_base_kit.py` + `ProjectSettings` 扫描 | 含游戏名、主视觉、CADPA 适龄标、动态进度条、完整 48 字《健康游戏忠告》、著作权人/版本号（严禁伪造版号）；Unity 包名 4 处一致 |
 

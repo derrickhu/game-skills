@@ -370,16 +370,15 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
             severity="P1",
         )
 
-    # 6. 合规设置页四件套（含统一包 FiveTapTrigger 与动态真实版本号）
+    # 6. 头像个人中心与合规设置（含统一包 FiveTapTrigger 与动态真实版本号；云存档后台静默同步，不向玩家展示手动同步/Debug按钮）
     add_check(
         "settings_compliance",
-        "6. 合规设置页 (音量 + 云档立即同步 + 玩家ID复制 + 统一动态版本号 + FiveTapTrigger 5连点诊断窗)",
+        "6. 头像个人中心与合规设置 (玩家ID复制 + 音量/手感 + 统一动态版本号 + FiveTapTrigger 5连点诊断窗)",
         [
             ("玩家ID与复制", [r"复制\s*ID|玩家\s*ID"]),
             ("统一动态版本号", [r"AppVersionInfo|resolveAppVersion|formatVersionFooter"]),
             ("5连点触发器", [r"FiveTapTrigger"]),
             ("账号诊断/认领码弹窗", [r"账号诊断|一次性认领码|RequestClaimCode"]),
-            ("云档立即同步按钮", [r"立即同步"]),
         ],
     )
 
