@@ -27,7 +27,8 @@
   4. 场景冷暖分层清晰、无调试色块/异常发光圈、正式态无残留 GM；
   5. TMP 中文字体若重新烘焙，确认已执行 `FontEngine.UnloadAllFontFaces()` 且 `AlwaysIncludedShaders` 含 `Distance Field`；
   6. **业界标准启动 Loading 屏必检**：确认游戏启动具备含**游戏名、主视觉、CADPA 适龄标、动态进度条、标准 48 字《健康游戏忠告》与著作权人/版本号**的 Loading 界面（零错字、零虚假版号、不阻塞首屏进入）；
-  7. 交付回复中**直接向用户展示实机截图**。
+  7. **核心 Feature Before/After 对比与子集字形验真（`feature-visual-qa-gate.mdc`）**：凡涉及核心 UI / HUD / 引导 / 商业化交互改动，必须改前锁 BEFORE 基线、改后双分辨率复拍并调用 `compose_qa_diff.py` 拼出带版本色标的 Before/After 对比图、逐图肉眼复核并闭环细节瑕疵；启用子集 TTF 的工程须校验二进制 `cmap` 新增字符 `missing = []`；
+  8. 交付回复中**直接向用户展示实机对比图与验收报告**。
 
 ## 四、微信小游戏平台与发布核对
 

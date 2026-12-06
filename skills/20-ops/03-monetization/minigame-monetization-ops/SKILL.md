@@ -23,12 +23,13 @@ description: >-
 ```
 - [ ] Step 1: 读取 `<工程>/docs/00-game-context.md`，确认「是否持版号（纯 IAA vs 混变）」及当前 eCPM / 人均展示 / ARPDAU 目标
 - [ ] Step 2: 若有广告报表 CSV，运行 `scripts/monetization_diag.py` 分广告位计算填充率、展示率、完播率、eCPM 与人均展示，自动标红异常点位
-- [ ] Step 3: 对照 `references/iaa-ecpm-and-placements.md` 执行三向调优：
-      ① 场景渗透率低 → 优化触发时机与价值锚定（痛点时刻弹出、战斗倍速走「首关试玩→落差升档→15min 限时+2次封顶全天」破零模型，而非冷冰冰挂角标）；
-      ② 填充/展示低 → 查预加载、`multiton` 配置与无填充兜底；
-      ③ 完播低/次留掉 → 砍除心流前过早插屏，接入微信「畅玩玩家权益」平衡体验与收入
+- [ ] Step 3: 对照 `references/iaa-ecpm-and-placements.md` 与 `references/choice-first-iaa-ux.md` 执行四向调优：
+      ① 场景渗透率低 → 贯彻**主动决策式高质感商业化**（把清晰功能决策直接摆在玩家面前：局内精简零挡怪直达浮条 + `<30` 字平权双选决策卡 + 100% 原生画风融合，战斗倍速走「首关试玩→落差升档→15min 限时+2次封顶全天」破零模型）；
+      ② 长线拉升与红点克制 → 内嵌「每日观影豪礼（1/3/6/10 宝箱）」并在决策卡底部用 `≤ 10` 字徽章静默联动，红点严控仅计真正可领项；
+      ③ 填充/展示低 → 查预加载、`multiton` 配置与无填充兜底；
+      ④ 完播低/次留掉 → 砍除心流前过早插屏，接入微信「畅玩玩家权益」平衡体验与收入
 - [ ] Step 4: 核对 2026 官方激励政策清单（微信 180 天激励、广告金返还、抖音直玩变现），确保吃满平台红利
-- [ ] Step 5: 任何点位或定价大改必须走 `liveops-ab-and-release` 做 A/B 验证（主指标 ARPDAU + 护栏指标 D1/D7）
+- [ ] Step 5: 任何点位或定价大改必须走 `liveops-ab-and-release` 做 A/B 验证（主指标 ARPDAU + 护栏指标 D1/D7），并按 `rules/dev/feature-visual-qa-gate.mdc` 交付双分辨率 Before/After 视觉验收图
 ```
 
 ## 3. 确定性诊断脚本
@@ -42,3 +43,4 @@ python3 "$DEV_SKILL_ROOT/skills/20-ops/03-monetization/minigame-monetization-ops
 ## 4. 关键参考
 
 - 广告点位矩阵、eCPM 归因树、2026 微信/抖音变现激励政策与混变定价：[references/iaa-ecpm-and-placements.md](references/iaa-ecpm-and-placements.md)
+- 主动决策式高质感 IAA 商业化 UX 铁律（Habby/Supercell/微信头部标杆）：[references/choice-first-iaa-ux.md](references/choice-first-iaa-ux.md)

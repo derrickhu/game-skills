@@ -30,6 +30,7 @@
 - [ ] **复用容器退场先摘除**：若场景持有跨次复用的子组件（如常驻托盘、工具栏、共享弹窗），`onExit` 中**必须**先从父容器 `removeChild` 再对父容器执行 `destroyDisplayChildren`，彻底避免再次进入报 `Cannot set properties of null (setting '_parentID')`。
 - [ ] **监听器成对注销**：`onExit` / `close` 必须清理 `Game.ticker`、`EventBus`、`setInterval`/`setTimeout`、`TweenManager.cancelTarget`、`attachCanvasMoveUp` 及后台预热 epoch 令牌。
 - [ ] **统一包 `@gp/publish-sdk` 唯一接入与合规门禁**：通用登录、双槽存档、经分埋点、旁路远程 GM/认领码与微信隐私门/剪贴板一律通过 `@gp/publish-sdk` 接入（禁止手写/拷贝），交付前运行 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict`。
+- [ ] **核心 Feature 视觉前后对比验收（`feature-visual-qa-gate.mdc`）**：凡改动核心 UI / HUD / 引导 / 商业化决策弹窗，须在改动前固化 BEFORE 截图、改动后在标准屏 `9:16` 与全面屏安全区 `19.5:9` 实拍 AFTER 截图，调用 `compose_qa_diff.py` 生成并排对比图并逐图肉眼复核零重叠、零红点误算与零文字过载，最终交付单页 QA 验收报告。
 - [ ] **平台、合法域名与商业化红线**：平台判定先 `tt` 后 `wx`；CloudBase 主域名首选工作室已加微信 `request 合法域名` 白名单的 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status===0` 兜底），体验版必在**关闭「开发调试」**状态实测登录/云存档/远程 GM；微信多激励广告位配 `multiton: true`；GM 入口只认 `devtools`（或经分远程授权）；无跨模块未授权硬编码 `??`（视目标工程构建要求）。
 
 ## 五、交付前必跑命令与快速静态扫雷

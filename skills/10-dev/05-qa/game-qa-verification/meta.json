@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.3.0",
-  "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、官方编译器/模拟器验证、构建编译、单测、CDN 核对与调试文件清理闭环",
+  "version": "1.4.0",
+  "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、Feature 视觉 Before/After 验收契约、官方编译器/模拟器验证、构建编译、单测与 CDN 核对闭环",
   "keywords": [
     "交付自检",
     "构建验证",
@@ -45,9 +45,10 @@
   "grounding": {
     "truth_sources": [],
     "rules": [
-      "build-after-change.mdc"
+      "build-after-change.mdc",
+      "feature-visual-qa-gate.mdc"
     ]
   },
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }

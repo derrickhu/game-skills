@@ -35,9 +35,9 @@ description: >-
 ```
 - [ ] 1. 构建/编译在本轮最新改动之后重跑且 exit code 0（改动前跑的不算数）
 - [ ] 2. 已按当前引擎走完 self-check-pixi.md 或 self-check-unity.md 的高风险项核查；核心逻辑已跑单测或实机/MCP 验证
-- [ ] 3. 涉及发布包或增改远端资源时，已核对 CDN 增量同步（dry-run 新增/更新为 0）
-- [ ] 4. 排查用的临时调试文件（脚本、/tmp 抽帧等）已清理，不留垃圾在工程内
-- [ ] 5. 未经用户明确要求，绝不主动 git commit / push
+- [ ] 3. 凡改动涉及核心 UI / HUD / 引导 / 商业化入口 / 关键局内视觉，已按 `rules/dev/feature-visual-qa-gate.mdc` 交付双分辨率（`9:16` + `19.5:9` 安全区）Before/After 视觉对比图、字形 0 缺字校验与缺陷闭环台账
+- [ ] 4. 涉及发布包或增改远端资源时，已核对 CDN 增量同步（dry-run 新增/更新为 0）
+- [ ] 5. 排查用的临时调试文件（脚本、/tmp 抽帧等）已清理，不留垃圾在工程内；验证全绿后按 `rules/core/git-sync-after-change.mdc` 洁净提交并推送远端
 ```
 
 ## 4. 汇报口径

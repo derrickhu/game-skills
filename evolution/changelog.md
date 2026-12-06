@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.70 沉淀「主动决策式高质感 IAA 商业化标准」与「业界标准 Feature 视觉前后对比 QA 门禁」（`feature-visual-qa-gate.mdc` + `minigame-monetization-ops` v1.3.0 + `game-tdd-test-agent` v2.7.0 + `game-qa-verification` v1.4.0）
+
+结合《宋江别慌张》（`code_2` v1.0.8，针对线上 `v1.0.7` 漏斗数据落地每日观影豪礼、L2 局内极速精简直达浮条与平权双选决策卡、花荣首抽一键上阵升级与软引导防洪：局内极速决策卡总字数从 ~115 字压至 `<28` 字降幅 75%、视觉自检拦截闭环 4 项瑕疵、119/119 EditMode 单测 + 双分辨率 0 异常 + 2,150 字形 0 缺字验真），对标 Habby / Supercell / Riot / 微信头部 IAA 团队，回流两项跨项目通用标准件：
+
+- **升级 `20-ops/03-monetization/minigame-monetization-ops`（v1.3.0，晋升 `battle-tested`）**：新增 [`references/choice-first-iaa-ux.md`](../skills/20-ops/03-monetization/minigame-monetization-ops/references/choice-first-iaa-ux.md)，固化「把清晰功能决策直接摆在玩家面前」五大铁律：① 局内零暗幕零挡怪精简直达浮条（`≤12` 字 + 右侧直点开启 + 8 秒淡出）；② `<30` 字极简平权双选决策卡（图形化阶梯进度 + 等高平权双按钮，零暗黑模式灰字退路）；③ 100% 原生画风融合与零廉价促销感；④ 单点工具激励 × 每日观影豪礼（1/3/6/10 宝箱）≤10 字轻徽章联动；⑤ 红点严格单一口径（仅计免费项与已达档宝箱，严禁对未看可选视频挂红点）。
+- **新增核心研发规则 `rules/dev/feature-visual-qa-gate.mdc`**：确立跨引擎（Unity/团结 + PixiJS/TS）核心 UI / HUD / 引导 / 商业化 Feature 的 4 步视觉 QA 门禁（改前锁 BEFORE 基线 → 9:16 + 19.5:9 微信胶囊安全区双分辨率复拍与 0 异常/0 缺字校验 → 并排拼版与肉眼自检闭环 → 单页 Before/After 测试交接验收包），并在 `rules/dev/build-after-change.mdc` 挂钩。
+- **升级 `10-dev/05-qa/game-tdd-test-agent`（v2.7.0）与 `game-qa-verification`（v1.4.0）**：新增零硬编码跨项目对比拼版器 [`scripts/compose_qa_diff.py`](../skills/10-dev/05-qa/game-tdd-test-agent/scripts/compose_qa_diff.py) 与标准测试交接模板 [`templates/feature-qa-handoff.md`](../skills/10-dev/05-qa/game-tdd-test-agent/templates/feature-qa-handoff.md)，同步更新 Unity / PixiJS 分引擎自测清单并修复 `game-qa-verification` 第 5 条与 `git-sync-after-change.mdc` 的口径一致。
+
 ## 2026-12-06 — v2.1.69 落地「6 站式全渠道发行与经分数据回流管线（`30-pub` 全面工业化升级 + 新增 `publishing-attribution-loop`）」
 
 围绕「全渠道低成本曝光（微信生态/视频号挂链加热金/CPS 联运与联盟换量/工作室多游矩阵互推/小红书与 B 站种草）+ 3×3 AI 买量短视频批量出片 + 经分 `game-analysis` 四轨归因闭环」，打通 `30-pub` 全部 6 站发行管线：

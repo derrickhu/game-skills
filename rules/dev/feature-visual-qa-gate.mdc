@@ -1,0 +1,46 @@
+---
+description: 核心 UI / HUD / 引导 / 商业化与关键局内视觉 Feature 改动必须执行业界标准 4 步视觉前后对比 QA 门禁，并向制作人与测试团队交付单页 Before/After 验收包
+alwaysApply: true
+---
+
+# 核心 Feature 视觉前后对比 QA 门禁（Visual Feature QA & Before/After Gate）
+
+对标头部手游与小游戏团队（Supercell / Habby / Riot / 微信头部 IAA 团队）的 **Visual Regression + QA Handoff Contract** 标准：凡 Feature 改动涉及**核心界面 UI、HUD、新手引导、商业化/广告交互入口、关键局内视觉或角色/场景外观**，严禁只靠口头描述「已改好」或零散单图交付，**必须走完 4 步视觉对比 QA 门禁并输出单页 Before/After 验收报告**。
+
+## 触发范围
+
+- **强制触发**：核心页面新增/改版、弹窗与商业化决策卡改动、战斗 HUD 布局调整、新手/轻引导改动、皮肤/特效/场景地图视觉升级。
+- **自动豁免**：纯后端接口、纯配置表/数值公式（无界面形态变化）、纯单测补充或纯 Markdown 文档修改。
+
+## 必做 4 步流程（Unity/团结 与 PixiJS/TS 跨引擎通用）
+
+### Step 1 · 改前锁基线（Before Snapshot Lock）
+- 动手改 UI/视觉代码**之前**，先基于未改动基线（主工作区或影子构建）抓取受影响界面的 **BEFORE 实拍截图**并妥善存至 `/tmp/<slug>_before/`；
+- **严禁**改完之后凭记忆口述“改之前长什么样”。（若是全新页面，则抓取其父级入口页或同位前身页面作基线。）
+
+### Step 2 · 双分辨率实机复测 + 零异常/零缺字核验
+- 改动编译并通过自动化单测后，在真实渲染环境下以**双分辨率**自动/半自动捕获所有核心状态（初始态 / 交互态 / 可领态 / 异常兜底态）：
+  1. **标准竖屏 `9:16`**（如 `540×960` / `720×1280`）；
+  2. **微信全面屏安全区 `19.5:9`**（如 `585×1266`，模拟顶部微信胶囊 `safe-top=132` 与底部 Home 指示条 `safe-bottom=68`）。
+- 同步强制校验两项底线：
+  - **运行期 0 异常**：双分辨率捕获日志 `0 Exception / 0 Error / 0 MissingSprite`；
+  - **字体 0 缺字**：凡新增中文文案且工程启用子集字体（如 `tools/build_font.py`），必须重建字体并校验二进制 TTF `cmap` 新增字符 `missing = []`。
+
+### Step 3 · 并排对比拼版与肉眼自检闭环
+- 调用跨项目通用拼版工具生成带版本标签、状态色标与变更注解的 **Before / After 并排对比图**：
+  ```bash
+  /usr/bin/python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-tdd-test-agent/scripts/compose_qa_diff.py" --spec <plates.json>
+  ```
+- Agent **必须用 `read_file` 逐张肉眼审视每一张对比图**，从真实玩家视角检查并当场闭环所有细节瑕疵（留白失衡、文案过长密字、红点误算、引导手势/气泡遮挡按钮、安全区擦边、暗黑模式推销感等）；凡发现瑕疵须修复并重拍更新对比图，并如实记录在「自检拦截闭环台账」中。
+
+### Step 4 · 交付单页结构化验收包（QA Handoff Pack）
+- 参考 `$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-tdd-test-agent/templates/feature-qa-handoff.md`，输出 **1 份**面向制作人与测试团队的整合验收报告（Artifact 或 `<工程>/docs/` 验收单），固定包含：
+  1. **验收总览表**（单测通过率、双分辨率运行日志、字形核验、视觉门禁结论、存量/前置注记）；
+  2. **Before / After 并排视觉对比图**（含 `9:16` 核心交互与 `19.5:9` 安全区回归）；
+  3. **自检拦截与缺陷闭环台账**（列出交付前已发现并关闭的 UI/UX 瑕疵，建立质量透明度）；
+  4. **测试团队真机重点回归清单**（明确弱网、真机广告回调、跨日重置、多机型安全区等人工 QA 必测边界）。
+
+## 交付红线
+
+- **无实拍图不宣称 UI 完成**：未附本轮最新代码实拍的 Before/After 对比图前，不得向制作人或测试团队宣称核心视觉 Feature 验收完成。
+- **与 `game-tdd-test-agent` 协同**：已接入 `com.studio.test-harness` 的 Unity 工程直接走 `game-tdd-test-agent` 全量 4 层门禁；轻量增量 Feature 或未全量接入的工程走本规则 + `compose_qa_diff.py` 轻量双分辨率闭环，确保**所有项目零门槛执行同一业界标准**。

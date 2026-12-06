@@ -38,7 +38,7 @@ alwaysApply: true
 |---------|---------|
 | 逻辑 / 公式 / 战斗 | 项目测试命令（如 `npm test` / Unity EditMode NUnit） |
 | 类型 / 模块拆分 | 类型检查（如 `npm run typecheck`） |
-| UI / 角色 / 视觉 / 引导 | `game-tdd-test-agent` 双分辨率门禁（`--gate aesthetic`） |
+| UI / 角色 / 视觉 / 引导 / 商业化入口 | `game-tdd-test-agent` 双分辨率门禁（`--gate aesthetic`）+ 按 `feature-visual-qa-gate.mdc` 交付 Before/After 视觉对比验收包 |
 
 ## 完成标准
 

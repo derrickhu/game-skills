@@ -64,8 +64,18 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-tdd-test-agent/scripts/install
 - [ ] Step 2 (Ledger + Player UX Audit): 读 `issue_ledger.json` 并用 `read_file` 审视全部总览拼图与核心页面，建立「技术根因 + 玩家建设性优化单（P0/P1/P2）」
 - [ ] Step 3 (Root-Cause & UX Upgrade): 按根因一次性清剿技术/审美缺陷 + 落地玩家视角高价值体验升级
 - [ ] Step 4 (Loop / Circuit Breaker): 执行 `node <runner> --gate aesthetic --baseline /tmp/<slug>_audit_before --ux-review <ux.json> --min-ux-score 25`；非 0 则按新账本继续修复（最多 3 轮熔断）
-- [ ] Step 5 (Visual Spot-Check & Single Report): 门禁全绿后用 `read_file` 复核关键 `before_after/diff_*.png`，跑工程全量编译单测与微信导包，最终仅向用户交付一份含 6 维体验评分对比 + 建设性清单 + Before/After 实机对比图的结案报告
+- [ ] Step 5 (Visual Spot-Check & Single Report): 门禁全绿后用 `read_file` 复核关键 `before_after/diff_*.png`（轻量 Feature 增量改动亦可用跨引擎工具 `scripts/compose_qa_diff.py` 合成标准并排对比图并套用 `templates/feature-qa-handoff.md` 交付测试与制作人），跑工程全量编译单测与微信导包，最终仅向用户交付一份含 6 维体验评分对比 + 建设性清单 + Before/After 实机对比图的结案报告
 ```
+
+### 轻量增量 Feature 跨引擎对比拼版（零门槛落位 `feature-visual-qa-gate.mdc`）
+
+对于未全量接入 `com.studio.test-harness` 或局部迭代核心 UI / 引导 / 商业化弹窗的 Unity/PixiJS 工程，统一调用跨项目无硬编码拼版器生成标准化 Before/After 对比图并套用交接报告模板：
+
+```bash
+/usr/bin/python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-tdd-test-agent/scripts/compose_qa_diff.py" \
+  --spec /tmp/feature_qa_plates.json
+```
+- 报告模板：[`templates/feature-qa-handoff.md`](templates/feature-qa-handoff.md)（含验收总览、双分辨率 Before/After 对比、自检拦截闭环台账与测试团队真机回归清单）。
 
 ## 四、独立评估器铁律
 

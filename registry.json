@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 17:13:09",
+  "generated_at": "2026-12-06 20:44:32",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
     "cursor_synced_skills": 54,
     "archived_skills": 1,
-    "global_rules": 11,
+    "global_rules": 12,
     "relation_edges": 242,
     "by_domain": {
       "00-foundation": 8,
@@ -16,8 +16,8 @@
       "99-archive": 1
     },
     "by_maturity": {
-      "battle-tested": 34,
-      "validated": 11,
+      "battle-tested": 35,
+      "validated": 10,
       "seed": 9
     }
   },
@@ -130,6 +130,7 @@
     "dev": [
       "rules/dev/art-quality-over-package-size.mdc",
       "rules/dev/build-after-change.mdc",
+      "rules/dev/feature-visual-qa-gate.mdc",
       "rules/dev/minigame-base-kit-mandatory.mdc",
       "rules/dev/vertex-image-proxy.mdc"
     ],
@@ -2554,8 +2555,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
-      "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、官方编译器/模拟器验证、构建编译、单测、CDN 核对与调试文件清理闭环",
+      "version": "1.4.0",
+      "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、Feature 视觉 Before/After 验收契约、官方编译器/模拟器验证、构建编译、单测与 CDN 核对闭环",
       "description": "Enforce verification-before-completion after any game code, asset, or config change: run project builds, TypeScript typecheck, Vitest/Unity tests, headless compile checks, and minigame simulator/log inspection, never claiming success without fresh command output. Use before reporting any game implementation task as complete.",
       "aliases": [],
       "keywords": [
@@ -2601,12 +2602,13 @@
       "grounding": {
         "truth_sources": [],
         "rules": [
-          "build-after-change.mdc"
+          "build-after-change.mdc",
+          "feature-visual-qa-gate.mdc"
         ]
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "game-release-readiness-gate",
@@ -2721,8 +2723,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.6.0",
-      "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙(v2.5)/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线",
+      "version": "2.7.0",
+      "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线 + 跨项目 Before/After 视觉验收拼版与测试交接契约",
       "description": "Industry-top 4-layer TDD-driven autonomous game testing -> root-cause ledger -> aesthetic & player-UX optimization -> single Before/After closure report pipeline for Unity/Tuanjie projects. Covers L1 geometry/font/9-slice/LRU/safe-area gates, L2 semantic focal-art occlusion, real-screenshot pixel WCAG contrast, art-bible palette/stage contrast, orphan line/punctuation wrap, tall-screen dead-space & debug-UI leak checks, L3 live combat/gacha action & 0.35s motion-vitality delta, and L4 6-dimension player-perspective UX critic & constructive polish proposals. Use when building a self-closing Test Agent loop, auditing UI/UX aesthetics and playability, fixing naked-eye visual or combat UX defects via TDD, or onboarding com.studio.test-harness into any Unity game.",
       "aliases": [],
       "keywords": [
@@ -2738,6 +2740,9 @@
         "对比度检测",
         "双分辨率巡检",
         "全屏 ui 巡检",
+        "前后对比报告",
+        "feature 视觉验收",
+        "compose_qa_diff",
         "test-harness",
         "com.studio.test-harness",
         "红框体检",
@@ -2752,8 +2757,9 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-tdd-test-agent",
-      "md_lines": 83,
+      "md_lines": 93,
       "scripts": [
+        "compose_qa_diff.py",
         "install_test_harness.py"
       ],
       "references": [
@@ -2777,7 +2783,8 @@
       "grounding": {
         "truth_sources": [],
         "rules": [
-          "build-after-change.mdc"
+          "build-after-change.mdc",
+          "feature-visual-qa-gate.mdc"
         ]
       },
       "shared_context_reads": [],
@@ -3215,14 +3222,18 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.2.0",
-      "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
+      "maturity": "battle-tested",
+      "version": "1.3.0",
+      "summary": "小游戏主动决策式高质感 IAA 商业化 UX、广告点位漏斗与 eCPM 诊断、每日观影豪礼联动、微信 180 天/畅玩权益吃满与持版号混变调优",
       "description": "Optimize minigame IAA (rewarded video, interstitial, banner eCPM, placement funnels, WeChat 180-day incentives and ad-free VIP pass) and Hybrid-Casual IAP monetization (starter packs, battlepass, pricing tiers, repeat purchase) without hurting retention. Use when designing ad placements, diagnosing eCPM or ARPDAU drops, leveraging WeChat/Douyin official monetization incentives, or tuning hybrid IAP/IAA balance.",
       "aliases": [],
       "keywords": [
         "商业化",
         "变现调优",
+        "主动决策商业化",
+        "高质感商业化",
+        "平权双选",
+        "观影豪礼",
         "ecpm",
         "iaa",
         "混变",
@@ -3248,11 +3259,12 @@
       ],
       "cursor_sync": true,
       "path": "skills/20-ops/03-monetization/minigame-monetization-ops",
-      "md_lines": 44,
+      "md_lines": 46,
       "scripts": [
         "monetization_diag.py"
       ],
       "references": [
+        "choice-first-iaa-ux.md",
         "iaa-ecpm-and-placements.md"
       ],
       "relations": {

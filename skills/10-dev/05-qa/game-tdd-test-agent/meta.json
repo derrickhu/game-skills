@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "2.6.0",
-  "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙(v2.5)/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线",
+  "version": "2.7.0",
+  "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线 + 跨项目 Before/After 视觉验收拼版与测试交接契约",
   "keywords": [
     "测试agent",
     "测试 Agent",
@@ -25,6 +25,9 @@
     "对比度检测",
     "双分辨率巡检",
     "全屏 ui 巡检",
+    "前后对比报告",
+    "feature 视觉验收",
+    "compose_qa_diff",
     "test-harness",
     "com.studio.test-harness",
     "红框体检",
@@ -55,7 +58,8 @@
   "grounding": {
     "truth_sources": [],
     "rules": [
-      "build-after-change.mdc"
+      "build-after-change.mdc",
+      "feature-visual-qa-gate.mdc"
     ]
   },
   "shared_context_reads": [],
