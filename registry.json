@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 14:04:44",
+  "generated_at": "2026-12-06 14:11:39",
   "stats": {
     "total_skills": 54,
     "active_skills": 53,
@@ -735,8 +735,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.5.0",
-      "summary": "战斗/经济数值调优、放置刷宝 ARPG 主数值五道诚实门禁（乘区 eDPS+eHP 诚实战力/软超溢转化零浪费/全生命周期系统占比消融零僵尸/0误差战力预演/平行分段指数/货币职责隔离与陡峭强化梯度/零饿死独立冷却轮换）与 [balance] 调参记录格式",
+      "version": "1.5.1",
+      "summary": "战斗/经济数值调优、放置刷宝 ARPG 主数值五道诚实门禁（乘区 eDPS+eHP 诚实战力/软超溢转化/全周期系统消融零僵尸/0误差预演）、循序渐进零跳步主线与全系统联动标准，以及 [balance] 调参记录格式",
       "description": "Design, tune, and verify game math, combat formulas, wave/level difficulty curves, and meta-game resource economies using deterministic scripts or unit tests. Use when balancing damage, HP, gacha odds, progression pacing, resource sinks/sources, daily economy budgets, or running combat/economy simulations.",
       "aliases": [],
       "keywords": [
@@ -760,7 +760,9 @@
         "炼炉爆率",
         "双曲线减伤",
         "词缀洗炼",
-        "战力公式"
+        "战力公式",
+        "主线任务",
+        "任务联动"
       ],
       "engines": [
         "any"
@@ -770,7 +772,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/01-design/game-balance-economy",
-      "md_lines": 43,
+      "md_lines": 44,
       "scripts": [],
       "references": [
         "idle-arpg-loot-balance.md",
@@ -796,7 +798,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "game-design-doc",

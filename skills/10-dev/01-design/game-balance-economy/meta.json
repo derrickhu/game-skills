@@ -11,8 +11,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.5.0",
-  "summary": "战斗/经济数值调优、放置刷宝 ARPG 主数值五道诚实门禁（乘区 eDPS+eHP 诚实战力/软超溢转化零浪费/全生命周期系统占比消融零僵尸/0误差战力预演/平行分段指数/货币职责隔离与陡峭强化梯度/零饿死独立冷却轮换）与 [balance] 调参记录格式",
+  "version": "1.5.1",
+  "summary": "战斗/经济数值调优、放置刷宝 ARPG 主数值五道诚实门禁（乘区 eDPS+eHP 诚实战力/软超溢转化/全周期系统消融零僵尸/0误差预演）、循序渐进零跳步主线与全系统联动标准，以及 [balance] 调参记录格式",
   "keywords": [
     "数值平衡",
     "经济循环",
@@ -34,7 +34,9 @@
     "炼炉爆率",
     "双曲线减伤",
     "词缀洗炼",
-    "战力公式"
+    "战力公式",
+    "主线任务",
+    "任务联动"
   ],
   "engines": [
     "any"
@@ -61,6 +63,6 @@
       "build-after-change.mdc"
     ]
   },
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }
