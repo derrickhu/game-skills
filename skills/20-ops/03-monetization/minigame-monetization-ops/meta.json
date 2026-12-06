@@ -7,7 +7,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "validated",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
   "keywords": [
     "商业化",
@@ -17,6 +17,8 @@
     "混变",
     "hybrid-casual",
     "广告点位",
+    "战斗倍速",
+    "倍速广告",
     "畅玩权益",
     "180天激励",
     "arpdau",
@@ -46,6 +48,6 @@
       "checked_at": "2026-12-04"
     }
   ],
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }
