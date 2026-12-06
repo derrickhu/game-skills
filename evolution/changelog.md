@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.67 升级 `com.studio.test-harness` v2.5.0（全屏+滚动列表 `TEXT_ONLY_REWARD_COPY` 门禁）与红点单一口径规范（`game-tdd-test-agent` v2.6.0）
+
+结合《灵宠消消塔》（`xiaochu2` v2.19.0，根治章节宝箱红点假可领闭环、将新秀加速弹窗汉字量由 216 降至 90 `-58.3%` 且 24 枚图标全面图形化、将排行冲榜奖励全部升级为货币图标胶囊，经 54/54 NUnit + 5/5 Vitest + 11/11 Base Kit + v2.5.0 47×2 双分辨率 GPU 审美门禁 **100.0/100 · 0 P0/P1/P2** 验真）回流两项防复发硬门禁：
+
+- **`10-dev/05-qa/game-tdd-test-agent`（v2.6.0）+ `com.studio.test-harness`（v2.5.0）**：在 `UiLayoutAuditor.cs` 新增 **`TEXT_ONLY_REWARD_COPY`** 确定性 P1 检查，全屏（含 `ScrollRect` 内部）自动拦截 `奖励：xxx×N` 纯文字奖励清单，填补此前 `VERBOSE_AI_COPY` 跳过滚动列表的盲区；同步提醒各项目保持本地 `com.studio.test-harness` 与技能仓同步升级。
+- **`10-dev/02-engine/minigame-ui-ux`**：在 [`references/anti-ai-copy-and-visual-clarity.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/anti-ai-copy-and-visual-clarity.md) 明确固化「严禁纯文字奖励墙与密字任务卡（必须用图标 Buff 徽章 + 货币图标胶囊）」及「红点外显与弹窗内真领奖按钮单一口径红线」。
+
 ## 2026-12-06 — v2.1.66 沉淀「主屏图元/石墩画风色素线稿锁定」与「全量四阶战力分层单一大厅零空榜标准」（`minigame-ui-ux` v1.21.0）
 
 结合《灵宠消消塔》（`xiaochu2` v2.18.0，以宋风青绿彩墨重绘首页 8 枚大图标与 4 套雕花白玉/青玉/紫金莲台石墩，同时升级 CloudBase 生产库 455 真实玩家实时四阶境界分层并统一 `RankHallView` + `CatchupHubModal`，经 53/53 NUnit + 5/5 云端 Vitest + 11/11 Base Kit + 47×2 双分辨率 GPU 审美门禁 **100.0/100 · 0 P0/P1/P2** 与人工双端实拍全检）回流两项跨项目核心标准：

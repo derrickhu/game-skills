@@ -1530,6 +1530,20 @@ namespace Studio.TestHarness
                 }
             }
 
+            // 禁止纯文字罗列奖励清单（含 ScrollRect 列表内，例如「奖励：经验×1000 · 灵宠币×1500」），必须改用图形化货币/道具图标胶囊
+            if ((plain.Contains("奖励：") || plain.Contains("奖励:")) &&
+                (plain.IndexOf('×') >= 0 || plain.IndexOf('x') >= 0 || plain.IndexOf('+') >= 0))
+            {
+                AddIssue(
+                    result, "P1", "TEXT_ONLY_REWARD_COPY",
+                    $"检测到纯文字奖励清单（\"{TruncatePreview(plain, 34)}\"），违反图形化优先规范",
+                    path,
+                    NormalizedRect.FromScreenRect(renderedRect, Screen.width, Screen.height),
+                    detail: "禁止在任务/目标/宝箱列表里用纯文字拼写「奖励：xxx×N」，必须改用货币/道具图标 + 紧凑数值胶囊（如 [Icon] ×1,000）",
+                    category: "experience");
+                return;
+            }
+
             // 非滚动横幅/按钮/短条里塞入超过 44 字的纯文字长句（排除含 | 分隔的资源/属性汇总条）
             if (!inScroll && framedParent != null && plain.IndexOf('|') < 0 && plain.IndexOf('\n') < 0)
             {

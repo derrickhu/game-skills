@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 16:09:55",
+  "generated_at": "2026-12-06 16:32:38",
   "stats": {
     "total_skills": 54,
     "active_skills": 53,
@@ -2720,8 +2720,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.5.1",
-      "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线（地图路径接地/全阵护盾零割裂/去廉价贴纸全身材质状态特效）",
+      "version": "2.6.0",
+      "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙(v2.5)/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线",
       "description": "Industry-top 4-layer TDD-driven autonomous game testing -> root-cause ledger -> aesthetic & player-UX optimization -> single Before/After closure report pipeline for Unity/Tuanjie projects. Covers L1 geometry/font/9-slice/LRU/safe-area gates, L2 semantic focal-art occlusion, real-screenshot pixel WCAG contrast, art-bible palette/stage contrast, orphan line/punctuation wrap, tall-screen dead-space & debug-UI leak checks, L3 live combat/gacha action & 0.35s motion-vitality delta, and L4 6-dimension player-perspective UX critic & constructive polish proposals. Use when building a self-closing Test Agent loop, auditing UI/UX aesthetics and playability, fixing naked-eye visual or combat UX defects via TDD, or onboarding com.studio.test-harness into any Unity game.",
       "aliases": [],
       "keywords": [
