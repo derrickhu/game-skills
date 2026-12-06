@@ -60,6 +60,7 @@ description: >-
 - 禁止把工坊、展柜、地图、签到等局外系统塞进战斗顶栏，也禁止用弹窗冒充主界面。
 - 完整职责边界（5-Tab 商业导航主城 + 关前策略情报卡 vs 极简战斗顶栏 + 底部 3 大战术道具栏）、立体奶油/3D 图标质感底线与 PixiJS 中文 `breakWords: true` 避坑详见 [references/meta-vs-core-architecture.md](references/meta-vs-core-architecture.md)。
 
-## 6. 参考 UI 拆解
+## 6. 参考 UI 拆解与旗舰多榜大厅
 
-从截图/竞品提炼可复用布局与配色时，按 [references/ui-case-method.md](references/ui-case-method.md) 执行（大面积 vs 点缀色、可模仿 vs 不能抄）。
+- 从截图/竞品提炼可复用布局与配色时，按 [references/ui-case-method.md](references/ui-case-method.md) 执行（大面积 vs 点缀色、可模仿 vs 不能抄）。
+- 涉及全服排行榜系统升级与多榜规划时，严格按 [references/flagship-leaderboard-hall-standard.md](references/flagship-leaderboard-hall-standard.md) 落地（全屏 2-1-3 高台殿堂 + 四榜全民覆盖 + 5 宠/主力阵容名片 + 每日点赞领奖 + 冲榜进度奖励宝箱 + 云端高水位回填）。

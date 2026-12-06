@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 12:45:39",
+  "generated_at": "2026-12-06 12:47:53",
   "stats": {
     "total_skills": 53,
     "active_skills": 52,
@@ -1057,8 +1057,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.16.0",
-      "summary": "竖屏安全区、胶囊避让、头像个人中心一体枢纽（设置/授权/音效震动/云档收口）、去AI说教图形化优先与资源获取引导卡、文字-框体协调、章节通关宝箱总览、手绘主界面UI与圆体艺术字、4×超采9-Slice套件、1080p≥22px可读性与启动Loading屏套件",
+      "version": "1.17.0",
+      "summary": "竖屏安全区、胶囊避让、头像个人中心一体枢纽、旗舰全屏多榜大厅（2-1-3高台/阵容名片/点赞领奖/冲榜宝箱）、去AI说教图形化优先、章节通关宝箱、4×超采9-Slice套件与启动Loading屏套件",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -1130,7 +1130,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 65,
+      "md_lines": 66,
       "scripts": [
         "compose_loading_cover.py",
         "render_ad_button_kit.py",
@@ -1140,6 +1140,7 @@
         "anti-ai-copy-and-visual-clarity.md",
         "avatar-profile-hub-standard.md",
         "comic-ui-polish-and-tmp.md",
+        "flagship-leaderboard-hall-standard.md",
         "handcrafted-ui-and-display-typography.md",
         "loading-screen-standard.md",
         "meta-vs-core-architecture.md",
