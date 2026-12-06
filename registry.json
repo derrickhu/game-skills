@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 13:24:26",
+  "generated_at": "2026-12-06 13:42:22",
   "stats": {
     "total_skills": 53,
     "active_skills": 52,
@@ -651,8 +651,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.1",
-      "summary": "战斗/经济数值调优、放置刷宝 ARPG 体系化五维架构（平行分段指数/零稀释混合强化/货币职责隔离与陡峭强化梯度/零饿死独立冷却自动技能轮换与屏内命中守恒/防刷屏节奏/红点单一真相）与 [balance] 调参记录格式",
+      "version": "1.5.0",
+      "summary": "战斗/经济数值调优、放置刷宝 ARPG 主数值五道诚实门禁（乘区 eDPS+eHP 诚实战力/软超溢转化零浪费/全生命周期系统占比消融零僵尸/0误差战力预演/平行分段指数/货币职责隔离与陡峭强化梯度/零饿死独立冷却轮换）与 [balance] 调参记录格式",
       "description": "Design, tune, and verify game math, combat formulas, wave/level difficulty curves, and meta-game resource economies using deterministic scripts or unit tests. Use when balancing damage, HP, gacha odds, progression pacing, resource sinks/sources, daily economy budgets, or running combat/economy simulations.",
       "aliases": [],
       "keywords": [
@@ -994,8 +994,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.1",
-      "summary": "跨引擎打击感、精准锁敌连贯受击、清晰 Q 萌爆裂伤害字、五幕抽卡与单/十连品质卡框统一、零卡顿连升与音画协同",
+      "version": "1.4.0",
+      "summary": "跨引擎打击感、全操作强感知战力正反馈闭环（操作前0误差预计战力+全殿堂置顶里程表滚字战力条+原地属性浮标）、精准锁敌连贯受击、清晰 Q 萌爆裂伤害字、五幕抽卡与零卡顿连升",
       "description": "Add and tune game feel (juice) across engines: hit-stop, trauma-based screen shake, attack/hit anticipation and follow-through, squash-and-stretch, eased tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap upgrade loops, industry-top 5-act gacha summon ceremonies (fake-out reversal, 3D card flip, full-screen SSR/UR spotlight), and audio-visual sync. Use when combat, clicking, upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy, cheap, or unresponsive.",
       "aliases": [],
       "keywords": [
@@ -1024,9 +1024,10 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/gameplay-feel-juice",
-      "md_lines": 43,
+      "md_lines": 50,
       "scripts": [],
       "references": [
+        "action-power-feedback-standard.md",
         "gacha-summon-ceremony-standard.md"
       ],
       "relations": {

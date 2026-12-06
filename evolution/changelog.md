@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.57 沉淀业界顶级「主数值五道诚实战力与零废系统门禁」及「全操作强感知战力正反馈闭环」（`game-balance-economy` v1.5.0 / `gameplay-feel-juice` v1.4.0）
+
+结合《刷宝大侠》（`code_4` v1.0.20）全战力系统深度主数值复盘与实机正反馈闭环重构——精准定位旧版四大结构性内伤（伪加和战力致 `CP/TrueCombatIdx` 漂移 `6.66×` 与 6 件套贡献 `0.0%`、5 饰品同质化致 D14 暴击超溢 `197%` 浪费、纯平直心法/剑灵中后期被稀释至 `1.7%` 且口径漂移、`PowerSurgeBanner` 被 `CurrentDrawer != None` 强制隐身导致殿堂内升级零战力感知）——经全周期消融审计（`M10/D1/D3/D7/D14` 5/5 门禁 GREEN）、107/107 EditMode 自动化不变量单测与双分辨率实机审美门禁验真后回流沉淀为全工作室通用标准：
+
+- **`10-dev/01-design/game-balance-economy`（v1.5.0）**：升级 `SKILL.md` 与 `references/idle-arpg-loot-balance.md`（新增 §1.8 与回归清单 #12），确立 **主数值五道诚实战力门禁**——① 真实乘区 `eDPS + eHP` 诚实战力公式（全周期 `CP/TrueCombatIdx` 离散度 `≤ 1.45×`）与计入套装羁绊的 `PreviewEquipPowerDelta`（杜绝单件微涨拆散 6 件套反降战力）；② 饰品副属性分流 + **软超溢转化**（暴击 `> 78%` 按 `1.8×` 转暴伤封顶 `520%`，吸血 `> 28%` 按 `2.0×` 转最大生命 `%` 封顶 `+20%`）；③ 生命周期系统占比黄金预算（装备核心 `≥ 42%`、槽位强化 `15%–32%`、伙伴/剑灵分段斜率+光环 `12%–32%`、心法/符文/灵晶/赐福/仙盟/套装零僵尸系统 + 三端单一真源）；④ 确定性多节点（`M10→D14`）生命周期消融审计脚本与 NUnit 门禁。
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.4.0）**：新增 [`references/action-power-feedback-standard.md`](../skills/10-dev/02-engine/gameplay-feel-juice/references/action-power-feedback-standard.md) 并升级 `SKILL.md` §4，确立 **全操作强感知战力反馈四铁律**——① 操作前零副作用 0 误差 `预计战力 +Δ (+X%)` 预演；② 严禁被殿堂/弹窗隐身的全局最顶层 `PowerSurgeBanner`（`SetAsLastSibling()` + `EaseOutCubic` 里程表滚字 + 连点累加与涨幅 `%`）；③ 对象本体原地 `+战力/+攻/+血` 浮标 + 体态光效 + 升调连击 SFX；④ 单次点击可感知边际收益底线与双门禁自动化回归守护。
+
 ## 2026-12-06 — v2.1.56 净化升级「头像个人中心一体枢纽」标准：去外层齿轮、去手动云同步、去设置内 Debug 入口（`minigame-ui-ux` v1.18.0 + `audit_base_kit.py` + `rules/dev/minigame-base-kit-mandatory.mdc`）
 
 应制作人拍板进一步打磨玩家视角纯净度，升级并固化为全工作室通用研发标准：

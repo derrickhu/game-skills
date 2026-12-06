@@ -17,7 +17,8 @@ description: >-
 > 分工联动：
 > - 2D 战斗/抽卡手绘纯黑底光学 VFX 提取与亮底双通渲染，见 [`game-vfx-pipeline`](../../03-art-audio/game-vfx-pipeline/SKILL.md)；
 > - 批量短音效生成与 EBU R128 母带校准，见 [`game-sfx-gen`](../../03-art-audio/game-sfx-gen/SKILL.md)；
-> - **抽卡五幕召唤仪式、高速养成零卡顿连升与战斗飘字四边数学夹紧完整规范**，必读 [`references/gacha-summon-ceremony-standard.md`](references/gacha-summon-ceremony-standard.md)。
+> - **抽卡五幕召唤仪式、高速养成零卡顿连升与战斗飘字四边数学夹紧完整规范**，必读 [`references/gacha-summon-ceremony-standard.md`](references/gacha-summon-ceremony-standard.md)；
+> - **全操作强感知战力反馈闭环标准**（操作前 0 误差 `预计战力 +Δ` 预演 → 全殿堂最顶层 0ms 里程表滚字战力飙升横幅 → 对象原地属性浮标与升调连击 SFX → 可感知边际收益底线），必读 [`references/action-power-feedback-standard.md`](references/action-power-feedback-standard.md)。
 
 ## 1. 反馈五要素与小游戏基准参数
 
@@ -41,3 +42,9 @@ description: >-
 - 飘字、命中粒子、拖尾全部走对象池或上限限流，禁止热点路径每帧重建层级。
 - 高频养成按钮（升级/强化）**严禁每次点击 `ClearChildren` 重建整页或同步连写多次 `Save()`**：必须采用**缓存引用原位刷新 + 防抖存盘（`0.35s` 合并 + 离场/`onHide` 强制冲刷）+ 独立不销毁的特效浮层**。
 - 屏幕同时触发大量爆炸或长按连升时，对震屏、微信短震动与同类型 SFX 做节流合并，防止爆音和跨桥掉帧。
+
+## 4. 全操作强感知正反馈底线（任意可操作养成必配）
+
+- **操作前可见预期**：升级/升星/强化/渡劫/换装前，通过纯逻辑零副作用预演精准亮出 `预计战力 +Δ (+X%)`（换装必计入套装羁绊，杜绝单件微涨拆散 6 件套误导玩家），单测锁死 `0` 整数误差。
+- **全殿堂置顶滚字战力条**：`PowerSurgeBanner` 严禁被系统殿堂/弹窗隐藏（仅避让全屏胜利结算与抽卡五幕特写），`SetAsLastSibling()` + `blocksRaycasts = false` 置顶浮现，`EaseOutCubic` 里程表滚字 + 连点累加 `+_accDelta (+X%)`。
+- **局部原地响应**：升级瞬间同步触发对象本体原地 `+战力/+攻/+血` 浮标、微跃/扫光与升调连击音效（详情见 [`references/action-power-feedback-standard.md`](references/action-power-feedback-standard.md)）。
