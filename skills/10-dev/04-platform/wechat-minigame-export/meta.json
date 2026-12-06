@@ -9,8 +9,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.3.0",
-  "summary": "跨项目零硬编码微信小游戏一条龙发版（scripts/release_wx.mjs：四端版本号同步 → 不关 GUI 影子导出/构建 → CDN 增量上传 HTTP 200 → HTTP v2 自动上传微信体验版，支持品质绿灯自动触发）",
+  "version": "1.4.0",
+  "summary": "跨项目零硬编码微信小游戏一条龙发版（scripts/release_wx.mjs：主分支发版守卫 + 跨进程串行排队锁 → 四端版本号同步 → 不关 GUI 影子导出/构建 → CDN 增量上传 HTTP 200 → HTTP v2 自动上传微信体验版，支持品质绿灯自动触发）",
   "keywords": [
     "导出微信",
     "打微信包",
@@ -39,7 +39,8 @@
     ],
     "related": [
       "minigame-cdn-subpkg",
-      "wechat-devtools-logs"
+      "wechat-devtools-logs",
+      "parallel-worktree-dev"
     ]
   },
   "grounding": {
@@ -48,9 +49,10 @@
     ],
     "rules": [
       "build-after-change.mdc",
-      "art-quality-over-package-size.mdc"
+      "art-quality-over-package-size.mdc",
+      "parallel-task-isolation.mdc"
     ]
   },
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }

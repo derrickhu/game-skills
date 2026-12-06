@@ -38,6 +38,7 @@ description: >-
 | 维护/初始化 `00-game-context.md`、对齐研运发卖点与定位 | `game-product-context` |
 | 品类顶级竞品对标、五阶段工业化研发管线（水下四表/15m FTUE/14天仿真/漏斗闭环） | `genre-benchmark-pipeline` |
 | 复杂多文件需求/运营或投放方案拆解与两阶段自审 | `plan-and-review` |
+| 多任务并行开发隔离（同级 `git worktree` + APFS 秒级克隆 `Library`、热点文件拆分、串行 Merge Queue 与主分支串行发版锁） | `parallel-worktree-dev` |
 | 造 Skill、改 Skill、归档、同步 Cursor / Antigravity / Claude | `skill-author` |
 | 踩坑沉淀、漂移体检、A/B 盲测、成熟度晋升、业界雷达巡检 | `skill-evolver` |
 

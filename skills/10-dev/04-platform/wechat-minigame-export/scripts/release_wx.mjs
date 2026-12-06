@@ -24,6 +24,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const UPLOAD_WX_SCRIPT = path.join(__dirname, 'upload_wx.mjs');
 const VERSIONS_DIR = path.join(os.homedir(), '.config', 'wechat-devtools-upload', 'versions');
+const RELEASE_LOCKS_DIR = path.join(os.homedir(), '.config', 'wechat-devtools-upload', 'locks');
 
 function parseArgs(argv) {
   const args = {
@@ -39,6 +40,11 @@ function parseArgs(argv) {
     preview: false,
     qrOut: '',
     requireGreenlight: false,
+    allowBranchRelease: false,
+    noWaitLock: false,
+    lockWait: 600,
+    dryRunGuard: false,
+    holdLockMs: 0,
     help: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -56,9 +62,181 @@ function parseArgs(argv) {
     else if (a === '--skip-upload') args.skipUpload = true;
     else if (a === '--preview') args.preview = true;
     else if (a === '--require-greenlight') args.requireGreenlight = true;
+    else if (a === '--allow-branch-release') args.allowBranchRelease = true;
+    else if (a === '--no-wait-lock') args.noWaitLock = true;
+    else if (a === '--lock-wait') args.lockWait = Math.max(0, Number(next()) || 600);
+    else if (a === '--dry-run-guard') args.dryRunGuard = true;
+    else if (a === '--hold-lock-ms') args.holdLockMs = Math.max(0, Number(next()) || 0);
     else if (a === '--help' || a === '-h') args.help = true;
   }
   return args;
+}
+
+function realpathSafe(p) {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+
+function gitProbe(argv, cwd) {
+  const r = spawnSync('git', argv, { cwd, encoding: 'utf-8' });
+  return { status: r.status ?? 1, stdout: (r.stdout || '').trim(), stderr: (r.stderr || '').trim() };
+}
+
+function isPidAlive(pid) {
+  if (!pid || !Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err && err.code === 'EPERM';
+  }
+}
+
+function sleepMs(ms) {
+  const sab = new SharedArrayBuffer(4);
+  const ia = new Int32Array(sab);
+  Atomics.wait(ia, 0, 0, ms);
+}
+
+/**
+ * 主分支唯一发版守卫（Fail-Closed）：
+ * 禁止在并行任务 linked worktree 或非主分支（如 task/*）直接覆盖线上微信体验版，
+ * 避免半成品分支回退其他已合入特性或制造版本号分叉。
+ */
+function assertMainReleaseGuard(repoRoot, allowBranchRelease) {
+  if (allowBranchRelease) {
+    console.log('⚠️  已显式开启 --allow-branch-release，跳过主分支/主工作区发版守卫');
+    return;
+  }
+  const top = gitProbe(['rev-parse', '--show-toplevel'], repoRoot);
+  if (top.status !== 0) return; // 非 Git 仓库不阻断
+
+  const gitDirRaw = gitProbe(['rev-parse', '--git-dir'], repoRoot).stdout;
+  const commonDirRaw = gitProbe(['rev-parse', '--git-common-dir'], repoRoot).stdout;
+  const gitDir = realpathSafe(path.resolve(repoRoot, gitDirRaw));
+  const commonDir = realpathSafe(path.resolve(repoRoot, commonDirRaw));
+  const branch = gitProbe(['branch', '--show-current'], repoRoot).stdout;
+
+  if (gitDir !== commonDir) {
+    throw new Error(
+      `严禁在并行任务 worktree 直接发版（当前目录=${repoRoot}, 分支=${branch || 'detached'}）！\n` +
+        '请先执行 wt_task.mjs land 将任务串行合入主分支，再由主工作区执行发版；如确需临时分支联调请显式传 --allow-branch-release。',
+    );
+  }
+
+  let defaultBranch = '';
+  const sym = gitProbe(['symbolic-ref', 'refs/remotes/origin/HEAD'], repoRoot);
+  if (sym.status === 0 && sym.stdout) {
+    const m = sym.stdout.match(/^refs\/remotes\/origin\/(.+)$/);
+    if (m) defaultBranch = m[1];
+  }
+  if (!defaultBranch) {
+    for (const cand of ['main', 'master']) {
+      if (gitProbe(['show-ref', '--verify', `refs/heads/${cand}`], repoRoot).status === 0) {
+        defaultBranch = cand;
+        break;
+      }
+    }
+  }
+  if (defaultBranch && branch !== defaultBranch) {
+    throw new Error(
+      `严禁在非主分支直接发版（当前分支=${branch || 'detached'}，默认主分支=${defaultBranch}）！\n` +
+        '请先合入主分支再发版，避免覆盖线上体验版；如确需临时分支真机测试请显式传 --allow-branch-release。',
+    );
+  }
+}
+
+/**
+ * 项目级跨进程串行发版排队锁：
+ * 杜绝两个并发任务同时读取同一旧版本号、同时 rsync 踩踏 /tmp/<slug>_wx_shadow 或并发调用微信开发者工具 HTTP v2。
+ */
+function acquireReleaseLock(repoRoot, args) {
+  const slug = path.basename(repoRoot).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const lockDir = path.join(RELEASE_LOCKS_DIR, `${slug}.lock`);
+  fs.mkdirSync(RELEASE_LOCKS_DIR, { recursive: true });
+
+  const deadline = Date.now() + args.lockWait * 1000;
+  const staleSec = 2700; // 45 分钟陈旧锁自动回收
+  const pollMs = args.lockWait <= 15 ? 250 : 5000;
+  let announced = false;
+
+  while (true) {
+    try {
+      fs.mkdirSync(lockDir);
+      fs.writeFileSync(
+        path.join(lockDir, 'owner.json'),
+        JSON.stringify(
+          {
+            pid: process.pid,
+            repo: slug,
+            project: repoRoot,
+            desc: args.desc || '',
+            host: os.hostname(),
+            startedAt: new Date().toISOString(),
+          },
+          null,
+          2,
+        ) + '\n',
+        'utf-8',
+      );
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        try {
+          fs.rmSync(lockDir, { recursive: true, force: true });
+        } catch {}
+      };
+      const onSig = (sig) => {
+        release();
+        process.exit(sig === 'SIGINT' ? 130 : 143);
+      };
+      process.once('SIGINT', onSig);
+      process.once('SIGTERM', onSig);
+      return () => {
+        process.removeListener('SIGINT', onSig);
+        process.removeListener('SIGTERM', onSig);
+        release();
+      };
+    } catch (err) {
+      if (!err || err.code !== 'EEXIST') throw err;
+    }
+
+    let holder = null;
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(lockDir, 'owner.json'), 'utf-8'));
+      const ageSec = Math.max(0, Math.round((Date.now() - Date.parse(raw.startedAt || 0)) / 1000));
+      holder = { ...raw, ageSec, alive: isPidAlive(raw.pid) };
+    } catch {
+      const stat = fs.existsSync(lockDir) ? fs.statSync(lockDir) : null;
+      const ageSec = stat ? Math.max(0, Math.round((Date.now() - stat.mtimeMs) / 1000)) : staleSec + 1;
+      holder = { pid: 0, ageSec, alive: false };
+    }
+
+    if (!holder.alive || holder.ageSec > staleSec) {
+      console.log(`⚠️  检测到已退出/陈旧发版锁 (${slug}, pid=${holder.pid}, age=${holder.ageSec}s)，自动回收...`);
+      fs.rmSync(lockDir, { recursive: true, force: true });
+      continue;
+    }
+
+    if (args.noWaitLock || Date.now() >= deadline) {
+      throw new Error(
+        `项目 ${slug} 已有正在进行的微信发版任务 (pid=${holder.pid}, age=${holder.ageSec}s, desc="${holder.desc || ''}")，` +
+          (args.noWaitLock ? '已按 --no-wait-lock 立即中止。' : `排队等待 ${args.lockWait}s 超时。`),
+      );
+    }
+
+    if (!announced) {
+      announced = true;
+      console.log(
+        `⏳ [串行发版队列] 项目 ${slug} 正由 pid=${holder.pid} 发版中，当前任务已自动排队等待释放（最多 ${args.lockWait}s）...`,
+      );
+    }
+    sleepMs(pollMs);
+  }
 }
 
 function run(cmd, argv, cwd) {
@@ -273,7 +451,9 @@ function findCdnUploadScript(repoRoot, engineRoot) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('用法: node release_wx.mjs --project <工程目录> [--ver X.Y.Z] [--desc "迭代说明"] [--skip-export] [--skip-cdn] [--preview] [--require-greenlight]');
+    console.log(
+      '用法: node release_wx.mjs --project <工程目录> [--ver X.Y.Z] [--desc "迭代说明"] [--skip-export] [--skip-cdn] [--preview] [--require-greenlight] [--allow-branch-release] [--lock-wait 600] [--no-wait-lock]',
+    );
     process.exit(0);
   }
 
@@ -283,7 +463,10 @@ function main() {
     process.exit(1);
   }
 
-  // 检查品质绿灯标识（docs/release-greenlight.json）
+  // 1) 主分支/主工作区发版守卫（阻止并行任务分支覆盖体验版）
+  assertMainReleaseGuard(repoRoot, args.allowBranchRelease);
+
+  // 2) 检查品质绿灯标识（docs/release-greenlight.json）
   const glPath = path.join(repoRoot, 'docs', 'release-greenlight.json');
   let glData = null;
   if (fs.existsSync(glPath)) {
@@ -296,97 +479,110 @@ function main() {
     process.exit(0);
   }
 
-  const { engine, engineRoot } = detectEngine(repoRoot);
-  let targetVer = args.ver;
+  // 3) 获取项目级跨进程串行发版锁（获锁后再定版本号与操作影子目录，杜绝并发撞车）
+  const releaseLock = acquireReleaseLock(repoRoot, args);
+  try {
+    const { engine, engineRoot } = detectEngine(repoRoot);
+    let targetVer = args.ver;
 
-  if (!args.skipExport) {
-    targetVer = resolveNextVersion(repoRoot, engineRoot, engine, args.ver);
-    console.log(`=== [0/3] 四端版本号统一同步：v${targetVer} (${path.basename(repoRoot)} / ${engine}) ===`);
-    syncVersionToProject(repoRoot, engineRoot, engine, targetVer);
+    if (args.dryRunGuard) {
+      targetVer = resolveNextVersion(repoRoot, engineRoot, engine, args.ver);
+      if (args.holdLockMs > 0) sleepMs(args.holdLockMs);
+      console.log(`✅ [dry-run-guard] 主分支守卫与串行发版锁校验通过 (repo=${path.basename(repoRoot)}, engine=${engine}, nextVer=v${targetVer})`);
+      return;
+    }
 
-    if (engine === 'unity') {
-      const tuanjie = resolveTuanjieBinary(args.tuanjieBin);
-      if (!tuanjie) throw new Error('未找到团结/Unity 编辑器二进制，请设置 TUANJIE_BIN 或 --tuanjie-bin');
-      const executeMethod = detectUnityExportMethod(engineRoot, args.executeMethod);
-      const shadowDir = resolveShadowDir(repoRoot, args.shadowDir, glData);
-      fs.mkdirSync(shadowDir, { recursive: true });
+    if (!args.skipExport) {
+      targetVer = resolveNextVersion(repoRoot, engineRoot, engine, args.ver);
+      console.log(`=== [0/3] 四端版本号统一同步：v${targetVer} (${path.basename(repoRoot)} / ${engine}) ===`);
+      syncVersionToProject(repoRoot, engineRoot, engine, targetVer);
 
-      console.log(`\n=== [1/3] 影子工程导出微信小游戏（GUI 编辑器无需关闭）===\n  Shadow: ${shadowDir}\n  Method: ${executeMethod}`);
-      run('rsync', [
-        '-a', '--delete',
-        '--exclude=Library', '--exclude=Temp', '--exclude=Build', '--exclude=Builds',
-        '--exclude=wechat-minigame', '--exclude=Logs', '--exclude=.git', '--exclude=tmp',
-        `${engineRoot}/`, `${shadowDir}/`,
-      ], repoRoot);
-      rewriteShadowManifestFileDeps(engineRoot, shadowDir);
-      for (const lock of ['Temp/UnityLockfile', 'Library/ArtifactDB-lock', 'Library/SourceAssetDB-lock']) {
-        const f = path.join(shadowDir, lock);
-        if (fs.existsSync(f)) fs.unlinkSync(f);
-      }
+      if (engine === 'unity') {
+        const tuanjie = resolveTuanjieBinary(args.tuanjieBin);
+        if (!tuanjie) throw new Error('未找到团结/Unity 编辑器二进制，请设置 TUANJIE_BIN 或 --tuanjie-bin');
+        const executeMethod = detectUnityExportMethod(engineRoot, args.executeMethod);
+        const shadowDir = resolveShadowDir(repoRoot, args.shadowDir, glData);
+        fs.mkdirSync(shadowDir, { recursive: true });
 
-      const logDir = path.join(repoRoot, 'tmp', 'release_gate');
-      fs.mkdirSync(logDir, { recursive: true });
-      const logFile = path.join(logDir, `wx_export_v${targetVer.replace(/\./g, '_')}.log`);
-      try {
-        run(tuanjie, [
-          '-batchmode', '-nographics', '-quit',
-          '-buildTarget', 'WeixinMiniGame',
-          '-projectPath', shadowDir,
-          '-executeMethod', executeMethod,
-          '-logFile', logFile,
+        console.log(`\n=== [1/3] 影子工程导出微信小游戏（GUI 编辑器无需关闭）===\n  Shadow: ${shadowDir}\n  Method: ${executeMethod}`);
+        run('rsync', [
+          '-a', '--delete',
+          '--exclude=Library', '--exclude=Temp', '--exclude=Build', '--exclude=Builds',
+          '--exclude=wechat-minigame', '--exclude=Logs', '--exclude=.git', '--exclude=tmp',
+          `${engineRoot}/`, `${shadowDir}/`,
         ], repoRoot);
-      } catch (err) {
-        if (fs.existsSync(logFile)) {
-          const tail = fs.readFileSync(logFile, 'utf-8').split('\n').slice(-60).join('\n');
-          console.error(`\n[导出日志末尾 60 行: ${logFile}]\n${tail}`);
+        rewriteShadowManifestFileDeps(engineRoot, shadowDir);
+        for (const lock of ['Temp/UnityLockfile', 'Library/ArtifactDB-lock', 'Library/SourceAssetDB-lock']) {
+          const f = path.join(shadowDir, lock);
+          if (fs.existsSync(f)) fs.unlinkSync(f);
         }
-        throw err;
-      }
 
-      run('rsync', ['-a', '--delete', `${shadowDir}/wechat-minigame/`, `${engineRoot}/wechat-minigame/`], repoRoot);
-      const shadowSa = path.join(shadowDir, 'Assets', 'StreamingAssets');
-      if (fs.existsSync(shadowSa)) {
-        run('rsync', ['-a', '--delete', `${shadowSa}/`, `${engineRoot}/Assets/StreamingAssets/`], repoRoot);
+        const logDir = path.join(repoRoot, 'tmp', 'release_gate');
+        fs.mkdirSync(logDir, { recursive: true });
+        const logFile = path.join(logDir, `wx_export_v${targetVer.replace(/\./g, '_')}.log`);
+        try {
+          run(tuanjie, [
+            '-batchmode', '-nographics', '-quit',
+            '-buildTarget', 'WeixinMiniGame',
+            '-projectPath', shadowDir,
+            '-executeMethod', executeMethod,
+            '-logFile', logFile,
+          ], repoRoot);
+        } catch (err) {
+          if (fs.existsSync(logFile)) {
+            const tail = fs.readFileSync(logFile, 'utf-8').split('\n').slice(-60).join('\n');
+            console.error(`\n[导出日志末尾 60 行: ${logFile}]\n${tail}`);
+          }
+          throw err;
+        }
+
+        run('rsync', ['-a', '--delete', `${shadowDir}/wechat-minigame/`, `${engineRoot}/wechat-minigame/`], repoRoot);
+        const shadowSa = path.join(shadowDir, 'Assets', 'StreamingAssets');
+        if (fs.existsSync(shadowSa)) {
+          run('rsync', ['-a', '--delete', `${shadowSa}/`, `${engineRoot}/Assets/StreamingAssets/`], repoRoot);
+        }
+      } else {
+        console.log('\n=== [1/3] 构建 PixiJS / TS 微信小游戏包 ===');
+        const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf-8'));
+        const scripts = pkg.scripts || {};
+        const buildScript = scripts['build:wx'] ? 'build:wx' : (scripts['build:wechat'] ? 'build:wechat' : 'build');
+        run('npm', ['run', buildScript], repoRoot);
       }
     } else {
-      console.log('\n=== [1/3] 构建 PixiJS / TS 微信小游戏包 ===');
-      const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf-8'));
-      const scripts = pkg.scripts || {};
-      const buildScript = scripts['build:wx'] ? 'build:wx' : (scripts['build:wechat'] ? 'build:wechat' : 'build');
-      run('npm', ['run', buildScript], repoRoot);
+      console.log('=== [1/3] 跳过导出（使用现有微信导出目录）===');
     }
-  } else {
-    console.log('=== [1/3] 跳过导出（使用现有微信导出目录）===');
-  }
 
-  if (!args.skipCdn) {
-    const cdnScript = findCdnUploadScript(repoRoot, engineRoot);
-    if (cdnScript) {
-      console.log(`\n=== [2/3] 增量上传首包与资源包至 CDN (${path.relative(repoRoot, cdnScript)}) ===`);
-      run(process.execPath, [cdnScript], path.dirname(path.dirname(cdnScript)));
+    if (!args.skipCdn) {
+      const cdnScript = findCdnUploadScript(repoRoot, engineRoot);
+      if (cdnScript) {
+        console.log(`\n=== [2/3] 增量上传首包与资源包至 CDN (${path.relative(repoRoot, cdnScript)}) ===`);
+        run(process.execPath, [cdnScript], path.dirname(path.dirname(cdnScript)));
+      } else {
+        console.log('\n=== [2/3] 未检出 upload_cdn.mjs，跳过 CDN 上传 ===');
+      }
     } else {
-      console.log('\n=== [2/3] 未检出 upload_cdn.mjs，跳过 CDN 上传 ===');
+      console.log('\n=== [2/3] 已按参数跳过 CDN 上传 ===');
     }
-  } else {
-    console.log('\n=== [2/3] 已按参数跳过 CDN 上传 ===');
-  }
 
-  if (!args.skipUpload) {
-    const wxDir = findWxMinigameDir(repoRoot, engineRoot);
-    console.log(`\n=== [3/3] 全自动上传微信小游戏开发/体验版 (${wxDir}) ===`);
-    const upArgs = [UPLOAD_WX_SCRIPT, '--project', wxDir];
-    if (targetVer) upArgs.push('--ver', targetVer);
-    if (args.desc) upArgs.push('--desc', args.desc);
-    run(process.execPath, upArgs, repoRoot);
+    if (!args.skipUpload) {
+      const wxDir = findWxMinigameDir(repoRoot, engineRoot);
+      console.log(`\n=== [3/3] 全自动上传微信小游戏开发/体验版 (${wxDir}) ===`);
+      const upArgs = [UPLOAD_WX_SCRIPT, '--project', wxDir];
+      if (targetVer) upArgs.push('--ver', targetVer);
+      if (args.desc) upArgs.push('--desc', args.desc);
+      run(process.execPath, upArgs, repoRoot);
 
-    if (args.preview) {
-      const qrOut = args.qrOut || path.join(repoRoot, 'tmp', 'release_gate', 'wechat_preview_qr.png');
-      fs.mkdirSync(path.dirname(qrOut), { recursive: true });
-      run(process.execPath, [UPLOAD_WX_SCRIPT, '--project', wxDir, '--preview', '--qr-out', qrOut], repoRoot);
+      if (args.preview) {
+        const qrOut = args.qrOut || path.join(repoRoot, 'tmp', 'release_gate', 'wechat_preview_qr.png');
+        fs.mkdirSync(path.dirname(qrOut), { recursive: true });
+        run(process.execPath, [UPLOAD_WX_SCRIPT, '--project', wxDir, '--preview', '--qr-out', qrOut], repoRoot);
+      }
     }
-  }
 
-  console.log(`\n🎉 微信小游戏 Dev 自动发版全流程完成！（项目=${path.basename(repoRoot)} · 版本=v${targetVer || 'auto'}）`);
+    console.log(`\n🎉 微信小游戏 Dev 自动发版全流程完成！（项目=${path.basename(repoRoot)} · 版本=v${targetVer || 'auto'}）`);
+  } finally {
+    releaseLock();
+  }
 }
 
 try {

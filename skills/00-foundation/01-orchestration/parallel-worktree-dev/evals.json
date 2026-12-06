@@ -1,0 +1,16 @@
+{
+  "skill_id": "parallel-worktree-dev",
+  "positive_prompts": [
+    "两个窗口并行开发同一个 Unity 游戏老是冲突，用 git worktree 建隔离任务分支并串行合入 main",
+    "帮我用 wt_task 开一个并行 worktree 工作区并配好串行发版锁，防止多任务互踩"
+  ],
+  "negative_prompts": [
+    "帮我分析一下竞品塔防前 15 分钟的新手引导和 14 天数值曲线"
+  ],
+  "assertions": [
+    "使用同级目录深度 worktree（.wt-<repo>-<slug>）保持 file:.. 相对依赖零改动",
+    "在 macOS APFS 优先使用 cp -c 零拷贝克隆 Unity Library 与 node_modules 并清理锁文件",
+    "通过 wt_task.mjs land 串行合入队列完成加锁、rebase、二次验证门禁与 ff-only 推送",
+    "仅在 main 主工作区串行执行 release_wx.mjs 微信发版"
+  ]
+}

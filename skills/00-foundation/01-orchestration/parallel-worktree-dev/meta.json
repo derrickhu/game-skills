@@ -1,0 +1,73 @@
+{
+  "id": "parallel-worktree-dev",
+  "domain": "00-foundation",
+  "layer": "01-orchestration",
+  "category": "orchestration",
+  "roles": [
+    "any"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "多任务并行开发隔离与串行合入发版标准：同级 git worktree + macOS APFS 零拷贝克隆 Unity Library/node_modules、热点文件拆分、Fail-Closed 串行 Merge Queue 与主分支唯一串行发版锁",
+  "keywords": [
+    "并行任务",
+    "并行开发",
+    "多任务并行",
+    "worktree",
+    "git worktree",
+    "wt_task",
+    "合并队列",
+    "merge queue",
+    "串行发版",
+    "发版锁",
+    "分支冲突",
+    "并发编辑",
+    "parallel-worktree-dev"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [],
+    "related": [
+      "studio-router",
+      "plan-and-review",
+      "wechat-minigame-export",
+      "game-qa-verification"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "parallel-task-isolation.mdc",
+      "git-sync-after-change.mdc",
+      "build-after-change.mdc"
+    ]
+  },
+  "shared_context_reads": [],
+  "benchmark_sources": [
+    {
+      "name": "Anthropic Claude Code / Cursor / Codex multi-agent git worktree isolation",
+      "checked_at": "2026-12-06"
+    },
+    {
+      "name": "GitHub Merge Queue fail-closed rebase-then-verify serialization",
+      "checked_at": "2026-12-06"
+    },
+    {
+      "name": "macOS APFS Copy-on-Write (cp -c) fast Unity Library cloning",
+      "checked_at": "2026-12-06"
+    }
+  ],
+  "last_audited": "2026-12-06",
+  "owner": "dk-studio"
+}

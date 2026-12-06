@@ -20,8 +20,9 @@ alwaysApply: true
      1. 本地编译 + 单元测试（涉及 UI / 角色 / 视觉 / 引导改动时同步过 `game-tdd-test-agent` 门禁）；
      2. 自动执行跨项目通用发版脚本：
         `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs" --project <工程路径> --desc "<本轮迭代摘要>"`
-        （自动递增并同步四端版本号 → 影子工程导出微信小游戏不关 GUI → 增量上传 CDN 并校验 HTTP 200 → 经开发者工具 HTTP v2 自动上传微信开发/体验版通道）；
-     3. **Fail-Closed 熔断**：任一编译、单测、TDD P0 门禁或 CDN HTTP 200 失败立即停止上传并先修根因，严禁把坏包推上体验版。
+        （内置主分支/主工作区守卫与项目级跨进程串行排队锁：自动递增并同步四端版本号 → 影子工程导出微信小游戏不关 GUI → 增量上传 CDN 并校验 HTTP 200 → 经开发者工具 HTTP v2 自动上传微信开发/体验版通道）；
+     3. **并行分支仅验证不发版**：在 `task/*` worktree 分支仅执行本地编译/单测/UI 审美审计，严禁绕过主分支直接覆盖体验版；统一通过 `wt_task.mjs land --release --desc "<摘要>"` 合入 `main` 后再串行发版，发版后把同步的新版本号及时提交回 `main`；
+     4. **Fail-Closed 熔断**：任一编译、单测、TDD P0 门禁或 CDN HTTP 200 失败立即停止上传并先修根因，严禁把坏包推上体验版。
    - **未绿灯项目**：默认只做本地构建与单测；仅当用户明确要求联调微信端或发起全量上线门禁时执行微信导出与 CDN 上传。
 
 ## 可跳过的情况

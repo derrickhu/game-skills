@@ -1,0 +1,38 @@
+---
+description: 多任务并行开发必须通过同级 git worktree 隔离、热点文件模块化防冲突，并通过串行合入队列（wt_task land）与主分支唯一串行发版锁交付
+alwaysApply: true
+---
+
+# 多任务并行隔离、串行合入与唯一发版通道（Parallel Worktree & Serial Release）
+
+同一游戏仓库存在多个并行任务（多对话窗口 / 多 Agent / 多人并发开发）时，**严禁两个任务混改同一个工作区**。统一执行「物理隔离 → 架构减冲突 → 串行合入 → 主分支串行发版」四条硬标准：
+
+## 1. 开工隔离红线（先查再动）
+
+- 开始写代码前先检查主工作区状态（`git status -s` 或 `node "$DEV_SKILL_ROOT/skills/00-foundation/01-orchestration/parallel-worktree-dev/scripts/wt_task.mjs" status --project <工程>`）。
+- 若主工作区已有其它未提交任务、或当前存在活跃并行 worktree、或用户明确开启多路并行任务，**必须**执行：
+  ```bash
+  node "$DEV_SKILL_ROOT/skills/00-foundation/01-orchestration/parallel-worktree-dev/scripts/wt_task.mjs" start <task-slug> --project <工程>
+  ```
+  自动在主仓**同级目录**建 `.wt-<repo>-<slug>` 与分支 `task/<slug>`（保持 `file:../publish_sdk` 等相对路径零改写，macOS APFS 秒级零拷贝克隆 Unity `Library/` 与 `node_modules/`，独立隔离 `tmp/unity_verify` / `tmp/ui_audit`）。
+- 同一大需求拆 2–5 个模块协同推进时，优先使用 `/teamwork`（主控划分边界 + 独立 `share` 工作副本 + 统一收口）。
+
+## 2. 热点文件防冲突规范（减少 90% 合并冲突）
+
+- **C# 热点大类按域拆 `partial`**：禁止向 1000+ 行单文件（如 `PlayerData.cs`、`ModalOverlays.cs`）持续追加不同域逻辑，新功能优先拆独立 `PlayerData.<Domain>.cs` 与独立 View/Modal 文件。
+- **单测按功能独立建文件**：新功能单测建 `<Feature>Tests.cs`，禁止所有并行任务挤在 `MetaSystemsTests.cs` 末尾追加。
+- **二进制衍生产物不并行重打**：子集字体 `.ttf`、四端版本号、微信导出包遵循「分支只改源码/文本字表，合入 `main` 后再统一重生成」。
+
+## 3. Fail-Closed 串行合入队列（Merge Queue）
+
+- 并行分支完成本地验收并 `git commit` 后，通过统一命令串行合入 `main`：
+  ```bash
+  node "$DEV_SKILL_ROOT/skills/00-foundation/01-orchestration/parallel-worktree-dev/scripts/wt_task.mjs" land --project <worktree目录> [--release --desc "<迭代摘要>"]
+  ```
+- 流程强制原子锁定：`merge.lock` → 校验主工作区洁净 → `fetch` 拉齐 `origin/main` → `rebase`（冲突立即 `--abort` 停机汇报，不留脏状态）→ 变基后复跑编译/单测门禁 → `ff-only` 合并并 `push` → 清理 worktree。
+
+## 4. 主分支唯一串行发版闸门（Release Serialization）
+
+- **禁止在并行任务分支 / linked worktree 直接覆盖线上体验版**：`release_wx.mjs` 默认拦截非主分支/非主工作区发版（仅紧急分支联调可显式传 `--allow-branch-release`）。
+- **跨进程串行排队锁**：`release_wx.mjs` 通过 `~/.config/wechat-devtools-upload/locks/<repo>.lock` 自动排队并回收死进程陈旧锁，获锁后再自增四端版本号与同步 `/tmp/<slug>_wx_shadow`，杜绝版本号撞车与影子构建踩踏。
+- 绿灯工程在 `main` 完成发版后，须及时将同步后的版本号提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证下一并行任务 `land` 时主工作区洁净。

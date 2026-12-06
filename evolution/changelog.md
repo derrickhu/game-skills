@@ -1,5 +1,15 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.59 新增「多任务并行 Worktree 隔离、串行合入队列与主分支唯一串行发版锁」全工作室工程标准（`parallel-worktree-dev` v1.0.0 + `wechat-minigame-export` v1.4.0 + `rules/core/parallel-task-isolation.mdc`）
+
+针对多对话窗口/多 Agent 并行推进同一游戏工程（如 `xiaochu2` 同时改商店活动与 GM 清档/编队拖拽）暴露出的四大并发踩踏痛点（大文件交织不可拆提交、`tmp/unity_verify` 编译缓存互踩、Unity `Library/` 锁死与版本/体验版并发覆盖），落地跨项目零依赖工程标准与自动化护栏：
+
+- **新增基座技能 `00-foundation/01-orchestration/parallel-worktree-dev`（v1.0.0，`maturity: validated`）**：
+  - 通用 CLI [`scripts/wt_task.mjs`](../skills/00-foundation/01-orchestration/parallel-worktree-dev/scripts/wt_task.mjs)（`status / start / land / clean`）：在主仓**同级目录深度**创建 `.wt-<repo>-<slug>`（保障 `file:../publish_sdk` 与 `file:../../../publish_sdk` 相对路径零改写无脏 diff），利用 macOS APFS Copy-on-Write（`cp -c -R`）1~2 秒零额外空间克隆 Unity `Library/` 与 `node_modules/` 并清除 Unity 锁文件；`land` 内置跨进程原子 `merge.lock` 串行队列（校验主工作区洁净 → `fetch` 对齐 `origin/main` → `rebase` 遇冲突自动 `--abort` 停机汇报 → 变基后 Fail-Closed 二次门禁复验 → `ff-only` 推 `main` → 自动清理 worktree）。
+  - 新增 [`references/parallel-and-release-architecture.md`](../skills/00-foundation/01-orchestration/parallel-worktree-dev/references/parallel-and-release-architecture.md)，确立热点 C# 类按域 `partial` 拆分、单测一功能一文件、子集 `.ttf` 合入后统一重建等架构防冲突规范，以及 `/teamwork` 与 `wt_task.mjs` 的场景分工。
+- **升级 `10-dev/04-platform/wechat-minigame-export`（v1.4.0）**：在 `scripts/release_wx.mjs` 内置**主分支/主工作区守卫**（默认拦截在 `task/*` 或 linked worktree 直接覆盖体验版，紧急联调可显式传 `--allow-branch-release`）与**项目级跨进程串行发版排队锁**（`~/.config/wechat-devtools-upload/locks/<repo>.lock`，自动排队与死 PID/超时锁自愈，获锁后再递增四端版本号），彻底消除并发发版撞号与影子目录踩踏。
+- **新增全局规则 `rules/core/parallel-task-isolation.mdc`** 并同步对齐 `git-sync-after-change.mdc`、`build-after-change.mdc` 与 `studio-router`。
+
 ## 2026-12-06 — v2.1.58 沉淀跨项目「多风格商店皮肤屋 + 皮肤局内显性存在感 + 场景触发式限时活动」体系并晋升 `liveops-event-and-config` 至 `validated`（v1.1.0）
 
 结合《灵宠消消塔》（`xiaochu2` v2.14.0，40/40 NUnit + 43/43 双分辨率 GPU 实拍审美门禁 **100.0/100 · 0 P0/P1/P2** + `validate_liveops_config.py` 0 错 0 警 + 微信体验版自动发版）实证沉淀跨项目商店商业化与活服活动范式：

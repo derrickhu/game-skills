@@ -26,6 +26,7 @@ alwaysApply: true
 
 - **禁止强推**：严禁在主分支执行 `git push --force` / `--force-with-lease`。
 - **冲突停机汇报**：若 `git pull --rebase` 遇到非平凡合并冲突、鉴权失败或远端分支保护拦截，立即中止 rebase 并向用户如实汇报冲突文件或报错，不强行覆盖。
+- **并行任务严禁混提**：若当前工作区存在其他并行任务未完工的脏改动，严禁把对方半成品混入提交；并行任务统一走 `parallel-worktree-dev`（`wt_task.mjs start` 隔离开发 → `wt_task.mjs land` 串行 rebase、复验、fast-forward 合入 `main` 并推送）。
 - **例外豁免**：仅当用户本轮明确指示「先别提交/先别 push，仅本地测试」或仓库尚未配置任何 `git remote` 时跳过推送，并在回复中明示原因。
 
 ## 汇报标准
