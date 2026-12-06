@@ -6,9 +6,9 @@
   "roles": ["ops", "designer", "producer"],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "seed",
-  "version": "1.0.0",
-  "summary": "小游戏活服活动日历设计（签到/七日/冲榜/通行证）与远程热更配置 Schema 及防事故自动校验",
+  "maturity": "validated",
+  "version": "1.1.0",
+  "summary": "小游戏活服活动日历、多风格商店皮肤屋与场景触发式限时活动设计，及远程热更配置 Schema 与防事故自动校验",
   "keywords": [
     "活服",
     "活动日历",
@@ -19,6 +19,9 @@
     "通行证",
     "战令",
     "限时活动",
+    "触发式礼包",
+    "新人活动",
+    "皮肤商店",
     "liveops",
     "liveops-event-and-config"
   ],
@@ -51,6 +54,6 @@
       "checked_at": "2026-12-04"
     }
   ],
-  "last_audited": "2026-12-04",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }

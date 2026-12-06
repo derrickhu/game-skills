@@ -20,7 +20,7 @@
 
 - **Skill 总数**：**53**（活跃 **52** / 归档 **1**）
 - **域分布**：基座 `00-foundation` (**7**) · 开发 `10-dev` (**29**) · 运营 `20-ops` (**7**) · 发行 `30-pub` (**9**) · 归档 `99-archive` (**1**)
-- **成熟度分布（活跃）**：`battle-tested` (**34**) · `validated` (**6**) · `seed` (**12**)
+- **成熟度分布（活跃）**：`battle-tested` (**34**) · `validated` (**7**) · `seed` (**11**)
 - **分域红线 Rules**：**10** 条 | **知识关系边**：**224** 条
 
 ```text
@@ -78,7 +78,7 @@ game-skills/
 │   │   ├── 02-liveops/ (3)
 │   │   │   ├── liveops-ab-and-release         [○] 线上 A/B 实验样本量估算、双比例显著性检验与小游戏四段式灰度放量/热修回滚 SOP
 │   │   │   ├── liveops-data-iteration         [●] 顶级游戏运营数据驱动版本迭代闭环：经分实测体检、5维漏斗与6大反模式诊断、分层活服处方、I…
-│   │   │   └── liveops-event-and-config       [○] 小游戏活服活动日历设计（签到/七日/冲榜/通行证）与远程热更配置 Schema 及防事故自…
+│   │   │   └── liveops-event-and-config       [●] 小游戏活服活动日历、多风格商店皮肤屋与场景触发式限时活动设计，及远程热更配置 Schema…
 │   │   ├── 03-monetization/ (1)
 │   │   │   └── minigame-monetization-ops      [●] 小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变…
 │   │   └── 04-community/ (2)

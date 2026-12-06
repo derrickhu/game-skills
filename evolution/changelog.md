@@ -1,5 +1,14 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.58 沉淀跨项目「多风格商店皮肤屋 + 皮肤局内显性存在感 + 场景触发式限时活动」体系并晋升 `liveops-event-and-config` 至 `validated`（v1.1.0）
+
+结合《灵宠消消塔》（`xiaochu2` v2.14.0，40/40 NUnit + 43/43 双分辨率 GPU 实拍审美门禁 **100.0/100 · 0 P0/P1/P2** + `validate_liveops_config.py` 0 错 0 警 + 微信体验版自动发版）实证沉淀跨项目商店商业化与活服活动范式：
+
+- **`20-ops/02-liveops/liveops-event-and-config`（v1.1.0，maturity `seed → validated`）**：新增 [`references/multi-style-shop-and-trigger-offers.md`](../skills/20-ops/02-liveops/liveops-event-and-config/references/multi-style-shop-and-trigger-offers.md) 并在 `SKILL.md` §4 登记：
+  - **四套差异化主题视觉矩阵**（赤焰朱金 / 月华银霜 / 云霞青瓷 / 玄墨鎏金）+ 4 项 GPU 审美硬性防坑（`9:16` 舞台窗在 `RectMask2D` 内等比原比例裁切杜绝 `IMAGE_DISTORTED`、悬浮顶额标题直挂卷轴防溢出、锁态按钮深底亮字高对比+按压弹动、新增国风字重建子集 TTF）；
+  - **皮肤双层价值与局内 4 重显性存在感**：图鉴全局 `+1.5%` 攻血（5 套上限 `+7.5%` 严守克制策略公平）+ 1/3/5 套里程碑 + 穿戴轻战术祝福 + 战场全身/光环/宠槽边徽/招式横幅 + **免费试穿 1 局**低摩擦转化钩子；
+  - **三大场景触发式活动（新人初遇 72h / 卡关克制破局 / 破境典藏礼）与防骚扰护栏**：`MaxAutoPopupsPerDay=1` + `24h` 冷却 + `KillSwitch` 秒关 + 无版号纯 IAA 双轨与 `iapPriceCny` 未来混变预留。
+
 ## 2026-12-06 — v2.1.57 沉淀业界顶级「主数值五道诚实战力与零废系统门禁」及「全操作强感知战力正反馈闭环」（`game-balance-economy` v1.5.0 / `gameplay-feel-juice` v1.4.0）
 
 结合《刷宝大侠》（`code_4` v1.0.20）全战力系统深度主数值复盘与实机正反馈闭环重构——精准定位旧版四大结构性内伤（伪加和战力致 `CP/TrueCombatIdx` 漂移 `6.66×` 与 6 件套贡献 `0.0%`、5 饰品同质化致 D14 暴击超溢 `197%` 浪费、纯平直心法/剑灵中后期被稀释至 `1.7%` 且口径漂移、`PowerSurgeBanner` 被 `CurrentDrawer != None` 强制隐身导致殿堂内升级零战力感知）——经全周期消融审计（`M10/D1/D3/D7/D14` 5/5 门禁 GREEN）、107/107 EditMode 自动化不变量单测与双分辨率实机审美门禁验真后回流沉淀为全工作室通用标准：

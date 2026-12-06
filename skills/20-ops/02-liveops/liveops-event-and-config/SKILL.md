@@ -38,4 +38,5 @@ python3 "$DEV_SKILL_ROOT/skills/20-ops/02-liveops/liveops-event-and-config/scrip
 ## 4. 关键参考与避坑
 
 - 小游戏高频活服活动模板与奖励节奏：[references/event-templates-minigame.md](references/event-templates-minigame.md)
+- 多风格商店皮肤屋、局内轻祝福试穿与三大场景触发式限时活动规范（含防骚扰与纯 IAA 双轨标准）：[references/multi-style-shop-and-trigger-offers.md](references/multi-style-shop-and-trigger-offers.md)
 - **兼容铁律**：老版本客户端不认识的新活动 `type` 必须静默跳过，绝不抛异常阻塞进主界面；活动总产出严禁突破既有经济体系的日产出上限，防止通胀破坏长线留存。
