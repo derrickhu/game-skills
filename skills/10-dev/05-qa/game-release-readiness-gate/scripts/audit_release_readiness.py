@@ -245,6 +245,27 @@ def audit_d1_base_kit(
             evidence="未检出写死 UI 展示版本号",
         ))
 
+    # Unity WeChat PublishSdk anti-stripping guard (prevents UnityLinker silently stripping Gp.PublishSdk.WeChat!)
+    if engine == "unity" and (engine_root / "Packages" / "com.qq.weixin.minigame").is_dir():
+        manifest_p = engine_root / "Packages" / "manifest.json"
+        has_pub_sdk = manifest_p.is_file() and "com.gp.publish-sdk" in manifest_p.read_text(encoding="utf-8", errors="ignore")
+        if has_pub_sdk:
+            all_src = "\n".join(clean_corpus.values())
+            link_xml = engine_root / "Assets" / "link.xml"
+            has_link_xml = link_xml.is_file() and "Gp.PublishSdk.WeChat" in link_xml.read_text(encoding="utf-8", errors="ignore")
+            has_hard_ref = "WxRuntimeDriver.EnsureRegistered" in all_src
+            if has_hard_ref or has_link_xml:
+                items.append(CheckItem(
+                    "D1 基础底座与合规", "B1_WX_LINKER_GUARD", "微信驱动防 IL2CPP 裁剪保护（OpenID/UnionID/GM）", "P0", "PASS",
+                    evidence=f"hardRef={has_hard_ref}, Assets/link.xml={has_link_xml}（确保 Gp.PublishSdk.WeChat.dll 永不被 UnityLinker 裁剪）",
+                ))
+            else:
+                items.append(CheckItem(
+                    "D1 基础底座与合规", "B1_WX_LINKER_GUARD", "微信驱动防 IL2CPP 裁剪保护（OpenID/UnionID/GM）", "P0", "FAIL",
+                    evidence="检测到 com.gp.publish-sdk + com.qq.weixin.minigame，但未在业务层调用 WxRuntimeDriver.EnsureRegistered() 且缺少 Assets/link.xml",
+                    fix_hint="在 CloudBackend.Init() 的微信分支显式调用 Gp.PublishSdk.WeChat.WxRuntimeDriver.EnsureRegistered() 并补充 Assets/link.xml 保留 Gp.PublishSdk.WeChat",
+                ))
+
     return base_kit_data
 
 
@@ -652,6 +673,30 @@ def audit_d3_art_and_visuals(
             items.append(CheckItem(
                 "D3 美术、字体与动效", "V4_ART_ANIM_ASSETS", "角色/怪物/场景美术与动作帧资产完整度", "P1", "WARN",
                 evidence=f"美术贴图 {len(art_imgs)} 张（角色/动作相关仅 {len(anim_hits)} 张），请确认主角与怪物均有真实移动/攻击动画",
+            ))
+
+        # V5. Skill VFX Production Parity (forbid procedural CircleSoft/WhiteRect shortcuts for active skills)
+        fx_imgs = [
+            p for p in art_imgs
+            if re.search(r"(/fx/|/vfx/|fx_)", p.as_posix().lower())
+        ]
+        stage_hits = []
+        for fpath, text in editor_corpus.items():
+            clean_txt = strip_comments(text)
+            for m in re.finditer(r"void\s+Spawn(?:SwordRain|Skill|Ult|IronShield|Meteor|Beam)\w*\s*\([^)]*\)\s*\{.{0,1200}", clean_txt, re.S):
+                block = m.group(0)
+                if re.search(r"ArtLib\.(CircleSoft|WhiteRect)\b", block):
+                    stage_hits.append(f"{Path(fpath).name}:{m.group(0).splitlines()[0].strip()[:48]}")
+        if stage_hits:
+            items.append(CheckItem(
+                "D3 美术、字体与动效", "V5_SKILL_VFX_PARITY", "全技能手绘特效制作一致性（禁程序几何敷衍）", "P1", "WARN",
+                evidence=f"检出疑似程序圆点/白块替代技能特效：{'；'.join(stage_hits[:3])}",
+                fix_hint="按 game-vfx-pipeline §1.1 为全部主动技能配备独立手绘光学去黑 VFX PNG 套组与 5 层编排",
+            ))
+        elif len(fx_imgs) >= 4:
+            items.append(CheckItem(
+                "D3 美术、字体与动效", "V5_SKILL_VFX_PARITY", "全技能手绘特效制作一致性（禁程序几何敷衍）", "P1", "PASS",
+                evidence=f"已就绪 {len(fx_imgs)} 张独立手绘 VFX 贴图，核心技能演出未检出 CircleSoft/WhiteRect 替代品",
             ))
 
     # V6. WeChat storefront / social assets (launch cover + 5:4 share card)

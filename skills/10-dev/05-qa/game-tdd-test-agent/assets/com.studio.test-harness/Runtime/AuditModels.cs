@@ -191,7 +191,7 @@ namespace Studio.TestHarness
     [Serializable]
     public sealed class AuditReport
     {
-        public string harnessVersion = "2.2.0";
+        public string harnessVersion = "2.3.0";
         public string projectName;
         public string profileName;
         public string timestampUtc;
@@ -221,7 +221,12 @@ namespace Studio.TestHarness
         public Rect? CapsuleScreenRectOverride;
         /// <summary>底部 Home Indicator 安全区高度占比（全面屏默认 2.6%）。</summary>
         public float BottomSafeHeightRatio = 0.026f;
-        public float MinTouchTargetDesignPx = 44f;
+        public float MinTouchTargetDesignPx = 56f;
+        /// <summary>v2.3 主导航/返回/退出按钮内嵌等比图标的最低可见尺寸（1080 宽设计像素，防止高瘦挂穗图塞进小方格缩成 26px）。</summary>
+        public float MinPrimaryButtonVisualDesignPx = 46f;
+        /// <summary>v2.3 战斗主血条外框与内槽最低可读厚度（1080 宽设计像素，拦截过窄细线血条与文字贴边）。</summary>
+        public float MinCombatHpBarOuterHeightDesignPx = 52f;
+        public float MinCombatHpBarTrackHeightDesignPx = 36f;
         public float MaxAspectDistortion = 1.26f;
         public float BoundsTolerancePx = 3.5f;
         public float OverlapMinRatio = 0.10f;

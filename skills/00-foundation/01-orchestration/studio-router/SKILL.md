@@ -48,6 +48,7 @@ description: >-
 | 立项方案、系统策划、品类避坑参考（塔防/消除二合） | `game-design-doc` |
 | 白盒原型快验、F1–F6 品质底线、运行包 Done Gate | `game-prototype-floors` |
 | 数值公式、经济循环、养成曲线、日产出预算与仿真 | `game-balance-economy` |
+| 关卡设计、锯齿难度节奏、出怪/首帧密度、槽位压迫/色熵、多档 Bot 胜率校准 | `game-level-design` |
 | 9:16 竖屏视口标准、双相机 Pillarbox、居中 Phone 容器 | `portrait-minigame-standard` |
 | 2D 纸娃娃实时换装、2-Bone IK、Foot-Lock 零滑步步态 | `paperdoll-2d-ik-rig` |
 | 竖屏安全区、胶囊避让、商业漫画 UI、TMP 中文字体烘焙 | `minigame-ui-ux` |
@@ -55,6 +56,7 @@ description: >-
 | 生图、生 BGM、生视频、TTS 配音（Vertex 优先） | `vertex-media` |
 | Colab GPU 算力、MiniMax-H3 视频、See-Through 拆层 PSD / UniRig | `colab-gpu-studio` |
 | 宫格出图、切图、画面冷暖分层、精灵表/地图参考 | `game-art-pipeline` + `remove-background` |
+| 2D 战斗/普攻/技能 AAA 特效制作、黑底光学去黑反预乘、亮底双通渲染、5 层打击编排与流畅攻速节奏 | `game-vfx-pipeline` |
 | 角色逐帧走路/飞行循环动画、展示台队列 | `game-anim-pipeline` |
 | 短音效（点击/受击/技能/拾取，ElevenLabs） | `game-sfx-gen` |
 | 团结引擎微信导出（不关 GUI、影子工程参数化） | `wechat-minigame-export` |
@@ -72,6 +74,7 @@ description: >-
 ### 20-ops（运营域）
 | 意图信号 | 加载 Skill |
 |---|---|
+| **顶级运营数据驱动版本迭代总控**（经分实测体检、5 维健康分卡、6 大反模式诊断、分层活服方案、ICE 排期与 Keep/Revert 闭环） | `liveops-data-iteration` |
 | 埋点字典设计、`game-analysis` 数据看板、留存/LTV/关卡漏斗诊断 | `game-telemetry-analytics` |
 | 签到/七日/赛季/通行证活动日历、远程热更配置 Schema 与校验 | `liveops-event-and-config` |
 | A/B 实验样本量与显著性检验、灰度放量、告警与热修回滚 | `liveops-ab-and-release` |

@@ -27,12 +27,13 @@ description: >-
 4. **美术风格与资产体量估算**：主视角、角色/场景/UI 资产清单、首包 vs CDN 切分。
 5. **MVP 切片与里程碑**：第 1 周可玩白盒验收标准，明确砍掉的非核心功能（Cut List）。
 
-## 3. 品类避坑参考（按需读取）
+## 3. 跨品类节奏心法与避坑参考（按需读取）
 
-设计对应品类的玩法、关卡或系统重构时，先读对应参考文件：
+设计任意品类的前 10 关开局节奏、系统解锁流转与高潮演武时，必须先对齐工作室通用节奏心法与对应品类避坑：
 
+- **跨品类通用「娱乐化兴趣曲线」六拍方法论**（黄金钩子 → 舒缓探索谷 → 新能力/道具亮相 → 策略抬头 → Boss 演出高潮 → 狂欢泄压，适用于所有短剧级高留存娱乐游戏）：直接协同调用 `game-level-design` 技能的《兴趣曲线与渐进掌控循环》标准文档
 - 塔防 + 肉鸽 / 合成（对标 `code_2`、`code_3`、蔚蓝星球、赵云与阿斗）：见 [references/genre-tower-defense-roguelike.md](references/genre-tower-defense-roguelike.md)
-- 消除 / 二合 / 轻解谜（对标 `xiaochu2`、`huahua`、Bus Fever Party）：见 [references/genre-match-merge-puzzle.md](references/genre-match-merge-puzzle.md)
+- 消除 / 二合 / 轻解谜（对标 `xiaochu2`、`huahua`、`code_5`、Bus Fever Party）：见 [references/genre-match-merge-puzzle.md](references/genre-match-merge-puzzle.md)
 
 ## 4. 系统策划 / 重构方案写法
 

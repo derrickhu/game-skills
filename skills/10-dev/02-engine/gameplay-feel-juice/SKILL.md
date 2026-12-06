@@ -3,31 +3,41 @@ name: gameplay-feel-juice
 description: >-
   Add and tune game feel (juice) across engines: hit-stop, trauma-based screen
   shake, attack/hit anticipation and follow-through, squash-and-stretch, eased
-  tweens, floating damage numbers, and audio-visual sync. Use when combat,
-  clicking, merging, or matching feels flat, stiff, or unresponsive.
+  tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap
+  upgrade loops, industry-top 5-act gacha summon ceremonies (fake-out reversal,
+  3D card flip, full-screen SSR/UR spotlight), and audio-visual sync. Use when
+  combat, clicking, upgrading, gacha reveals, merging, or matching feels flat,
+  stiff, laggy, cheap, or unresponsive.
 ---
 
-# 跨引擎手感与打击感调优（Game Feel & Juice）
+# 跨引擎手感、抽卡演出与打击感调优（Game Feel & Juice）
 
-适用于 Unity/团结 与 PixiJS/TS 各类动作、塔防、消除、合成小游戏。原则：**反馈必须服务可读性，短促干脆，绝不拖慢核心操作节奏**。
+适用于 Unity/团结 与 PixiJS/TS 各类动作、塔防、消除、卡牌与合成小游戏。原则：**反馈必须服务可读性与情绪峰值，高频操作零卡顿、高价值瞬间有仪式感**。
+
+> 分工联动：
+> - 2D 战斗/抽卡手绘纯黑底光学 VFX 提取与亮底双通渲染，见 [`game-vfx-pipeline`](../../03-art-audio/game-vfx-pipeline/SKILL.md)；
+> - 批量短音效生成与 EBU R128 母带校准，见 [`game-sfx-gen`](../../03-art-audio/game-sfx-gen/SKILL.md)；
+> - **抽卡五幕召唤仪式、高速养成零卡顿连升与战斗飘字四边数学夹紧完整规范**，必读 [`references/gacha-summon-ceremony-standard.md`](references/gacha-summon-ceremony-standard.md)。
 
 ## 1. 反馈五要素与小游戏基准参数
 
 | 维度 | 推荐区间 | 实操要点 |
 |---|---|---|
-| **输入瞬时响应** | 0–30ms 内出视觉+声音 | UI 按下先缩放到 `0.94` 再回弹；短音效必须先裁首部静音（走 `game-sfx-gen`） |
-| **打击顿帧（Hit-Stop）** | 普攻 0–30ms；暴击/处决 45–80ms | 只冻受击/攻击表现或局部时间，避免高频群攻叠加导致画面像卡顿 |
-| **震屏（Trauma Shake）** | 轻击 2–4px / 80ms；大招 8–14px / 220ms | 用 Trauma 衰减平方（`trauma^2`）算偏移，加最大幅度上限，绝不叠加发散 |
-| **挤压拉伸（Squash & Stretch）** | 保持面积守恒（如 `1.15 × 0.87`） | 合成弹出、起跳落地、受击闪白（60–90ms 纯白或高亮）配合使用 |
-| **数字与连击节奏** | 飘字 0.5–0.8s 弧线淡出 | 暴击放大 + 颜色区分；密集弹幕时做合并飘字或对象池限流 |
+| **输入瞬时响应** | 0–30ms 内出视觉+声音 | UI 按下先缩放到 `0.94` 再回弹；高频升级钮在 `OnPointerDown` 响应首级 + 长按加速连升；短音效先裁首部静音（走 `game-sfx-gen`）并关闭语义主钮默认 `ui_click` 防叠音 |
+| **打击顿帧（Hit-Stop）** | 普攻 0–30ms；暴击/处决/抽卡逆袭 45–80ms | 只冻受击/演出表现，避免高频群攻叠加像卡顿；抽卡「逆袭变彩」用 `65ms` 凝固顿帧接天雷爆发 |
+| **震屏（Trauma Shake）** | 轻击 2–4px / 80ms；大招/逆袭 8–24px / 220ms | 用衰减曲线算偏移并设上限，绝不叠加发散 |
+| **挤压拉伸（Squash & Stretch）** | 保持面积守恒（如 `1.15 × 0.87`） | 升级跃动、合成弹出、起跳落地、受击闪白（60–90ms）配合使用 |
+| **数字与连击节奏** | 飘字 0.5–0.8s 弧线淡出 | 雕刻数字/暴击徽章须优先采用超粗 Q 萌圆润重体（如 `LilitaOne` + 思源柔黑 Bold/Heavy，靠原生粗圆骨架 + 清晰外描边 `4–5px` + 3D 立体投影保锐利可读，**严禁叠加过厚形态学膨胀 `plump` 或内圈亮边把 `0/6/8/9` 孔洞与中文「总伤害」笔画糊死**）；高连击/回合总伤害在上板区叠放放射星芒 + 双层冲击环 + 金屑爆发并随连击阶梯放大，同时计入 `PeakScale + Shake + Rise` 做**四边屏幕数学夹紧**，绝不甩出屏边 |
 
-## 2. 音画协同清单
+## 2. 音画协同与精准锁敌连贯受击清单
 
 - 同一动作拆三拍：**前摇（蓄力/起手）→ 命中帧（闪白 + 音效 + 粒子 + 飘字同帧触发）→ 回收（弹性复位）**。
-- 连击/连消时对同一短音效做微幅变调（±5%–10% pitch 或阶梯升调），避免高频重复听觉疲劳。
-- 失败/受击与胜利/合成的色调和缓动曲线区分明显（弹性 `easeOutBack` 给正向反馈，阻尼衰减给受击）。
+- **精准锁敌 + 逐弹连贯受击铁律**：所有普攻/大招弹道必须从释放者武器/躯干位平滑起飞，收敛聚焦于怪物实时胸腹中心（`CenterWorld`，离散 ≤ `±14–26px`，严禁大招箭雨飘散 ±70px 打空地或岩浪停在脚前）；多段攻击（三连箭/双冰矛/双火球/五柱地刺）**每一段命中**都必须同步触发怪物微型白闪、方向性击退与贴身受击十字光环/火花，主命中叠加 `22–45ms` 单体受击顿帧 + 高白热转元素闪光 + 实感击退（注意：1024px 源空间的骨骼位移经 ~0.27× 缩放后需给足 `~110px` 才能呈现 ~30px 肉眼可见后仰，不可误填 18px 导致纹丝不动）。
+- 连击/连消/连续升级时对同一短音效做阶梯升调（如五声/半音阶 `1.00 → 1.50`），避免高频重复听觉疲劳。
+- 失败/受击与胜利/抽卡/升级的色调和缓动曲线区分明显；高价值结算与抽卡高潮主动 `DuckBgm(0.12–0.24)` 托起主体音。
 
-## 3. 性能红线
+## 3. 性能与防卡顿红线
 
-- 飘字、命中粒子、弹壳、拖尾**全部走对象池**，禁止在命中热点路径每帧实例化/销毁节点。
-- 屏幕同时触发大量爆炸或连锁消除时，对震屏和同类型 SFX 加 40–60ms 冷却合并，防止爆音和帧率骤降。
+- 飘字、命中粒子、拖尾全部走对象池或上限限流，禁止热点路径每帧重建层级。
+- 高频养成按钮（升级/强化）**严禁每次点击 `ClearChildren` 重建整页或同步连写多次 `Save()`**：必须采用**缓存引用原位刷新 + 防抖存盘（`0.35s` 合并 + 离场/`onHide` 强制冲刷）+ 独立不销毁的特效浮层**。
+- 屏幕同时触发大量爆炸或长按连升时，对震屏、微信短震动与同类型 SFX 做节流合并，防止爆音和跨桥掉帧。

@@ -150,6 +150,10 @@ API 的 `duration_seconds` 下限是 0.5s，但 UI 点击这类需要 0.15~0.2s�
   - **环境底噪（ElevenLabs `--loop`）**：归一化至 **`-20.5 LUFS`**；Unity 导入用 `Mono + CompressedInMemory + 22050Hz`；弹窗打开压低底噪。
   - **短 SFX（ElevenLabs）**：Unity 导入用 `Mono + DecompressOnLoad`；其中 `sfx_ui_*` / 对白打字音保留 **`44100Hz`** 以守住清脆高频瞬态，其余世界/战斗音可压至 `22050Hz`；连拾/连击配合 `PlayCombo` 递增变调提爽感。
 
+## 顶级短音效混合精修（进阶必读）
+
+当 UI 点击、升级/强化、十连抽卡等核心短音效需要达到大厂（米哈游/Supercell）级清脆音准与零迟滞手感，而单次 AI 生成容易出现起音发粘（`attack80 > 20ms`）、频谱发闷（`<1kHz`）或音阶跑音时，采用**「ElevenLabs 有机材质瞬态层 + 统一调式物理建模和声层（玉磬模态共振 / Karplus-Strong 拨弦 / 星尘微闪）+ `alimiter=level=disabled` 防削波母带」**三层混合工艺，完整量化指标与 `ffmpeg` 避坑详见 [`references/aaa-hybrid-short-sfx-pipeline.md`](references/aaa-hybrid-short-sfx-pipeline.md)。
+
 ## 一键音频母带精调与声学自检（`scripts/master_audio.py`）
 
 无论音频是 ElevenLabs 新生成、Lyria-002 导出，还是存量旧资产，上线前必须跑一遍确定性母带脚本 `scripts/master_audio.py`，把 BGM、环境底噪、UI 点击音与战斗/爆装 SFX 自动对齐到三层商业广播响度标准，并用 16kHz PCM 实测门禁拦截废条：

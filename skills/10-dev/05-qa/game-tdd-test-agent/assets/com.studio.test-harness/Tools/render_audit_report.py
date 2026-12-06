@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cross-project Studio Test Harness v2.2 — 4-Layer Mechanical + Aesthetic + Rig Consistency + Flow Contract + Boot Hygiene + L4 UX Audit Renderer.
+Cross-project Studio Test Harness v2.3 — 4-Layer Mechanical + Aesthetic + Ergonomic Sizing + Multi-Part Skeletal Rig + Flow Contract + Boot Hygiene + L4 UX Audit Renderer.
 Reads one or more audit_report.json files (e.g. std_9x16 + tall_195_wx):
   1. Binary TTF/OTF cmap verification (catches subset tofu boxes masked by macOS fallback fonts)
   2. Real-pixel perceptual & aesthetic audit on rendered GPU screenshots:
@@ -726,6 +726,126 @@ def build_rig_closeup_sheet(profile_dir: Path, rep: dict, out_path: Path) -> Pat
     return out_path
 
 
+def augment_with_skeletal_rig_parts_audit(rep: dict, assets_dir: Path | None):
+    """v2.3 L2.6: Deterministic multi-part 2D skeletal rig cutout integrity audit (stray floating islands & un-inpainted half-cut heads)."""
+    if not assets_dir or not assets_dir.exists():
+        return
+    rigs_root = assets_dir / "Resources" / "Art" / "images" / "rigs"
+    if not rigs_root.exists():
+        return
+    screens = rep.get("screens") or []
+    if not screens:
+        return
+    target_sc = next((s for s in screens if "battle" in s.get("screenId", "").lower()), screens[0])
+    stage_box = target_sc.get("stageViewportBox") or {"x": 0.04, "y": 0.14, "w": 0.92, "h": 0.36}
+
+    # Optional rig_manifest.json lookup (sibling tools/pet_rig_pipeline/rig_manifest.json) for bilateral eye-crown integrity check
+    manifest = {}
+    for cand in (
+        assets_dir.parent.parent / "tools" / "pet_rig_pipeline" / "rig_manifest.json",
+        assets_dir.parent / "tools" / "pet_rig_pipeline" / "rig_manifest.json",
+    ):
+        if cand.exists():
+            try:
+                manifest = json.loads(cand.read_text(encoding="utf-8"))
+                break
+            except Exception:
+                pass
+
+    for rig_dir in sorted(rigs_root.iterdir()):
+        if not rig_dir.is_dir():
+            continue
+        rig_id = rig_dir.name
+        for part_p in sorted(rig_dir.glob("*.png")):
+            if part_p.stem == "full":
+                continue
+            try:
+                im = Image.open(part_p).convert("RGBA")
+            except Exception:
+                continue
+            pw, ph = im.size
+            ppix = im.load()
+            opaque = [[ppix[x, y][3] > 20 for x in range(pw)] for y in range(ph)]
+            comps = _connected_components_mask(opaque)
+            if len(comps) > 1:
+                comps.sort(key=len, reverse=True)
+                main_comp = comps[0]
+                main_sz = len(main_comp)
+                sample_main = main_comp[:: max(1, main_sz // 400)]
+                stray_cnt = 0
+                max_stray_sz = 0
+                for comp in comps[1:]:
+                    sz = len(comp)
+                    if sz < 4 or sz >= main_sz * 0.28:
+                        continue
+                    cx = sum(p[0] for p in comp) / sz
+                    cy = sum(p[1] for p in comp) / sz
+                    min_d2 = min((cx - mx) ** 2 + (cy - my) ** 2 for mx, my in sample_main)
+                    if min_d2 > 49.0:  # > 7px detached floating island!
+                        stray_cnt += 1
+                        max_stray_sz = max(max_stray_sz, sz)
+                if stray_cnt > 0:
+                    append_issue(
+                        rep, target_sc, "P1", "RIG_PART_STRAY_ISLAND", "aesthetic",
+                        f"骨骼部件 '{rig_id}/{part_p.name}' 存在 {stray_cnt} 处悬浮孤立杂块（最大 {max_stray_sz}px），动作时将漂浮穿帮",
+                        f"SkeletalRig/{rig_id}/{part_p.stem}", stage_box,
+                        detail="请对每个分件贴图执行连通域清零并校准关节圆帽位置，杜绝游离毛发/残片/悬空圆点",
+                    )
+
+            # Bilateral head cranium clip check against full.png (catches overlapping weapon carving half the forehead/temple!)
+            if part_p.stem == "head" and rig_id in manifest and (rig_dir / "full.png").exists():
+                entry = manifest[rig_id]
+                eyes_rel = entry.get("eyesRelHeadPx") or []
+                h_meta = (entry.get("parts") or {}).get("head") or {}
+                piv_uv = h_meta.get("pivot")
+                master_piv = h_meta.get("master_pivot_px")
+                if len(eyes_rel) == 2 and piv_uv and master_piv:
+                    try:
+                        full_im = Image.open(rig_dir / "full.png").convert("RGBA")
+                        fpix = full_im.load()
+                        fw, fh = full_im.size
+                        px_h = piv_uv[0] * pw
+                        py_h = (1.0 - piv_uv[1]) * ph
+                        e0, e1 = sorted(eyes_rel, key=lambda e: e[0])
+                        temples = [
+                            ("左额", e0[0] - e0[2] * 0.9, e0[1]),
+                            ("右额", e1[0] + e1[2] * 0.9, e1[1]),
+                        ]
+                        head_hs, full_hs = [], []
+                        for _, rel_x, rel_y in temples:
+                            hx = max(0, min(pw - 1, int(round(px_h + rel_x))))
+                            hy = max(1, min(ph - 1, int(round(py_h - rel_y))))
+                            top_h = None
+                            for y in range(0, hy):
+                                if any(opaque[y][x] for x in range(max(0, hx - 3), min(pw, hx + 4))):
+                                    top_h = y
+                                    break
+                            head_hs.append((hy - top_h) if top_h is not None else 0)
+
+                            fx = max(0, min(fw - 1, int(round(master_piv[0] + rel_x))))
+                            fy = max(1, min(fh - 1, int(round(master_piv[1] - rel_y))))
+                            top_f = None
+                            for y in range(0, fy):
+                                if any(fpix[x, y][3] > 20 for x in range(max(0, fx - 3), min(fw, fx + 4))):
+                                    top_f = y
+                                    break
+                            full_hs.append((fy - top_f) if top_f is not None else 0)
+
+                        hi_h = max(1, max(head_hs))
+                        for idx_t, (side_lbl, _, _) in enumerate(temples):
+                            hh = head_hs[idx_t]
+                            fh_col = full_hs[idx_t]
+                            if hh / float(hi_h) < 0.35 and fh_col > max(20, hh * 1.8):
+                                append_issue(
+                                    rep, target_sc, "P0", "RIG_HEAD_CLIPPED_SEAM", "aesthetic",
+                                    f"骨骼头部 '{rig_id}/head.png' {side_lbl}疑被遮挡武器硬减裁缺（颅高仅 {hh}px，对侧 {hi_h}px，原图同列 {fh_col}px）",
+                                    f"SkeletalRig/{rig_id}/head", stage_box,
+                                    detail="严禁直接用前景武器或手臂从头部硬减轮廓；被遮挡头部必须完整保留或补绘，并将武器拆为独立子骨骼",
+                                )
+                    except Exception:
+                        pass
+
+
 def augment_with_boot_hygiene_audit(rep: dict, assets_dir: Path | None):
     """v2.2: Verify single-loading-screen boot hygiene (no Unity splash, no monitor modal, no Unity logo, clean preload cover)."""
     if not assets_dir or not assets_dir.exists():
@@ -1213,7 +1333,7 @@ def build_issue_ledger(reports: list[tuple[str, Path, dict]]) -> dict:
     min_aes = min((r.get("minAestheticScore", 0.0) for _, _, r in reports), default=0.0)
 
     return {
-        "harnessVersion": "2.2.0",
+        "harnessVersion": "2.3.0",
         "totalP0": sum(r.get("totalP0", 0) for _, _, r in reports),
         "totalP1": sum(r.get("totalP1", 0) for _, _, r in reports),
         "totalP2": sum(r.get("totalP2", 0) for _, _, r in reports),
@@ -1317,7 +1437,7 @@ def build_before_after_diff(
             ))
 
     md = [
-        "# TDD 自闭环 UI + 审美体验体检结案报告（Before vs After · v2.2）",
+        "# TDD 自闭环 UI + 审美体验体检结案报告（Before vs After · v2.3）",
         "",
         "## 1. 闭环总指标对照",
         "",
@@ -1395,6 +1515,7 @@ def main():
         augment_with_rig_consistency_audit(sub, rep, art_index)
         if not boot_audited:
             augment_with_boot_hygiene_audit(rep, assets_dir)
+            augment_with_skeletal_rig_parts_audit(rep, assets_dir)
             boot_audited = True
         compute_aesthetic_scores(rep)
         reports.append((sub.name, sub, rep))

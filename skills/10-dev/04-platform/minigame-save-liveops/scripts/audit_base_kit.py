@@ -328,14 +328,22 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
         ],
     )
 
-    # 4. 旁路通用游戏管理（业务层接入统一包 GameManageClient）
+    # 4. 旁路通用游戏管理（业务层接入统一包 GameManageClient）+ GM 标配一键清档
     add_check(
         "game_manage_remote_gm",
-        "4. 旁路 GameManage (统一包 GameManageClient: 远程GM + 短码 + 认领码)",
+        "4. 旁路 GameManage + 双轨GM与标配清档 (GameManageClient + 认领码 + 一键清档)",
         [
             ("统一GameManage接入", [r"GameManageClient|PublishSdk\.Manage"]),
             ("认领码调用", [r"RequestClaimCodeAsync|requestClaimCode"]),
             ("双轨GM门控(开发||远程)", [r"RemoteGmEnabled|isGmAllowed|GmAllowed"]),
+            (
+                "GM标配清档能力(本地双槽重置)",
+                [r"gmWipeSave|WipeSave|WipeAll|ResetFreshSave|wipeSave|clearAllSave|一键清档|清档重置|\"清档\"|'清档'"],
+            ),
+            (
+                "GM云端清档同步(远端删档/强覆写)",
+                [r"WipeRemote|/save/wipe|forceOverwrite|forceWipe|wipeCloud"],
+            ),
         ],
     )
 

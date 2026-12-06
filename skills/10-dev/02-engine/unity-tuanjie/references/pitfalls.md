@@ -16,6 +16,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 角色/灵宠升级、强化按钮连点发粘掉帧、刚播粒子瞬间消失 | 每次点击都调用整页 `ClearChildren + BuildScene()` 且连调 `LevelUp.Save()` + `ReportQuest.Save()` 触发 4 次同步 `wx.setStorageSync` | 缓存节点引用执行 `<0.3ms` 原位刷新（仅跨技能里程碑才局部重建）；升级接入 `OnPointerDown` + 长按连升 + `0.35s` 防抖存盘（离场/`onHide` 强制冲刷），粒子挂独立不销毁的 `FxOverlay` 层 |
 | 战斗/大地图周期性掉帧（GC 尖刺） | `Update` 中 `new` 集合/闭包、LINQ、字符串拼接、`GetComponent`/`Find` | 缓存组件引用、预分配缓冲集合、高频特效/飘字统一对象池 |
 | 真机玩几局后 WASM/显存闪退 | 换局未卸载 `ArtCdn` AssetBundle 或滥用 `Resources.Load` | 大图/逐帧放 `ArtCdn` 按局装卸；换局显式 `Unload(true)` 并清理引用 |
 | 首包或显存爆炸、画质发糊 | 为压首包改 ASTC 6x6/8x8 或砍分辨率 | 微信端坚持 ASTC 4x4 原尺寸质量 100，大图拆走 CDN/分包 |
@@ -25,6 +26,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 微信真机进秘境/新场景或剧情弹框切场景时，屏幕中央或底图闪现刺眼白框/白屏再出图 | `CreateSpriteImage` 在 CDN 异步下载完成前留 `img.sprite = null`（或 `alpha=0.04` 淡白块），外部紧接着赋值 `img.color = Color.white` / 暗态色或跑动效瞬间把它变成 100% 不透明纯白方块；背景无主题托底且未做前瞻预热 | ① 所有异步 CDN `Image` 在贴图到达前恒赋值 **`1×1` 全透明 `TransparentSprite`**（乘任意 `.color` 恒不可见，数学上 0% 白块）或主题九宫格圆角占位，下载完毕保留调用方原色值并以 `0.18s` Cubic Ease-Out 柔和淡入；② `CreateCoverBackground` 内嵌 0ms 主题色深底+柔光渐变托底；③ 并发受限（≤3 路）`PrewarmSprites` 前瞻预热：在功能解锁剧情/引导弹框出现、首页驻留、编队页停留时静默预热下一场景 CDN 大图 |
 | 微信真机中文变粉块或缺失 | 打包未保留 TMP Shader；中文字库烘焙未清字体缓存 | `AlwaysIncludedShaders` 注册 `TextMeshPro/Distance Field`；烘焙前调 `FontEngine.UnloadAllFontFaces()` |
 | 全面屏被右上角胶囊挡住或 16:9 上下挤压 | 只在单一分辨率调 UI | `Width-First`（`matchWidthOrHeight=0`）+ MCP 必验 `1170×2532` 与 `720×1280` 双分辨率 |
 | 微信默认字体显示方块或奇怪间距 | 依赖系统空格字形或生僻符号 | 中文 HUD 走项目字体子集，符号用独立图标/图形绘制 |
@@ -43,3 +45,5 @@
 | 切后台/来电后 BGM 静音或音效发虚 | 未监听微信 `onShow`/音频中断；把 UI 音效压成低码率流式 | UI 短 SFX 保持 `44100Hz DecompressOnLoad`、响度 `-0.5~-3.5dB`，监听切回恢复 |
 | 云存档网关请求 404 或清本地后进度丢 | `CreateCloudBaseGWAPI` 漏设 `PathTransmission: 1`；空云档覆盖本地 | 开启 `PathTransmission: 1` + 本地主备双槽轮转 + 空云档保本地标脏上行 |
 | 新导入 2048 精灵图集在实机发虚（`mip=12`）或微信打包被压成 `512 ASTC_6x6` | 同一次 `AssetDatabase.Refresh` 中新 PNG 先于刚改的 `AssetPostprocessor` 导入，且导出器 `EnsureWeixinTextureCompression` 未同步白名单 | 编译完成后对新图集目录执行 `AssetDatabase.ImportAsset(..., ForceUpdate)` 校验 `mipmapCount == 1`，且导出前白名单与 `AssetPostprocessor` 必须双处同步维护 `2048 / ASTC_4x4 / mip=false` |
+| 棋盘灵珠 / 高频局内图标真机肉眼发糊发灰 | 底层美术沿用 `128×128` 8-bit 索引色（`mode=P`）老 PNG，在 3× Retina 手机上被拉伸 1.6× 并出现 256 色带 | 棋盘珠与高频局内核心图标一律产出 `512×512` 真彩 `RGBA32`（`1024px` 生成 + 2× 亚像素圆形抗锯齿提取 + `LANCZOS` 超采），`mip=false`、`ASTC_4x4` 质量 100 |
+| 微信端登录后点首页按钮明显发粘 / 吞点击 | 49 轨短 SFX `preloadAudioData: 0` 首击同步解码 + `160×160` CPU SDF 同步生成 + 点击节点同步连写双槽 `wx.setStorageSync` + `GmChanged` 异步返回重建整页首页 + 3× 屏 `pixelDragThreshold=10` 误判拖拽 | `ArtImporter` 对短 SFX 开启 `AudioImporterSampleSettings.preloadAudioData = true` 并启动分帧预热；9-Slice SDF 缩至紧凑 `24–68px` + 四象限对称 `Color32[]`；选关/切章/音量改 `SaveDeferred`；`GmChanged` 仅增量挂热区；按屏宽 3.2% 自适应 `pixelDragThreshold` |

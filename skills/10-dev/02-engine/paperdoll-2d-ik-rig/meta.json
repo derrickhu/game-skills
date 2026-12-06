@@ -9,9 +9,9 @@
   ],
   "kind": "capability_uplift",
   "lifecycle": "active",
-  "maturity": "validated",
-  "version": "1.0.0",
-  "summary": "2D 纸娃娃实时热换装骨骼标准：2-Bone Analytical IK 四肢屈伸、物理 Foot-Lock 零滑步接地步态、解剖学无缝衔接与四拍爆发挥砍",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock 零滑步步态、高筒战靴同轴锁腿、斗笠/头盔覆顶收发与眉际低扣贴合、多级武器父子 FK 防下垂与连通域零杂点 7 态验收",
   "keywords": [
     "纸娃娃",
     "paperdoll",
@@ -55,10 +55,12 @@
       "code_4/Assets/Scripts/Game/HeroRigView.cs",
       "code_4/Assets/Scripts/Game/ArtLib.cs",
       "code_4/Assets/Scripts/Game/BattleStageView.cs",
-      "code_4/Assets/Scripts/Sim/BattleSim.cs"
+      "code_4/Assets/Scripts/Sim/BattleSim.cs",
+      "xiaochu2/tools/pet_rig_pipeline/cut_pet_rigs.py",
+      "xiaochu2/unity/Assets/Scripts/UI/Battle/PetRigView.cs"
     ],
     "rules": []
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

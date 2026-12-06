@@ -1,0 +1,33 @@
+---
+description: 改完代码、资源或 Skill 并通过构建/测试门禁后，必须在本轮内自动提交并推送到 Git 远端，杜绝特性滞留本地未同步
+alwaysApply: true
+---
+
+# 改完验证通过必须同步推送远端（Git Auto-Commit & Push）
+
+凡对具备 Git 远端（`git remote`）的代码仓库（包括 `game-skills`、`publish_sdk` 及各游戏工程如 `code_2`、`code_3`、`code_4`、`code_5`、`xiaochu2`、`mori-rosa` 等）完成**代码、美术/音频资源、配置、文档或 Skill 改动**，且通过本轮验证门禁后，Agent **必须在本轮内自动完成提交并推送至远端**，不得让已完成的 Feature、修复或沉淀滞留在本地工作区导致其他机器/成员拉不到最新进展。
+
+## 必做流程
+
+1. **先过门禁再提交（Fail-Closed）**：
+   - 游戏工程：先通过构建/编译、单测、相关 TDD 审美门禁（绿灯项目同步走完 `release_wx.mjs` 微信体验版发版流）；
+   - `game-skills` 仓库：先通过 `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor`、`sync-readme` 与 `sync --apply`。
+   - 门禁未通过或构建报错时，**严禁提交坏代码**。
+2. **推送前拉取对齐 + 洁净暂存**：
+   - 检查 `git status -s` 与 `.gitignore`，确保仅暂存合法源码、工程资产与文档；
+   - **严禁**提交敏感凭证（`.env`、私钥、Token、云函数密钥）、本地临时产物与巨型构建缓存（`Library/`、`Temp/`、`Obj/`、`Logs/`、`tmp/`、`wechat-minigame/`、`Builds/`、`node_modules/`、`*.log` 等）；若 `.gitignore` 漏配，先补齐 `.gitignore` 再暂存。
+   - 若远端有更新，先执行 `git fetch origin` 与 `git pull --rebase --autostash` 同步最新提交。
+3. **语义化提交并直接推送**：
+   - 使用清晰的 Conventional Commits 提交信息（如 `feat(spirit): ...`、`fix(battle): ...`、`docs(skills): ...`）；
+   - 执行 `git push` 将当前分支推送至对应远端（默认 `origin <current-branch>`）。
+   - 若本轮同时沉淀了 `game-skills` 与游戏工程改动，**两个仓库须分别提交并推送**。
+
+## 安全红线
+
+- **禁止强推**：严禁在主分支执行 `git push --force` / `--force-with-lease`。
+- **冲突停机汇报**：若 `git pull --rebase` 遇到非平凡合并冲突、鉴权失败或远端分支保护拦截，立即中止 rebase 并向用户如实汇报冲突文件或报错，不强行覆盖。
+- **例外豁免**：仅当用户本轮明确指示「先别提交/先别 push，仅本地测试」或仓库尚未配置任何 `git remote` 时跳过推送，并在回复中明示原因。
+
+## 汇报标准
+
+交付汇报中简明列出本次已推送的仓库、分支名、最新 Commit 短哈希（如 `origin/main @ a1b2c3d`）及远端同步状态。

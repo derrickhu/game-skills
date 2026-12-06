@@ -9,7 +9,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "summary": "首包/分包/ArtCdn 与构建前 CDN dry-run、打包 Hook 模板",
   "keywords": [
     "cdn",

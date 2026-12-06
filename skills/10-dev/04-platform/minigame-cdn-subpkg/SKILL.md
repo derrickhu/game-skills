@@ -38,3 +38,18 @@ node tools/upload_cdn.mjs
 - 构建时跑分包整理与 CDN 扫描同步脚本。
 - 遇 `80051 source size exceed`：把误进主包的大图/音频迁入分包或 CDN，**不压画质凑数**。
 - 构建前 CDN dry-run / Hook 模板见 [references/preflight-and-hooks.md](references/preflight-and-hooks.md)。
+
+## 4. 业界顶级零白闪 CDN 异步加载四层标准（Zero-White-Flash Async UI Loading）
+
+大图走 CDN 后，若客户端异步加载工程不严谨，真机弱网或首次切入秘境/副本/商店极易闪现刺眼纯白方块或整屏白闪。所有 Unity / PixiJS 小游戏必须落实以下四层标准：
+
+1. **零裸 `null` 占位铁律（数学杜绝白块）**：
+   - Unity uGUI 在 `Image.sprite == null` 且 `enabled == true` 时默认用纯白贴图渲染；**严禁**在异步下载期间保留 `sprite == null`（即使初始 `alpha=0.04`，只要调用方紧接着设 `img.color = ...` 或跑动效就会瞬间炸出不透明纯白方块）。
+   - 未命中内存缓存时，统一先赋 **`1×1` 全透明 `TransparentSprite`**（乘任意 `.color` 恒透明）或与主题一致的九宫格/胶囊占位图（按钮与牌匾优先主题占位，立绘/插画用透明占位）；下载完成后**读取并保留调用方目标色值**（不粗暴覆写 `Color.white`），以 `0.18s–0.22s` Cubic Ease-Out 柔和淡入，顺其自然过渡无生硬闪现。
+2. **背景 0ms 主题氛围托底**：
+   - 全屏 `CreateCoverBackground` 必须在异步底图下方固定放置 0ms 即时渲染的主题暗场/渐变托底（如深墨青玉 + 柔和顶部天光羽化），确保切场景首帧即有完整氛围，彻底告别死黑空洞或白屏跳变。
+3. **并发受限的前瞻静默预热（Lookahead Prefetch Queue）**：
+   - 提供去重且并发受限（上限 **3 路**，绝不挤占微信 10 并发上限与登录/存档请求）的 `PrewarmSprites(paths, highPriority)` 队列；
+   - **关键预热时机**：① 剧情/功能解锁引导弹框出现瞬间，高优先级预热目标玩法场景全部 CDN 大图（玩家读对白 2 秒期间即落入内存，点「前往」0ms 瞬开）；② 主界面就绪后低优先级预热高频子场景底图与通用牌匾；③ 编队/准备页停留期间预热即将开战的战场底图与各波敌人立绘。
+4. **切页 LRU 合理保活**：
+   - 切场景清理动态纹理时保留足够热缓存窗口（建议 `keepMax = 48~64` 而非过小值），避免刚预热好的高频场景底图在切页瞬间被误淘汰反复重下。

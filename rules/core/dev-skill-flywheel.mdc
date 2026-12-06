@@ -31,4 +31,4 @@ alwaysApply: true
    - 经真实项目验真后，同步更新 `meta.json` 的 `maturity`（`seed → validated → battle-tested`）、`version`、`last_audited` 与 `evolution/changelog.md`。
    - **默认挂载端固定为 Antigravity 与 Cursor（不含 Claude Code，除非用户明确要求）**：
      - 既有 Skill 内容修改通过软链直连实时生效，无需重新挂载；
-     - 凡新增/改名/归档 Skill 或修改 Rules（需重编译 Antigravity `AGENTS.md`），Agent **必须在本轮内先通过** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor`（确保 0 错误与路由回归 100%）与 `sync-readme`，随后**直接默认执行** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" sync --apply` 自动补齐 Antigravity（`~/.gemini/config/plugins/game-skills/`）与 Cursor（`~/.cursor/`）的软链和 Rules，并在回复中简明回报挂载结果；**无需再停下来反复向用户确认同步，也严禁把命令丢给用户手动执行**。
+     - 凡新增/改名/归档 Skill 或修改 Rules（需重编译 Antigravity `AGENTS.md`），Agent **必须在本轮内先通过** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor`（确保 0 错误与路由回归 100%）与 `sync-readme`，随后**直接默认执行** `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" sync --apply` 自动补齐 Antigravity（`~/.gemini/config/plugins/game-skills/`）与 Cursor（`~/.cursor/`）的软链和 Rules，并按 `rules/core/git-sync-after-change.mdc` **直接提交并推送 `$DEV_SKILL_ROOT` 到远端**，在回复中简明回报挂载结果与远端 Commit；**无需再停下来反复向用户确认同步或推送，也严禁把命令丢给用户手动执行**。

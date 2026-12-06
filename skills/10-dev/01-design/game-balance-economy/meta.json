@@ -11,8 +11,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
-  "summary": "战斗/经济数值调优、放置刷宝 ARPG 数值架构（双曲线减伤/20阶炼炉/三桶硬上限）与 [balance] 调参记录格式",
+  "version": "1.4.1",
+  "summary": "战斗/经济数值调优、放置刷宝 ARPG 体系化五维架构（平行分段指数/零稀释混合强化/货币职责隔离与陡峭强化梯度/零饿死独立冷却自动技能轮换与屏内命中守恒/防刷屏节奏/红点单一真相）与 [balance] 调参记录格式",
   "keywords": [
     "数值平衡",
     "经济循环",
@@ -54,7 +54,8 @@
   "grounding": {
     "truth_sources": [
       "code_2/docs/15-局外养成资源循环与中轻度难度调优方案.md",
-      "code_4/docs/04-无尽宝藏全功能对标与数值重调方案.md"
+      "code_4/docs/04-无尽宝藏全功能对标与数值重调方案.md",
+      "code_4/docs/09-体系化数值架构与成长节奏蓝图.md"
     ],
     "rules": [
       "build-after-change.mdc"

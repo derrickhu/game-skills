@@ -1,5 +1,227 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.52 新增全局规则「改完验证通过必须同步推送远端」（`rules/core/git-sync-after-change.mdc`）
+
+应制作人要求，杜绝已验证完成的 Feature、Bug 修复与 Skill 沉淀滞留本地未同步到远端的问题，新增全局红线规则：
+
+- **`rules/core/git-sync-after-change.mdc`**（`alwaysApply: true`）：确立「先过构建/单测/门禁 → 洁净暂存（严禁凭证与缓存产物）→ 先拉齐再提交 → 自动 `git push` 推送远端 → 回报分支与 Commit 短哈希」全流程，禁止强推与冲突硬盖，并同步联动 `rules/core/dev-skill-flywheel.mdc` §3。
+
+## 2026-12-06 — v2.1.51 回流《刷宝大侠》v1.0.17 剑灵阁对标《无尽宝藏》低密度 4×2 大卡重构、8 大剑灵实机动效与「解锁即送自动出战」主流程闭环（`minigame-ui-ux` v1.15.2）
+
+针对《刷宝大侠》（`code_4`）剑灵阁实机体验对标《无尽宝藏》提出的「降低信息密度、把 8 大剑灵动画都做起来、解锁后即送首发剑灵让玩家直接跑通核心主流程」全面升级，完成：① 战场 `SpiritRigView` 彻底替换几何占位块为 8 大手绘水墨透明立绘 + 差异化待机/振翅/游龙/三段施法 + 3D 绕体灵珠 + 多发弹道/治愈/护盾波纹；② 剑灵阁大舞台 `UiSpiritStageAnimator` 活体展示与点触试演绝技（原地更新顶栏禁 0.75s 销毁重建动画复位）；③ 4×2 全幅品阶大立绘方阵（卡片零按钮，仅高对比亮金 `主`/翠玉 `助` 角标 + 等级 + 星级名）+ 底部一站式出战/升级/升星操作条；④ 解锁剑灵阁幂等赠【青霜剑灵】自动主战出战 + 唤灵符 ×3，经 **91/91 EditMode 单测 + 94/94 双分辨率 v2.4 实机审美与动画活力门禁 100.0/100** 验真后回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.15.2）**：在 `references/anti-ai-copy-and-visual-clarity.md` §五新增第 5 条 **「伙伴/剑灵养成页低密度范式与解锁即送跑通主流程」**（舞台高留白与原地刷新防动画重置、4×2 全幅大卡零内嵌按钮 + 统一底栏、解锁即送首发伴战与免费召唤券拒空壳页）。
+
+## 2026-12-06 — v2.1.50 回流《刷宝大侠》v1.0.16 策划黑话（如「减负」）UI 零泄露铁律、前期一节点一系统与延迟自动换装节奏及货币所见即所得反馈（`minigame-ui-ux` v1.15.1 / `game-tdd-test-agent` v2.5.1）
+
+针对《刷宝大侠》（`code_4`）v1.0.15 真机体验反馈的三大核心体验细节——① 顶栏魂晶/铜钱无明显来源缓慢增长（实查为普通小怪每 3 杀静默增发稀缺魂晶且击杀铜钱/分解红晶均零飘字反馈）；② 界面多处直露策划体验目标黑话（`减负中` / `自动减负` / `一键开启已解锁减负`）；③ 前期功能扎堆解锁且自动换装释放过早（树 2 级即解，剥夺了前期手动换装变帅与做任务过关打首领的核心爽感）——完成全链路调优并经 **90/90 EditMode 单测 + 94/94 双分辨率实机审美门禁 100.0/100** 验真后回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.15.1）**：升级 `references/anti-ai-copy-and-visual-clarity.md`，新增 **「体验目标词直露禁区」**（严禁把 `减负/心流/痛点/商业化/防卡死` 等设计目标写在玩家 UI 上）、**「一节点最多解一系统 + 延迟自动换装至中前期」**节奏原则与 **「货币增长 100% 战场视觉因果」**铁律。
+- **`10-dev/05-qa/game-tdd-test-agent`（v2.5.1）**：升级 `com.studio.test-harness/Runtime/UiLayoutAuditor.cs` 的 `AiSlopCopyTokens` 词库，永久将 `"减负"`、`"心流"`、`"痛点"`、`"商业化"`、`"防卡死"` 纳入 `VERBOSE_AI_COPY` P1 自动化拦截门禁。
+
+## 2026-12-06 — v2.1.49 回流《刷宝大侠》v1.0.15 运行期云档温和合并铁律（禁破坏活战首领/小怪/待点弹窗）（`minigame-save-liveops` v1.7.3）
+
+针对《刷宝大侠》（`code_4`）v1.0.14 真机实测暴露的「点击第 2 关首领挑战后首领出场即消失、装备对比弹窗还没点就消失、小怪走动中偶尔凭空消失」三大并发同步根因——后台 `409 STALE_UPDATE → Import` 在玩家实时战斗期间无条件执行全量 `ReloadFromSave`（触发 `Enemies.Clear()` / `ActiveModalLoot = null` / `ResetVisualsAfterReload()`），即便本地原本领先云端亦强行重置战场——完成三层隔离改造（`SoftMergeFromCloud` + `BattleSim.SoftSyncMetaFromSave` + `SaveManager.ApplyCloud(out changedFromLocal)` 差量静默 + 仅启动期/远端 GM `wipeEpoch` 清档才重建战场），并同步完成首领单管逐条退血 + 独立底部护盾金条、装备对比弹窗不被新功能解锁卡顶掉队列以及武学殿技能符文页与克制红点重构，经 **89/89 EditMode 单测 + 94/94 v2.4 实机审美门禁 100.0/100 + 31/32 全维准出门禁**验真后回流：
+
+- **`10-dev/04-platform/minigame-save-liveops`（v1.7.3）**：在 `references/cloud-save-and-ads.md` 新增 §6.4 **「运行期 `409 STALE_UPDATE` 云档合并严禁破坏活战/Boss/待点弹窗铁律」**，明确区分启动 Loading 期全量读档、跨端 GM 清档（`WipedRemotely`）与运行期无破坏温和合并（`SoftMergeFromCloud`）。
+
+## 2026-12-06 — v2.1.48 回流《灵宠消消塔》v2.12.0 全身 Shader 材质融合状态特效标准、左锚定 0% 割裂全阵天穹护壁与测试 Agent 三大审美防盲一票否决红线（`game-vfx-pipeline` v1.3.0 / `game-tdd-test-agent` v2.5.0）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.11.0 真机体验深度复盘暴露出的三大典型视觉与审美盲区——① 更换首页新地图底图后旧关卡路径全盘脱轨、节点浮于草丛瀑布悬崖上；② 居中封闭椭圆全队护盾在左上/左下角直接将后排 3 只灵宠拦腰割裂；③ 怪物灼烧/破防/增益仅靠往未变色原画上贴扁平卡通贴纸（3 团假火苗 🔥、漫画冷汗、黑边箭头）显得廉价失真且旧测试 Agent 盲给 `100.0/100`——完成全链路重构（全 8 关像素级对齐白玉石阶正中、WebGL 1.0 安全 `PetTowerVolumetricShield` 左锚定超椭圆全阵护壁 `_SanctuaryMode=1`、8 向内轮廓检测 `PetTowerSpriteBend` 全身六通道材质融变 Shader + 手绘流动火环/猩红碎甲阵/3D 鎏金星环与骨骼物理联动），经 **74/74 双分辨率 GPU 实机 100.0/100 + 逐张肉眼特写验真 + 35/35 NUnit + 11/11 Base Kit 严审**后回流升级全工作室审美与测试标准：
+
+- **`10-dev/03-art-audio/game-vfx-pipeline`（v1.3.0）**：新增 [`references/whole-body-status-vfx-standard.md`](../skills/10-dev/03-art-audio/game-vfx-pipeline/references/whole-body-status-vfx-standard.md) 并全面重写 §1.3——① **彻底废止廉价贴纸式 Debuff/Buff**，确立对标《原神 / 第七史诗 / 阴阳师》的 **4 层全身材质融合状态标准**（Phase A 基底材质浸染 → Phase B 8 向内轮廓自发光/Voronoi 裂纹/熔岩热点 + 前后手绘光学体积层 + 物理骨骼醉晃/热颤响应）；② 确立多排阵型 **左锚定超椭圆天穹护壁（`_SanctuaryMode=1`，`yScale=0.74, pow=2.8`，`pivot=(0,0.5)`）** 数学零割裂标准，确保前后排全员 4 角 `r < 0.84` 且 L3 灵晶仅沿右侧迎敌弧壁巡游不挡脸。
+- **`10-dev/05-qa/game-tdd-test-agent`（v2.5.0）**：升级 `SKILL.md` 与 `references/ux-critic-rubric.md`，新增 **三大审美防盲一票否决红线**——`MAP_PATH_OFF_ROAD`（换图必重采路径并双分辨率核验 100% 踩在石阶/道路正中）、`BARRIER_SLICES_ALLY`（护盾亮边切穿任意被保护角色即判 P0 否决）、`CHEAP_STICKER_STATUS_VFX`（国风/厚涂角色仅贴卡通贴纸充当灼烧/破防/增益且本体 0% 融合变色强制 ≤ 2.0 分打回），杜绝自动化几何满分掩盖肉眼审美硬伤。
+
+## 2026-12-06 — v2.1.47 回流《刷宝大侠》v1.0.14 全游去 AI 说教图形化标准、文字-框体协调自动化 TDD 门禁、资源点击获取引导卡与升级倒计时防云端合并重置铁律（`minigame-ui-ux` v1.15.0 / `game-tdd-test-agent` v2.4.0 / `minigame-save-liveops` v1.7.2）
+
+针对《刷宝大侠》（`code_4`）v1.0.13 真机体验反馈并明确要求沉淀为跨项目通用标准的六大系统性问题——「全游存在过多 AI 说教味过细文案（把玩家当小白）且应以图形化/UI 直观表达优先」、「部分文字与外框不协调（顶栏资源条折成 2 行、符文卡 3 行挤框且单字 `秒` 孤行、剑灵技能黑框贴边、大卡片空留白）且旧测试小组漏检」、「世界之树 2→3 级倒计时中途突然重置」、「点击红晶/铜钱/魂晶不应错跳世界之树/商店，应弹获取途径与一键前往引导卡」、「前期节奏与装备掉率应再快一点迅速凑齐首套装备钩子」、「新功能解锁指引卡停留偏短且易被装备掉落抢断」——完成全链路根治、升级 `com.studio.test-harness` 至 **v2.4.0** 并经全量单测与 94 屏双分辨率实机审美门禁验真后回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.15.0）**：新增 [`references/anti-ai-copy-and-visual-clarity.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/anti-ai-copy-and-visual-clarity.md)，确立全工作室四条硬标准——① **图形化 > 数值 > 世界观短句 > 按需 `?` 详情**（严禁 `全免充零氪`/`纯IAA`/`防非酋`/`配置 v20`/`循环：A→B→C`/`点古殿牌匾` 等研发黑话与保姆说教，取消进入各系统弹全屏黑罩小作文）；② **顶栏货币/资源点击必出图形化「用途 + 获取途径 + 一键前往」引导卡**；③ **前期首套可视装备空槽优先钩子 + 新功能解锁卡 `≥ 18s` 充裕停留且暂缓掉落装备抢断**；④ **单行横条零折行与卡片四边呼吸留白规范**。
+- **`10-dev/05-qa/game-tdd-test-agent`（v2.4.0，`com.studio.test-harness` v2.4.0）**：升级 `UiLayoutAuditor.cs` 补齐旧测试小组漏检的三大 P1 硬门禁——① **`TEXT_FRAME_MISMATCH`**（拦截单行窄框意外折成 2+ 行、多行文字垂直占框 `>90%` 或四边留白 `<4.5px` 严重挤框）；② **多段 `ORPHAN_LINE_WRAP` 增强**（不再跳过含 `\n` 文本，逐段拦截自动折行尾行单字孤行如 `秒`）；③ **`VERBOSE_AI_COPY`**（自动拦截研发黑话、AI 说明书套话与单行横条 `>44` 字长句）。
+- **`10-dev/04-platform/minigame-save-liveops`（v1.7.2）**：在 `references/cloud-save-and-ads.md` §6.3 固化 **关键倒计时（世界之树/建筑升阶）防云端合并重置三件套**——发起/加速立即原子落盘 `SaveNow()` + `SaveManager.LiveSnapshotProvider` 以最新内存活档参与云合并 + `MergeCloudSave` 单调保留最高等级与活跃/更早完工倒计时 + UI 原地跳秒刷新禁整窗销毁重建。
+
+## 2026-12-06 — v2.1.46 回流《灵宠消消塔》v2.11.0 战场直觉化特效体系：血条专属翠玉回血涌升、全队 5 宠 5 层护盾迎敌受击与怪物显性 Debuff 表情标准（`game-vfx-pipeline` v1.2.0 晋升 `battle-tested`）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.10.0 真机体验反馈的「加血特效不应刷在宠物身上、应在血条处呈现直观的血量上升感；护盾应整体罩住 5 只宠物且怪物攻击直接打在护盾上；怪物身上应有显性的 Debuff 表情；不同增益/减益应在战场上清晰呈现」四大核心战场直觉化诉求，完成 14 张 4× 超采高轮廓状态/表情贴图、WebGL 1.0 安全 `PetTowerVolumetricShield.shader`（5 层全队护盾迎敌受击六角涟漪 + 8 向破盾碎晶）、血条翠玉涌升预告带与流光横扫及全量差异化状态舞台控制器重构，并经 **74/74 双分辨率实机 GPU 100.0/100（0 P0 / 0 P1 / 0 P2，含新增 `battle_shield_buff_debuff` 与 `battle_heal_bar` 实机验收帧）+ 35/35 NUnit + 11/11 Base Kit 严审**验真后回流：
+
+- **`10-dev/03-art-audio/game-vfx-pipeline`（v1.2.0，`validated → battle-tested`）**：新增 §1.3 **「战场直觉化表现：血条加血涌升、全队护盾迎敌受击与怪物显性表情标准」**——固化：① 心珠/治疗导流直飞血条增长端 + 血条内亮翠涨血预告带/流光横扫/沿血条上升翡翠 `+` 十字（彻底告别在宠物区堆莲花）；② 群体 5 层护盾按全员真实包络罩住阵型（中心 `Alpha ≤ 0.02` 不糊角色、水平程序化脚底光环零变形）且怪物攻击弹道物理击中护盾迎敌外壁爆出定向六角涟漪与格挡飘字、破盾 8 向碎晶抛飞；③ 怪物显性表情（眩晕蚊香螺旋+绕头三星、破防裂盾下箭+冷汗、灼烧缠身火舌、威吓受惊冷汗、狂暴青筋怒标 `💢`、敌方琥珀护壁）与我方全队增伤/单属性精准强化/必暴星芒/转珠沙漏/封技符锁/禁疗碎心全覆盖可视化标准。
+
+## 2026-12-06 — v2.1.45 回流《刷宝大侠》v1.0.13 分布式多端 GM 清档防复活 `wipeEpoch` 墓碑标准与「所见即所打」弹道/剑雨时序对齐（`minigame-save-liveops` v1.7.1 / `game-balance-economy` v1.4.1）
+
+针对《刷宝大侠》（`code_4`）真机体验反馈的「清档后拿起第 1 件装备时本地内存瞬间冒出大量旧装备与旧铜钱」与「怪物走着走着会突然消失」两大深水根因，通过线上 `mohuo_playerData` 实证取证锁定核心真凶——**后台在线的微信开发者工具模拟器在 `/save/wipe` 裸删文档 4 秒后以 `existing == null` 重新 `insert` 了 Lv.35/20 万铜钱旧档，进而触发真机拿装推档 `409 STALE_UPDATE → MergeCloudSave` 瞬间复活旧档并重置战场清空走动中的怪物**，叠加天幕飞剑/剑气波/剑灵光弹在特效飞到前即第 0 帧提前扣血与切场 0 帧硬删——经线上双端竞态实测（旧端推档 `409 WIPED_BY_OTHER_CLIENT` 100% 拦截）+ **85/85 EditMode 单测 + 92/92 实机 GPU 审美 100.0** 验真后回流：
+
+- **`10-dev/04-platform/minigame-save-liveops`（v1.7.1）**：升级 `references/cloud-save-and-ads.md` §6.2，确立 **多端 GM 清档单调递增 `wipeEpoch` 墓碑铁律**——严禁云函数 `/save/wipe` 裸 `.remove()` 留空洞，必须原子递增 `wipeEpoch` 并以新档/墓碑 `set()` 覆写文档；`/save/push` 校验 `clientWipeEpoch < serverWipeEpoch` 直接返 `409 WIPED_BY_OTHER_CLIENT` 永久阻断旧端/模拟器回写，客户端收到更高代际走无合并权威覆盖（`ReplaceWithCloudAuthoritative`）自动自清，同时彻底清零战斗瞬态队列与视觉缓存。
+- **`10-dev/01-design/game-balance-economy`（v1.4.1）**：补强 `references/idle-arpg-loot-balance.md` §1.7「所见即所打」时序与射程双对齐法则（飞剑雨/剑灵光弹按真实飞行到达耗时延迟结算并精确锁 `SpecificTargetId`、剑气波随波前分近远段命中、近战/旋风/裂地射程贴合视觉特效边界、非击杀切场平滑淡出 `TriggerFadeOut`）。
+
+## 2026-12-06 — v2.1.44 回流《灵宠消消塔》v2.10.0 Unity 微信单线程 WASM 切页零 1–2s 卡顿六步架构、清晰零糊字战斗数字与单/十连品质卡框一致铁律（`game-perf-memory` v1.3.0 / `gameplay-feel-juice` v1.3.1）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.9.0 真机体验反馈的「Unity 端点击灵宠/立绘与开始战斗等按钮仍卡顿 1–2 秒、总伤害字太粗发糊、单抽缺少与十连一致的稀有度颜色卡片、首页宝箱按钮档次偏低、灵珠需保持原版并提清」五大问题，逐层实测定位出 Unity 微信单线程 WASM 下的**六连主线程同步阻塞**并完成全链路根治，同步完成零膨胀清晰伤害字重烘、原版 6 灵珠无损 `256×256 RGBA32` 还原、雕塑感缎金「查看宝箱」按钮与单抽/十连统一稀有度卡片，经 **70/70 双分辨率实机 GPU 100.0/100（0 P0 / 0 P1 / 0 P2，0 consoleErr，新增 `gacha_single_result` 单抽卡门禁）+ 35/35 NUnit + 11/11 Base Kit 严审**验真后回流：
+
+- **`10-dev/05-qa/game-perf-memory`（v1.3.0）**：固化 **Unity 微信小游戏切页/点按钮零 1–2s 卡顿六步架构**——① `PrewarmSprites` 严禁同步循环 `Resources.Load` 单帧上传多张 1080p 底图，统一走 `Resources.LoadAsync` 每帧 1 张并留 1 帧喘息；② 百卡图鉴/编队网格彻底替换 `GridLayoutGroup`/`ContentSizeFitter`/双次 `ForceRebuildLayoutImmediate` 为 O(1) 手动定位 `ScrollRect` + 首帧仅建首屏可见 `12–15` 张（`<10ms` 直出）+ 协程每帧 `6–10` 张渐进挂载，清洗完透明头像后移除每卡 Stencil `Mask`；③ 开战与编队多处状态变更用 `RunWithDeferredSave(0.35–0.45s)` 合并为单次防抖写盘（EditMode 单测保持同步）；④ 首页空闲期分帧预热自定义 WebGL GLSL 着色器（1×1 透明预编译）与 27 张战斗特效表；⑤ CDN 专属路径短路 `Resources.Load` + `KnownNotInResources` 缓存 + 下载并发限流 `≤6`（高优 LIFO）+ `MaxTextureDecodesPerFrame = 2` 防集中解码卡死；⑥ 切页先 `old.SetActive(false)` 下一帧再 `Destroy(old)` 拆分 GC，并将非战斗热图 LRU 适度放宽至 `140` 配合队伍与详情邻页预热。
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.3.1）**：补齐两条实证红线——① 雕刻战斗数字与汉字徽章（如 `总伤害`）**禁叠过厚 `plump` 膨胀与内圈亮边**，确保 `0/6/8/9` 孔洞与中文笔画高缩放下依然清晰锐利不发糊；② **单抽与十连 100% 品质卡框一致铁律**——单抽（含新宠与重复碎片转化）在翻牌与结算页均直出与十连同系的 R 绿 / SR 蓝 / SSR 紫 / UR 橙金完整立绘品质卡，杜绝无框素底掉档。
+
+## 2026-12-06 — v2.1.43 回流《刷宝大侠》v1.0.12 四项跨项目通用标准：GM 本地+远端物理删档强制门禁 / 轻薄贴身立体护盾比例与通透度红线 / 全技能独立冷却零饿死轮换与屏内命中可视性守恒（`minigame-save-liveops` v1.7.0 / `game-vfx-pipeline` v1.1.1 / `game-balance-economy` v1.4.1）
+
+针对《刷宝大侠》（`code_4`）真机体验反馈并要求沉淀为工作室通用标准的五大问题——「GM 清档只清本地、重进被云档复活（须标准化为本地+云端全清）」、「新功能需自然易懂、首次入场一句说清玩法并支持按需 `?` 探索」、「战斗中未打到的怪物莫名消失」、「护盾特效范围过厚像假塑料球」、「自动战斗疑似仅护盾自动放、其它技能不自动」——完成云函数 `/save/wipe` 实测上线与全链路重构，经 **84/84 EditMode NUnit 单测 100% PASS（含 15m FTUE 零软锁、3×3 流派克制矩阵、全 5 技能 30s 零饿死轮换、屏外零隐身杀怪与 GM 双端清档守卫）+ 92/92 双分辨率实机 GPU 审美 TDD（0 P0 / 0 P1）+ 11/11 Base Kit 严审**验真后回流：
+
+- **`10-dev/04-platform/minigame-save-liveops`（v1.7.0）& `rules/dev/minigame-base-kit-mandatory.mdc` §4**：升级全工作室 GM 清档红线与 `audit_base_kit.py`（检查项 #4 新增「GM 云端清档同步」独立强制子项，严禁只清本地）——明确必须具备二次防误触确认、`_wiping` 防抖上行熔断锁、本地双槽 + `SyncMeta` + 新手/迎新引导位全清、云函数鉴权物理删档 `POST /save/wipe`（附 `forceOverwrite`/`forceWipe` 兜底）以及离线清档重启持久化 `forceOverwrite` 防幽灵复活闭环。
+- **`10-dev/03-art-audio/game-vfx-pipeline`（v1.1.1）**：升级 `references/volumetric-shield-aura-methodology.md` 与 `SKILL.md` §1.2，补齐 **防塑料厚球贴身轻薄比例红线**——护盾外廓紧贴角色身形（`~1.35×` 身宽，禁 `2.3×` 臃肿大球），前罩陡峭菲涅尔（`pow ≥ 3.2`）保中心极净通透（Alpha ≤ `0.02`）、晶格仅限外弧边缘与受击涟漪显现、背壳 Alpha 压至 `≤ 0.26`、外轮廓边收细至 `≤ 0.42`。
+- **`10-dev/01-design/game-balance-economy`（v1.4.1）**：在 `references/idle-arpg-loot-balance.md` 新增 §1.7 与第 11 项回归断言——固化 **全技能独立冷却零饿死自动轮换**（`RageCost = 0` + `1.2–1.5s` 自动公共间隔 + 智能条件护盾 + 怒气转非阻塞增伤引擎 + Boss 开场大招蓄势错峰）、**显式 `AutoCastSkills` / `IsPaused` 暂停冻结与自动模块即时生效同步**，以及 **`MaxVisibleCombatX` / `MaxKnockbackX` 屏内可见区命中与击退双夹紧**，根治未露面怪物屏外隔空被杀与莫名消失。
+
+## 2026-12-05 — v2.1.42 回流《灵宠消消塔》v2.9.0 全量 400 张角色立绘/头像零裁切零方框质检闭环与首页「章节通关宝箱」弹窗标准（`game-art-pipeline` v1.4.0 / `minigame-ui-ux` v1.14.0）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.8.0 真机体验反馈的「雷纹玉蝉等宠物全身立绘头尾被左右切掉变半身像，需全量排查并重出立绘与头像」及「首页点击获取奖励直接跳去宠物详情不合理，应改为可点开查看全部内容与已获得状态的章节宝箱弹窗」两大体验问题，完成全量 100 只灵宠 400 张贴图修复（32 张基础立绘 + 81 张觉醒立绘含 9 张重绘高清觉醒图 + 31 张方框/裁切头像，**400/400 零裁切零方框**）、Style A 首页宝箱入口与「章节通关宝箱」总览弹窗重构、CDN 宠物子包增量同步与 `?v=290` 强缓存穿透，并通过 **68/68 双分辨率 GPU 100.0/100（0 P0 / 0 P1 / 0 P2，0 consoleErr）+ 35/35 NUnit + 11/11 Base Kit 严审**后回流：
+
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.4.0）**：固化 **角色立绘零裁切 `fit-inside` 装框铁律**（禁止将 `1:1` 角色原图中心裁切进 `4:5` 框，强制等比装框且四边留足 `≥5%` 透明安全边距）、**4 边直切率（`<3%`）× 外接框填充比 `bbox_fill`（全身 `<82%` / 头像 `<85%`）双指标自动化质检门禁**、纯色平底重绘 + `birefnet-general`（CPU `--alpha-cutoff 12`）与封闭内腔残底目检流程，以及线上 `ArtCdn` 替换贴图必配增量清单上传与 `?v=` 版本号缓存穿透标准。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.14.0）**：在 §2 固化 **「章节/阶段奖励必走宝箱总览弹窗」交互标准**——主界面以鎏金宝箱视觉锚点呈现，点击弹出独立总览弹窗一屏展示全部真实配置奖励（镇箱大奖全身立绘 + 累计货币/资源卡 + 关卡里程碑珠串 + 逐项明确 `✓ 已获得` / `已领 X/Y` 印章 + 下一关直达 CTA），角色详情降级为卡片内 `≥56px` 可选副按钮；同步沉淀主线路径引导气泡（如「从这里出发!」）全节点标签碰撞避让算法。
+
+## 2026-12-05 — v2.1.41 回流《奶油捏捏消》v1.6.0 跨品类「娱乐化兴趣曲线」六拍方法论、1:1 弹药目标守恒律与手绘主界面 UI / 内嵌圆体艺术字标准（`game-level-design` v1.2.0 / `minigame-ui-ux` v1.13.0）
+
+针对《奶油捏捏消》（`code_5`）真机体验反馈并明确要求抽象为全工作室跨品类复用方法论的三大核心升级——「主界面按钮/布局/字体需摆脱程序化与 PingFang 黑体、直接对标头部商业精品手绘质感」、「局内泡泡机弹药数须与上方奶油怪数量精确对应提升策略计数含金量」、「抽象沉淀短剧与顶级娱乐共通的『兴趣曲线』（黄金钩子 → 舒缓探索谷 → 新能力/特殊道具逐步引入 → 策略抬头 → Boss 演出高潮 → 狂欢泄压）并清晰落地 30 关递进曲线」——完成全链路重构并通过 **15/15 Vitest（含全 25 个非变色关 1:1 守恒与 30 关零幽灵色铁律单测）、30 关 4 档 Bot 严格门禁 0 P0（Hard/Boss 胜率梯度 Random `8.6%` → Greedy `40.0%` → Smart `78.2%` → Smart+1 道具 `100.0%`）、11/11 Base Kit 严审、16/16 三分辨率 60fps 实玩与逐屏手绘主界面验收 + 微信官方 AppID `wxea7d98de649f5f58` `v1.6.0` 实传**后回流：
+
+- **`10-dev/01-design/game-level-design`（v1.2.0，晋升 `battle-tested`）& `10-dev/01-design/game-design-doc`**：新增 [`references/interest-curve-and-mastery-arc.md`](../skills/10-dev/01-design/game-level-design/references/interest-curve-and-mastery-arc.md)，抽象沉淀跨品类（消除/Jam、塔防肉鸽、RPG/SRPG、二合/模拟经营、短剧同源节奏）通用的 **「娱乐化兴趣曲线六拍模型」**（Hook 黄金钩子 → 舒缓探索谷 → 新能力/道具亮相 → 策略整合抬头 → Boss 演出高潮 → 狂欢泄压与下幕钩子）与 **「资源/弹药 ↔ 目标 1:1 严格守恒律」**（彻底清除 `1.5×–3.2×` 冗余弹药与 `0-HP` 幽灵色，让 3 合 1 进化 2× 效率转化成空槽红利，并固化 CI 单测模板）。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.13.0）**：新增 [`references/handcrafted-ui-and-display-typography.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/handcrafted-ui-and-display-typography.md)，确立对标 *Royal Match* / *Gossip Harbor* 的 **手绘主界面焦点件标准**（3D 品牌 Logo、雕塑感主开始钮、花纹陶瓷关卡铭牌、拉丝复古金顶栏胶囊、蕾丝瓷碟边栏徽章、雕花大理石吧台底栏 6 件套全部走纯手绘定制 + 外缘 Flood-Fill 防伤奶油内芯去白边抠图）与 **分包内嵌 SIL OFL 开源圆体双字集标准**（站酷快乐体 + 资源圆体 Heavy，自动扫描源码裁剪 `~600 KB` 放 `art_ui` 本地分包实现 **`0 KB` 微信主包成本**，Web `FontFace` + 微信 `wx.loadFont` 返回值双轨强同步加载 + 纵向光泽渐变/厚描边/软投影）。
+
+## 2026-12-05 — v2.1.40 回流《灵宠消消塔》v2.8.0 微信点击零延迟六件套、精准锁敌连贯受击与 Q 萌爆裂战斗字/512px 高清灵珠标准（`game-perf-memory` v1.2.0 / `gameplay-feel-juice` v1.3.0 / `unity-tuanjie` v1.4.5）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.7.0 真机体验反馈的「战斗胜利页未统一风格、字体需更 Q 萌且上板区高连击伤害不够粗不够炸裂、攻击路线对怪物中心不够准且受击效果不够连贯明显、登录后点按钮存在延迟卡顿、局内转珠清晰度不足」五大核心体验诉求，完成端到端重构并通过 **62/62 双分辨率实机 GPU 100.0/100（0 P0 / 0 P1 / 0 P2，含全新 Style A 战斗胜利/失利结算页与 512px 琉璃灵珠实拍）+ 34/34 NUnit + 11/11 Base Kit 严审 + 61/61 音频母带 0 告警**验真后回流：
+
+- **`10-dev/05-qa/game-perf-memory`（v1.2.0）& `10-dev/02-engine/unity-tuanjie`（v1.4.5）**：固化**微信小游戏登录/首页零点击延迟六件套**——① 全量短 SFX 开启 `AudioImporterSampleSettings.preloadAudioData = true` + 启动分帧预热核心音效；② 程序化 9-Slice SDF 从 `160×160 Color[]` 压缩为紧凑 `24–68px` + 四象限对称镜像 + `Color32[]`（算力提速 ~25×、GC 降 ~80×）并启动期预热常用底板与动态字体图集；③ 选关/切章/体力恢复/音量滑条改用防抖 `SaveDeferred`（`onHide`/退出强冲刷）；④ 登录后异步 `GmChanged` 仅静默补挂热区，严禁 `BuildScene()` 重建整页打断首击；⑤ 3× Retina 屏按短边 3.2% 自适应 `EventSystem.pixelDragThreshold`（`18–48px`）；⑥ 确立棋盘珠与高频局内核心图标严禁沿用 `128×128` 8-bit 索引色（`mode=P`），统一升至 `512×512 RGBA32` + `ASTC 4×4` 质量 100。
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.3.0）**：沉淀**精准锁敌连贯受击编排与 Q 萌超粗爆裂打击字标准**——① 全部普攻/大招弹道聚焦怪物实时胸腹中心（离散 ≤ `±14–26px`），多段弹体逐发触发怪物微型白闪、方向性击退与贴身受击十字光环/火花，主命中叠 `22–45ms` 单体受击顿帧 + 白热转元素闪光 + 1024px 骨骼空间 `~110px` 实感后仰；② 采用免费商用 OFL Q 萌字体体系（站酷快乐体 + 思源柔黑 Bold/Medium/Heavy + `LilitaOne` 2× 欧氏圆膨厚描边与 3D 投影），并在上板区高连击/回合总伤害后叠加放射星芒 + 双层冲击环 + 金屑爆发（严格四边夹紧不裁屏）。
+
+## 2026-12-05 — v2.1.39 回流《刷宝大侠》v1.0.11 三项跨项目通用方法论：竖屏 `≥22px` 反信息过载与一句通功能标 / 覆顶头饰收发眉际压实 / 放置刷宝货币隔离与陡峭强化梯度（`minigame-ui-ux` v1.12.0 / `paperdoll-2d-ik-rig` v1.2.0 / `game-balance-economy` v1.4.0）
+
+针对《刷宝大侠》（`code_4`）真机体验反馈并明确要求沉淀通用方法论的三大高频共性痛点——「斗笠等覆顶头饰浮于头顶并露出马尾头发、全游局外殿堂文字过多字号过小且缺乏自然功能认知引导、铜钱产出泛滥致一键强化单次爆升十余级」——抽象三项跨引擎/跨项目通用工艺标准并经 `code_4 v1.0.11` 全套 NUnit 单测 + 92/92 双分辨率实机 TDD 验收后回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.12.0）**：新增 [`references/portrait-readability-and-anti-clutter.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/portrait-readability-and-anti-clutter.md) 并更新 `SKILL.md` §2：
+  1. 确立 `1080×1920` 全游抽屉/HUD **`≥ 22px` 不可突破字号底线**（清零 `<size=16..21>` 与 `<22px` 微缩字，固化自动化单测正则防回归）；
+  2. 确立全屏多页签养成界面的**顶部「一句通功能标」**（`【系统名】核心动作 · 直接爽点`）与**三槽扫描卡片上限**（图标+短标题+1句核心收益+大钮，纯文本特权页改视觉状态卡，放大行高消灭底部空白）；
+  3. 确立高频一键加点/一键强化 **1 击直达生效 + 按钮直出步数预览**，杜绝反直觉二段假预览；附裁剪字体子集 `cmap` 零缺字前置扫描门禁。
+- **`10-dev/02-engine/paperdoll-2d-ik-rig`（v1.2.0）**：在 `SKILL.md` 新增 §7「头盔/斗笠/帽兜收发遮罩与眉际低扣贴合标准」——明确**所有覆顶头饰**（含斗笠、兜帽、软帽，不限于封闭金属盔）一律强制切换收发基础头模、前檐压实至眉际线并带 `-3°~-5°` 前倾角；强制离线像素叠图预审并将 `CheckNoHairClip` 自动化骨骼门禁扩展至全部覆顶阶位。
+- **`10-dev/01-design/game-balance-economy`（v1.4.0）**：在 `references/idle-arpg-loot-balance.md` 新增 §1.6「货币职责隔离、槽位强化梯度标定与受控一键批量强化」及第 10 项自动化回归断言——严守 **1 对 1 货币职责隔离**（分解装备严格只产炼炉材料、禁双发铜钱）、次线性怪钱 `base·(1+0.42(s-1))` × 陡峭二次-指数强化公式 `(120+95·lv+28·lv²)·1.10^max(0,lv-13)`（首解锁自然积攒恰够 `2–4` 次有重量感强化、消灭 D14 百万烂账）、以及受控 `≤ 5` 级一键强化步数预览闭环。
+
+## 2026-12-05 — v2.1.38 回流《奶油捏捏消》v1.5.0「零冗字体验优先 · 渐进解锁与气泡迎新 · 纵轴队列顺序与 3D 道具二元辨识」标准（`minigame-ui-ux` v1.11.0）
+
+针对《奶油捏捏消》（`code_5`）真机体验反馈的「工坊/冒险等页面文字过多增加理解成本、缺少逐步解锁与首次进入气泡欢迎引导、开始按钮带播放三角易误以为看广告且按钮过长并堆叠四排文字、局内后排颜色横排分不清先后顺序、底部洗牌道具按钮丑且分不清是否看广告」五大共性产品体验痛点，完成全栈重构并通过 **14/14 Vitest、11/11 Base Kit 严审、16/16 三分辨率 60fps Playwright 实玩与逐屏截图视觉验收 + 微信官方 AppID `wxea7d98de649f5f58` `v1.5.0` 实传**后回流：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.11.0）**：新增 [`references/zero-prose-and-progressive-onboarding.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/zero-prose-and-progressive-onboarding.md) 并更新 `SKILL.md` §2：
+  1. **主体界面零冗字铁律**：首页开始按钮饱满居中（`~48%` 屏宽、`开始第 X 关` 零副标题）且**非广告主按钮绝对禁带播放三角图标**；删除开始按钮上下 4 排技术指标与冒险页程序员快捷跳关条；工坊/图鉴主屏清零大段规则长文，详情按需收入 `?` 钮与 2×3 视觉图鉴点卡浮窗（按实测折行高度动态定高防压底钮）。
+  2. **渐进式功能解锁 + 吉祥物气泡迎新**：首关聚焦纯净开局（隐藏未解锁侧边挂件、底栏柔化标 `L2/L3/L4`），通关 L1/L2/L3 依次解锁工坊/橱窗、福利、冒险；回主城自动弹出**指向对应底栏 Tab 的吉祥物气泡**与金色呼吸框，首次切入新系统自动弹出 1 句口语迎新气泡（`seenGuides` 持久化），系统流转自然丝滑。
+  3. **局内纵轴传送带秩序感 & 3D 道具二元辨识**：用**同列纵轴上推传送带**（`当前位 ▲ ① ▴ ②` 透视梯级缩进）替代横排预告；4× 精雕 `ui_booster_pad_stock/ad/urgent` 3D 道具垫严格分离「有库存（奶油瓷垫 + 右上角翡翠 `×N` 圆章、零视频标）」与「零库存（翡翠绿垫 + 右上角鎏金场记板视频标 + `看视频免费`、零暗扣金币）」。
+
+## 2026-12-05 — v2.1.37 回流《刷宝大侠》v1.0.10 通用 2D 5 层立体体积护盾/结界制作方法论（`game-vfx-pipeline` v1.1.0）
+
+针对《刷宝大侠》（`code_4`）真机体验反馈的「人物护盾像假的一样、根本看不出是个盾」并要求沉淀可跨项目复用的通用方法论而非单项目案例，系统抽象并实机验真（**92/92 双分辨率实机 GPU 100.0/100，0 P0 / 0 P1 + 79/79 EditMode NUnit 单测 100% PASS**）后回流：
+
+- **`10-dev/03-art-audio/game-vfx-pipeline`（v1.1.0）**：新增 [`references/volumetric-shield-aura-methodology.md`](../skills/10-dev/03-art-audio/game-vfx-pipeline/references/volumetric-shield-aura-methodology.md) 并在 `SKILL.md` §1.2 建立跨引擎（Unity/Tuanjie & PixiJS）通用的 **5 层立体体积护盾/结界/状态光环架构**：① L0 脚底透视压扁法阵（`scaleY ≈ 0.34` 地面锚定）；② L1 角色背后凹面内壳（`Order < Hero` 建立真 3D 空间包裹）；③ L2 前球面解析菲涅尔主罩（`z = sqrt(1 - r²)` 保中心通透 `Alpha ≤ 0.12` + 球面经纬投影曲率六角晶格 + 左上曲面玻璃高光新月 + 外缘 3% 暗色轮廓三明治边确保亮底清晰锐利）；④ L3 真 3D 倾斜轨道绕体灵符（按 `zDepth = -sin(θ)` 实时翻转渲染前后层级与近大远小）；⑤ L4 3 态物理生命周期（`EaseOutBack` 展开 → 迎敌侧受击六角冲击涟漪 + 火花 → 破盾 8 向碎片抛飞），同步完善微信 WebGL `EnsureAlwaysIncludedShaders` 防裁剪登记。
+
+## 2026-12-05 — v2.1.36 回流《灵宠消消塔》v2.7.0 零白闪 CDN 异步加载四层标准与战斗/特效音效去沙哑频谱门禁（`minigame-cdn-subpkg` v1.2.0 / `unity-tuanjie` v1.4.4 / `game-sfx-gen` v1.5.0）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.6.0 真机反馈的「秘境剧情弹框后切入场景闪白框/白屏、战斗与特效音效存在沙哑刺耳感、转珠音需保留原版手感」三大实机体验痛点，完成底层异步加载架构重构、全游 23 条战斗/特效音效去沙哑重制与原版 `rolling.mp3` 线性还原，并经 **58/58 双分辨率实机 GPU 100.0/100（含微信游戏圈与 6 钮左侧栏）+ 34/34 NUnit 单测 + 61/61 音频母带 0 告警**验真后回流：
+
+- **`10-dev/04-platform/minigame-cdn-subpkg`（v1.2.0）& `10-dev/02-engine/unity-tuanjie`（v1.4.4）**：新增「业界顶级零白闪 CDN 异步加载四层标准」——① 异步 CDN `Image` 未就绪前严禁留 `sprite == null`（统一用 `1×1` 全透明 `TransparentSprite` 或主题圆角占位，从数学上根除外部 `.color` 赋值触发纯白方块，下载后保留调用方原色值并以 `0.18s` Cubic Ease-Out 柔和淡入）；② `CreateCoverBackground` 内嵌 0ms 主题暗场/渐变托底；③ 并发受限（≤3 路）前瞻静默预热队列 `PrewarmSprites`（在剧情/功能解锁弹框出现瞬间即高优预热目标场景 CDN 大图，实现 0ms 瞬开）；④ 切页合理保活 LRU（`keepMax=64`）。
+- **`10-dev/03-art-audio/game-sfx-gen`（v1.5.0）**：在 `references/aaa-hybrid-short-sfx-pipeline.md` 新增 §4「战斗/特效音效去沙哑（Anti-Raspiness）频谱门禁」——定位 AI 批量生成战斗音叠加 `COMPRESS_DEFAULT` 抬升 `1.8–7 kHz` 宽带白噪/喉音颗粒导致手机外放沙哑的根因；固化四层无沙哑声学配方（干净亚低频打击核 + 兵器/古钟/玉磬纯模态层 + `260–2600Hz` 丝绸风声层 + `3.6kHz` 温和去刺母带）及 `1.8–7 kHz` 高能粗糙度清零校验，同时明确真机好评原音若仅因尾部死静音触发 `HIGH_CREST` 只做线性尾裁保真。
+
+## 2026-12-05 — v2.1.35 回流《奶油泡泡屋》v1.3.0「70%掌控感×30%惊喜感」槽位策略主权四支柱与商业级宝石播放/场记板广告图标升级（`game-level-design` v1.1.0 / `minigame-ui-ux` v1.10.0）
+
+针对《奶油泡泡屋》（`code_5`）真机体验反馈的「3合1 合成后效果不清晰、前期通关过快（~5秒）且玩法偏运气不够有掌控感、主界面主按钮播放三角与广告图标质感偏低」三大核心痛点，完成局内策略主权架构重构与 4× 商业图标精修，并通过 **14/14 Vitest、30 关 4 档 Bot 校准 0 P0、11/11 Base Kit 严审、12/12 三分辨率 60fps Playwright 实玩与微信体验版 `v1.3.0` 实传**验真后回流：
+
+- **`10-dev/01-design/game-level-design`（v1.1.0）**：在 `references/sawtooth-and-jam-level-science.md` 新增 §5「槽位发射/消除类 70% 掌控感 × 30% 惊喜感策略主权四支柱」——固化 **免费 1 格战术暂存碟（支持满槽 3合1 急救回场）**、**至少 2 层队列透明预告 + 实时目标匹配计数徽章**、**点击轨道目标集火准星**、**Lv.2 `2×破冰` / Lv.3 全色溅射质变收益与 2.5s 中部进化横幅**及 **L1~L5 实质对局时长下限（Bot `15–22s` / 真人 `25–55s`）**；`code_5 v1.3.0` 实证 Hard/Boss 关胜率分离拉升至 **Random `12.7%` / Greedy `34.5%` / Smart(0道具) `69.1%` / Smart+1道具 `100.0%`**（L5/L8/L9 达随机 `0%–25%` vs 策略 `100%`）。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.10.0）**：在 `references/universal-ad-button-and-hierarchy.md` 确立「主 CTA/暂停按钮严禁裸拼 Unicode `▶`（必须使用 4× 超采圆润宝石播放勋章贴图）」铁律；全面升级 `scripts/render_ad_button_kit.py`（`128×128` 4× 光泽斜纹场记板顶条 + 3D 凸起宝石播放三角 + 凹曲线四角钻光星芒，彻底消除粗黑边框与像素十字星）。
+
+## 2026-12-05 — v2.1.34 回流《灵宠消消塔》v2.6.0 顶级混合短音效管线与十连四阶品质色系/大立绘卡框标准（`game-sfx-gen` v1.4.0 / `gameplay-feel-juice` v1.2.0）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.5.0 真机体验反馈的「转珠音好听但点击/升级/十连抽卡音效需达顶级工艺、十连抽卡立绘过小且所有卡共用同框导致品质色系不统一」两大精修诉求，完成声学级重构与四阶专属品质卡框重塑，并通过 **56/56 双分辨率实机 GPU 100.0/100 + 61/61 音频母带 0 告警 + 32/32 单测**验真后回流：
+
+- **`10-dev/03-art-audio/game-sfx-gen`（v1.4.0）**：新增 [`references/aaa-hybrid-short-sfx-pipeline.md`](../skills/10-dev/03-art-audio/game-sfx-gen/references/aaa-hybrid-short-sfx-pipeline.md)，沉淀「ElevenLabs 有机材质瞬态层 + 统一调式物理建模和声层（玉磬模态共振 / Karplus-Strong 古筝拨弦 / 星尘微闪）+ `ffmpeg alimiter=limit=0.78:level=disabled` 防 MP3 削波母带」三层混合短音效工艺；确立真机好评标杆音保留与频谱/起音 DNA 反向校准法则（`ui_click` 起音 `24.1ms → 1.7ms`、`gacha_reveal_ur` 频谱重心 `820Hz → 2655Hz`）。
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.2.0）**：在 `references/gacha-summon-ceremony-standard.md` 固化「十连品质色系绝对统一与大立绘满框铁律」——严禁全稀有度共用通用卡框或把重复卡缩进小圆圈，必须为每档品质独立精绘同色光辉舞台底板与阶梯浮雕金属框（R 翠玉绿 / SR 星海蓝 / SSR 紫微紫 / UR 传说橙金），并与仪式光柱、彗星、逆袭变彩阶梯及图鉴角标 100% 同色，开演首帧并行预热全员 `512×640` 高清全身立绘零白闪满框呈现。
+
+## 2026-12-05 — v2.1.33 回流《灵宠消消塔》v2.5.0 业界顶尖五幕抽卡召唤仪式、零卡顿长按连升养成与战斗飘字四边数学夹紧标准（`gameplay-feel-juice` v1.1.0 `battle-tested` / `unity-tuanjie` v1.4.3）
+
+针对《灵宠消消塔》（`xiaochu2`）v2.5.0 真机体验提出的四大核心升级诉求——「战斗伤害数字/徽章偶发飘出屏幕、全游音效需按功能重做并统一补齐、灵宠升级按钮发粘卡顿、抽卡界面演出简陋需对标并超越《重装战姬》」——完成端到端重构并通过 **56/56 双分辨率真机 GPU 审美全绿（100.0/100，0 P0 / 0 P1 / 0 P2，0 报错，含五幕仪式高潮与 UR/SSR 绝世特写实拍）** + 32/32 NUnit 单测 + 11/11 Base Kit 严审 + 61/61 音频母带 0 告警验真后回流：
+
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.1.0，晋升 `validated → battle-tested`）**：
+  - 新增 [`references/gacha-summon-ceremony-standard.md`](../skills/10-dev/02-engine/gameplay-feel-juice/references/gacha-summon-ceremony-standard.md)，系统沉淀**超越《重装战姬》标准的五幕抽卡召唤仪式架构**（活态灵台 → Act I 蓄力共鸣与向心聚灵 → Act II 裂纹预告 + 0.065s 顿帧天雷「逆袭变彩」→ Act III 九霄光柱与十星彗星贝塞尔布阵 → Act IV 封印灵符 3D 翻牌与 SSR/UR 绝世全屏大特写 → Act V 品质分层光环/流金扫光/点卡重温结算屏），联动 `game-vfx-pipeline` 纯黑光学 2×2 抽卡四件套与 `game-sfx-gen` 8 轨抽卡分层音效；
+  - 固化**高频养成零卡顿四件套**：原位零销毁刷新（`<0.3ms`，仅跨技能里程碑才局部重建）+ `OnPointerDown` 瞬时触发与长按加速连升（`0.13s → 0.068s/级`）+ `0.35s` 防抖存盘（`OnDisable`/`OnDestroy`/`onHide` 强制冲刷零丢档）+ 音阶递增升级音与不销毁特效层；
+  - 固化**战斗伤害飘字四边数学夹紧双保险法则**：纯数学 `ClampBattleFloatBounds750` 计入 `PeakScale + Shake + Rise/Drop + TopSafe`（超宽自动收敛缩放，进入 Headless 单测）+ 暴击/克制徽章冠顶排布 + 逐帧实测边界兜底。
+- **`10-dev/02-engine/unity-tuanjie`（v1.4.3）**：在 `references/pitfalls.md` 性能篇追加「升级/强化连点整页重建 + 多次同步 `wx.setStorageSync` 导致掉帧与粒子闪断」高频根因与标准解法。
+
+## 2026-12-05 — v2.1.32 确立全工作室 GM 必带「一键清档（本地双槽 + 云端覆写）」红线标准（`minigame-save-liveops` v1.6.0 / `minigame-base-kit-mandatory.mdc` / `audit_base_kit.py`）
+
+将「所有提供 GM 功能的项目必须将一键清档作为强制标配能力」沉淀为全工作室硬性标准与自动化门禁，并在《奶油泡泡屋》（`code_5` v1.2.1）完成 `@gp/publish-sdk` 八件套 11/11 全量实证：
+
+- **常驻红线升级（`rules/dev/minigame-base-kit-mandatory.mdc` §4）**：明确凡含 GM 功能的项目必带「一键清档（本地双槽 + 云端同步覆写）」——须配二次防误触确认、校验 `GmAllowed` / `wipe` 权限、先清空本地主备双槽并重建初始新档、再以强制覆写标记（`forceWipe` / `FlushNow('wipe')`）推送覆盖云端并重载回第 1 关新手态，杜绝清完本地重启又被旧云档拉回。
+- **技能与静态门禁升级（`10-dev/04-platform/minigame-save-liveops` v1.6.0）**：扩充 `SKILL.md` 与 `references/cloud-save-and-ads.md` §6.2「GM 面板标配能力标准」；在 `scripts/audit_base_kit.py` 第 4 项新增自动化子检 **`GM标配清档能力(本地+云端)`**，已对 `code_4`（Unity 11/11 PASS）与 `code_5`（PixiJS 11/11 PASS）双向回归验真。
+- **`code_5 v1.2.1` 全量接入验真**：经 `@gp/publish-sdk` 零拷贝接齐统一登录（`[Identity]` 实测输出）、双槽本地 + CloudBase 409 云存档、`PublishAnalyticsClient`、`GameManageClient` 远程 GM 与 5 连点 6 位认领码、`defaultWxPrivacyGate`、合规设置/启动页、多广告位 `multiton: true` 与首帧转发，并实装带二次确认一键清档与 30 关难度验收直达器的 GM 控制台（13/13 Vitest、11/11 Base Kit 严审、Playwright 清档重载持久化与 10/10 门禁全绿）。
+
+## 2026-12-05 — v2.1.31 回流《灵宠消消塔》v2.4.0 多部件骨骼零缺口重构、局内 HUD 人体工学厚度红线与测试门禁 `com.studio.test-harness` v2.3.0 升级（`game-tdd-test-agent` v2.3.0 / `paperdoll-2d-ik-rig` v1.1.0 / `minigame-ui-ux` v1.9.0）
+
+针对《灵宠消消塔》（`xiaochu2`）真机体验反馈的「Boss 拿棒槌待机与出招时棒槌下垂且脑袋只剩半边、局内血条过窄、退出按钮过小」三大核心工艺痛点，对全 6 套多部件骨骼分件/多级 FK、局内与全站 UI 尺寸人体工学进行全面改造，并将 4 项确定性新门禁沉淀入工作室测试底座与三项核心技能，经 **52/52 双分辨率实机 GPU 审美全绿（100.0/100，0 P0 / 0 P1 / 0 P2，含 Boss 攻击峰帧实拍）** + 30/30 单测 + 11/11 统一底座严审验真后回流：
+
+- **`10-dev/05-qa/game-tdd-test-agent`（v2.3.0）& `com.studio.test-harness` v2.3.0**：
+  - 新增 4 项跨项目确定性硬门禁（总计 46 项）：① **`BUTTON_VISUAL_TOO_SMALL`**（核验透明热区内 `preserveAspect` 实绘图标尺寸，主导航/退出 `<46px` P1 / `<36px` P0，彻底拦截高瘦挂穗图塞进小方格缩成 26px）；② **`THIN_STATUS_BAR`**（拦截外高 `<52px` / 内槽 `<36px` 或数字占槽高 `>85%` 的狭细战斗血条）；③ **`RIG_PART_STRAY_ISLAND`**（连通域自动扫出骨骼分件悬浮杂点/残片/游离圆点）；④ **`RIG_HEAD_CLIPPED_SEAM`**（对照原图同列双目额颅高度，拦截武器硬减裁掉半边脑袋）；
+  - 1080p 触控热区下限由 `44px` 抬升至 `56px`（首轮即精准揪出 12 类全站小按钮并一次性清零），并修复旋转骨骼 AABB 导致的 `IMAGE_DISTORTED` 假畸变。
+- **`10-dev/02-engine/paperdoll-2d-ik-rig`（v1.1.0，晋升 `validated → battle-tested`）**：新增「整图分件骨骼切割与多级武器 FK 零穿帮铁律」，沉淀头部禁被武器硬减、持械臂→武器多级父子 FK（`torso -> arm_front -> club`）防挥击下垂、遮挡柄段轴线重建、躯干实心承托防腹缝胸洞与连通域杂点物理清零 + 7 态动作网格质检。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.9.0）**：固化 1080p 人体工学尺寸红线（交互钮最小边 `≥56px`、局内退出圆徽 `64–89px`、战斗主血条外高 `≥52–66px` / 内槽 `≥36–49px`、宽幅战斗飘字安全水平夹紧防右侧出屏）。
+
+## 2026-12-05 — v2.1.30 新增顶级关卡设计领域技能 `game-level-design`（v1.0.0，`validated`）并升级 `minigame-ui-ux`（v1.8.0）通用激励视频广告按钮套件与主城视觉聚焦金字塔
+
+针对《奶油泡泡屋》（`code_5`）真机体验反馈的「前 9 关空场无怪且数值/难度变化平淡、缺少独立关卡设计方法论沉淀、局内炮台框偏淡且多处视频/商店按钮发灰、局外主城信息密度大但核心重点不够突出」四大跨项目共性痛点，完成系统级重构、`code_5 v1.2.0` 全链路实证并双轨沉淀至工作室技能库：
+
+- **新增独立领域技能 `10-dev/01-design/game-level-design`（v1.0.0，`maturity: validated`）**：
+  - 确立好关卡五大硬定律：**首帧反空场铁律（轨道占轨率 ≥45%–62%、13–18 怪即刻呈现 + 3.6× 清怪快进补位）**、**前 10 关阶梯法则（至少 4 类机制与可见数值跃迁，严禁藏至 L16+）**、**5 关一锯齿心跳（Warmup / Flow / Hard / Boss / Fiesta）**、**鸽巢临界点（`offColors >= usableSlots` 形成真实策略分水岭）**与 **4 档 Bot（Random / Greedy / Smart / Smart+道具）胜率分离门禁**。
+  - 沉淀业界参考手册 [`references/sawtooth-and-jam-level-science.md`](../skills/10-dev/01-design/game-level-design/references/sawtooth-and-jam-level-science.md) 与零依赖确定性审计工具 [`scripts/audit_level_curve.py`](../skills/10-dev/01-design/game-level-design/scripts/audit_level_curve.py)（同步接入 `studio-router`）。
+  - **`code_5 v1.2.0` 30 关实证**：重塑全 30 关锯齿曲线与彩色 Boss 护盾机制，L1→L9 总血量 `28 → 116`（`4.14×`）、装弹 `×6 → ×16`、前 9 关落地全套 14 项核心机制，11/11 Vitest 通过且 `audit_level_curve.py --strict` **0 P0 错误**（Hard/Boss 关 Random `10.9%` / Greedy `27.3%` / Smart `43.6%` / Smart+1道具 `100%` 无死局）。
+- **升级 `10-dev/02-engine/minigame-ui-ux`（v1.8.0）**：
+  - 新增全工作室跨引擎可复用**激励视频广告按钮套件** `assets/ad_kit/` 与生成器 `scripts/render_ad_button_kit.py`（总计 `53.7 KB`：高饱和翡翠绿/耀金/星光紫 3D 视频按钮 + 4× 立体白金/暖金播放徽章 `icon_ad_video_*.png` + 暖瓷待赚态按钮 `ui_btn_soft_cream.png`），彻底清零灰暗 `🎬` 系统 Emoji 与冷死灰商店/升级按钮。
+  - 新增 [`references/universal-ad-button-and-hierarchy.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/universal-ad-button-and-hierarchy.md)，固化局内 9-Slice 实体高对比炮台框规范与局外主城**三层视觉焦点金字塔**（紧凑 3 指标关卡卡 + 超大呼吸主 CTA + 零灰剪影中景 + 极简高信号顶栏）。
+
+## 2026-12-05 — v2.1.29 回流《奶油泡泡屋》v1.1.0 全面屏零上下留白满画幅适配与商业级 4× 9-Slice UI 美术皮肤管线（`portrait-minigame-standard` v1.1.0 / `minigame-ui-ux` v1.7.0）
+
+针对《奶油泡泡屋》（`code_5`）真机体验反馈的「主界面上下两层留白未满屏、代码绘制平面矩形框显得不够精致且有 AI 生成塑料感」两大跨项目高频通病，完成全面屏视口重构、手绘 2D 甜品屋主背景重制与 23 件 4× 超采 9-Slice 商业 UI 皮肤套件升级，经 `19.5:9` / `9:16` / `20:9` 三分辨率实机自动化满屏验收与 60fps 真实通关测试全绿并上线微信体验版 `v1.1.0` 后，回流沉淀至两项核心引擎技能：
+
+- **`10-dev/02-engine/portrait-minigame-standard`（v1.1.0）**：新增 [`references/pixijs-fullbleed-viewport.md`](../skills/10-dev/02-engine/portrait-minigame-standard/references/pixijs-fullbleed-viewport.md)，固化 PixiJS/微信小游戏**锁宽全高（`logicW=1080, logicH=Math.max(1920, round(realH/scale))`）**统一视口引擎算法、主城 `COVER` 满画幅背景与战斗 `1080×2400` 上下出血无缝延展背景规范、Web 桌面媒体查询隔离法则、首尾 12px 边缘像素标准差自动满屏门禁（`topStd/botStd > 4.0`），以及微信 `build-wechat` **原地清空保留目录 inode**防 DevTools `MaxCodeSize` 分包上传报错的实战避坑。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.7.0）**：新增 [`references/ui-craft-9slice-kit.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/ui-craft-9slice-kit.md)，确立商业小游戏 UI「禁止代码裸画单色圆角框、拒绝 AI 塑料感背景、统一产出 4× 超采抗锯齿 9-Slice 商业皮肤套件（双层釉面弹窗/折耳丝带横幅/厚底 3D 按钮/全宽材质底栏/雕纹徽章，总计 ≤ 250 KB）」的硬标准，同时固化 PixiJS `PIXI.NineSlicePlane` **短按钮（`h < texH`）等比缩放防挤角**实战公式与深底网格自检流程。
+
+## 2026-12-05 — v2.1.28 回流《刷宝大侠》v1.0.4 竖屏 RPG 顶级 UI 视觉聚焦、单焦点红点克制与下半屏对比四法则（`minigame-ui-ux` v1.6.0）
+
+针对《刷宝大侠》（`code_4`）真机试玩暴露出的「货币图标悬空按钮外 / 雕龙魂晶偏心、手动点击魂晶暗中分解令人困惑、装备对比弹窗挡住上方战斗区、强化页 12 连红点轰炸、多处小按钮/小字重点不聚焦」五大商业体验问题，完成系统级美术与交互重塑并通过 48/48 单测 + **92/92 双分辨率实机 GPU 审美零缺陷（0 P0 / 0 P1 / 0 P2 · 均分与最低分均 100.0）**验真后，将跨项目通用法则沉淀至 `10-dev/02-engine/minigame-ui-ux`（v1.6.0）：
+
+- **下半屏装备对比托盘 + 手动开装透明契约（`references/comic-ui-polish-and-tmp.md` §4.1）**：确立高频对比弹窗停靠下半屏操作区并干净替换底层格/技能带（100% 释放上方实时战场）、手动点开装绝不偷偷分解未见装备、按钮按战力升降自动主次着色（金主/石次 vs 玉主/石次）。
+- **单焦点红点克制法则（§4.2）**：终结网格多卡红点轰炸——强化等 12 槽网格改为顶部焦点大卡【一键强化】唯一红点 + 唯一最低阶槽位暖金底色与翠绿 `推荐` 标；跨系统收紧为仅免费福利/高价值可操作项亮红点（严禁屯灵玉/付费捐献常亮），并在全屏子殿堂内隐藏底栏跨系统红点；TDD 新增 `ENHANCE_REDDOT_SPAM (<= 2)` 硬断言。
+- **8 阶移动字号梯队与拇指触控热区（§4.3）**：`1080×1920` 严格收敛至 `20/22/24/26/28/34/42/64px` 8 阶字号清零 `<20px` 蚂蚁字（同步消灭 `TYPOGRAPHY_FRAGMENTATION` P2），主行动钮 `78–88px` 高、子页签 `72px` 高、引导条防孤立标点折行。
+- **实心胶囊图标内嵌 + 镂空底座 PIL 实测圆心对齐（§4.4）**：货币条图标 100% 稳嵌于暗木描边胶囊内；复杂手绘镂空底座（如雕龙魂晶坛）须以 PIL 实测透孔归一化圆心与孔径配合圆形 `Mask` 精准内嵌。
+
+## 2026-12-05 — v2.1.27 新增业界顶级 2D 战斗与技能特效管线 `game-vfx-pipeline`（v1.0.0，`validated`）并经《灵宠消消塔》v2.0.5 实证
+
+针对 2D 小游戏战斗特效长期停留在程序几何多边形、纯 Additive 在明亮战场地面发白发虚、黑底直接抠图带脏黑边、攻速过快看不清特效等行业痛点，沉淀并实机验证了全工作室通用 2D AAA 特效生产与编排技能 `10-dev/03-art-audio/game-vfx-pipeline`（v1.0.0，`maturity: validated`）：
+
+- **纯黑 `#000000` 底布 2×2 手绘特效母图提示词体系（`references/vfx-prompt-and-shader-bible.md`）**：按「主弹体/剑气、命中星芒、二段光束/冲击波、脚下法阵/地裂」四件套批量生成商业级笔触特效，并附金/木/水/火/土五系实证配方。
+- **零黑边光学反预乘提取工具（`scripts/extract_black_vfx.py`）**：零个人路径硬编码 CLI，执行暗部噪底清除（`black_floor = 0.036`）→ `max(R,G,B)` 光学透明通道 → 安全反预乘色彩还原（`clean / max(cmax, 0.16)`），支持硬质晶体/箭矢增强与明亮日光战场地面 QA 拼贴自动验收。
+- **亮底双通渲染 & 5 层打击编排与流畅可读攻速**：确立 `Standard AlphaBlend` 高饱和主核 + `Additive` 柔光罩/渐隐残影双通架构；确立「蓄力法阵 (`0.18–0.24s`) → 走廊飞行 (`0.38–0.46s`) → 顿帧星芒 → 体积副爆 → 地面余韵」5 层编排与多宠错峰 `0.55–0.65s`（含协程 `waitGuard` 防截断红线）。
+- **《灵宠消消塔》（`xiaochu2` v2.0.5）实战验真**：批量生成并提取五属性 20 张零黑边手绘光学特效 PNG，在明亮青玉/暖金战场地面完成零黑边视觉验收并接入 `FxUberPlayer.cs` 双通 5 层演出，联动更新 `gameplay-feel-juice` 分工与 `studio-router` 路由。
+
+## 2026-12-05 — v2.1.26 回流《刷宝大侠》v1.0.3 体系化数值与防刷屏节奏实战（`game-balance-economy` v1.3.0）
+
+针对《刷宝大侠》（`code_4`）真人体验暴露的「前期不停弹换装/分解框、中后期固定值强化被稀释、小怪与妖王指数后期脱节、外部亮红点但点进强化无内部红点」四大典型放置刷宝通病，完成体系化重构、48/48 确定性仿真 + 92/92 实机 GPU TDD 验真并回流至 `10-dev/01-design/game-balance-economy`（v1.3.0）：
+
+- **防刷屏爆装节奏契约（`references/idle-arpg-loot-balance.md` §1.5）**：确立「打怪产魂晶/铜钱/经验 vs 主动爆装阀门」分离准则，默认开启低战白/绿/蓝智能自动分解（前 3 分钟垃圾装备弹窗 = `0`）、快捷点击魂晶直穿/直拆零弹窗打断、主界面顶部资源组齐备 + 子殿堂底栏双态【返回战斗】防腰斩裁切。
+- **五维零稀释战力金字塔 & 平行分段指数三曲线（§1.2 / §1.3）**：将 12 槽位强化升级为「固定底座 + `+2.5%/级` 所穿装备基础属性增幅（封顶 `+100%`，换装 100% 继承）」，经单测验证中阶紫装占比 `≥14%`；采用第 7 关起小怪/妖王同斜率平行分段指数 + 独立攻击曲线 + 诚实推荐战力单一真源，彻底消除第 10 关起 5–11 倍脱节断崖。
+- **红点单一真相 1:1 穿透与防隐身铁律**：外层底栏 ↔ 子页签 ↔ 页签内可点按钮共用 Sim 单一红点真源，规避 `MakeRedDot` 默认 `SetActive(false)` 导致的幽灵红点陷阱，新增 3 项确定性回归断言（防刷屏 / 五维零稀释 / 红点穿透）纳入标准清单。
+
+## 2026-12-05 — v2.1.25 沉淀运营域总控技能 `liveops-data-iteration`（v1.0.0，`validated`）并回流《营救宋江》真实经分诊断实证
+
+针对“已有单点运营 Skill 但缺少将真实经分数据转化为分层活服方案与每周版本迭代排期的顶级运营总控闭环”的系统性缺口，基于《营救宋江》（`code_3` / `songjiang`）全量生产 MySQL（`game_analysis`）实测数据与 2025–2026 微信放置/合成塔防前沿运营范式完成沉淀与验真：
+
+- **新增运营域总控编排技能 `20-ops/02-liveops/liveops-data-iteration`（v1.0.0，`maturity: validated`）**：
+  - 固化顶级运营五阶段闭环：**经分雷达体检 → 5 维诊断与 6 大实证反模式拦截 → 分层活服处方（新客 72h 占有 / 7 日主轴 / 每日广告里程碑 / 离线 2.5× / 周末 20 人微分组小榜 / 14 天纯 IAA 战令 / 终局动态升压防平推 / 微信 180 天激励与畅玩卡）→ ICE 假设迭代卡片 → D+3/D+7 版本 Cohort Keep/Tune/Revert 闭环**。
+  - 新增零三方依赖确定性诊断脚本 `scripts/ops_health_scorecard.py`，并在《营救宋江》真实经分快照上实跑验真（综合健康分 `31.0/100`，自动检出 `AD_DOUBLE_LOAD_WASTE` ICE 90.0、`TELEMETRY_P1_BLIND` ICE 60.0 等 8 张优先级处方卡片）。
+  - 配套 [`references/top-liveops-iteration-playbook.md`](../skills/20-ops/02-liveops/liveops-data-iteration/references/top-liveops-iteration-playbook.md) 与 [`references/iaa-td-liveops-benchmarks.md`](../skills/20-ops/02-liveops/liveops-data-iteration/references/iaa-td-liveops-benchmarks.md)。
+- **跨技能实证回流与成熟度晋升**：
+  - **`20-ops/03-monetization/minigame-monetization-ops`（v1.1.0，晋升 `seed → validated`）**：沉淀《营救宋江》实盘揪出的三大 IAA 商业化反模式——微信 `multiton` 同帧盲调 `Show()` 致双倍请求与曝光率腰斩至 46.3%、62% 零广告 + 2.2% `21+次/天` 超高频集中触发 eCPM 地板衰减（¥70→¥2.77）及畅玩权益双向解法、低渗透死点位复利组合包重构法则。
+  - **`20-ops/01-analytics/game-telemetry-analytics`（v1.2.1）**：补入生产经分三大自查隐藏陷阱（先扫 `bi_anomalies` P1、存量首日与 D7 rollup 缺口改由 `analytics_user_daily` 精确复算、客户端埋点与 `wechat_publisher_ad_daily` 曝光率交叉对账）。
+  - 同步更新 `studio-router` 与 `skillctl.py` 运营域路由词，经 `skillctl.py doctor`、`sync-readme` 与 `sync --apply` 自动挂载至 Antigravity 与 Cursor 双端。
+
 ## 2026-12-05 — v2.1.24 升级全链路游戏经营分析与统一经分 SDK v0.4.0 闭环（`game-telemetry-analytics` v1.2.0）
 
 - **`20-ops/01-analytics/game-telemetry-analytics`**（v1.2.0，`validated -> battle-tested`）：围绕 `publish_sdk v0.4.0`、`analytics-ingest v2` 与 `game-analysis`（DWD 6 张日聚合事实表 + 跨游戏 `dim_user_identity` 归因关联 + 双向时钟纠偏 + 分广告位真实 eCPM/抖音校准 + `/api/ai/v1/*` 语义层 API）更新事件字典（`boot_milestone`、`attribution_touchpoint`、`ad_entry_show`/`request`/`error`、`level_*`、`currency_change`、`purchase_complete`、`app_error` 等）与接入排查红线。

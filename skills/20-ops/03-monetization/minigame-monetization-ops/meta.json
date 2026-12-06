@@ -6,8 +6,8 @@
   "roles": ["ops", "analyst", "producer", "designer"],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "seed",
-  "version": "1.0.0",
+  "maturity": "validated",
+  "version": "1.1.0",
   "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
   "keywords": [
     "商业化",
@@ -46,6 +46,6 @@
       "checked_at": "2026-12-04"
     }
   ],
-  "last_audited": "2026-12-04",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

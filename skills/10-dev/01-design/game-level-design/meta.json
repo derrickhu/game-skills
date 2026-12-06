@@ -1,0 +1,89 @@
+{
+  "id": "game-level-design",
+  "domain": "10-dev",
+  "layer": "01-design",
+  "category": "design",
+  "roles": [
+    "designer",
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "跨品类娱乐化兴趣曲线六拍模型（钩子→探索谷→新能力→抬头→Boss高潮→泄压）、弹药/目标1:1严格守恒律、锯齿难度节奏、70%掌控感策略主权与4档Bot确定性校准门禁",
+  "keywords": [
+    "关卡设计",
+    "难度体系",
+    "难度曲线",
+    "锯齿曲线",
+    "sawtooth",
+    "太简单",
+    "没怪",
+    "出怪密度",
+    "色熵",
+    "槽位压迫",
+    "bot校准",
+    "关卡节奏",
+    "关卡数值",
+    "卡点设计",
+    "掌控感",
+    "运气与策略",
+    "暂存碟",
+    "集火",
+    "队列预告",
+    "合成反馈",
+    "兴趣曲线",
+    "黄金钩子",
+    "渐进掌控",
+    "弹药守恒",
+    "1:1对应",
+    "演出高潮",
+    "game-level-design"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [],
+    "related": [
+      "game-balance-economy",
+      "game-design-doc",
+      "game-prototype-floors"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "code_5/src/balance/chapters.ts",
+      "code_5/src/sim/GameSim.ts",
+      "code_5/src/sim/GameSim.test.ts"
+    ],
+    "rules": []
+  },
+  "shared_context_reads": [
+    "docs/00-game-context.md"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "Dream Games Royal Match sawtooth difficulty cadence & relief breather architecture",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "King Candy Crush automated MCTS/DNN bot simulation & win-rate target buckets",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "Bus Jam / Screw Jam / Color Block Jam slot pressure & color entropy level design",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

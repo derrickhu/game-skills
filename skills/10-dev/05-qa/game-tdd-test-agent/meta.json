@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "2.2.0",
-  "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格/跨容器文字防撞 + L2 主视觉遮挡/实拍像素 WCAG 对比度/角色纸娃娃帽子贴合与穿模像素级校验 + L3 动态实战/0.35s 动画活力/引导点击穿透闭环与空面板拦截/启动封面与闪屏洁净度 + L4 玩家视角 6 维评审）自闭环管线",
+  "version": "2.5.1",
+  "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线（地图路径接地/全阵护盾零割裂/去廉价贴纸全身材质状态特效）",
   "keywords": [
     "测试agent",
     "测试 Agent",
@@ -73,10 +73,14 @@
       "checked_at": "2026-12-05"
     },
     {
+      "name": "xiaochu2 Unity v2.4.0 (52 screens = 26 scenarios x 2 profiles incl. live boss club-slam peak frame + v2.3 ergonomic BUTTON_VISUAL_TOO_SMALL/THIN_STATUS_BAR/56px touch floor & skeletal rig RIG_PART_STRAY_ISLAND/RIG_HEAD_CLIPPED_SEAM gates: caught 12 small-button root causes + tail stray dot -> 52/52 0 P0/0 P1/0 P2, 100.0/100)",
+      "checked_at": "2026-12-05"
+    },
+    {
       "name": "Anthropic Harness Design for Long-Running Apps (2026)",
       "checked_at": "2026-12-05"
     }
   ],
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-06",
   "owner": "dk-studio"
 }

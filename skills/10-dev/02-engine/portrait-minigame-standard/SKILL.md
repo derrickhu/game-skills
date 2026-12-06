@@ -5,7 +5,7 @@ description: Enforce the studio portrait mobile minigame viewport, camera, and U
 
 # 手机竖屏小游戏标准（9:16 视口、相机与 UI 适配规范）
 
-> 本规范沉淀自工作室线上实战项目（`code_3`、`code_2`、`code_4`），作为所有**竖屏手机小游戏**的强制工程底座。未来新增横屏项目时，将另建对称的 `landscape-minigame-standard`，两者严格分离、不混用。
+> 本规范沉淀自工作室线上实战项目（`code_1`、`code_2`、`code_3`、`code_4`、`code_5`），作为所有**竖屏手机小游戏**的强制工程底座。未来新增横屏项目时，将另建对称的 `landscape-minigame-standard`，两者严格分离、不混用。
 
 ## 核心设计契约（硬规则）
 
@@ -66,12 +66,16 @@ RectTransformUtility.ScreenPointToLocalPointInRectangle(floatLayer, sp, null, ou
 
 ---
 
-## 三、PixiJS / H5 竖屏小游戏等价实现
+## 三、PixiJS / H5 & 微信小游戏全面屏零留白实现
 
-若项目为 PixiJS + TypeScript（如 `xiaochu2`、`code_1` 等）：
-1. 逻辑世界固定 `DESIGN_W = 1080, DESIGN_H = 1920`。
-2. 宽屏桌面浏览器（`innerWidth / innerHeight > 9/16`）：将 `<canvas>` 或主舞台 `stageRoot` 按 `scale = Math.min(viewW / 1080, viewH / 1920)` 等比居中，外层页面背景设深炭色并加 `overflow: hidden` 裁切（等价 Pillarbox）。
-3. 全面屏手机（`innerHeight / innerWidth > 16/9`）：锁宽 `scale = viewW / 1080`，舞台高度扩至 `viewH / scale`，顶部 HUD 让出 `env(safe-area-inset-top)` / 小游戏胶囊高度，底部按钮让出 `safe-area-inset-bottom`。
+若项目为 PixiJS + TypeScript（如 `xiaochu2`、`code_1`、`code_5` 等），**严禁把 canvas / 容器死锁在 `9:16` 居中并在全面屏手机上留出上下黑边/白边**：
+1. 逻辑宽度固定 `DESIGN_W = 1080`，基础设计高 `DESIGN_H = 1920`。
+2. **宽屏桌面浏览器（`innerWidth / innerHeight > 9/16`）**：外层页面仅在宽屏媒体查询下居中展示 `9:16` 手机框（等价 Pillarbox），移动端竖屏必须 `100vw × 100dvh` 满屏贴边。
+3. **全面屏手机 & 微信真机（`innerHeight / innerWidth > 16/9`）**：锁宽 `scale = viewW / 1080`，逻辑画布全高延展至 `logicH = Math.max(1920, Math.round(viewH / scale))`（`19.5:9 → 2340`，`20:9 → 2400`）：
+   - **主城 / 局外背景**：全幅 `COVER` 满画幅铺满 `0..logicH`（绝不留上下空带）；
+   - **战斗背景**：优先产出 `1080×2400` 上下出血无缝延展背景（核心棋盘居中对齐 `centerOffsetY = (logicH - 1920) / 2`）；
+   - **顶栏 / 底栏**：动态锚定 `safeTop`（含刘海 + 微信胶囊下沿）与 `logicH - safeBottom`（含 Home Indicator），底栏 Dock 实色裙边向下延伸至 `logicH`。
+4. 完整跨平台 `ViewportLayout.ts` 算法、微信 `game.json` + CSS 避坑、以及首尾 12px 像素标准差自动满屏断言见 [**`references/pixijs-fullbleed-viewport.md`**](references/pixijs-fullbleed-viewport.md)（已在 `code_5` 三分辨率实机验证通过）。
 
 ---
 
@@ -85,8 +89,8 @@ RectTransformUtility.ScreenPointToLocalPointInRectangle(floatLayer, sp, null, ou
    - 飘字/弹窗不溢出手机框外。
 2. **9:16 标准竖屏**（如 `540×960`）：
    - 全屏 1:1 铺满无黑边，战斗区与操作区黄金比例清晰。
-3. **20:9 超长全面屏**（如 `432×960`）：
-   - 左右战场不被裁切，顶部天空/底部背景无露白穿帮，顶栏与底栏安全区留白舒适。
+3. **19.5:9 / 20:9 超长全面屏**（如 `390×844`、`432×960`、`390×866`）：
+   - 左右战场不被裁切，顶部天空/屋檐与底部台面/Dock 无上下留白或纯色露边穿帮（自动化像素边缘断言：`topStd / botStd > 4.0` 且无纯色空带），顶栏与底栏安全区留白舒适。
 
 ## 与其他 Skill 的分工
 

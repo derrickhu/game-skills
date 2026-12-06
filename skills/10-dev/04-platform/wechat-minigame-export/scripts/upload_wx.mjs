@@ -472,14 +472,13 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
   const qs = new URLSearchParams({ project: projectDir, version, desc });
   console.log(`[DevTools HTTP :${port}] 正在上传版本 ${version} 到微信公众平台...`);
   let res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
-  // 微信开发者工具 Electron v2.02 已知缺陷：未打开目标项目窗口时直接调 /v2/upload，
-  // 可能报 _winIdAndProjectPathMap 或等待 RENDERER_PROJECT 超时；自动 /v2/open 预热窗口后再重传即可稳定命中。
+  // 微信开发者工具 Electron v2.02 已知缺陷：首次直接调 /v2/upload 跳过了 initElectronBackend，
+  // 报 _winIdAndProjectPathMap；先调一次 /v2/preview?qr-format=base64 完成窗口映射预热后再重传即可 100% 命中。
   if (res.status !== 200 && /_winIdAndProjectPathMap|RENDERER_PROJECT/.test(res.raw || '')) {
-    console.log(`[DevTools HTTP :${port}] 检测到项目窗口未就绪，自动调用 /v2/open 预热项目后重传...`);
-    const openQs = new URLSearchParams({ project: projectDir });
-    const openRes = await httpGetJson(`http://127.0.0.1:${port}/v2/open?${openQs.toString()}`, 30000);
-    assertDevToolsOk('打开项目预热', openRes);
-    await new Promise((r) => setTimeout(r, 3500));
+    console.log(`[DevTools HTTP :${port}] 检测到 Electron 窗口映射未初始化，先调 /v2/preview 预热后再上传...`);
+    const warmQs = new URLSearchParams({ project: projectDir, 'qr-format': 'base64' });
+    await httpGetJson(`http://127.0.0.1:${port}/v2/preview?${warmQs.toString()}`, 120000).catch(() => null);
+    await new Promise((r) => setTimeout(r, 1500));
     res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
   }
   assertDevToolsOk('上传', res);
@@ -586,6 +585,16 @@ async function main() {
 
   if (!args.open) {
     patchUnityWeChatSdkBridge(projectDir);
+    if (projectType === 'miniProgram') {
+      const qaScript = path.resolve(__dirname, '..', '..', '..', '05-qa', 'game-qa-verification', 'scripts', 'verify_wx_miniprogram.mjs');
+      if (fs.existsSync(qaScript)) {
+        console.log('▶ 执行微信小程序上传前 QA 五层门禁（Fail-Closed）...');
+        const qaRes = spawnSync(process.execPath, [qaScript, '--project', projectDir], { stdio: 'inherit' });
+        if (qaRes.status !== 0) {
+          throw new Error(`微信小程序 QA 门禁未通过（exit ${qaRes.status}），已拦截上传！请先修复上述 P0 阻断项。`);
+        }
+      }
+    }
   }
 
   await runDevToolsAction({
@@ -597,6 +606,117 @@ async function main() {
     preview: args.preview,
     open: args.open,
     qrOut: args.qrOut,
+  });
+
+  // 体验版上传成功后，静默异步上报至经分统一版本管理台账（最佳努力，绝不阻断上传主流程）
+  if (!args.preview && !args.open && projectType === 'miniGame') {
+    await reportTrialUploadToReleaseCenter({
+      appid,
+      version,
+      desc,
+      packageSizeKb: Math.round(totalCodeBytes / 1024),
+      cdnDataUrl: cdnInfo?.url || '',
+      repoDir,
+    });
+  }
+}
+
+function readGaBasicPassword(repoDir) {
+  if (process.env.GA_BASIC_AUTH_PASSWORD) return process.env.GA_BASIC_AUTH_PASSWORD.trim();
+  if (process.env.GA_ACCESS_PASSWORD) return process.env.GA_ACCESS_PASSWORD.trim();
+  // 优先读取线上 CloudRun 实际生效密码（Dockerfile / babySaver config.js），再回退 .env
+  const workspaceRoots = [
+    path.resolve(repoDir, '..'),
+    path.resolve(process.cwd(), '..'),
+    process.cwd(),
+  ];
+  for (const root of workspaceRoots) {
+    const dockerPath = path.join(root, 'game-analysis', 'Dockerfile');
+    try {
+      if (fs.existsSync(dockerPath)) {
+        const raw = fs.readFileSync(dockerPath, 'utf-8');
+        const m = raw.match(/^\s*ENV\s+GA_BASIC_AUTH_PASSWORD\s*=\s*(.+)\s*$/m);
+        if (m && m[1]) return m[1].trim().replace(/^['"]|['"]$/g, '');
+      }
+    } catch (_) {}
+    const envPath = path.join(root, 'game-analysis', '.env');
+    try {
+      if (fs.existsSync(envPath)) {
+        const raw = fs.readFileSync(envPath, 'utf-8');
+        const m = raw.match(/^\s*GA_BASIC_AUTH_PASSWORD\s*=\s*(.+)\s*$/m);
+        if (m && m[1]) return m[1].trim().replace(/^['"]|['"]$/g, '');
+      }
+    } catch (_) {}
+  }
+  return '';
+}
+
+async function reportTrialUploadToReleaseCenter({
+  appid,
+  version,
+  desc,
+  packageSizeKb,
+  cdnDataUrl,
+  repoDir,
+}) {
+  const password = readGaBasicPassword(repoDir);
+  if (!password) return;
+  const endpoint =
+    process.env.GA_RELEASE_REPORT_URL ||
+    'https://www.luckygua.cn/game-analysis/api/manage/releases/report';
+  let gitCommit = '';
+  try {
+    gitCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: repoDir,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch (_) {}
+  const payload = JSON.stringify({
+    app_id: appid,
+    platform: 'wechat',
+    version,
+    description: desc,
+    package_size_kb: packageSizeKb,
+    cdn_data_url: cdnDataUrl,
+    git_commit: gitCommit,
+    uploaded_by: os.userInfo().username || 'devtools',
+    source: 'cli',
+  });
+  const authHeader = `Basic ${Buffer.from(`ga:${password}`).toString('base64')}`;
+  await new Promise((resolve) => {
+    try {
+      const u = new URL(endpoint);
+      const lib = u.protocol === 'https:' ? https : http;
+      const req = lib.request(
+        u,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(payload),
+            Authorization: authHeader,
+          },
+          timeout: 6000,
+        },
+        (res) => {
+          res.resume();
+          if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
+            console.log(`  📋 已自动同步体验版 v${version} 到经分版本管理中心`);
+          }
+          resolve();
+        },
+      );
+      req.on('error', () => resolve());
+      req.on('timeout', () => {
+        req.destroy();
+        resolve();
+      });
+      req.write(payload);
+      req.end();
+    } catch (_) {
+      resolve();
+    }
   });
 }
 

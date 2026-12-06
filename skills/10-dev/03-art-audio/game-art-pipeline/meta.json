@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.3.1",
-  "summary": "端到端美术管线 + 画面质感统一与冷暖分层、提示词硬经验、精灵表 QC、分层地图与等距装修参考",
+  "version": "1.4.0",
+  "summary": "端到端美术管线 + 零裁切fit-inside立绘装框与双指标质检、画面质感统一与冷暖分层、提示词硬经验、精灵表QC、分层地图与等距装修参考",
   "keywords": [
     "美术管线",
     "宫格",

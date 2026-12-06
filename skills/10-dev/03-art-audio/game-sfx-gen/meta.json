@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.3.0",
-  "summary": "ElevenLabs 批量生成游戏短音效 + 确定性三层 EBU R128/True-Peak/Crest 音频母带脚本 master_audio.py + 微信防断音规范",
+  "version": "1.5.0",
+  "summary": "ElevenLabs 批量生成游戏短音效 + 三层混合物理建模短音效管线 + 确定性 EBU R128/True-Peak/Crest 音频母带 master_audio.py + 微信防断音规范",
   "keywords": [
     "短音效",
     "sfx",

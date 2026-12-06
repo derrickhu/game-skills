@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.0.0",
-  "summary": "手机竖屏小游戏（9:16 / 1080x1920）统一视口、相机 Pillarbox、UI Phone 容器与全面屏安全区工程标准",
+  "version": "1.1.0",
+  "summary": "手机竖屏小游戏（9:16 / 1080x1920）统一视口、Unity 相机 Pillarbox、PixiJS/微信全面屏零上下留白满画幅适配与三分辨率验收标准",
   "keywords": [
     "竖屏标准",
     "手机竖屏",
@@ -23,6 +23,9 @@
     "看不到人物",
     "横屏遮挡",
     "竖屏适配",
+    "全面屏满屏",
+    "上下留白",
+    "full-bleed",
     "portrait-minigame-standard"
   ],
   "engines": [
@@ -53,10 +56,11 @@
     "truth_sources": [
       "code_3/Assets/Scripts/Game/Ui.cs",
       "code_3/Assets/Scripts/Game/GameFlow.cs",
-      "code_4/Assets/Scripts/Game/PortraitViewport.cs"
+      "code_4/Assets/Scripts/Game/PortraitViewport.cs",
+      "code_5/src/core/ViewportLayout.ts"
     ],
     "rules": []
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

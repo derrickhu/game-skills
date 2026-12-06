@@ -66,7 +66,7 @@ python3 ~/.cursor/skills/vertex-media/scripts/generate.py image \
 
 带参考图加 `--image`。模型按 `vertex-media` 决策表选。仅当 Vertex 重试仍失败才回退 Cursor `GenerateImage`；禁止回退已归档的 `gemini-image-gen`。
 
-### Step 3–5: 切图 / 抠图（默认 BiRefNet 零白边）/ 裁边
+### Step 3–5: 切图 / 抠图（默认 BiRefNet 零白边）/ 零裁切装框与双指标质检
 
 ```bash
 python3 ~/.cursor/skills/game-art-pipeline/scripts/split_grid.py \
@@ -79,6 +79,12 @@ python3 ~/.cursor/skills/remove-background/scripts/rembg_batch.py \
 python3 ~/.cursor/skills/game-art-pipeline/scripts/crop_trim.py \
   {ASSETS}/nobg/ -o {ASSETS}/final/ --padding 4
 ```
+
+- **角色/灵宠立绘零裁切 `fit-inside` 装框铁律**：严禁把 `1:1` 角色原图通过 `cover` / 中心裁切硬塞进 `4:5`（如 `512×640`）竖幅立绘框，宽体角色（横姿灵兽、巨螯、展翼、长尾）必然被左右直切变半身残图；必须采用等比 `fit-inside` 缩放并强制四边留足 **`≥5%`（≥26px）透明安全留白**。
+- **批量双指标自动质检门禁（入库前必跑）**：
+  1. **4 边直切率**：统计图幅最外缘像素列/行的非透明占比，立绘 `L/R >= 3%` 立即判边缘裁切返工；
+  2. **实心光效方框占比 `bbox_fill`**：统计非透明外接矩形内实心像素占比，全身觉醒立绘 `>= 82%` 或头像 `>= 85%` 立即判未抠净方框底板；对原图自带大面积方框光效的个例，统一用纯色平底重绘后走 `birefnet-general`（CPU 模式 `--alpha-cutoff 12`）精抠，并目检封闭环状空腔（如尾圈/臂弯）内是否残留背景色块。
+- **线上替换 `ArtCdn` 贴图防强缓存**：替换线上已发布的 CDN 角色立绘/头像时，务必将对应子包目录纳入增量哈希上传脚本，并在客户端 `GetCdnUrl` 对该子包前缀追加轻量版本 query（如 `?v=290`），确保老玩家端立即击穿 `max-age=31536000` 强缓存看到修复后的新图。
 
 ### Step 6: 验收与交付
 

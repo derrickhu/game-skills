@@ -17,6 +17,7 @@ description: >-
 | 工程类型 | 必跑命令 | 额外校验（按改动类型） |
 |---|---|---|
 | **PixiJS / TS 小游戏**（`xiaochu2`, `game2D_huahua`, `code_1` 等） | `npm run build` | 改公式/战斗/存档 → `npm test`；改类型/模块拆分 → `npm run typecheck` |
+| **原生微信小程序**（`babySaver` 等 `compileType: "miniprogram"`） | `node "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-qa-verification/scripts/verify_wx_miniprogram.mjs" --project <工程>` | 必跑真实微信开发者工具模拟器验证（`boot_diag` 0 `onError` + 全 Tab 切换无 `wx://not-found`），由 `upload_wx.mjs` 自动 Fail-Closed 拦截 |
 | **团结 / Unity 工程**（`code_2`, `code_3`, `game2D_cat` 等） | 团结无头编检查 `error CS`；需出包走 `wechat-minigame-export`（影子目录，绝不关 GUI） | 改战斗/数值 → 跑工程内 Tests 或仿真脚本 |
 | **Python / Flask 工具**（`asset_manager`, `game_art_pipeline`, `dev-skill`） | 语法/CLI 检查 + 重载常驻服务 + 冒烟测试 | 涉及 UI → 浏览器实测交互与截图 |
 
@@ -25,6 +26,7 @@ description: >-
 除编译通过外，每次功能迭代**设计开工前**与**交付汇报前**必须按工程引擎对照执行对应清单：
 
 - **PixiJS / TS 工程**：读 [references/self-check-pixi.md](references/self-check-pixi.md)（60 FPS 热循环零深拷贝/零每帧 `Graphics.clear()`、新场景大图离场回收、常驻主场景与高频弹窗保活防闪兜底、过场最小首屏集、全局 CDN 并发限流 ≤6、复用容器防 `_parentID` 空指针、CDN `--dry-run` 核对）。
+- **原生微信小程序工程**：读 [references/self-check-wx-miniprogram.md](references/self-check-wx-miniprogram.md) 并执行 `scripts/verify_wx_miniprogram.mjs`（防 DevTools v2.02 Babel `enhance` 缺 `arrayWithHoles` 崩溃、`App.onLaunch` 禁无保护 `getApp()`、保留 `lazyCodeLoading: "requiredComponents"`、官方 `wcc`/`wcsc` 编译 + VDOM 沙箱 + 真实模拟器 `boot_diag` 0 `onError` 核查）。
 - **团结 / Unity 工程**：读 [references/self-check-unity.md](references/self-check-unity.md)（0 编译错与零 Missing Script、`Update` 零高频 GC、ASTC 4x4 与换局卸载、Unity MCP Play Mode + 双分辨率实机截图 6 项视觉红线、认证包名四处对齐）。
 - **整包发微信体验版前总闸门**：在单次改动自检之外，准备提测微信体验版给负责人体验验证前，必须衔接 `game-release-readiness-gate` 跑通 8 维全量完整性门禁（基础底座 + BGM/SFX 声学 + 美术 + 4 层 UI 审美 + 玩法手感 + 性能 + 活服 + 包体 CDN），全绿（0 P0）后自动触发微信上传并交付《负责人体验版验收单》。
 

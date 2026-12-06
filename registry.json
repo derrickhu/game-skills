@@ -1,24 +1,24 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-05 16:14:30",
+  "generated_at": "2026-12-06 12:15:37",
   "stats": {
-    "total_skills": 50,
-    "active_skills": 49,
-    "cursor_synced_skills": 49,
+    "total_skills": 53,
+    "active_skills": 52,
+    "cursor_synced_skills": 52,
     "archived_skills": 1,
-    "global_rules": 9,
-    "relation_edges": 206,
+    "global_rules": 10,
+    "relation_edges": 224,
     "by_domain": {
       "00-foundation": 7,
-      "10-dev": 27,
-      "20-ops": 6,
+      "10-dev": 29,
+      "20-ops": 7,
       "30-pub": 9,
       "99-archive": 1
     },
     "by_maturity": {
-      "battle-tested": 30,
+      "battle-tested": 34,
       "validated": 6,
-      "seed": 13
+      "seed": 12
     }
   },
   "domains": {
@@ -39,6 +39,7 @@
       "01-design": [
         "game-balance-economy",
         "game-design-doc",
+        "game-level-design",
         "game-prototype-floors",
         "game-research-ref"
       ],
@@ -55,6 +56,7 @@
         "game-anim-pipeline",
         "game-art-pipeline",
         "game-sfx-gen",
+        "game-vfx-pipeline",
         "remove-background",
         "vertex-media"
       ],
@@ -80,6 +82,7 @@
       ],
       "02-liveops": [
         "liveops-ab-and-release",
+        "liveops-data-iteration",
         "liveops-event-and-config"
       ],
       "03-monetization": [
@@ -118,7 +121,8 @@
   "rules": {
     "core": [
       "rules/core/dev-skill-flywheel.mdc",
-      "rules/core/game-docs-location.mdc"
+      "rules/core/game-docs-location.mdc",
+      "rules/core/git-sync-after-change.mdc"
     ],
     "dev": [
       "rules/dev/art-quality-over-package-size.mdc",
@@ -492,7 +496,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 104,
+      "md_lines": 107,
       "scripts": [],
       "references": [],
       "relations": {
@@ -647,8 +651,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
-      "summary": "战斗/经济数值调优、放置刷宝 ARPG 数值架构（双曲线减伤/20阶炼炉/三桶硬上限）与 [balance] 调参记录格式",
+      "version": "1.4.1",
+      "summary": "战斗/经济数值调优、放置刷宝 ARPG 体系化五维架构（平行分段指数/零稀释混合强化/货币职责隔离与陡峭强化梯度/零饿死独立冷却自动技能轮换与屏内命中守恒/防刷屏节奏/红点单一真相）与 [balance] 调参记录格式",
       "description": "Design, tune, and verify game math, combat formulas, wave/level difficulty curves, and meta-game resource economies using deterministic scripts or unit tests. Use when balancing damage, HP, gacha odds, progression pacing, resource sinks/sources, daily economy budgets, or running combat/economy simulations.",
       "aliases": [],
       "keywords": [
@@ -699,7 +703,8 @@
       "grounding": {
         "truth_sources": [
           "code_2/docs/15-局外养成资源循环与中轻度难度调优方案.md",
-          "code_4/docs/04-无尽宝藏全功能对标与数值重调方案.md"
+          "code_4/docs/04-无尽宝藏全功能对标与数值重调方案.md",
+          "code_4/docs/09-体系化数值架构与成长节奏蓝图.md"
         ],
         "rules": [
           "build-after-change.mdc"
@@ -742,7 +747,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/01-design/game-design-doc",
-      "md_lines": 40,
+      "md_lines": 41,
       "scripts": [],
       "references": [
         "genre-match-merge-puzzle.md",
@@ -767,6 +772,105 @@
       "shared_context_reads": [],
       "benchmark_sources": [],
       "last_audited": "2026-12-01"
+    },
+    {
+      "id": "game-level-design",
+      "domain": "10-dev",
+      "layer": "01-design",
+      "category": "design",
+      "roles": [
+        "designer",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "跨品类娱乐化兴趣曲线六拍模型（钩子→探索谷→新能力→抬头→Boss高潮→泄压）、弹药/目标1:1严格守恒律、锯齿难度节奏、70%掌控感策略主权与4档Bot确定性校准门禁",
+      "description": "Design, quantify, and verify game levels, sawtooth difficulty curves, spawn/board density, slot pressure, color entropy, mechanic rollout pacing, and multi-tier bot win-rate calibration across puzzle/jam, lane-shooter, match/merge, and tower-defense games. Use when designing new levels or chapters, fixing levels that feel too easy/empty/flat or unfairly stuck, calibrating difficulty spikes and boss pacing, auditing level progression curves with bot simulations, or establishing level design standards.",
+      "aliases": [],
+      "keywords": [
+        "关卡设计",
+        "难度体系",
+        "难度曲线",
+        "锯齿曲线",
+        "sawtooth",
+        "太简单",
+        "没怪",
+        "出怪密度",
+        "色熵",
+        "槽位压迫",
+        "bot校准",
+        "关卡节奏",
+        "关卡数值",
+        "卡点设计",
+        "掌控感",
+        "运气与策略",
+        "暂存碟",
+        "集火",
+        "队列预告",
+        "合成反馈",
+        "兴趣曲线",
+        "黄金钩子",
+        "渐进掌控",
+        "弹药守恒",
+        "1:1对应",
+        "演出高潮",
+        "game-level-design"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/01-design/game-level-design",
+      "md_lines": 85,
+      "scripts": [
+        "audit_level_curve.py"
+      ],
+      "references": [
+        "interest-curve-and-mastery-arc.md",
+        "sawtooth-and-jam-level-science.md"
+      ],
+      "relations": {
+        "depends_on": [],
+        "related": [
+          "game-balance-economy",
+          "game-design-doc",
+          "game-prototype-floors"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "code_5/src/balance/chapters.ts",
+          "code_5/src/sim/GameSim.ts",
+          "code_5/src/sim/GameSim.test.ts"
+        ],
+        "rules": []
+      },
+      "shared_context_reads": [
+        "docs/00-game-context.md"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Dream Games Royal Match sawtooth difficulty cadence & relief breather architecture",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "King Candy Crush automated MCTS/DNN bot simulation & win-rate target buckets",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Bus Jam / Screw Jam / Color Block Jam slot pressure & color entropy level design",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
     },
     {
       "id": "game-prototype-floors",
@@ -889,10 +993,10 @@
       ],
       "kind": "capability_uplift",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.0.0",
-      "summary": "跨引擎打击感与视觉手感调优：顿帧、震屏、受击闪白、挤压拉伸与音画协同",
-      "description": "Add and tune game feel (juice) across engines: hit-stop, trauma-based screen shake, attack/hit anticipation and follow-through, squash-and-stretch, eased tweens, floating damage numbers, and audio-visual sync. Use when combat, clicking, merging, or matching feels flat, stiff, or unresponsive.",
+      "maturity": "battle-tested",
+      "version": "1.3.1",
+      "summary": "跨引擎打击感、精准锁敌连贯受击、清晰 Q 萌爆裂伤害字、五幕抽卡与单/十连品质卡框统一、零卡顿连升与音画协同",
+      "description": "Add and tune game feel (juice) across engines: hit-stop, trauma-based screen shake, attack/hit anticipation and follow-through, squash-and-stretch, eased tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap upgrade loops, industry-top 5-act gacha summon ceremonies (fake-out reversal, 3D card flip, full-screen SSR/UR spotlight), and audio-visual sync. Use when combat, clicking, upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy, cheap, or unresponsive.",
       "aliases": [],
       "keywords": [
         "打击感",
@@ -904,7 +1008,13 @@
         "juice",
         "闪白",
         "飘字",
-        "缓动"
+        "飘字出屏",
+        "缓动",
+        "抽卡演出",
+        "召唤仪式",
+        "逆袭变彩",
+        "连点卡顿",
+        "长按升级"
       ],
       "engines": [
         "any"
@@ -914,12 +1024,15 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/gameplay-feel-juice",
-      "md_lines": 33,
+      "md_lines": 43,
       "scripts": [],
-      "references": [],
+      "references": [
+        "gacha-summon-ceremony-standard.md"
+      ],
       "relations": {
         "related": [
           "game-sfx-gen",
+          "game-vfx-pipeline",
           "game-perf-memory"
         ]
       },
@@ -929,7 +1042,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "minigame-ui-ux",
@@ -944,8 +1057,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.0",
-      "summary": "竖屏安全区、胶囊避让真机细则、业界顶尖启动Loading屏标准与团队可复用套件(官方CADPA/槽框/暗场底板/compose_loading_cover.py)、触控热区、商业漫画 UI 精修与 TMP 中文字体烘焙",
+      "version": "1.15.2",
+      "summary": "竖屏安全区、胶囊避让、去AI说教图形化优先与资源获取引导卡、文字-框体协调、章节通关宝箱总览、手绘主界面UI与圆体艺术字、4×超采9-Slice套件、1080p≥22px可读性与启动Loading屏套件",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -974,7 +1087,32 @@
         "CADPA",
         "适龄提示",
         "健康游戏忠告",
-        "软著版本号"
+        "软著版本号",
+        "红点克制",
+        "单焦点",
+        "字阶规范",
+        "下半屏对比",
+        "9-slice",
+        "UI质感",
+        "去AI感",
+        "按钮皮肤",
+        "弹窗框",
+        "广告按钮",
+        "视频按钮",
+        "视觉聚焦",
+        "信息密度",
+        "零冗字",
+        "渐进解锁",
+        "新手引导气泡",
+        "队列顺序",
+        "道具按钮",
+        "按需弹窗",
+        "手绘UI",
+        "主界面美术",
+        "圆体字体",
+        "艺术字",
+        "字集裁剪",
+        "wx.loadFont"
       ],
       "engines": [
         "any"
@@ -988,16 +1126,24 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 48,
+      "md_lines": 64,
       "scripts": [
         "compose_loading_cover.py",
+        "render_ad_button_kit.py",
         "render_loading_kit.py"
       ],
       "references": [
+        "anti-ai-copy-and-visual-clarity.md",
         "comic-ui-polish-and-tmp.md",
+        "handcrafted-ui-and-display-typography.md",
         "loading-screen-standard.md",
+        "meta-vs-core-architecture.md",
+        "portrait-readability-and-anti-clutter.md",
         "safe-area-capsule.md",
-        "ui-case-method.md"
+        "ui-case-method.md",
+        "ui-craft-9slice-kit.md",
+        "universal-ad-button-and-hierarchy.md",
+        "zero-prose-and-progressive-onboarding.md"
       ],
       "relations": {
         "related": [
@@ -1007,12 +1153,21 @@
         ]
       },
       "grounding": {
-        "truth_sources": [],
+        "truth_sources": [
+          "code_4/Assets/Scripts/Game/UI/MetaDrawerHost.Martial.cs",
+          "code_4/Assets/Tests/EditMode/PublishSdkAndGmTests.cs",
+          "code_2/tools/build_buttons.py",
+          "code_2/tools/build_modal_ui.py",
+          "code_5/tools/build_code5_ui_kit.py",
+          "code_5/src/game/UiPrimitives.ts",
+          "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleLayoutMetrics.cs",
+          "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleHudView.cs"
+        ],
         "rules": []
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "paperdoll-2d-ik-rig",
@@ -1025,9 +1180,9 @@
       ],
       "kind": "capability_uplift",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.0.0",
-      "summary": "2D 纸娃娃实时热换装骨骼标准：2-Bone Analytical IK 四肢屈伸、物理 Foot-Lock 零滑步接地步态、解剖学无缝衔接与四拍爆发挥砍",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock 零滑步步态、高筒战靴同轴锁腿、斗笠/头盔覆顶收发与眉际低扣贴合、多级武器父子 FK 防下垂与连通域零杂点 7 态验收",
       "description": "Build Spine-grade 2D paperdoll character rigs with live equipment hot-swapping, 2-Bone Analytical IK limbs, physics Foot-Lock grounded walk cycles, seamless anatomical limb/pelvis connections, and 4-beat explosive melee attacks across Unity/Tuanjie and PixiJS. Use when building or fixing 2D modular characters, equipment dress-up rigs, floating/sliding walk cycles, disconnected legs/boots gaps, stiff weapon swings, or 3/4-view sword-carrying poses.",
       "aliases": [],
       "keywords": [
@@ -1058,7 +1213,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/paperdoll-2d-ik-rig",
-      "md_lines": 80,
+      "md_lines": 104,
       "scripts": [],
       "references": [
         "two-bone-ik-footlock.md"
@@ -1079,13 +1234,15 @@
           "code_4/Assets/Scripts/Game/HeroRigView.cs",
           "code_4/Assets/Scripts/Game/ArtLib.cs",
           "code_4/Assets/Scripts/Game/BattleStageView.cs",
-          "code_4/Assets/Scripts/Sim/BattleSim.cs"
+          "code_4/Assets/Scripts/Sim/BattleSim.cs",
+          "xiaochu2/tools/pet_rig_pipeline/cut_pet_rigs.py",
+          "xiaochu2/unity/Assets/Scripts/UI/Battle/PetRigView.cs"
         ],
         "rules": []
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "pixijs-ts-minigame",
@@ -1174,8 +1331,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.0.0",
-      "summary": "手机竖屏小游戏（9:16 / 1080x1920）统一视口、相机 Pillarbox、UI Phone 容器与全面屏安全区工程标准",
+      "version": "1.1.0",
+      "summary": "手机竖屏小游戏（9:16 / 1080x1920）统一视口、Unity 相机 Pillarbox、PixiJS/微信全面屏零上下留白满画幅适配与三分辨率验收标准",
       "description": "Enforce the studio portrait mobile minigame viewport, camera, and UI adaptation standard (9:16 / 1080x1920) across Unity/Tuanjie and PixiJS projects. Use when creating a new portrait game, fixing hidden characters or clipped battlefields in widescreen editors (16:9 / 4K / iPad), configuring Camera.rect pillarboxing, building the centered Phone UI container, handling tall phone safe areas (20:9 / 21:9), or auditing multi-resolution portrait layout compliance.",
       "aliases": [],
       "keywords": [
@@ -1189,6 +1346,9 @@
         "看不到人物",
         "横屏遮挡",
         "竖屏适配",
+        "全面屏满屏",
+        "上下留白",
+        "full-bleed",
         "portrait-minigame-standard"
       ],
       "engines": [
@@ -1205,9 +1365,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/portrait-minigame-standard",
-      "md_lines": 95,
+      "md_lines": 99,
       "scripts": [],
-      "references": [],
+      "references": [
+        "pixijs-fullbleed-viewport.md"
+      ],
       "relations": {
         "depends_on": [],
         "related": [
@@ -1223,13 +1385,14 @@
         "truth_sources": [
           "code_3/Assets/Scripts/Game/Ui.cs",
           "code_3/Assets/Scripts/Game/GameFlow.cs",
-          "code_4/Assets/Scripts/Game/PortraitViewport.cs"
+          "code_4/Assets/Scripts/Game/PortraitViewport.cs",
+          "code_5/src/core/ViewportLayout.ts"
         ],
         "rules": []
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "unity-tuanjie",
@@ -1242,7 +1405,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.2",
+      "version": "1.4.5",
       "summary": "团结/Unity 2022.3 C#、ArtCdn、踩坑速查、无头编检、Unity MCP Play Mode 截图验收与微信认证标识规范",
       "description": "Develop, structure, compile-check, MCP-verify, and manage assets for Tuanjie/Unity 2022.3 LTS minigame projects (such as code_2, code_3, game2D_cat, black-rosa, mori-rosa, srpg-rosa). Use when writing Unity C# scripts, uGUI/Sprite code, ArtImporter rules, ArtCdn AssetBundles, Editor tools, WeChat project setup/bundle identifier changes, running Tuanjie batchmode checks, or running Unity MCP Play Mode screenshot verification.",
       "aliases": [],
@@ -1459,8 +1622,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.1",
-      "summary": "端到端美术管线 + 画面质感统一与冷暖分层、提示词硬经验、精灵表 QC、分层地图与等距装修参考",
+      "version": "1.4.0",
+      "summary": "端到端美术管线 + 零裁切fit-inside立绘装框与双指标质检、画面质感统一与冷暖分层、提示词硬经验、精灵表QC、分层地图与等距装修参考",
       "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
       "keywords": [
@@ -1494,7 +1657,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-art-pipeline",
-      "md_lines": 92,
+      "md_lines": 98,
       "scripts": [
         "crop_trim.py",
         "split_grid.py"
@@ -1537,8 +1700,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
-      "summary": "ElevenLabs 批量生成游戏短音效 + 确定性三层 EBU R128/True-Peak/Crest 音频母带脚本 master_audio.py + 微信防断音规范",
+      "version": "1.5.0",
+      "summary": "ElevenLabs 批量生成游戏短音效 + 三层混合物理建模短音效管线 + 确定性 EBU R128/True-Peak/Crest 音频母带 master_audio.py + 微信防断音规范",
       "description": "Generate short game sound effects (clicks, hits, pickups, skill casts) via ElevenLabs, then compress them to minigame-ready mp3. Use for those short SFX only. Background music and voiceover go to vertex-media (Lyria and Gemini TTS), not Suno.",
       "aliases": [],
       "keywords": [
@@ -1559,12 +1722,14 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-sfx-gen",
-      "md_lines": 183,
+      "md_lines": 187,
       "scripts": [
         "gen_sfx.py",
         "master_audio.py"
       ],
-      "references": [],
+      "references": [
+        "aaa-hybrid-short-sfx-pipeline.md"
+      ],
       "relations": {
         "related": [
           "vertex-media",
@@ -1580,6 +1745,104 @@
       "shared_context_reads": [],
       "benchmark_sources": [],
       "last_audited": "2026-12-05"
+    },
+    {
+      "id": "game-vfx-pipeline",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "engineer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "battle-tested",
+      "version": "1.3.0",
+      "summary": "业界顶级 2D 战斗/技能特效管线：黑底光学提取、亮底双通渲染、左锚定 0% 割裂全阵天穹护壁、血条加血涌升、全身 Shader 材质融合（通体灼烧/破防裂纹/眩晕醉晃/战意轮廓）与手绘光学体积层",
+      "description": "Industry-top 2D game VFX production, shader compositing, and battle choreography pipeline for Unity/Tuanjie and PixiJS minigames. Covers pure #000000 black-canvas 2x2 painterly VFX sheet generation, zero-halo optical luminance-alpha un-premultiply extraction, bright-arena dual-pass AlphaBlend + AdditiveGlow rendering, 5-layer attack/skill choreography, readable combat pacing, and WebGL shader retention. Use when designing or upgrading normal attack VFX, skill ultimates, slashes, projectiles, starburst impacts, ground seals, or fixing washed-out/plastic/muddy procedural VFX on bright battle arenas.",
+      "aliases": [],
+      "keywords": [
+        "游戏特效",
+        "战斗特效",
+        "普攻特效",
+        "技能特效",
+        "打击特效",
+        "vfx",
+        "特效制作",
+        "特效管线",
+        "去黑底",
+        "黑底特效",
+        "光学透明",
+        "反预乘",
+        "双通渲染",
+        "剑气",
+        "星芒爆裂",
+        "法阵",
+        "弹道残影",
+        "特效发白",
+        "特效黑边",
+        "攻击速度太快",
+        "护盾特效",
+        "立体护盾",
+        "结界特效",
+        "光环特效",
+        "菲涅尔"
+      ],
+      "engines": [
+        "unity-tuanjie",
+        "pixijs-ts"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/game-vfx-pipeline",
+      "md_lines": 137,
+      "scripts": [
+        "extract_black_vfx.py"
+      ],
+      "references": [
+        "vfx-prompt-and-shader-bible.md",
+        "volumetric-shield-aura-methodology.md",
+        "whole-body-status-vfx-standard.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "vertex-media"
+        ],
+        "related": [
+          "gameplay-feel-juice",
+          "game-art-pipeline",
+          "game-sfx-gen"
+        ],
+        "verify_with": [
+          "game-qa-verification"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "$DEV_SKILL_ROOT/skills/10-dev/03-art-audio/game-vfx-pipeline/scripts/extract_black_vfx.py"
+        ],
+        "rules": [
+          "vertex-image-proxy.mdc",
+          "art-quality-over-package-size.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "docs/00-game-context.md"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Genshin Impact / Onmyoji / Arknights 2D combat VFX readability & 5-layer choreography",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "xiaochu2 v2.0.5 5-element 20-asset optical-alpha bright-floor validation",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-06"
     },
     {
       "id": "remove-background",
@@ -1716,7 +1979,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "summary": "首包/分包/ArtCdn 与构建前 CDN dry-run、打包 Hook 模板",
       "description": "Manage minigame initial package size, subpackages, Unity ArtCdn AssetBundles, incremental CDN uploads, and pre-build CDN dry-run checks without sacrificing art quality. Use when configuring subpackages, splitting first-package vs CDN assets, uploading StreamingAssets, or fixing 80051 size limit errors.",
       "aliases": [],
@@ -1744,7 +2007,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-cdn-subpkg",
-      "md_lines": 40,
+      "md_lines": 55,
       "scripts": [],
       "references": [
         "preflight-and-hooks.md"
@@ -1852,13 +2115,16 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.5.0",
-      "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ 11项严格静态审计脚本",
+      "version": "1.7.3",
+      "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ GM标配多端防复活全量清档（单调递增 wipeEpoch 墓碑 + 409 WIPED_BY_OTHER_CLIENT 拦截旧终端回写）+ 11项严格静态审计脚本",
       "description": "Implement resilient minigame persistence, versioned save migration, CloudBase cloud sync, rewarded ad guards (WeChat multiton), share-menu boot, GM-only-on-devtools, and leaderboard integration across WeChat, Douyin, and TapTap. Use when designing save schemas, fixing lost progress, tutorial completion flags, rewarded video ads, or CloudBase backends.",
       "aliases": [],
       "keywords": [
         "存档",
         "云存档",
+        "清档",
+        "一键清档",
+        "GM清档",
         "存档迁移",
         "schemaversion",
         "激励视频",
@@ -1904,7 +2170,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-save-liveops",
-      "md_lines": 57,
+      "md_lines": 58,
       "scripts": [
         "audit_base_kit.py"
       ],
@@ -2117,8 +2383,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.1.0",
-      "summary": "小游戏启动/过场提速、并发限流、常驻保活防闪、DrawCall 合批、ASTC 显存与 60FPS GC 调优",
+      "version": "1.3.0",
+      "summary": "小游戏启动/过场提速、Unity 微信切页零 1-2s 卡顿六步架构、点击零延迟六件套、并发与解码限流、DrawCall 合批与 60FPS GC 调优",
       "description": "Diagnose and optimize minigame runtime performance and memory: startup time, FPS drops, DrawCall batching, sprite atlases, ASTC texture memory, WASM heap, and GC spikes. Use when a minigame lags, stutters, runs out of memory on mobile, or loads too slowly.",
       "aliases": [],
       "keywords": [
@@ -2140,7 +2406,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-perf-memory",
-      "md_lines": 29,
+      "md_lines": 31,
       "scripts": [],
       "references": [],
       "relations": {
@@ -2159,7 +2425,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "game-qa-verification",
@@ -2173,8 +2439,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
-      "summary": "分引擎（Pixi/Unity）开发前防坑与交付前自测门禁、构建编译、单测、CDN 核对与调试文件清理闭环",
+      "version": "1.3.0",
+      "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、官方编译器/模拟器验证、构建编译、单测、CDN 核对与调试文件清理闭环",
       "description": "Enforce verification-before-completion after any game code, asset, or config change: run project builds, TypeScript typecheck, Vitest/Unity tests, headless compile checks, and minigame simulator/log inspection, never claiming success without fresh command output. Use before reporting any game implementation task as complete.",
       "aliases": [],
       "keywords": [
@@ -2199,11 +2465,14 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-qa-verification",
-      "md_lines": 45,
-      "scripts": [],
+      "md_lines": 47,
+      "scripts": [
+        "verify_wx_miniprogram.mjs"
+      ],
       "references": [
         "self-check-pixi.md",
-        "self-check-unity.md"
+        "self-check-unity.md",
+        "self-check-wx-miniprogram.md"
       ],
       "relations": {
         "related": [
@@ -2222,7 +2491,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "game-release-readiness-gate",
@@ -2336,8 +2605,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.2.0",
-      "summary": "业界顶配 4 层 Unity 游戏测试 Agent（L1 几何/字体/9宫格/跨容器文字防撞 + L2 主视觉遮挡/实拍像素 WCAG 对比度/角色纸娃娃帽子贴合与穿模像素级校验 + L3 动态实战/0.35s 动画活力/引导点击穿透闭环与空面板拦截/启动封面与闪屏洁净度 + L4 玩家视角 6 维评审）自闭环管线",
+      "version": "2.5.1",
+      "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线（地图路径接地/全阵护盾零割裂/去廉价贴纸全身材质状态特效）",
       "description": "Industry-top 4-layer TDD-driven autonomous game testing -> root-cause ledger -> aesthetic & player-UX optimization -> single Before/After closure report pipeline for Unity/Tuanjie projects. Covers L1 geometry/font/9-slice/LRU/safe-area gates, L2 semantic focal-art occlusion, real-screenshot pixel WCAG contrast, art-bible palette/stage contrast, orphan line/punctuation wrap, tall-screen dead-space & debug-UI leak checks, L3 live combat/gacha action & 0.35s motion-vitality delta, and L4 6-dimension player-perspective UX critic & constructive polish proposals. Use when building a self-closing Test Agent loop, auditing UI/UX aesthetics and playability, fixing naked-eye visual or combat UX defects via TDD, or onboarding com.studio.test-harness into any Unity game.",
       "aliases": [],
       "keywords": [
@@ -2367,11 +2636,12 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-tdd-test-agent",
-      "md_lines": 76,
+      "md_lines": 83,
       "scripts": [
         "install_test_harness.py"
       ],
       "references": [
+        "fun-fluency-playtest.md",
         "ux-critic-rubric.md"
       ],
       "relations": {
@@ -2409,11 +2679,15 @@
           "checked_at": "2026-12-05"
         },
         {
+          "name": "xiaochu2 Unity v2.4.0 (52 screens = 26 scenarios x 2 profiles incl. live boss club-slam peak frame + v2.3 ergonomic BUTTON_VISUAL_TOO_SMALL/THIN_STATUS_BAR/56px touch floor & skeletal rig RIG_PART_STRAY_ISLAND/RIG_HEAD_CLIPPED_SEAM gates: caught 12 small-button root causes + tail stray dot -> 52/52 0 P0/0 P1/0 P2, 100.0/100)",
+          "checked_at": "2026-12-05"
+        },
+        {
           "name": "Anthropic Harness Design for Long-Running Apps (2026)",
           "checked_at": "2026-12-05"
         }
       ],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "systematic-debugging",
@@ -2482,7 +2756,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "summary": "标准化小游戏埋点事件字典（publish_sdk v0.4+）、game-analysis 永久 DWD 事实表与 AI 语义接口接入、自动数据质量巡检与留存/漏斗断崖诊断",
       "description": "Design standardized minigame telemetry event taxonomies, connect with the studio's game-analysis dashboard, and run deterministic cohort retention, level-funnel drop-off, and churn root-cause diagnostics without fabricating metrics. Use when designing client tracking events, auditing D1/D7 retention, diagnosing tutorial or level cliff drops, or writing post-launch data reviews.",
       "aliases": [],
@@ -2632,6 +2906,101 @@
       "last_audited": "2026-12-04"
     },
     {
+      "id": "liveops-data-iteration",
+      "domain": "20-ops",
+      "layer": "02-liveops",
+      "category": "liveops",
+      "roles": [
+        "ops",
+        "analyst",
+        "producer",
+        "designer"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "顶级游戏运营数据驱动版本迭代闭环：经分实测体检、5维漏斗与6大反模式诊断、分层活服处方、ICE排期与Keep/Revert验证",
+      "description": "Top-tier data-driven LiveOps & version-iteration operating system for minigames and live games: pulls real telemetry from game-analysis, runs 5-axis health scoring and 6 empirical anti-pattern checks (SDK double-load waste, zero-ad majority, whale eCPM collapse, bimodal newbie-churn vs stale-endgame, zero viral attribution, telemetry blindspots), maps segmented LiveOps prescriptions (72h newbie hooks, 7-day goals, ad milestones, offline 2x, 14-day IAA battle pass, 20-player weekend brackets, dynamic endgame escalation, WeChat 180-day incentives & Play Pass), prioritizes ICE hypothesis cards, and closes the cohort Keep/Tune/Revert loop. Use when asked how top game operators use live data to drive version iteration, diagnose a live game's retention/LTV/ad health, design a comprehensive LiveOps upgrade plan, or establish weekly data-driven ops cadences.",
+      "aliases": [],
+      "keywords": [
+        "数据驱动版本迭代",
+        "数据驱动迭代",
+        "顶级运营",
+        "运营迭代",
+        "运营方案",
+        "运营优化",
+        "版本迭代运营",
+        "运营健康分卡",
+        "分层运营",
+        "活服迭代",
+        "双峰分化",
+        "广告集中度",
+        "ice排期",
+        "liveops-data-iteration"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "taptap",
+        "kuaishou",
+        "huawei",
+        "web"
+      ],
+      "cursor_sync": true,
+      "path": "skills/20-ops/02-liveops/liveops-data-iteration",
+      "md_lines": 117,
+      "scripts": [
+        "ops_health_scorecard.py"
+      ],
+      "references": [
+        "iaa-td-liveops-benchmarks.md",
+        "top-liveops-iteration-playbook.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-telemetry-analytics",
+          "liveops-event-and-config",
+          "liveops-ab-and-release",
+          "minigame-monetization-ops",
+          "social-viral-retention",
+          "player-community-ops",
+          "publishing-gtm-economics"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc",
+          "liveops-config-safety.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#identity",
+        "00-game-context.md#monetization-north-star"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "WeChat MiniGame 2025-2026 IAA 180-Day Incentive & Play Pass Playbook",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "Top-Tier Idle/Merge TD LiveOps Benchmarks (赵云与阿斗 / 保卫向日葵 / 永远的蔚蓝星球)",
+          "checked_at": "2026-12-05"
+        },
+        {
+          "name": "code_3 (营救宋江) Production MySQL Telemetry Audit (game_analysis)",
+          "checked_at": "2026-12-05"
+        }
+      ],
+      "last_audited": "2026-12-05"
+    },
+    {
       "id": "liveops-event-and-config",
       "domain": "20-ops",
       "layer": "02-liveops",
@@ -2726,8 +3095,8 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "seed",
-      "version": "1.0.0",
+      "maturity": "validated",
+      "version": "1.1.0",
       "summary": "小游戏 IAA 广告点位漏斗与 eCPM 诊断、微信 180 天/畅玩权益吃满与持版号混变（Hybrid-Casual）定价调优",
       "description": "Optimize minigame IAA (rewarded video, interstitial, banner eCPM, placement funnels, WeChat 180-day incentives and ad-free VIP pass) and Hybrid-Casual IAP monetization (starter packs, battlepass, pricing tiers, repeat purchase) without hurting retention. Use when designing ad placements, diagnosing eCPM or ARPDAU drops, leveraging WeChat/Douyin official monetization incentives, or tuning hybrid IAP/IAA balance.",
       "aliases": [],
@@ -2790,7 +3159,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-05"
     },
     {
       "id": "player-community-ops",
@@ -3922,6 +4291,26 @@
       "to": "game-balance-economy"
     },
     {
+      "from": "game-level-design",
+      "type": "related",
+      "to": "game-balance-economy"
+    },
+    {
+      "from": "game-level-design",
+      "type": "related",
+      "to": "game-design-doc"
+    },
+    {
+      "from": "game-level-design",
+      "type": "related",
+      "to": "game-prototype-floors"
+    },
+    {
+      "from": "game-level-design",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
       "from": "game-prototype-floors",
       "type": "related",
       "to": "game-design-doc"
@@ -3945,6 +4334,11 @@
       "from": "gameplay-feel-juice",
       "type": "related",
       "to": "game-sfx-gen"
+    },
+    {
+      "from": "gameplay-feel-juice",
+      "type": "related",
+      "to": "game-vfx-pipeline"
     },
     {
       "from": "gameplay-feel-juice",
@@ -4100,6 +4494,31 @@
       "from": "game-sfx-gen",
       "type": "related",
       "to": "gameplay-feel-juice"
+    },
+    {
+      "from": "game-vfx-pipeline",
+      "type": "depends_on",
+      "to": "vertex-media"
+    },
+    {
+      "from": "game-vfx-pipeline",
+      "type": "related",
+      "to": "gameplay-feel-juice"
+    },
+    {
+      "from": "game-vfx-pipeline",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "game-vfx-pipeline",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "game-vfx-pipeline",
+      "type": "verify_with",
+      "to": "game-qa-verification"
     },
     {
       "from": "remove-background",
@@ -4390,6 +4809,46 @@
       "from": "liveops-ab-and-release",
       "type": "related",
       "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "liveops-event-and-config"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "liveops-ab-and-release"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "minigame-monetization-ops"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "social-viral-retention"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "player-community-ops"
+    },
+    {
+      "from": "liveops-data-iteration",
+      "type": "related",
+      "to": "publishing-gtm-economics"
     },
     {
       "from": "liveops-event-and-config",

@@ -1,0 +1,71 @@
+{
+  "id": "liveops-data-iteration",
+  "domain": "20-ops",
+  "layer": "02-liveops",
+  "category": "liveops",
+  "roles": ["ops", "analyst", "producer", "designer"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "顶级游戏运营数据驱动版本迭代闭环：经分实测体检、5维漏斗与6大反模式诊断、分层活服处方、ICE排期与Keep/Revert验证",
+  "keywords": [
+    "数据驱动版本迭代",
+    "数据驱动迭代",
+    "顶级运营",
+    "运营迭代",
+    "运营方案",
+    "运营优化",
+    "版本迭代运营",
+    "运营健康分卡",
+    "分层运营",
+    "活服迭代",
+    "双峰分化",
+    "广告集中度",
+    "ice排期",
+    "liveops-data-iteration"
+  ],
+  "engines": ["any"],
+  "platforms": ["wechat", "douyin", "taptap", "kuaishou", "huawei", "web"],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-telemetry-analytics",
+      "liveops-event-and-config",
+      "liveops-ab-and-release",
+      "minigame-monetization-ops",
+      "social-viral-retention",
+      "player-community-ops",
+      "publishing-gtm-economics"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "no-fabricated-metrics.mdc",
+      "liveops-config-safety.mdc",
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "00-game-context.md#identity",
+    "00-game-context.md#monetization-north-star"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "WeChat MiniGame 2025-2026 IAA 180-Day Incentive & Play Pass Playbook",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "Top-Tier Idle/Merge TD LiveOps Benchmarks (赵云与阿斗 / 保卫向日葵 / 永远的蔚蓝星球)",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "code_3 (营救宋江) Production MySQL Telemetry Audit (game_analysis)",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-05",
+  "owner": "dk-studio"
+}

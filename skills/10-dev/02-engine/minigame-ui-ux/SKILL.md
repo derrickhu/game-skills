@@ -21,18 +21,29 @@ description: >-
 - **顶栏双避让**：刘海/状态栏 + **右上角胶囊**（`getMenuButtonBoundingClientRect()`）。
 - **胶囊全 0 不缓存**；`top = max(胶囊下沿, statusBar)`；居中标题贴 `top`；右边用 `menuRect.x`。
 - **底部**：Home Indicator 垫高；主操作不贴底。
-- **触控热区** ≥ 44×44pt；相邻防误触。
+- **触控热区与局内 HUD 人体工学底线（1080p 基准，v1.9 新增）**：
+  - 全站任意可交互按钮最小触控边 **≥ 56px**（高频主行动钮高 `≥ 78–88px`，列表翻页/队长切换/刷新/筛选胶囊高 `≥ 58–68px`）；
+  - **严禁将高瘦垂穗贴图（如 `101×240`）以 `preserveAspect` 塞进小方格**：如 `48×48` 槽位会导致实际可见宽坍缩至 `26px` 难以看清与点击；局内退出/返回按钮必须使用饱满圆形/方圆徽章（1080p 可见尺寸 **`64–89px`**）；
+  - **战斗主血条厚度红线**：1080p 下敌我核心血条外框高 **≥ 52–66px**、内部填充槽高 **≥ 36–49px**，内嵌血量数字高度须 **≤ 85% 槽高**，保留清晰上下呼吸留白，严禁细线血条致文字压边；
+  - **战斗飘字安全夹紧**：状态/破防等宽幅飘字必须按 `preferredWidth × peakScale` 夹紧至视口左右安全边界内，杜绝右侧出屏裁切。
 
 真机细则见 [references/safe-area-capsule.md](references/safe-area-capsule.md)。
 
-## 2. 信息层级与事件驱动
+## 2. 信息层级、单焦点红点克制与事件驱动
 
-- **一屏信息上限**：局内 HUD 只保留决策必需项，次级说明收进弹窗。
-- **事件驱动刷新**：数值变化通过事件/脏标记更新，**严禁每帧重建 Text 或全量刷新布局**。
+- **一屏信息上限、零冗字与 22px 硬字号底线（v1.12 升级）**：局内 HUD 与局外主画面严守 0.5 秒清爽可扫读，**主界面禁堆砌规则长文、多排技术参数与开发者跳关条**，详细数值/攻略一律收进 `?` 按钮或图鉴点卡按需浮窗（弹窗高度须先测量折行文本真实高度防压底钮）；`1080×1920` 全游抽屉/HUD 严守 **`≥ 22px` 硬字号底线**（清零 `<22px` 微缩蚂蚁字与 `<size=16..21>` 缩字，写进单测防回归），每个养成子页签顶部必置 **1 条「一句通功能标」**（`【系统名】核心动作 · 直接爽点`），卡片严守「图标+短标题+1句核心收益+大钮」三槽预算，高频一键加点/一键强化须 **1 击直达生效并把步数直接预览在按钮文案上**，主 CTA 饱满居中（宽约 `46%–52%` 屏宽、高 `≥78–124px`），**非广告主按钮严禁携带播放三角图标**。完整规范见 [**`references/portrait-readability-and-anti-clutter.md`**](references/portrait-readability-and-anti-clutter.md)。
+- **渐进功能解锁、首次入场气泡迎新与局内秩序感（v1.11 新增）**：首关聚焦单一开局主链路，随通关节奏分阶段解锁工坊/福利/地图（锁定 Tab 柔化并标 `L2/L3/L4`），解锁回主城用**吉祥物指向气泡**导流，首次进入各系统自动弹出 1 句口语迎新气泡（`seenGuides` 持久化）；局内多候补预告采用**同列纵轴上推传送带**（`当前位 ▲ ① ▴ ②` 梯级缩放，禁横排分不清先后），底部道具钮采用 4× 立体 3D 托座并严守**有库存（`×N` 圆章、零视频标）vs 零库存（翡翠绿垫+场记板视频标+`看视频免费`、禁暗扣金币）**绝对二元分离；完整规范见 [**`references/zero-prose-and-progressive-onboarding.md`**](references/zero-prose-and-progressive-onboarding.md)。
+- **下区对比与单焦点红点克制**：高频装备对比卡停靠下半屏操作区（隐藏底层格、100% 保留上方实时战场）；网格强化页禁用 12 连红点轰炸，改为顶部【一键强化】唯一焦点红点 + 单格 `推荐` 高亮；货币图标 100% 稳嵌实心胶囊，复合镂空底座须 PIL 实测孔洞圆心对齐。细则见 [references/comic-ui-polish-and-tmp.md](references/comic-ui-polish-and-tmp.md) §4。
+- **章节/阶段奖励必走宝箱总览弹窗 & 地图气泡全节点避让（v1.14 新增）**：主界面章节/阶段奖励入口应以清晰**宝箱锚点**（鎏金宝箱徽章 + 进度条 + 奖励预览 + `查看宝箱 ›`）呈现，点击必须弹出**「章节通关宝箱」总览弹窗**（一屏陈列宝箱内全部真实配置奖励：镇箱角色全身立绘 + 全章累计资源卡 + 关卡里程碑珠串 + 逐项明确 **`✓ 已获得` / `已领 X/Y`** 状态印章 + 下一关直达 CTA），角色图鉴详情降级为大奖卡内可选副按钮（热区 `≥56px`），**严禁点击奖励直接把玩家突兀甩进角色详情页**；主线路径上的队长/新手引导气泡须基于全部相邻关卡标签包围盒自动选择空侧落位，杜绝与相邻「未解锁」标签撞压。
+- **去 AI 说教文案、图形化优先与文字-框体协调标准（v1.15 新增）**：全游严守「能图形化/数值对比表达的，绝不用文字说教」——删净 `全免充零氪`/`纯IAA`/`防非酋`/`配置 v20`/`循环：A→B→C`/`点古殿牌匾` 等研发黑话与保姆提示，改用题材本色短句 + 视觉对比卡/卡池方阵；顶栏资源胶囊（红晶/铜钱/魂晶等）点击一律弹出图形化「用途 + 2–3 条获取途径 + 一键前往」引导卡（禁突兀甩进消费页）；新功能解锁卡停留 `≥ 18s` 且暂缓掉落弹窗抢断，让玩家看清再点前往体验；同步严控单行横条零折行与框内四边留白协调，受 `game-tdd-test-agent` v2.4 硬门禁护航。完整规范见 [**`references/anti-ai-copy-and-visual-clarity.md`**](references/anti-ai-copy-and-visual-clarity.md)。
+- **事件驱动刷新**：数值变化通过事件/脏标记更新，**严禁每帧重建 Text 或全量刷新布局**（倒计时弹窗须原地更新文本，禁 0.75s 整窗销毁重建导致丢点击）。
 - **统一视觉组件**：星级、属性图标、通用弹窗底板、按钮按下缩放 `0.94` + 置灰态全工程复用。
 
 ## 3. 双引擎避坑与商业质感精修
 
+- **业界顶级手绘主界面 UI 美术与内嵌圆体艺术字标准（v1.13 新增，对标 Royal Match / Gossip Harbor）**：主界面核心焦点件（3D 品牌 Logo、主开始按钮、关卡铭牌、顶栏资源胶囊、活动徽章框、雕花吧台底栏）**必须采用纯手绘定制 2D 游戏美术图**（纯白底亮色陶瓷/奶油资产用外缘 Flood-Fill + 边缘反预乘去白边防伤内芯），严禁用程序代码画平面矩形冒充主界面按钮；**全游告别生硬系统黑体 `PingFang SC`**，统一在 `art_ui` 本地分包内嵌 SIL OFL 开源圆体双字集（如站酷快乐体 Display + 资源圆体 Heavy，`fontTools.subset` 裁剪总计 `~600 KB`，**`0 KB` 微信主包成本**），经 Web `FontFace` / 微信 `wx.loadFont()`（务必采用返回值 family 名）强同步加载并叠暖色纵向渐变 + 深色粗描边 + 软投影。完整管线见 [**`references/handcrafted-ui-and-display-typography.md`**](references/handcrafted-ui-and-display-typography.md)。
+- **商业质感 4× 超采 9-Slice UI 皮肤套件（去 AI 塑料感 & 禁裸画矩形框）**：所有商业成品/体验版严禁靠代码 `drawRoundedRect` 裸画平面单色框或套用默认 AI 塑料高光图，必须生产统一色彩体系的 **4× 超采抗锯齿 9-Slice 美术皮肤套件**（双层描边弹窗板、立体折耳丝带横幅、浮雕卡片、内凹槽井、厚底 3D 釉面按钮、全宽材质底栏 Dock、独立装饰徽章/关闭钮），在 PixiJS 中统一用 `PIXI.NineSlicePlane` 驱动并遵守短按钮等比缩放防挤角法则；完整管线与验收细则见 [**`references/ui-craft-9slice-kit.md`**](references/ui-craft-9slice-kit.md)（已于 `code_2` 与 `code_5` 实证，23 件套总计仅 `228 KB`）。
+- **全工作室通用激励视频广告按钮套件 & 反冷灰/主城视觉聚焦红线**：**严禁使用灰暗发黑的 `🎬` 系统 Emoji 充当视频图标，严禁用冷死灰按钮铺满待赚商店/升级页，严禁用半透明浅白框画局内炮台位**！直接复用本技能通用套件 `assets/ad_kit/`（由 `scripts/render_ad_button_kit.py` 4× 生成：高饱和翡翠绿/耀金/星光紫视频按钮 + 立体白金/暖金视频播放徽章 `icon_ad_video_*.png` + 暖瓷待赚态按钮 `ui_btn_soft_cream.png`）；主城遵守「L1 紧凑高对比关卡焦点卡+超大呼吸 CTA → L2 活态留白中景（零灰剪影堆砌）→ L3 极简高信号边栏」三层聚焦金字塔，细则见 [**`references/universal-ad-button-and-hierarchy.md`**](references/universal-ad-button-and-hierarchy.md)。
 - **Unity uGUI**：非交互装饰关 `Raycast Target`；动静分离 Canvas；商业漫画 UI 精修、防进度条畸形、字号底线与 **TMP 中文字体子集烘焙 / `UnloadAllFontFaces` / `AlwaysIncludedShaders` 防粉块** 见 [references/comic-ui-polish-and-tmp.md](references/comic-ui-polish-and-tmp.md)。
 - **PixiJS**：TapTap 文字光栅遵守 `taptap-minigame-adapt`；弹窗打开时拦截底层指针穿透；可点对象显式 `hitArea`。点击/层级更多见 `pixijs-ts-minigame` 的 `wechat-harmony-runtime` 参考页。
 
@@ -43,6 +54,11 @@ description: >-
 - **合规资质「有多少加多少，无则自动隐藏，严禁伪造」**：必含 48 字《健康游戏忠告》、著作权人与动态版本号 `vX.Y.Z`；按真实持证情况完整呈现软著登记号、软著版本、证书号、小程序/ICP 备案号、版号信息与 IP 正版授权声明；并预留 `SetProgressForInspect` 自动化定帧验收口。
 - 如需新增主题套件（如科幻/暗黑），统一在 `scripts/render_loading_kit.py` 扩展矢量模板并重新生成入库，供全工作室项目复用。
 
-## 5. 参考 UI 拆解
+## 5. 商业成品级局外主城 vs 局内纯策略战场架构（必守）
+
+- 禁止把工坊、展柜、地图、签到等局外系统塞进战斗顶栏，也禁止用弹窗冒充主界面。
+- 完整职责边界（5-Tab 商业导航主城 + 关前策略情报卡 vs 极简战斗顶栏 + 底部 3 大战术道具栏）、立体奶油/3D 图标质感底线与 PixiJS 中文 `breakWords: true` 避坑详见 [references/meta-vs-core-architecture.md](references/meta-vs-core-architecture.md)。
+
+## 6. 参考 UI 拆解
 
 从截图/竞品提炼可复用布局与配色时，按 [references/ui-case-method.md](references/ui-case-method.md) 执行（大面积 vs 点缀色、可模仿 vs 不能抄）。

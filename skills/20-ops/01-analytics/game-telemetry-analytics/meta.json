@@ -7,7 +7,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "summary": "标准化小游戏埋点事件字典（publish_sdk v0.4+）、game-analysis 永久 DWD 事实表与 AI 语义接口接入、自动数据质量巡检与留存/漏斗断崖诊断",
   "keywords": [
     "埋点",

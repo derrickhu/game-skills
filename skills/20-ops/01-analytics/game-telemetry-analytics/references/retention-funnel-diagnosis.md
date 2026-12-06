@@ -24,3 +24,9 @@
 2. **核心指标表**：区分 `[实测数据]` 与 `[目标 Gate]`，标明红/黄/绿状态。
 3. **Top 3 断崖点**：给出具体步骤/关卡、跌幅、对应用户量与归因证据。
 4. **下一迭代动作单**：每条动作绑定「目标 Skill + 预期提升指标 + 验证周期」。
+
+## 4. `game-analysis` 生产实盘自查隐藏陷阱（必检）
+
+1. **先查 `bi_anomalies` 再下结论**：若存在 `dummy_app_version`（占位版本号）、`missing_attribution`（0 归因触点）或 `missing_duration`（`session_end` 无时长），必须将它们列为第一波 P0 盲区，严禁在假版本号下宣称版本迭代 A/B 有效。
+2. **存量并入首日与预聚合缺口校验**：经分接入首日会把既有老客全部记成 `first_seen_date = 首日`，测算干净新客留存必须从次日起算；若 `analytics_cohort_retention_daily` 出现 `age_day=7/14` 全为 `is_complete_day=0` 或设备切分异常（如 80%+ 手机被标为 Pad），直接基于 `analytics_user_daily` 按 `first_seen_date` 确定性复算 D1/D2/D3/D7/D14。
+3. **客户端埋点 × 流量主财务表交叉对账**：切勿只看 `analytics_events` 里的 `ad_show / ad_request`——必须同步核查 `wechat_publisher_ad_daily` 的 `exposure_count / req_succ_count`，这是揪出 SDK 静默双倍请求浪费的唯一硬证据。

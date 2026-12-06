@@ -57,16 +57,38 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
 
 转发图必须**随包**（如 `images/share/`），点胶囊时 CDN 来不及。微信常用 5:4。不调的话胶囊菜单灰掉写「当前页面不可转发」。
 
-## 6. GM 四层真机封锁
+## 6. GM 四层真机封锁与标配能力标准（必带「一键清档」）
 
-只认微信开发者工具：`environment === 'devtools'`（或工程封装的 `isGmTools`）。**禁止**用 `__DEV__` / `NODE_ENV` / `GameGlobal.__dev`——真机预览、体验版打包后这些经常仍是 dev。
+只认微信开发者工具 `environment === 'devtools'` 或经分后台远程白名单（`GmAllowed = IsDevEnv || RemoteGmEnabled`，fail-closed）。**禁止**用 `__DEV__` / `NODE_ENV` / `GameGlobal.__dev`——真机预览、体验版打包后这些经常仍是 dev。
 
-四层齐挡：
+### 6.1 四层真机封锁（缺一不可）
 
-1. 按钮不渲染
-2. 入口函数直接 return
-3. 章节/列表不接试炼等 GM 项
+1. 按钮不渲染（主城/暂停/设置内不出现任何 `GM/测试/后门` 入口）
+2. 入口函数与每条 GM 指令首行直接 `if (!isGmAllowed()) return`
+3. 章节/关卡/商店列表不混入试炼或 GM 测试项
 4. 真机启动清掉模拟器留下的沙盒残留局
+
+### 6.2 全工作室 GM 面板标配能力标准（新老游戏统一执行）
+
+1. **【强制必选】一键清档（本地双槽 + 远程云端物理全清，严禁只清本地）**：
+   - **定位**：验证新手引导、首次入场迎新体验、前 10 关难度曲线与冷启状态的基础高频动作，**任何提供 GM 面板的游戏必须内置完整本地+远端双清闭环，由 `audit_base_kit.py` 同时校验本地重置与远端清理链路**。
+   - **安全流程（6 步闭环）**：
+     1. 二次防误触确认弹窗（写清「将彻底删除本地双槽与远程云端存档，所有进度/装备/引导均重置回第 1 关且不可恢复」）；
+     2. 权限二次校验（`GmAllowed` 且具备 `wipe` 或 `*` 权限）；
+     3. 置 `_wiping` 竞态熔断锁并取消所有待发防抖上行，防止清档瞬间旧内存态被异步推回云端；
+     4. 调用统一双槽存储清除接口（`DualSlotStorage.removeBoth` / `LocalDualSlotStore.Clear`）删除主槽 + `_bak` 备份槽 + `SyncMeta` + 内存脏缓存，立即写入全新 `createDefaultSave()`（同步清空 `SeenGuidesMask` / `tutorialCompleted` 等全部新手与功能迎新标记）；
+     5. **【防多端幽灵复活铁律】服务端采用单调递增 `wipeEpoch` 墓碑代际号（严禁裸 `.remove()` 留空洞！）**：
+        - **踩坑实证（`code_4` 真机 + Mac 微信开发者工具双端同时在线）**：若 `/save/wipe` 只是物理删除文档，后台另一台仍在运行的模拟器/旧设备会在 3 秒后自动 `POST /save/push`，服务端见 `existing == null` 误当新号重新 `insert` 旧档，随后刚清档的真机拿到第 1 件装备推档触发 `409 STALE_UPDATE → MergeCloudSave`，瞬间把旧装备和旧金币全复活进真机内存！
+        - **标准解法**：`POST /save/wipe` 原子递增文档 `wipeEpoch = prev + 1` 并直接以客户端新档/清档墓碑 `set()` 覆写文档；`POST /save/push` 携带客户端 `SyncMeta.wipeEpoch`，凡 `clientWipeEpoch < serverWipeEpoch` 一律直接拒收 **`409 WIPED_BY_OTHER_CLIENT`**（彻底封死任何旧版本/后台模拟器回写），收到该码或 `pull` 发现更高 `wipeEpoch` 的旧端自动走无合并权威覆盖（`ReplaceWithCloudAuthoritative`）就地自清回第 1 关；断网清档则在 `SyncMeta` 持久化 `forceOverwrite = true` 防重启复活；
+     6. 同步清零战斗层全部瞬态缓存（待结算弹道/技能冷却/护盾/怒气/待弹装备）并刷新舞台外观，切回主城第 1 关新手态并反馈清档代际 Toast。
+   - **【防建筑/世界之树升阶倒计时被云端合并重置铁律（§6.3）】**：
+     - **踩坑实证（`code_4` 世界之树 Lv.2→3 升阶 90s 倒计时中途突然重置）**：发起倒计时后若等 3 秒自动存盘才写盘，一旦窗口内收到云端 `409 STALE_UPDATE` 触发 `ApplyCloud → MergeCloudSave`，一方面 `ApplyCloud` 读的是 3 秒前旧磁盘档（尚无 `ForgeUpgradeFinishUtcSec`），另一方面 `MergeCloudSave` 若只按 `Stage/Realm/Power/Kills` 择优且未单调合并升级等级与活跃倒计时，云端旧快照（`FinishUtcSec = 0`）胜出后 `ReloadFromSave` 会直接把刚发起的倒计时打回 0！
+     - **标准三件套**：① 发起/加速关键倒计时后立即原子落盘（`SaveNow()`，0ms 消除自动存盘延迟窗）；② `SaveManager` 注册 `LiveSnapshotProvider`，云合并永远以最新内存活档作本地基线；③ `MergeCloudSave` 对升级等级取 `max`、同阶时只要任一端 `FinishUtcSec > 0` 必保留活跃倒计时（双端均 > 0 取更早完工时间防加速丢失）；同时 UI 倒计时弹窗须原地刷新文本而非每 0.75s 整窗销毁重建按钮。
+   - **【运行期 `409 STALE_UPDATE` 云档合并严禁破坏活战/Boss/待点弹窗铁律（§6.4）】**：
+     - **踩坑实证（`code_4` 真机点第 2 关首领挑战后首领出场即消失、装备对比弹窗还没点就消失、小怪走动中凭空淡出）**：玩家在手机玩、同时电脑开着开发者工具或短间隔双写触发 `409 STALE_UPDATE → Import → Imported` 时，若 `OnCloudSaveImported` 仍无条件调用全量 `ReloadFromSave()` + `Battle.RestoreFromSave()`（内含 `Enemies.Clear()` / `ActiveModalLoot = null` / `Phase = Running`）与 `ResetVisualsAfterReload()`，就会在玩家眼前活生生把刚召唤的首领、行走中的小怪和尚未点击的装备弹窗全部抹除——即便本地进度本来就领先云端！
+     - **标准做法**：① 仅在**启动 Loading 封面未揭开前**或收到显式跨端 GM 清档（`WipedRemotely` / 更高 `wipeEpoch`）时才执行全量 `ReloadFromSave` + 清场；② **进入实时战斗后**，后台 `409 STALE_UPDATE` 一律走无破坏 **`SoftMergeFromCloud` + `SoftSyncMetaFromSave`**（仅原地合入更优的货币/养成等级/装备并 `RecalcStats(false)`，**严禁清空在场 Boss/小怪、严禁重置 `Phase`、严禁抹掉待点击的装备/奖励弹窗**）；③ `ApplyCloud` 对比合并前后 JSON，若本地原本就完全胜出（`!changedFromLocal`），只更新 `baseRemote` 并标脏等下一拍顺滑推回，不触发 UI/战斗扰动。
+2. **【强推荐】难度与关卡验收直达器**：支持按关号步进/一键跳转至任意关（含核心 Boss/机制节点快捷直达）并直接进战斗、全关卡解锁、当前关一键秒胜。
+3. **【强推荐】资源与系统联调**：发放测试货币/道具、工坊/养成一键升满、手动触发云存档同步校验与远程 GM 权限刷新。
 
 ## 7. 经分
 

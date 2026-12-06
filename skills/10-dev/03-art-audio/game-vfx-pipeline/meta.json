@@ -1,0 +1,87 @@
+{
+  "id": "game-vfx-pipeline",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "engineer"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "battle-tested",
+  "version": "1.3.0",
+  "summary": "业界顶级 2D 战斗/技能特效管线：黑底光学提取、亮底双通渲染、左锚定 0% 割裂全阵天穹护壁、血条加血涌升、全身 Shader 材质融合（通体灼烧/破防裂纹/眩晕醉晃/战意轮廓）与手绘光学体积层",
+  "keywords": [
+    "游戏特效",
+    "战斗特效",
+    "普攻特效",
+    "技能特效",
+    "打击特效",
+    "vfx",
+    "特效制作",
+    "特效管线",
+    "去黑底",
+    "黑底特效",
+    "光学透明",
+    "反预乘",
+    "双通渲染",
+    "剑气",
+    "星芒爆裂",
+    "法阵",
+    "弹道残影",
+    "特效发白",
+    "特效黑边",
+    "攻击速度太快",
+    "护盾特效",
+    "立体护盾",
+    "结界特效",
+    "光环特效",
+    "菲涅尔"
+  ],
+  "engines": [
+    "unity-tuanjie",
+    "pixijs-ts"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "vertex-media"
+    ],
+    "related": [
+      "gameplay-feel-juice",
+      "game-art-pipeline",
+      "game-sfx-gen"
+    ],
+    "verify_with": [
+      "game-qa-verification"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "$DEV_SKILL_ROOT/skills/10-dev/03-art-audio/game-vfx-pipeline/scripts/extract_black_vfx.py"
+    ],
+    "rules": [
+      "vertex-image-proxy.mdc",
+      "art-quality-over-package-size.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "docs/00-game-context.md"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "Genshin Impact / Onmyoji / Arknights 2D combat VFX readability & 5-layer choreography",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "name": "xiaochu2 v2.0.5 5-element 20-asset optical-alpha bright-floor validation",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "last_audited": "2026-12-06",
+  "owner": "dk-studio"
+}
