@@ -18,7 +18,7 @@ description: >-
 - **首包资源**放 `Assets/Resources/Art`：UI、图标、特效、角色立绘、局外背景。
 - **大图与逐帧动画**放 `Assets/ArtCdn`：角色走路/飞行逐帧、战场背景，导出时按角色打成 AssetBundle 进 `StreamingAssets/art`，运行时按局装卸，**严禁为压首包降低贴图分辨率或改 6x6/8x8 压缩**（微信端一律 ASTC 4x4 原尺寸质量 100）。
 - **C# 与 `.meta` 纪律**：移动/重命名文件必须连带 `.meta` 一起操作，绝不手写重复 GUID。
-- **代码分层**：战斗核心逻辑尽量与 MonoBehaviour/uGUI 视图解耦，纯规则和公式可在 `Assets/Tests` 独立跑测。
+- **代码分层与长线可扩展架构**：战斗核心逻辑放入 `noEngineReferences: true` 纯 C# 仿真程序集与 MonoBehaviour/uGUI 视图解耦；多系统长线项目必须采用「声明式 `FeatureRegistry` / `QuestGoalRegistry` + 零 GC 可插拔 `IStatContributor` 战力管线 + 集中式 `CommitMutation` 原子联动与 `SessionEventBus` + 版本化 `SaveMigrator` 与 `JsonUtility` 扩展包 + 热点大类领域 `partial` 拆分 + `ArchitectureFrameworkTests` 守门」，详见 [references/modular-live-service-architecture.md](references/modular-live-service-architecture.md)。
 
 ## 2. 微信接入、避坑速查、Unity MCP 验收与批处理
 

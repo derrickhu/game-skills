@@ -1,5 +1,11 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.62 沉淀「Unity/团结多系统长线解耦、原子跨系统联动与可扩展框架标准」（`unity-tuanjie` v1.5.0）
+
+结合《刷宝大侠》（`code_4` v1.0.22）全工程技术架构深度审查与重构实证——系统性消灭 49 处散落红点重算与 24 处手写属性/解锁/任务样板、2,157 行 `GameSession` 与 2,801 行 `BattleHudView` 巨型单文件、过程式 210 行战力函数以及跨 6 文件的解锁/锁标硬编码漂移，经 **117/117 EditMode 单测**（含 5 项新增 `ArchitectureFrameworkTests` 动态注册第 11 套系统实证）+ **98/98 双分辨率 TDD 审美门禁（100.0/100 · 0 P0/P1/P2）** + **11/11 统一底座严审**验真后回流：
+
+- **`10-dev/02-engine/unity-tuanjie`（v1.5.0）**：新增 [`references/modular-live-service-architecture.md`](../skills/10-dev/02-engine/unity-tuanjie/references/modular-live-service-architecture.md) 并在 `SKILL.md` §1 登记，确立六大长线可扩展技术基座：① `noEngineReferences` 纯 C# 仿真隔离；② `CommitMutation(MutationFlags)` 原子重入提交管道 + `SessionEventBus` 强类型实时订阅（埋点/视效/解锁零漏报）；③ `FeatureRegistry` 与 `QuestGoalRegistry` 声明式单一真源（解锁/首赠/红点/HUD 锁标/远程熔断零漂移）；④ 零 GC 可插拔 `IStatContributor` 战力管线 + 内置 `EvaluatePowerBreakdown` 消融表；⑤ `SaveMigrator` 幂等迁移 + `JsonUtility` 友好键值扩展包（支持单调合档）+ 模块化 `DailyResetService`；⑥ 热点大类领域 `partial` 拆分与 `ArchitectureFrameworkTests` 架构防火墙。
+
 ## 2026-12-06 — v2.1.61 补强多风格商店高质感 7 条审美铁律、3 秒极简扫读、秒级实时倒计时与关窗双入口重开规范（`liveops-event-and-config` v1.1.1）
 
 结合《灵宠消消塔》（`xiaochu2` v2.15.0 制作人实机验片反馈与推翻重铸，40/40 NUnit + 43×2 双分辨率 GPU 实拍 `100.0/100 · 0 P0/P1/P2`）追加跨项目高质感落地红线至 [`multi-style-shop-and-trigger-offers.md`](../skills/20-ops/02-liveops/liveops-event-and-config/references/multi-style-shop-and-trigger-offers.md)：

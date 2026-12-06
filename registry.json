@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 14:31:07",
+  "generated_at": "2026-12-06 14:34:59",
   "stats": {
     "total_skills": 54,
     "active_skills": 53,
@@ -1500,8 +1500,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.5",
-      "summary": "团结/Unity 2022.3 C#、ArtCdn、踩坑速查、无头编检、Unity MCP Play Mode 截图验收与微信认证标识规范",
+      "version": "1.5.0",
+      "summary": "团结/Unity 2022.3 C#、多系统长线解耦可扩展架构（注册表/IStatContributor/CommitMutation/EventBus/SaveMigrator）、ArtCdn、踩坑速查、无头编检与 Unity MCP 截图验收",
       "description": "Develop, structure, compile-check, MCP-verify, and manage assets for Tuanjie/Unity 2022.3 LTS minigame projects (such as code_2, code_3, game2D_cat, black-rosa, mori-rosa, srpg-rosa). Use when writing Unity C# scripts, uGUI/Sprite code, ArtImporter rules, ArtCdn AssetBundles, Editor tools, WeChat project setup/bundle identifier changes, running Tuanjie batchmode checks, or running Unity MCP Play Mode screenshot verification.",
       "aliases": [],
       "keywords": [
@@ -1523,7 +1523,11 @@
         "WX.InitSDK",
         "unityMCP",
         "MCP截图验收",
-        "expectedBundleIdentifier"
+        "expectedBundleIdentifier",
+        "系统解耦",
+        "长线架构",
+        "事件总线",
+        "IStatContributor"
       ],
       "engines": [
         "unity-tuanjie"
@@ -1539,6 +1543,7 @@
         "setup_unity_mcp.py"
       ],
       "references": [
+        "modular-live-service-architecture.md",
         "pitfalls.md",
         "unity-mcp-verification.md",
         "wechat-project-checklist.md"
@@ -1554,7 +1559,8 @@
       },
       "grounding": {
         "truth_sources": [
-          "/Users/huyi/dk_proj/code_2/Assets/Editor/ArtImporter.cs"
+          "code_2/Assets/Editor/ArtImporter.cs",
+          "code_4/docs/11-系统解耦与长线可扩展架构规范.md"
         ],
         "rules": [
           "build-after-change.mdc",
@@ -1563,7 +1569,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-06"
     },
     {
       "id": "colab-gpu-studio",
