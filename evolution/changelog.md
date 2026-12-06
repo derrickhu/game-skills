@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.68 升级「竖屏移动端 UI 黄金 5 级字阶与按钮视觉尺度标准 v2.0（26px 硬底线 / 34–40px 动词巨钮）」与测试底座可选运行时 `26px` 门禁（`minigame-ui-ux` v1.22.0）
+
+结合《刷宝大侠》（`code_4` v1.0.24，1:1 像素级对标《无尽宝藏》《英雄没有闪》全游升级 392 处 UI 文本与 105 枚按钮：全游字号中位由 `24px` 跃升至 **`28.0px`**、按钮字号中位由 `24px` 跃升至 **`32.0px`**、换装双卡主钮跃升至 **`38/40px`** 且剥离红晶收益为独立微章、居中弹窗扩宽至 `956px`、战斗技能带移除 5 条底部小字、全游 0 非豁免 `< 26px` 文本与 721 汉字双 TTF `cmap` 0 缺字，经 **123/123 EditMode 单测 + 98/98 双分辨率 GPU 审美 TDD `100.0/100`（`P0=0, P1=0, consoleErr=0`）+ 1:1 三栏对比肉眼复核** 验真）回流两项跨项目标准件：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.22.0）**：升级 [`references/portrait-readability-and-anti-clutter.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/portrait-readability-and-anti-clutter.md) 与 `SKILL.md` §2 至 v2.0 标准，确立 T0–T4 黄金 5 级字阶（`42–48 / 34–40 / 28–32 / 27–30 / 26px 硬底线`）、「2–4 字纯动词大钮 + 消耗收益外置微章」法、居中弹窗 `956px` 黄金宽比、主屏技能带去底部小字法则及宽槽脉冲防右溢准则。
+- **`10-dev/05-qa/game-tdd-test-agent`（`com.studio.test-harness` 兼容升级）**：在 `ArtStyleProfile` 与 `DualResAuditRunner` 增加向后兼容的可选字段 `minReadableFontDesignPx`（默认 `0` 保持既有项目 0 破坏，竖屏新标准项目可设为 `26f` 在 9:16 + 19.5:9 真机实拍中自动对非启动屏强制校验 `≥ 26px` 有效设计字号）。
+
 ## 2026-12-06 — v2.1.67 升级 `com.studio.test-harness` v2.5.0（全屏+滚动列表 `TEXT_ONLY_REWARD_COPY` 门禁）与红点单一口径规范（`game-tdd-test-agent` v2.6.0）
 
 结合《灵宠消消塔》（`xiaochu2` v2.19.0，根治章节宝箱红点假可领闭环、将新秀加速弹窗汉字量由 216 降至 90 `-58.3%` 且 24 枚图标全面图形化、将排行冲榜奖励全部升级为货币图标胶囊，经 54/54 NUnit + 5/5 Vitest + 11/11 Base Kit + v2.5.0 47×2 双分辨率 GPU 审美门禁 **100.0/100 · 0 P0/P1/P2** 验真）回流两项防复发硬门禁：
