@@ -9,7 +9,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "validated",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "summary": "多任务并行开发隔离与串行合入发版标准：同级 git worktree + macOS APFS 零拷贝克隆 Unity Library/node_modules、热点文件拆分、Fail-Closed 串行 Merge Queue 与主分支唯一串行发版锁",
   "keywords": [
     "并行任务",

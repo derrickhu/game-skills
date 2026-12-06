@@ -29,7 +29,8 @@ alwaysApply: true
   ```bash
   node "$DEV_SKILL_ROOT/skills/00-foundation/01-orchestration/parallel-worktree-dev/scripts/wt_task.mjs" land --project <worktree目录> [--release --desc "<迭代摘要>"]
   ```
-- 流程强制原子锁定：`merge.lock` → 校验主工作区洁净 → `fetch` 拉齐 `origin/main` → `rebase`（冲突立即 `--abort` 停机汇报，不留脏状态）→ 变基后复跑编译/单测门禁 → `ff-only` 合并并 `push` → 清理 worktree。
+- 流程强制原子锁定：`merge.lock` → `fetch` 拉齐 `origin/main` → `rebase`（冲突立即 `--abort` 停机汇报，不留脏状态）→ 变基后复跑编译/单测门禁 → `ff-only` 合入并 `push` → 清理 worktree。
+- **主工作区存在另一并行任务未提交改动时，绝不把已验收的 worktree 遗留在旁路分支**：`wt_task.mjs land` 自动切换「远端直推 Fast-Forward 合入」模式（不触碰脏主工作区，在 worktree 内 `rebase origin/main` → 复验 → 非强推快进直推 `git push origin HEAD:refs/heads/main` → 清理 worktree），确保后续所有并行会话 `git pull --rebase` 自动拉齐，功能永不遗漏。
 
 ## 4. 主分支唯一串行发版闸门（Release Serialization）
 

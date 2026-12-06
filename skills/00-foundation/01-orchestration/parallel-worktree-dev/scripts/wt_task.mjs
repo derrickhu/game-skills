@@ -608,34 +608,55 @@ function cmdLand(opts) {
     console.log(`\n=== [1/5] 串行合入队列已锁定：${taskBranch} → ${ctx.defaultBranch} ===`);
 
     const mainBranch = execGit(['branch', '--show-current'], ctx.mainRoot).stdout;
-    if (mainBranch !== ctx.defaultBranch) {
-      throw new Error(`主工作区当前不在 ${ctx.defaultBranch}（实际在 ${mainBranch || 'detached'}），拒绝自动合并`);
-    }
     const mainDirty = getDirtyLines(ctx.mainRoot);
-    if (mainDirty.length > 0) {
-      throw new Error(
-        `主工作区 (${ctx.mainRoot}) 存在 ${mainDirty.length} 处未提交改动（可能有未隔离的并发编辑），已熔断拒绝合并：\n  ${mainDirty.slice(0, 8).join('\n  ')}`,
-      );
+    const localMainBlockedReason =
+      mainBranch !== ctx.defaultBranch
+        ? `主工作区当前不在 ${ctx.defaultBranch}（实际在 ${mainBranch || 'detached'}）`
+        : mainDirty.length > 0
+          ? `主工作区 (${ctx.mainRoot}) 存在 ${mainDirty.length} 处未提交改动（并发编辑中）`
+          : '';
+
+    let remoteOnlyLand = false;
+    if (localMainBlockedReason) {
+      if (ctx.hasOrigin && !opts.noPush) {
+        remoteOnlyLand = true;
+        console.log(
+          `⚠️  ${localMainBlockedReason}；自动切换「远端直推 Fast-Forward 合入」模式（不触碰主工作区，直接变基并快进推送至 origin/${ctx.defaultBranch}）`,
+        );
+      } else {
+        throw new Error(
+          `${localMainBlockedReason}，且未启用远端推送（hasOrigin=${ctx.hasOrigin}, noPush=${opts.noPush}），已熔断拒绝合并：\n  ${mainDirty.slice(0, 8).join('\n  ')}`,
+        );
+      }
     }
 
+    const originMain = `origin/${ctx.defaultBranch}`;
+    let rebaseTarget = ctx.defaultBranch;
+
     if (ctx.hasOrigin) {
-      console.log(`\n=== [2/5] 拉齐远端 origin/${ctx.defaultBranch} ===`);
-      execGit(['fetch', 'origin'], ctx.mainRoot, { inherit: true });
-      const originMain = `origin/${ctx.defaultBranch}`;
-      if (execGit(['rev-parse', '--verify', originMain], ctx.mainRoot, { allowFail: true }).status === 0) {
+      console.log(`\n=== [2/5] 拉齐远端 ${originMain} ===`);
+      execGit(['fetch', 'origin'], remoteOnlyLand ? ctx.currentRoot : ctx.mainRoot, { inherit: true });
+      const hasOriginMain =
+        execGit(['rev-parse', '--verify', originMain], ctx.currentRoot, { allowFail: true }).status === 0;
+      if (remoteOnlyLand) {
+        if (!hasOriginMain) {
+          throw new Error(`远端不存在 ${originMain}，无法在主工作区脏状态下执行远端快进合入`);
+        }
+        rebaseTarget = originMain;
+      } else if (hasOriginMain) {
         execGit(['merge', '--ff-only', originMain], ctx.mainRoot, { inherit: true });
       }
     } else {
       console.log('\n=== [2/5] 无 origin 远端，基于本地主分支对齐 ===');
     }
 
-    const abBefore = getAheadBehind(ctx.currentRoot, taskBranch, ctx.defaultBranch);
+    const abBefore = getAheadBehind(ctx.currentRoot, taskBranch, rebaseTarget);
     if (abBefore.ahead === 0) {
-      throw new Error(`分支 ${taskBranch} 相对 ${ctx.defaultBranch} 没有新提交，无需合并`);
+      throw new Error(`分支 ${taskBranch} 相对 ${rebaseTarget} 没有新提交，无需合并`);
     }
 
-    console.log(`\n=== [3/5] 将 ${taskBranch} 变基至最新 ${ctx.defaultBranch} (+${abBefore.ahead}/-${abBefore.behind}) ===`);
-    const rb = execGit(['rebase', ctx.defaultBranch], ctx.currentRoot, { allowFail: true });
+    console.log(`\n=== [3/5] 将 ${taskBranch} 变基至最新 ${rebaseTarget} (+${abBefore.ahead}/-${abBefore.behind}) ===`);
+    const rb = execGit(['rebase', rebaseTarget], ctx.currentRoot, { allowFail: true });
     if (rb.status !== 0) {
       const conflicts = execGit(['diff', '--name-only', '--diff-filter=U'], ctx.currentRoot, { allowFail: true }).stdout;
       execGit(['rebase', '--abort'], ctx.currentRoot, { allowFail: true });
@@ -652,26 +673,49 @@ function cmdLand(opts) {
       if (verifyCmd) {
         const code = runShell(verifyCmd, ctx.currentRoot);
         if (code !== 0) {
-          throw new Error(`变基后门禁验收失败 (exit ${code}): ${verifyCmd}；已阻止合入 ${ctx.defaultBranch}！`);
+          throw new Error(`变基后门禁验收失败 (exit ${code}): ${verifyCmd}；已阻止合入 ${rebaseTarget}！`);
         }
       } else {
         console.log('ℹ️  未自动探测到 package.json 验证脚本，跳过（建议通过 --verify 显式传入门禁命令）');
       }
     }
 
-    console.log(`\n=== [5/5] Fast-Forward 合入 ${ctx.defaultBranch}${opts.noPush || !ctx.hasOrigin ? '' : ' 并推送远端'} ===`);
-    execGit(['merge', '--ff-only', taskBranch], ctx.mainRoot, { inherit: true });
-    landedHead = execGit(['rev-parse', '--short', 'HEAD'], ctx.mainRoot).stdout;
+    if (remoteOnlyLand) {
+      console.log(`\n=== [5/5] 远端 Fast-Forward 直推 ${originMain}（零触碰脏主工作区）===`);
+      execGit(['push', 'origin', `HEAD:refs/heads/${ctx.defaultBranch}`], ctx.currentRoot, { inherit: true });
+      execGit(['fetch', 'origin'], ctx.currentRoot, { allowFail: true });
+      landedHead = execGit(['rev-parse', '--short', 'HEAD'], ctx.currentRoot).stdout;
+      const verifiedInOrigin =
+        execGit(['merge-base', '--is-ancestor', 'HEAD', originMain], ctx.currentRoot, { allowFail: true }).status === 0;
+      if (!verifiedInOrigin) {
+        throw new Error(`推送后校验失败：${originMain} 未包含提交 ${landedHead}`);
+      }
+      // 若之前推过临时远端任务分支，顺手清理防分支残留
+      const remoteTaskRef = execGit(['ls-remote', '--heads', 'origin', taskBranch], ctx.currentRoot, { allowFail: true });
+      if (remoteTaskRef.status === 0 && remoteTaskRef.stdout) {
+        execGit(['push', 'origin', '--delete', taskBranch], ctx.currentRoot, { allowFail: true });
+      }
+      if (!opts.keepWt) {
+        execGit(['worktree', 'remove', '--force', ctx.currentRoot], ctx.mainRoot, { inherit: true });
+        execGit(['branch', '-D', taskBranch], ctx.mainRoot, { inherit: true });
+        execGit(['worktree', 'prune'], ctx.mainRoot, { allowFail: true });
+        console.log(`🧹 已清理隔离工作区 ${ctx.currentRoot} 并删除已合入远端主干的分支 ${taskBranch}`);
+      }
+    } else {
+      console.log(`\n=== [5/5] Fast-Forward 合入 ${ctx.defaultBranch}${opts.noPush || !ctx.hasOrigin ? '' : ' 并推送远端'} ===`);
+      execGit(['merge', '--ff-only', taskBranch], ctx.mainRoot, { inherit: true });
+      landedHead = execGit(['rev-parse', '--short', 'HEAD'], ctx.mainRoot).stdout;
 
-    if (ctx.hasOrigin && !opts.noPush) {
-      execGit(['push', 'origin', ctx.defaultBranch], ctx.mainRoot, { inherit: true });
-    }
+      if (ctx.hasOrigin && !opts.noPush) {
+        execGit(['push', 'origin', ctx.defaultBranch], ctx.mainRoot, { inherit: true });
+      }
 
-    if (!opts.keepWt) {
-      execGit(['worktree', 'remove', '--force', ctx.currentRoot], ctx.mainRoot, { inherit: true });
-      execGit(['branch', '-d', taskBranch], ctx.mainRoot, { inherit: true });
-      execGit(['worktree', 'prune'], ctx.mainRoot, { allowFail: true });
-      console.log(`🧹 已清理隔离工作区 ${ctx.currentRoot} 并删除分支 ${taskBranch}`);
+      if (!opts.keepWt) {
+        execGit(['worktree', 'remove', '--force', ctx.currentRoot], ctx.mainRoot, { inherit: true });
+        execGit(['branch', '-d', taskBranch], ctx.mainRoot, { inherit: true });
+        execGit(['worktree', 'prune'], ctx.mainRoot, { allowFail: true });
+        console.log(`🧹 已清理隔离工作区 ${ctx.currentRoot} 并删除分支 ${taskBranch}`);
+      }
     }
   } finally {
     releaseLock();
@@ -680,8 +724,18 @@ function cmdLand(opts) {
   console.log(
     `\n🎉 合入完成！${ctx.repoName} ${ctx.defaultBranch} @ ${landedHead}${ctx.hasOrigin && !opts.noPush ? ` (已推送 origin/${ctx.defaultBranch})` : ' (仅本地合入)'}`,
   );
+  if (getDirtyLines(ctx.mainRoot).length > 0 && ctx.hasOrigin && !opts.noPush) {
+    console.log(
+      `ℹ️  主工作区 (${ctx.mainRoot}) 当前仍有其他并行任务未提交改动；待其提交后执行 git pull --rebase 即可自动拉齐 ${landedHead}。`,
+    );
+  }
 
   if (opts.release) {
+    if (getDirtyLines(ctx.mainRoot).length > 0 || execGit(['branch', '--show-current'], ctx.mainRoot).stdout !== ctx.defaultBranch) {
+      throw new Error(
+        `代码已安全合入 origin/${ctx.defaultBranch} @ ${landedHead}，但主工作区当前不洁净或不在 ${ctx.defaultBranch}，拒绝自动触发微信发版；请待主工作区拉齐洁净后在主目录运行 release_wx.mjs。`,
+      );
+    }
     if (!fs.existsSync(RELEASE_WX_SCRIPT)) {
       throw new Error(`未找到发版脚本: ${RELEASE_WX_SCRIPT}`);
     }
@@ -707,9 +761,12 @@ function cmdClean(opts) {
   } else if (opts.allMerged) {
     for (const wt of ctx.worktrees.slice(1)) {
       if (!wt.branch) continue;
-      const merged =
+      const mergedLocal =
         execGit(['merge-base', '--is-ancestor', wt.branch, ctx.defaultBranch], ctx.mainRoot, { allowFail: true }).status === 0;
-      if (merged) targets.push(wt);
+      const mergedOrigin =
+        ctx.hasOrigin &&
+        execGit(['merge-base', '--is-ancestor', wt.branch, `origin/${ctx.defaultBranch}`], ctx.mainRoot, { allowFail: true }).status === 0;
+      if (mergedLocal || mergedOrigin) targets.push(wt);
     }
   } else {
     throw new Error('clean 请指定 --slug <slug> 或 --all-merged');
@@ -724,16 +781,21 @@ function cmdClean(opts) {
   for (const wt of targets) {
     const abs = realpathSafe(wt.path);
     const dirty = getDirtyLines(abs);
-    const merged = wt.branch
+    const mergedLocal = wt.branch
       ? execGit(['merge-base', '--is-ancestor', wt.branch, ctx.defaultBranch], ctx.mainRoot, { allowFail: true }).status === 0
       : false;
+    const mergedOrigin =
+      wt.branch && ctx.hasOrigin
+        ? execGit(['merge-base', '--is-ancestor', wt.branch, `origin/${ctx.defaultBranch}`], ctx.mainRoot, { allowFail: true }).status === 0
+        : false;
+    const merged = mergedLocal || mergedOrigin;
     if ((dirty.length > 0 || !merged) && !opts.force) {
       console.log(`⚠️  跳过 ${wt.branch || abs}（dirty=${dirty.length}, merged=${merged}；强删请加 --force）`);
       continue;
     }
     execGit(['worktree', 'remove', '--force', abs], ctx.mainRoot, { inherit: true });
     if (wt.branch) {
-      execGit(['branch', opts.force ? '-D' : '-d', wt.branch], ctx.mainRoot, { allowFail: true });
+      execGit(['branch', opts.force || mergedOrigin ? '-D' : '-d', wt.branch], ctx.mainRoot, { allowFail: true });
     }
     console.log(`🧹 已清理 worktree: ${abs} (${wt.branch || 'detached'})`);
   }

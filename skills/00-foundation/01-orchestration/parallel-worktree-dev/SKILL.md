@@ -36,7 +36,8 @@ node "$DEV_SKILL_ROOT/skills/00-foundation/01-orchestration/parallel-worktree-de
 
 # 3. 在隔离 worktree 内独立开发、跑编译/单测/UI 审美审计，并通过 git commit 固化本任务提交
 
-# 4. 串行合入队列（加合并锁 → 拉齐 main → rebase → 变基后二次过门禁 → ff-only 推 main → 清理 worktree）
+# 4. 串行合入队列（加合并锁 → 拉齐 main → rebase → 变基后二次过门禁 → ff-only 推 main → 清理 worktree；
+#    若主工作区正被另一并行任务脏改，自动切换远端快进直推 `origin/main`，零触碰脏主工作区且永不把功能滞留在旁路分支）
 node "$DEV_SKILL_ROOT/skills/00-foundation/01-orchestration/parallel-worktree-dev/scripts/wt_task.mjs" \
   land --project <worktree目录> [--verify "<门禁命令>"] [--release --desc "<迭代摘要>"]
 
