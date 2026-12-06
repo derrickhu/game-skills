@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-06 15:36:30",
+  "generated_at": "2026-12-06 16:09:55",
   "stats": {
     "total_skills": 54,
     "active_skills": 53,
@@ -1153,8 +1153,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.20.0",
-      "summary": "竖屏安全区、胶囊避让、一线竖屏主城首页布局（黄金拇指主CTA/轻量静音宝箱丝带/双翼无框3D大图标）、纯净头像个人中心、旗舰全屏多榜大厅、全游无圆框体积背光与四阶宝石全画幅立绘卡、去AI说教与4×超采9-Slice/Loading套件",
+      "version": "1.21.0",
+      "summary": "竖屏安全区、胶囊避让、一线竖屏主城首页布局（黄金拇指主CTA/轻量静音宝箱丝带/同画风无框大图标与雕花玉台石墩）、纯净头像个人中心、旗舰全屏四阶战力分层多榜大厅、全游无圆框体积背光与四阶宝石全画幅立绘卡、去AI说教与4×超采9-Slice/Loading套件",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [

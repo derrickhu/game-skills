@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-06 — v2.1.66 沉淀「主屏图元/石墩画风色素线稿锁定」与「全量四阶战力分层单一大厅零空榜标准」（`minigame-ui-ux` v1.21.0）
+
+结合《灵宠消消塔》（`xiaochu2` v2.18.0，以宋风青绿彩墨重绘首页 8 枚大图标与 4 套雕花白玉/青玉/紫金莲台石墩，同时升级 CloudBase 生产库 455 真实玩家实时四阶境界分层并统一 `RankHallView` + `CatchupHubModal`，经 53/53 NUnit + 5/5 云端 Vitest + 11/11 Base Kit + 47×2 双分辨率 GPU 审美门禁 **100.0/100 · 0 P0/P1/P2** 与人工双端实拍全检）回流两项跨项目核心标准：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.21.0）**：
+  - 扩充 [`references/flagship-home-lobby-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/flagship-home-lobby-standard.md) §3「主屏图元与地图石墩画风色素线稿锁定」：要求侧翼图标与地图石墩与主场景/底栏严格同色素、同哑光矿物质地、同细暖墨线稿（严禁塑料糖果高光与粗黑贴纸感），建筑化雕花石台并与邻关三星/关名保持清晰净空。
+  - 扩充 [`references/flagship-leaderboard-hall-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/flagship-leaderboard-hall-standard.md) §5「全量真实战力四阶分层 + 单一大厅零割裂」：禁止老服仅靠新注册 `cohortId` 分桶导致幽灵空榜，统一采用实时战力四阶单索引分区（0 空榜、0 库迁移）+ 顶部五枚境界切换丸 + 晋级差值条 + 全游统一入口，并固化新境界文案子集字库 0 缺字检查。
+
 ## 2026-12-06 — v2.1.65 沉淀「业界顶级竖屏主城首页布局、双翼无框 3D 精雕大图标与轻量化静音宝箱规范」（`minigame-ui-ux` v1.20.0）
 
 结合《灵宠消消塔》（`xiaochu2` v2.17.0，对标 *Royal Match / Survivor.io / 向僵尸开炮 / 寻道大千 / AFK Journey* 重塑首页主屏，52/52 NUnit + 11/11 Base Kit + 47×2 双分辨率 GPU 实拍审美门禁 **100.0/100 · 0 P0/P1/P2** + 8 枚 BiRefNet 零白边 3D 仙侠大图标人工质检全过）沉淀跨项目首页主屏规范：
