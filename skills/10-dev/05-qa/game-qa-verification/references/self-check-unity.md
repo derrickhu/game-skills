@@ -36,6 +36,11 @@
 - [ ] **通用基础能力底座统一包唯一接入体检通过**：确认 `Packages/manifest.json` 已依赖统一包 `com.gp.publish-sdk` 且业务目录零拷贝/零手写重复协议，执行 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict` 确认 **11/11 全绿（0 P0 缺项/违规）**。
 - [ ] **微信前置项与合法域名**：`activeSubplatform: 1`、`com.unity.ugui` 完整、运行时调用 `WX.InitSDK`、`symbols` 在 `packOptions.ignore`；`BaseUrl` 首选 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status==0` 兜底），微信 API 走条件编译直调无反射泛型；启动揭封面即调 `WX.RequirePrivacyAuthorize` 且全模块共享 `PrivacyAgreed`，设置页打开即自动预铺 `WXUserInfoButton`（含防穿透监听），`GetGameClubData` 显式传 `subKey = ""`；体验版**关开发调试**真机验证隐私弹窗 / 头像授权 / 游戏圈领奖 / OpenID / 远程 GM。
 - [ ] **CDN 与音频**：新增/更新 `ArtCdn` / 远端资源已核对上传脚本（`--dry-run`）；新音频符合响度基线且切后台恢复正常。
+- [ ] **上传前 4 层真机等价导出自测门禁（绝不把坏包传上体验版让人工踩雷）**：
+  1. **Layer 1 · `.jslib` Emscripten 链接完整性**：凡在 `Assets/Plugins/**/*.jslib` 定义 `$Helper` 辅助对象，**必须**调用 `autoAddDeps(lib, '$Helper')`（或逐函数写 `__deps`），严禁裸写 `mergeInto(LibraryManager.library, { $State, fn })` 导致 Emscripten 3.x 将 `$State` tree-shake 裁剪（真机必报 `undefined is not an object`）；宿主探测先判直接全局 `typeof tt !== 'undefined'` 再判 `GameGlobal.tt`；
+  2. **Layer 2 · 插件分包硬契约**：抖音 `UnityPlugin 4.46.0` CDN 模式下 `game.json` 必须保留 `wasmcode + data-package` 双声明、0 字节 `data-package/game.js`（无 `.bin/.br`）与带尾斜杠 `DATA_CDN`；
+  3. **Layer 3 · 真 WASM 编译与全量 ABI 对齐**：用 Node `zlib.brotliDecompressSync` 解压 `wasmcode/*.wasm.br` 并 `new WebAssembly.Module()` 编译，校验 `WebAssembly.Module.imports()` 100% 存在于编译后的 `webgl.framework.js`；
+  4. **Layer 4 · 真 `game.js` + `webgl.framework.js` 沙盒实跑**：调用 `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/verify_minigame_export.mjs" --project <导出目录>`（及工程级 `verify-douyin-export.mjs` 实跑全部桥接函数），**4 层全绿才允许上传**。
 
 ## 五、交付前快速检查命令
 

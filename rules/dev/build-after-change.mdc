@@ -26,7 +26,7 @@ alwaysApply: true
      3. **人工可控红线（严禁越权自动提审/发外网）**：自动化流水线**只上传到体验版 / 抖音测试版（`trial_uploaded`）**，严禁脚本或 Agent 自动调用提审（`submit-audit`）或全量发外网（`publish`）；提审、撤回审核、灰度/全量发外网与线上回滚一律由负责人在**经分 Web 或幸运呱管理小程序**手动确认触发；
      4. 发版完成后，及时将递增同步后的版本号（如 `ProjectSettings.asset` / `package.json`）提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证主工作区洁净；
      5. **并行分支仅验证不发版**：在 `task/*` worktree 分支仅执行本地编译/单测/UI 审美审计，严禁绕过主分支直接覆盖体验版/测试版；统一通过 `wt_task.mjs land --release --desc "<摘要>"` 合入 `main` 后再串行发版；
-     6. **Fail-Closed 熔断**：任一编译、单测、TDD P0 门禁或 CDN HTTP 200 失败立即停止上传并先修根因，严禁把坏包推上体验版/测试版；若本机微信开发者工具未登录/未开端口或 `tmg` 登录态过期，如实汇报具体报错与恢复命令。
+     6. **Fail-Closed 熔断 & 上传前 4 层真机等价自测门禁**：任一编译、单测、TDD P0 门禁、**上传前 4 层导出自测门禁**（`verify_minigame_export.mjs`：`.jslib` Emscripten `autoAddDeps` 依赖扫描 → `UnityPlugin` 包契约校验 → 真 WASM Brotli 编译与 100% ABI 对齐 → 真 `game.js`/`webgl.framework.js` 沙盒实跑与 CDN HTTP 200）失败时立即阻断上传并先修根因，严禁把未过真机等价门禁的坏包推上体验版/测试版让人工踩技术雷；若本机微信开发者工具未登录/未开端口或 `tmg` 登录态过期，如实汇报具体报错与恢复命令。
    - **品质绿灯标识（`docs/release-greenlight.json`）定位澄清**：由 `game-release-readiness-gate`（`audit_release_readiness.py --stamp-greenlight`）在 8 大维度 0 P0 达标后签发，作为**正式提审上架外网**的品质准出凭证，**不再作为阻止开发版本推送体验版/测试版的前置条件**。
 
 ## 可跳过微信体验版发版的情况

@@ -37,6 +37,9 @@
    - TTSDK `DataLoadType.CDN` 模式下仅把 `.webgl.data.unityweb.bin.br` 移出 `tt-minigame/data-package/` 至 `webgl/`，但**必须保留** `game.json` 的 `{"name":"data-package","root":"data-package/"}`、0 字节 `tt-minigame/data-package/game.js`（目录内无 `.bin/.br`）与 `game.js` 中的 `loadDataPackageFromSubpackage: true`。
    - 真机运行 `UnityPlugin` 时会先调 `tt.loadSubpackage({ name: 'data-package' })`，检出无本地数据包后自动回退 `DATA_CDN` 下载（见 `TTMiniGamePackageValidator.InspectDataPackage`）；若删除 `data-package` 分包声明，真机启动直接弹窗报错 `[UnityPlugin] download error: download data-package data error, loadSubpackage:fail module not found`。
    - `DATA_CDN` 须保留末尾斜杠 `/`（如 `https://.../unity_wx/`），同时兼容 `DATA_CDN + dataFileSubPrefix + datafilename` 与 `${DATA_CDN}/${filename}` 两种拼接实现。
+6. **`.jslib` Emscripten 3.x 链接防裁剪 + 上传前 4 层真机等价自测门禁（零人工踩技术雷）**：
+   - Emscripten 3.1.8 会自动 tree-shake 未声明依赖的 `$Helper`：凡在 `.jslib` 中定义 `$State` 等辅助对象，**必须**使用 `autoAddDeps(LibObj, '$State'); mergeInto(LibraryManager.library, LibObj);`（对齐团结 `WebRequest.js`/`Audio.js` 写法），严禁裸写 `mergeInto(LibraryManager.library, { $State, fn })` 导致真机 `undefined is not an object`；宿主对象探测须先判直接全局 `typeof tt !== 'undefined'` 再判 `GameGlobal.tt`。
+   - 字节官方 `tmg` CLI 仅支持 `open/preview/upload`，不提供无头模拟器控制台接口；因此所有 Unity 小游戏在 `tmg upload` / 微信上传前，**强制**经工作室 `verify_minigame_export.mjs`（及工程级全桥接沙盒测试）跑完 **4 层真机等价自测门禁**：① `.jslib` 依赖静态扫描 → ② 包体与 `UnityPlugin` 契约校验 → ③ 真实 Brotli 解压 + `WebAssembly.Module` 编译 + 100% WASM Imports ABI 校验 → ④ 真实 `game.js` + `webgl.framework.js` 沙盒实跑（校验 `$Helper` 未被裁剪、全部桥接函数 0 异常、侧边栏 3 字段强合规、激励视频禁 `multiton` 与 live CDN HTTP 200）。任一层失败即阻断上传。
 
 广告与云存档细节见 `minigame-save-liveops` 的 `cloud-save-and-ads` 参考页。
 

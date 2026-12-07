@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const UPLOAD_WX_SCRIPT = path.join(__dirname, 'upload_wx.mjs');
+const VERIFY_EXPORT_SCRIPT = path.join(__dirname, 'verify_minigame_export.mjs');
 
 const DY_STATE_DIR = path.join(os.homedir(), '.config', 'douyin-devtools-upload');
 const DY_VERSIONS_DIR = path.join(DY_STATE_DIR, 'versions');
@@ -97,12 +98,14 @@ function resolveExportDir(explicit, platformHint) {
   const candidates = [];
   if (explicit) {
     const abs = path.resolve(explicit);
-    candidates.push(abs, path.join(abs, 'minigame'));
+    candidates.push(abs, path.join(abs, 'tt-minigame'), path.join(abs, 'minigame'));
   } else {
     const cwd = process.cwd();
     if (platformHint === 'dy' || platformHint === 'douyin') {
       candidates.push(
+        path.join(cwd, 'unity', 'douyin-minigame', 'tt-minigame'),
         path.join(cwd, 'unity', 'douyin-minigame'),
+        path.join(cwd, 'douyin-minigame', 'tt-minigame'),
         path.join(cwd, 'douyin-minigame'),
         path.join(cwd, 'build', 'douyin'),
         cwd,
@@ -112,7 +115,9 @@ function resolveExportDir(explicit, platformHint) {
         path.join(cwd, 'unity', 'wechat-minigame', 'minigame'),
         path.join(cwd, 'wechat-minigame', 'minigame'),
         path.join(cwd, 'build', 'wechat'),
+        path.join(cwd, 'unity', 'douyin-minigame', 'tt-minigame'),
         path.join(cwd, 'unity', 'douyin-minigame'),
+        path.join(cwd, 'douyin-minigame', 'tt-minigame'),
         path.join(cwd, 'douyin-minigame'),
         path.join(cwd, 'build', 'douyin'),
         cwd,
@@ -651,6 +656,16 @@ async function handleDouyin(exportDir, args) {
     const r = runTmg(tmgBin, ['open', exportDir], { proxy: args.proxy, inherit: true });
     if (r.status !== 0) throw new Error('tmg open 执行失败');
     return;
+  }
+
+  // 上传前强制过工作室 4 层真机等价自测门禁（.jslib 链接 + 包结构契约 + 真 WASM 编译与 ABI 对齐 + framework.js 防裁剪 + CDN 200）
+  if (fs.existsSync(VERIFY_EXPORT_SCRIPT)) {
+    const vArgs = [VERIFY_EXPORT_SCRIPT, '--project', exportDir, '--repo', repoDir];
+    if (args.skipCdnCheck) vArgs.push('--skip-cdn');
+    const vr = spawnSync(process.execPath, vArgs, { cwd: repoDir, stdio: 'inherit' });
+    if (vr.status !== 0) {
+      throw new Error('上传前 4 层真机等价自测门禁未通过，已阻断 tmg upload（严禁推送坏包至抖音测试版）');
+    }
   }
 
   const qrOut = args.qrOut

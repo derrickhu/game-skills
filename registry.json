@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-08 01:05:37",
+  "generated_at": "2026-12-08 01:21:08",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
@@ -2476,7 +2476,8 @@
         "release_minigame.mjs",
         "release_wx.mjs",
         "upload_minigame.mjs",
-        "upload_wx.mjs"
+        "upload_wx.mjs",
+        "verify_minigame_export.mjs"
       ],
       "references": [
         "parameterized-export.md"
