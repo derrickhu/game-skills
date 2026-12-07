@@ -434,6 +434,15 @@ function syncVersionToProject(repoRoot, engineRoot, ver) {
 function composeLoadingCoverIfConfigured(repoRoot, engineRoot, ver) {
   const loadingCfg = path.join(engineRoot, 'loading-cover.json');
   if (!fs.existsSync(loadingCfg)) return;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(loadingCfg, 'utf-8'));
+    if (!parsed || !parsed.kvPath) {
+      console.log('ℹ️ loading-cover.json 未声明 kvPath，跳过通用合成器（沿用工程自带封面脚本）');
+      return;
+    }
+  } catch {
+    return;
+  }
   const candidates = [
     path.resolve(__dirname, '../../../02-engine/minigame-ui-ux/scripts/compose_loading_cover.py'),
     path.join(os.homedir(), '.gemini/config/plugins/game-skills/skills/minigame-ui-ux/scripts/compose_loading_cover.py'),
