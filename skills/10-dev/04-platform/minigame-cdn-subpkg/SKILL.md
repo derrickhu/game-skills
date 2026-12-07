@@ -33,6 +33,13 @@ node tools/upload_cdn.mjs
 - `StreamingAssets` 没传：能进游戏但角色帧/战场背景缺失。
 - 汇报必须写：包体大小、是否走 CDN、本次新上传的首包文件名。
 
+## 2.5 多发行渠道单一 CDN 铁律（One Game = One CDN Script）
+
+- **硬规范**：CDN 资源与**游戏本身**绑定，与发行渠道无关。**一款游戏只允许维护一套统一 CDN 上传脚本（如 `scripts/upload-unity-cdn.mjs` 或 `tools/upload_cdn.mjs`）和一套统一 CDN 根路径**，供微信、抖音、快手、TapTap 等全部渠道共享。
+- **严禁反模式**：禁止按渠道复制出 `upload-unity-wx-cdn.mjs` + `upload-unity-dy-cdn.mjs` 多套上传脚本，禁止把同一款游戏的 `ArtCdn` / `StreamingAssets` / 分享图复制到 `unity_wx/`、`unity_dy/` 等多套分离前缀（导致双倍存储、双倍上传耗时与漏传漂移）。
+- **统一扫描模式**：单一 CDN 脚本同时扫描各已导出渠道目录（如 `unity/wechat-minigame/webgl`、`unity/douyin-minigame`）中的带内容 MD5 哈希首包文件（`*.webgl.data.unityweb.bin.{txt,br}`、`*.data.unityweb*`）以及唯一的 `StreamingAssets` / `ArtCdn` / 分享图，全部增量上传至**同一个 CDN 前缀**；MD5 命名天然保证多端首包共存零覆盖。
+- **存量项目看到即整改**：任何项目在接新渠道或改构建时，如发现已有按渠道拆分的 CDN 上传脚本，**必须当场合并收口为一套**（旧命令名仅保留转发别名），并在全渠道导出配置（`WxMiniGame.cs` / `DyMiniGame.cs`）指向同一个共享 `DATA_CDN` 根路径。
+
 ## 3. PixiJS / TS
 
 - 构建时跑分包整理与 CDN 扫描同步脚本。

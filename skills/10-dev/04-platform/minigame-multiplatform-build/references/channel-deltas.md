@@ -13,14 +13,15 @@
 | 分享 | `showShareMenu` + `onShareAppMessage` / `onShareTimeline` | 走 `tt.showShareMenu` + `tt.onShareAppMessage`；高版本常需审核过的 `templateId` |
 | 分享图规格（后台） | 会话分享常用 5:4（如 500×400） | 精确 **612×489**，≤2MB，交付 JPG |
 | 开发者工具打开目录 | 常为 `wechat-minigame/minigame/` 或 `build/wechat/` | `douyin-minigame/` 或 `build/douyin/`（自动化上传走 `tt-minigame-ide-cli`） |
-| 登录/云/CDN | wx `code2session` + `unity_wx/` | tt `jscode2session` + `petTower_tt` 独立前缀 + `unity_dy/` 独立 CDN |
+| 登录与存档 | wx `code2session` + 默认命名空间 | tt `jscode2session` + `*_tt` 独立存档前缀（防串档） |
+| 静态资源与首包 CDN | **全渠道共用同一套共享 CDN 根路径与唯一一套上传脚本** | **与微信共用同一套共享 CDN 根路径与唯一一套上传脚本**（MD5 首包天然共存，严禁拆两套 CDN 脚本） |
 | 原生生态入口 | 右翼展示「微信游戏圈」 | **彻底隐藏并 fail-closed 拦截「游戏圈」**；右翼原地置换为「侧边栏」+「桌面」 |
 | 隐私协议门 | 客户端调用 `WxPrivacyGate` | `game.json` 开启 `"usePrivacyCheck": true`，宿主原生接管不重复弹 |
 | 流式 BGM 音频 | `WX.CreateInnerAudioContext` | `.jslib` 桥接 `tt.createInnerAudioContext()`（零 WASM 内存峰值，支持切后台暂停/广告静音） |
 
 ## Unity/团结 → 抖音小游戏专项红线（2026 实证沉淀）
 
-1. **不可复用微信闭源导出包**：微信导出产物的 `game.js` 依赖 `requirePlugin('UnityPlugin')`，不可直接把 `wx` 改名 `tt` 跑在抖音端。正式包必须使用 **Tuanjie/Unity `WebGLSupport` + 字节跳动官方 `TTSDK / BGDT` Unity 插件**，并在独立影子目录剥离 `com.qq.weixin.minigame` 与 `Assets/WX-WASM-SDK-V2` 后执行 `-buildTarget WebGL` 导出。
+1. **不可复用微信闭源导出包，但必须复用同一套共享 CDN**：微信导出产物的 `game.js` 依赖微信 `UnityPlugin`，不可直接把 `wx` 改名 `tt` 跑在抖音端。正式包由工作室 `release_minigame.mjs --platform dy` 自动经 `ensure_ttsdk.mjs` 缓存字节官方 `com.bytedance.starksdk` 并以嵌入式 `Packages/com.bytedance.ttsdk` 挂载至抖音影子目录（剥离 `com.qq.weixin.minigame` 与 `Assets/WX-WASM-SDK-V2`，复用团结内置 `MiniGame` `-buildTarget WeixinMiniGame`，**无需另装 WebGLSupport**）完成导出；导出后的 MD5 首包与 `StreamingAssets`/大图统一由**工程唯一一套共享 CDN 上传脚本**传至**同一个 CDN 根路径**，严禁按渠道维护多套 CDN 脚本或重复目录。
 2. **抖音侧边栏官方提审 3 条硬标准**：
    - 入口展示前必须调 `tt.checkScene({ scene: 'sidebar' })` 确认当前宿主支持侧边栏；
    - 领奖判据必须严格同时满足 `scene === '021036' && launch_from === 'homepage' && location === 'sidebar_card'`；

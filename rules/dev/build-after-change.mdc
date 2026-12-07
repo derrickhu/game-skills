@@ -18,8 +18,8 @@ alwaysApply: true
    - **适用范围（不再受是否已盖 `release-greenlight.json` 限制）**：凡已接入微信小游戏导出能力的游戏工程（命中任一指纹：`Assets/WX-WASM-SDK-V2/`、`wechat-minigame/`、`tools/upload_cdn.mjs`、`project.config.json` 或 `docs/release-greenlight.json`），只要本轮修改了**任意代码、美术、音频、配置或 UI**（非纯 Markdown 文档/注释），且在主分支通过本地构建与验收，Agent **严禁停留在本地汇报完事，无需用户提醒「导出微信 / 传 CDN / 发体验版」**，必须在本轮内自动走完完整微信体验版发版流水线：
      1. 本地编译 + 单元测试（涉及 UI / 角色 / 视觉 / 引导 / 商业化入口改动时同步过双分辨率视觉前后对比 QA 门禁）；
      2. 自动执行跨项目通用发版脚本：
-        `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs" --project <工程路径> --desc "<本轮迭代摘要>" --preview`
-        （内置主分支/主工作区守卫与项目级跨进程串行排队锁：自动递增并同步四端版本号 → 影子工程导出微信小游戏不关 GUI → 增量上传 CDN 并校验 HTTP 200 → 经开发者工具 HTTP v2 自动上传微信开发/体验版通道）；
+        `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_minigame.mjs" --project <工程路径> --platform wx|dy|all --desc "<本轮迭代摘要>" --preview`
+        （`release_wx.mjs` 为向下兼容别名；内置主分支/主工作区守卫与项目级跨进程串行排队锁：自动递增并同步四端版本号 → 影子工程隔离导出微信/抖音小游戏不关 GUI → **调用工程唯一一套共享 CDN 上传脚本增量同步并校验 HTTP 200（严禁按渠道拆多套 CDN 脚本）** → 经微信 HTTP v2 / 抖音官方 `tmg` CLI 自动上传对应平台并出码）；
      3. 发版完成后，及时将递增同步后的版本号（如 `ProjectSettings.asset` / `package.json`）提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证主工作区洁净；
      4. **并行分支仅验证不发版**：在 `task/*` worktree 分支仅执行本地编译/单测/UI 审美审计，严禁绕过主分支直接覆盖体验版；统一通过 `wt_task.mjs land --release --desc "<摘要>"` 合入 `main` 后再串行发版；
      5. **Fail-Closed 熔断**：任一编译、单测、TDD P0 门禁或 CDN HTTP 200 失败立即停止上传并先修根因，严禁把坏包推上体验版；若本机微信开发者工具未登录或服务端口未开启，如实汇报具体报错。

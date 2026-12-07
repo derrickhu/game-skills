@@ -23,29 +23,29 @@ description: >-
 │   ├── kuaishou/
 │   └── huawei/
 ├── unity/
-│   ├── ThirdParty/DouyinSDK/   # 字节官方 TTSDK/BGDT 隔离存放（进 .gitignore，仅抖音影子构建时挂载）
 │   ├── wechat-minigame/        # 微信导出产物（进 .gitignore）
 │   └── douyin-minigame/        # 抖音导出产物（进 .gitignore）
 └── scripts/
     ├── build-platform.mjs
-    ├── release-unity-wx.mjs
-    └── release-unity-dy.mjs    # 抖音影子工程隔离导出 + 专属 CDN + CLI 上传
+    ├── upload-unity-cdn.mjs    # 【铁律】全渠道唯一一套共享 CDN 上传脚本（扫描微信+抖音 MD5 首包 + 共享大图/StreamingAssets）
+    └── release-unity-wx.mjs    # 或直调工作室统一 release_minigame.mjs --platform wx|dy|all
 ```
 
 ## 2. 隔离原则
 
 - **编译常量分流**：TS 走 `VITE_PLATFORM=wechat|douyin|taptap|...`；Unity 走 `DOUYIN_MINIGAME` 与 `UNITY_WEIXINMINIGAME / WECHAT_WASM_SDK` 严格互斥编译，且 CI/本地验证必须单独编出一份**零 `Wx.dll` 引用**的 `DOUYIN_MINIGAME` 程序集防交叉污染。
 - **检测顺序**：运行时 **先 `tt` 再 `wx`**。
-- **双 SDK 影子目录隔离（Unity/团结铁律）**：禁止在同一 Unity 根目录同时保留 `com.qq.weixin.minigame` 与字节 `TTSDK/BGDT`。微信导出走微信影子目录；抖音导出在独立影子目录自动剔除 `Packages/com.qq.weixin.minigame` 与 `Assets/WX-WASM-SDK-V2`，挂载 `ThirdParty/DouyinSDK`，切 `-buildTarget WebGL` 并注入 `DOUYIN_MINIGAME`，全程不关已打开的 GUI 编辑器。
-- **存档、CDN 与广告位物理隔离**：独立前缀（如 `petTower_tt`）、独立 CDN 前缀（如 `unity_dy/` vs `unity_wx/`）、独立广告位，禁止交叉污染。
+- **双 SDK 影子目录隔离（Unity/团结铁律）**：禁止在同一 Unity 根目录同时保留 `com.qq.weixin.minigame` 与字节 `TTSDK`。微信导出走微信影子目录；抖音导出由工作室统一 `release_minigame.mjs --platform dy` 在独立影子目录自动剥离 `Packages/com.qq.weixin.minigame` 与 `Assets/WX-WASM-SDK-V2`，自动经 `ensure_ttsdk.mjs` 嵌入式挂载官方字节包至 `Packages/com.bytedance.ttsdk`（规避团结 2022.3 对 `com.bytedance.starksdk` 包名的屏蔽），复用团结内置 `MiniGame`（`-buildTarget WeixinMiniGame` + `DOUYIN_MINIGAME` 宏，**无需额外装 WebGLSupport**），全程不关已打开的 GUI 编辑器。
+- **存档与广告位严格按渠道隔离，但 CDN 全局强制唯一一套（铁律）**：
+  - 存档命名空间（如 `petTower` vs `petTower_tt`）、AppID 与广告位按渠道严格隔离，禁止交叉污染；
+  - **CDN 托管的是与游戏绑定的图片/立绘/音频/AssetBundle 与带内容 MD5 哈希的首包，一款游戏全渠道只允许一套统一 CDN 上传脚本 + 一套共享 CDN 根路径**，严禁按渠道拆分 `upload-unity-wx-cdn.mjs` / `upload-unity-dy-cdn.mjs` 或拆多份重复目录（如 `unity_wx/` vs `unity_dy/`）；存量项目如发现已拆分，**必须当场合并收口为同一套统一 CDN 脚本与同一 CDN 根路径**。
 - **不把构建产物入库**：`build/`、`wechat-minigame/`、`douyin-minigame/`、`ThirdParty/DouyinSDK/`、`*.zip`、`.bundle*` 进 `.gitignore`。
 
 渠道差异（含 Unity 抖音侧边栏强合规、添加桌面、原生音频、去微信游戏圈及 `tt-minigame-ide-cli` 管线）详见 [references/channel-deltas.md](references/channel-deltas.md)。
 
 ## 3. 各端标准出包与自检
 
-1. **微信**：`npm run build:wechat` 或 `release-unity-wx.mjs` → `wechat-devtools-logs` 核对 boot；Unity 走 `wechat-minigame-export` 影子导出。
-2. **抖音**：TS 走 `npm run build:douyin`；Unity 走 `release-unity-dy.mjs --check-env` 预检（`WebGLSupport` + 字节 `TTSDK/BGDT`）→ 影子导出 → 增量传专属 `unity_dy/` CDN 并回测 HTTP 200 → `tt-minigame-ide-cli` 预览/上传。
+1. **微信 / 抖音统一出包（推荐）**：Unity 统一走工作室 `release_minigame.mjs --platform wx|dy|all`（同源版本号 → 双 SDK 影子隔离导出不关 GUI → **同一套共享 CDN 脚本增量上传并校验 HTTP 200** → 统一 `upload_minigame.mjs` 走微信 HTTP v2 或抖音 `tmg` 无头直传出二维码）；TS/PixiJS 走 `npm run build:wechat` / `build:douyin` + 同一套共享 CDN + `upload_minigame.mjs`。
 3. **TapTap**：`build:taptap` + `pack:taptap`（版本水印）→ 真机 3 局 → 见 `taptap-minigame-adapt`。
 4. **团结多端**：绝不杀 GUI；所有渠道专属入口（如抖音右翼「侧边栏 + 桌面」置换「游戏圈」）须纳入双分辨率 GPU 审美审计。
 

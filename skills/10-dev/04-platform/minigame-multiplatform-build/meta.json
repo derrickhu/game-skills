@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
-  "summary": "PixiJS 与 Unity/团结多平台隔离构建、微信/抖音双 SDK 影子导出、侧边栏/桌面合规适配与 CLI 发版",
+  "version": "1.3.0",
+  "summary": "PixiJS 与 Unity/团结多平台隔离构建、微信/抖音双 SDK 影子导出、全渠道单一共享 CDN 铁律、侧边栏/桌面合规适配与统一 CLI 发版",
   "keywords": [
     "多平台构建",
     "多端打包",
@@ -61,6 +61,6 @@
       "build-after-change.mdc"
     ]
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-08",
   "owner": "dk-studio"
 }

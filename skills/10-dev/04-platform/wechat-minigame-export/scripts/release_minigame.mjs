@@ -555,17 +555,46 @@ async function exportUnityPlatform(repoRoot, engineRoot, platform, targetVer, ar
     '--exclude=scripts',
   ];
   if (platform === 'dy') {
-    excludes.push('--exclude=Assets/WX-WASM-SDK-V2', '--exclude=Assets/WX-WASM-SDK-V2.meta');
+    excludes.push(
+      '--exclude=Assets/WX-WASM-SDK-V2',
+      '--exclude=Assets/WX-WASM-SDK-V2.meta',
+      '--exclude=Packages/com.qq.weixin.minigame',
+      '--exclude=Packages/com.bytedance.starksdk',
+      '--exclude=Packages/com.bytedance.ttsdk',
+    );
   }
   run('rsync', ['-a', '--delete', ...excludes, `${engineRoot}/`, `${shadowDir}/`], repoRoot);
 
-  const extraDeps = {};
   if (platform === 'dy') {
     const ttsdkPath = await ensureTtsdk();
-    extraDeps['com.bytedance.starksdk'] = `file:${ttsdkPath}`;
+    // 关键实证：团结 2022.3 在 WeixinMiniGame 模式下会自动屏蔽名为 com.bytedance.starksdk 的内置子平台包，
+    // 且只读 file: 依赖在 zip 缺 .meta 时会跳过加载 dll；以嵌入式包挂载为 Packages/com.bytedance.ttsdk 即可零冲突全量加载！
+    const embeddedDst = path.join(shadowDir, 'Packages', 'com.bytedance.ttsdk');
+    fs.rmSync(path.join(shadowDir, 'Packages', 'com.bytedance.starksdk'), { recursive: true, force: true });
+    fs.mkdirSync(embeddedDst, { recursive: true });
+    run('rsync', ['-a', '--delete', `${ttsdkPath}/`, `${embeddedDst}/`], repoRoot);
+    const embeddedPkg = path.join(embeddedDst, 'package.json');
+    if (fs.existsSync(embeddedPkg)) {
+      const pj = JSON.parse(fs.readFileSync(embeddedPkg, 'utf-8'));
+      if (pj.name !== 'com.bytedance.ttsdk') {
+        pj.name = 'com.bytedance.ttsdk';
+        fs.writeFileSync(embeddedPkg, JSON.stringify(pj, null, 2) + '\n', 'utf-8');
+      }
+    }
+    console.log('✅ 已在抖音影子工程嵌入式挂载官方字节 TTSDK -> Packages/com.bytedance.ttsdk');
     stripWxAsmdefRefsInShadow(path.join(shadowDir, 'Assets'));
+    // 移除影子 manifest 中的微信/旧 starksdk 依赖
+    const shadowManifest = path.join(shadowDir, 'Packages', 'manifest.json');
+    if (fs.existsSync(shadowManifest)) {
+      const mData = JSON.parse(fs.readFileSync(shadowManifest, 'utf-8'));
+      if (mData.dependencies) {
+        delete mData.dependencies['com.qq.weixin.minigame'];
+        delete mData.dependencies['com.bytedance.starksdk'];
+      }
+      fs.writeFileSync(shadowManifest, JSON.stringify(mData, null, 2) + '\n', 'utf-8');
+    }
   }
-  rewriteShadowManifestFileDeps(engineRoot, shadowDir, extraDeps);
+  rewriteShadowManifestFileDeps(engineRoot, shadowDir);
 
   // 拷贝可选导出后补丁脚本到影子根目录
   for (const patchName of ['patch-unity-wx-export.py', 'patch-unity-dy-export.py']) {
