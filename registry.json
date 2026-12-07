@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-07 22:34:57",
+  "generated_at": "2026-12-07 23:08:10",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
@@ -1289,8 +1289,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
-      "summary": "2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock 零滑步步态、高筒战靴同轴锁腿、斗笠/头盔覆顶收发与眉际低扣贴合、多级武器父子 FK 防下垂与连通域零杂点 7 态验收",
+      "version": "1.3.0",
+      "summary": "2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock 零滑步步态、高筒战靴同轴锁腿、宽檐斗笠前后双层三明治包头防浮空与眉际低扣贴合、多级武器父子 FK 防下垂与连通域零杂点 7 态验收",
       "description": "Build Spine-grade 2D paperdoll character rigs with live equipment hot-swapping, 2-Bone Analytical IK limbs, physics Foot-Lock grounded walk cycles, seamless anatomical limb/pelvis connections, and 4-beat explosive melee attacks across Unity/Tuanjie and PixiJS. Use when building or fixing 2D modular characters, equipment dress-up rigs, floating/sliding walk cycles, disconnected legs/boots gaps, stiff weapon swings, or 3/4-view sword-carrying poses.",
       "aliases": [],
       "keywords": [
@@ -1321,7 +1321,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/paperdoll-2d-ik-rig",
-      "md_lines": 104,
+      "md_lines": 110,
       "scripts": [],
       "references": [
         "two-bone-ik-footlock.md"
@@ -1350,7 +1350,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-07"
     },
     {
       "id": "pixijs-ts-minigame",

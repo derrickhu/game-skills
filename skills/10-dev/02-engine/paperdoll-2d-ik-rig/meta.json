@@ -10,8 +10,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
-  "summary": "2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock 零滑步步态、高筒战靴同轴锁腿、斗笠/头盔覆顶收发与眉际低扣贴合、多级武器父子 FK 防下垂与连通域零杂点 7 态验收",
+  "version": "1.3.0",
+  "summary": "2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock 零滑步步态、高筒战靴同轴锁腿、宽檐斗笠前后双层三明治包头防浮空与眉际低扣贴合、多级武器父子 FK 防下垂与连通域零杂点 7 态验收",
   "keywords": [
     "纸娃娃",
     "paperdoll",
@@ -61,6 +61,6 @@
     ],
     "rules": []
   },
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-07",
   "owner": "dk-studio"
 }
