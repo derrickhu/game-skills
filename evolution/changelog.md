@@ -1,5 +1,14 @@
 # Skill 研发体系演进日志
 
+## 2026-12-07 — v2.1.73 升级 `minigame-multiplatform-build` 至 v1.2.0：沉淀 Unity/团结 微信+抖音双 SDK 影子隔离导出、抖音侧边栏/桌面强合规与无微信编译门禁
+
+结合《灵宠消消塔》（`xiaochu2` v2.20.0 抖音全量功能适配与 Unity 抖音发版管线建设：零 `Wx.dll` 纯净 `DOUYIN_MINIGAME` 程序集编译通过、56/56 NUnit + 406/406 Vitest + 50×2=100 帧双分辨率 GPU 审美门禁 `100.0/100` `P0=0/P1=0/P2=0` 含 3 组抖音专项界面肉眼验收），将 Unity/团结 多平台发版与抖音渠道差异沉淀为跨项目标准：
+
+- **`10-dev/04-platform/minigame-multiplatform-build`（v1.2.0，`engines` 扩展支持 `unity-tuanjie`）**：
+  - 固化 **Unity 微信/抖音双 SDK 影子隔离模式**（抖音独立影子目录自动剔除 `com.qq.weixin.minigame` 与 `WX-WASM-SDK-V2`，挂载 `ThirdParty/DouyinSDK` 后执行 `-buildTarget WebGL` 导出，同步隔离 `unity_dy/` 专属 CDN 并接入 `tt-minigame-ide-cli` 自动预览/上传）；
+  - 固化 **抖音审核 3 条硬标准**（`tt.checkScene({ scene: 'sidebar' })`、`scene==='021036' && launch_from==='homepage' && location==='sidebar_card'`、`tt.onShow` 实时刷新弹窗状态）、首页右翼「侧边栏 + 桌面」置换「游戏圈」且 fail-closed 拦截 `GameClub`、`.jslib` 桥接 `tt.createInnerAudioContext()` 原生流式 BGM、以及无微信 SDK 的 `DOUYIN_MINIGAME` 本地编译门禁。
+  - 同步清理 `meta.json` 中遗留的个人路径字面量。
+
 ## 2026-12-07 — v2.1.72 补强底座静态审计门禁强制核查 `loading-cover.json` 套件接入（`minigame-save-liveops` `audit_base_kit.py`）
 
 针对老工程《宋江别慌张》（`code_2`）因沿用早期手绘 PIL 私脚本而未自动迁移至工作室 Loading v2.0 套件的问题，将 `loading-cover.json` 校验纳入底座体检第 8 项 P0 强门禁，并同步完成 `code_2` 全面升级回迁（验证 `code_2` / `code_4` / `xiaochu2` 三工程第 8 项全绿）：

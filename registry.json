@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-07 23:08:10",
+  "generated_at": "2026-12-07 23:47:16",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
@@ -2156,8 +2156,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.1.0",
-      "summary": "多平台隔离构建、先 tt 后 wx、抖音/华为渠道差异与版本水印打包",
+      "version": "1.2.0",
+      "summary": "PixiJS 与 Unity/团结多平台隔离构建、微信/抖音双 SDK 影子导出、侧边栏/桌面合规适配与 CLI 发版",
       "description": "Build and package multi-platform minigames across WeChat, Douyin, TapTap, Kuaishou, and Huawei using isolated platform configs, compile-time flags, channel deltas (tt-before-wx, Douyin ads/share), and version-stamped zips. Use when running platform-specific builds, adding a new minigame channel, or packaging release zips.",
       "aliases": [],
       "keywords": [
@@ -2179,7 +2179,8 @@
         "先 tt"
       ],
       "engines": [
-        "pixijs-ts"
+        "pixijs-ts",
+        "unity-tuanjie"
       ],
       "platforms": [
         "wechat",
@@ -2190,7 +2191,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-multiplatform-build",
-      "md_lines": 47,
+      "md_lines": 52,
       "scripts": [],
       "references": [
         "channel-deltas.md"
@@ -2207,7 +2208,8 @@
       },
       "grounding": {
         "truth_sources": [
-          "/Users/huyi/dk_proj/xiaochu2/docs/04-多平台构建.md"
+          "xiaochu2/docs/04-多平台构建.md",
+          "xiaochu2/docs/31-抖音小游戏Unity发版管线指南.md"
         ],
         "rules": [
           "build-after-change.mdc"
@@ -2458,6 +2460,7 @@
       "md_lines": 102,
       "scripts": [
         "release_wx.mjs",
+        "upload_minigame.mjs",
         "upload_wx.mjs"
       ],
       "references": [

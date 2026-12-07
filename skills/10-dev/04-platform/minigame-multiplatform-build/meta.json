@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
-  "summary": "多平台隔离构建、先 tt 后 wx、抖音/华为渠道差异与版本水印打包",
+  "version": "1.2.0",
+  "summary": "PixiJS 与 Unity/团结多平台隔离构建、微信/抖音双 SDK 影子导出、侧边栏/桌面合规适配与 CLI 发版",
   "keywords": [
     "多平台构建",
     "多端打包",
@@ -31,7 +31,8 @@
     "先 tt"
   ],
   "engines": [
-    "pixijs-ts"
+    "pixijs-ts",
+    "unity-tuanjie"
   ],
   "platforms": [
     "wechat",
@@ -53,7 +54,8 @@
   },
   "grounding": {
     "truth_sources": [
-      "/Users/huyi/dk_proj/xiaochu2/docs/04-多平台构建.md"
+      "xiaochu2/docs/04-多平台构建.md",
+      "xiaochu2/docs/31-抖音小游戏Unity发版管线指南.md"
     ],
     "rules": [
       "build-after-change.mdc"

@@ -9,11 +9,29 @@
 
 | 项 | 微信 | 抖音 |
 |---|---|---|
-| 激励视频 `multiton` | ≥2 广告位必须 `true` | **不要传**（部分基础库 create 失败） |
-| 分享 | `showShareMenu` + `onShareAppMessage` / `onShareTimeline` | 高版本常需审核过的 `templateId` |
+| 激励视频 `multiton` | ≥2 广告位必须 `true` | **不要传**（按 `adUnitId` 单例复用，重复绑 `onClose` 会多次回调） |
+| 分享 | `showShareMenu` + `onShareAppMessage` / `onShareTimeline` | 走 `tt.showShareMenu` + `tt.onShareAppMessage`；高版本常需审核过的 `templateId` |
 | 分享图规格（后台） | 会话分享常用 5:4（如 500×400） | 精确 **612×489**，≤2MB，交付 JPG |
-| 开发者工具打开目录 | 常为 `build/wechat/` | `build/douyin/` |
-| 登录/云 | wx code2session + 云开发 | tt 登录；集合/前缀独立 |
+| 开发者工具打开目录 | 常为 `wechat-minigame/minigame/` 或 `build/wechat/` | `douyin-minigame/` 或 `build/douyin/`（自动化上传走 `tt-minigame-ide-cli`） |
+| 登录/云/CDN | wx `code2session` + `unity_wx/` | tt `jscode2session` + `petTower_tt` 独立前缀 + `unity_dy/` 独立 CDN |
+| 原生生态入口 | 右翼展示「微信游戏圈」 | **彻底隐藏并 fail-closed 拦截「游戏圈」**；右翼原地置换为「侧边栏」+「桌面」 |
+| 隐私协议门 | 客户端调用 `WxPrivacyGate` | `game.json` 开启 `"usePrivacyCheck": true`，宿主原生接管不重复弹 |
+| 流式 BGM 音频 | `WX.CreateInnerAudioContext` | `.jslib` 桥接 `tt.createInnerAudioContext()`（零 WASM 内存峰值，支持切后台暂停/广告静音） |
+
+## Unity/团结 → 抖音小游戏专项红线（2026 实证沉淀）
+
+1. **不可复用微信闭源导出包**：微信导出产物的 `game.js` 依赖 `requirePlugin('UnityPlugin')`，不可直接把 `wx` 改名 `tt` 跑在抖音端。正式包必须使用 **Tuanjie/Unity `WebGLSupport` + 字节跳动官方 `TTSDK / BGDT` Unity 插件**，并在独立影子目录剥离 `com.qq.weixin.minigame` 与 `Assets/WX-WASM-SDK-V2` 后执行 `-buildTarget WebGL` 导出。
+2. **抖音侧边栏官方提审 3 条硬标准**：
+   - 入口展示前必须调 `tt.checkScene({ scene: 'sidebar' })` 确认当前宿主支持侧边栏；
+   - 领奖判据必须严格同时满足 `scene === '021036' && launch_from === 'homepage' && location === 'sidebar_card'`；
+   - 必须在 `tt.onShow` 实时重算复访态并派发至 Unity 弹窗自动刷新（玩家从侧边栏卡片返回后，弹窗立即可领，无需重启）。
+3. **添加到桌面与安全区**：
+   - 初始化与 `tt.onShow` 均调用 `tt.checkShortcut` 探测状态；iOS 端自动隐藏不支持的 `addShortcut` 入口；添加成功后即时隐藏首页桌面入口；
+   - 顶部胶囊安全区读取 `tt.getMenuButtonBoundingClientRect().bottom * pixelRatio + 8` 写入统一视口适配层；
+   - 全项目 UI 严禁硬编码「微信」文案（如个人中心/排行榜授权提示），统一读 `PlatformService.HostDisplayName`。
+4. **双端无回归编译与视觉验收**：
+   - 本地 C# 校验脚本必须增加独立 `DOUYIN_MINIGAME,UNITY_WEBGL` 编译目标（零 `Wx.dll` 引用）；
+   - 双分辨率 GPU 审美审计覆盖抖音模拟态（`home_douyin`、`modal_sidebar_douyin`、`modal_desktop_douyin`），确保侧边栏/桌面弹窗同样遵循「图大于文 + 货币图标芯片 + 0 纯文字奖励墙」。
 
 广告与云存档细节见 `minigame-save-liveops` 的 `cloud-save-and-ads` 参考页。
 
