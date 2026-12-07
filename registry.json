@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-08 01:01:22",
+  "generated_at": "2026-12-08 01:05:37",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
@@ -2470,7 +2470,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 128,
+      "md_lines": 129,
       "scripts": [
         "ensure_ttsdk.mjs",
         "release_minigame.mjs",

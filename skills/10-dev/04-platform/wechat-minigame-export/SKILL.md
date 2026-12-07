@@ -99,10 +99,11 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
 - **脚本清单（全游戏零硬编码复用，支持 Unity/团结 与 PixiJS/TS）**：
   1. `scripts/ensure_ttsdk.mjs`：自动从字节官方 API（`https://bgutools.bytedance.com/v2/ttsdk_version_list`）下载并缓存最新 stable 版 `com.bytedance.starksdk`（TTSDK）至 `~/.config/minigame-export/sdks/`，无需去官网找包或装 Tuanjie WebGL 模块（直接复用团结 1.10+ 已安装的 `MiniGame` / `WeixinMiniGameSupport` 编译引擎）。
   2. `scripts/upload_minigame.mjs`：**统一上传入口**——按导出目录 `project.config.json` 的 `appid` 前缀自动识别：
-     - `wx*` → 微信开发者工具官方 HTTP v2（`upload_wx.mjs`）；
-     - `tt*` → 字节官方小游戏 CLI `tt-minigame-ide-cli`（`tmg`，无需打开抖音开发者工具 GUI，自动剔除本地代理环境变量规避 axios+代理 503 TLS 握手失败，支持 `--channel 1..24` 多测试通道并输出扫码二维码 PNG）。
+     - `wx*` → 微信开发者工具官方 HTTP v2（`upload_wx.mjs`），自动上报体验版到经分版本中心；
+     - `tt*` → 字节官方小游戏 CLI `tt-minigame-ide-cli`（`tmg`，无需打开抖音开发者工具 GUI，自动剔除本地代理环境变量规避 axios+代理 503 TLS 握手失败，支持 `--channel 1..24` 多测试通道），**上传后自动将版本号、测试二维码 PNG（Base64）、测试短链与通道号上报至 `game-analysis` 经分版本中心 & `babySaver` 幸运呱管理小程序（免手动存图/转发）**。
   3. `scripts/release_minigame.mjs`：**统一多端一条龙**（`--platform wx|dy|all`）：
-     - 同源版本号递增同步 → 影子目录隔离导出（抖音影子自动剥离 `WX-WASM-SDK-V2`、`Wx` asmdef 引用并注入缓存 `com.bytedance.starksdk`，绝不污染微信工程也不关 GUI）→ **同一套共享 CDN 增量上传与 HTTP 200 校验**（首包按 MD5 文件名共存，大资源只传一份）→ `upload_minigame.mjs` 自动上传。
+     - 同源版本号递增同步 → 影子目录隔离导出（抖音影子自动剥离 `WX-WASM-SDK-V2`、`Wx` asmdef 引用并嵌入式挂载 `Packages/com.bytedance.ttsdk`，绝不污染微信工程也不关 GUI）→ **同一套共享 CDN 增量上传与 HTTP 200 校验**（首包按 MD5 文件名共存，大资源只传一份）→ `upload_minigame.mjs` 自动上传测试版并同步测试码到经分 & 小程序。
+  4. **严格人工可控闭环**：流水线只自动上传至 `trial_uploaded`（体验版/抖音测试版），绝不自动提审或发外网；后续「验收通过 → 提交抖音审核 → 撤回审核 → 全量/灰度发外网 → 一键回滚」均在经分 Web 或幸运呱管理小程序由负责人手动触发（引擎 1 AppSecret 直连 + 引擎 2 抖音第三方服务商 OpenAPI 双引擎就绪）。
 - **抖音首次一次性登录（全机所有抖音 AppID 共用）**：
   ```bash
   env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy tmg login -m

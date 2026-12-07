@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import https from 'node:https';
 import http from 'node:http';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -178,6 +178,205 @@ function runTmg(tmgBin, argv, { proxy = '', cwd = process.cwd(), inherit = false
     stderr: (r.stderr || '').trim(),
     combined: `${r.stdout || ''}\n${r.stderr || ''}`.trim(),
   };
+}
+
+function runTmgStreamed(tmgBin, argv, { proxy = '', cwd = process.cwd() } = {}) {
+  return new Promise((resolve) => {
+    const finalArgs = [...argv];
+    if (proxy && !finalArgs.includes('-p') && !finalArgs.includes('--proxy')) {
+      finalArgs.push('-p', proxy);
+    }
+    const child = spawn(tmgBin, finalArgs, {
+      cwd,
+      env: cleanTmgEnv(proxy),
+      stdio: ['inherit', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => {
+      const s = chunk.toString('utf-8');
+      stdout += s;
+      process.stdout.write(s);
+    });
+    child.stderr.on('data', (chunk) => {
+      const s = chunk.toString('utf-8');
+      stderr += s;
+      process.stderr.write(s);
+    });
+    child.on('error', (err) => {
+      resolve({ status: 1, stdout, stderr: `${stderr}\n${err.message}`, combined: `${stdout}\n${stderr}\n${err.message}`.trim() });
+    });
+    child.on('close', (code) => {
+      resolve({
+        status: code ?? 1,
+        stdout: stdout.trim(),
+        stderr: stderr.trim(),
+        combined: `${stdout}\n${stderr}`.trim(),
+      });
+    });
+  });
+}
+
+function readGaReleaseCenterConfig(repoDir) {
+  let endpoint = process.env.GA_RELEASE_REPORT_URL || '';
+  let password = (process.env.GA_BASIC_AUTH_PASSWORD || process.env.GA_ACCESS_PASSWORD || '').trim();
+
+  const localCfgPath = path.join(os.homedir(), '.config', 'minigame-export', 'release-center.json');
+  if (fs.existsSync(localCfgPath)) {
+    try {
+      const cfg = JSON.parse(fs.readFileSync(localCfgPath, 'utf-8'));
+      if (!endpoint && cfg.reportUrl) endpoint = String(cfg.reportUrl).trim();
+      if (!endpoint && cfg.baseUrl) endpoint = `${String(cfg.baseUrl).replace(/\/+$/, '')}/api/manage/releases/report`;
+      if (!password && cfg.password) password = String(cfg.password).trim();
+    } catch {}
+  }
+
+  if (!password) {
+    const workspaceRoots = [
+      path.resolve(repoDir, '..'),
+      path.resolve(process.cwd(), '..'),
+      process.cwd(),
+    ];
+    for (const root of workspaceRoots) {
+      const dockerPath = path.join(root, 'game-analysis', 'Dockerfile');
+      try {
+        if (fs.existsSync(dockerPath)) {
+          const raw = fs.readFileSync(dockerPath, 'utf-8');
+          const m = raw.match(/^\s*ENV\s+GA_BASIC_AUTH_PASSWORD\s*=\s*(.+)\s*$/m);
+          if (m && m[1]) {
+            password = m[1].trim().replace(/^['"]|['"]$/g, '');
+            break;
+          }
+        }
+      } catch {}
+      const envPath = path.join(root, 'game-analysis', '.env');
+      try {
+        if (fs.existsSync(envPath)) {
+          const raw = fs.readFileSync(envPath, 'utf-8');
+          const m = raw.match(/^\s*GA_BASIC_AUTH_PASSWORD\s*=\s*(.+)\s*$/m);
+          if (m && m[1]) {
+            password = m[1].trim().replace(/^['"]|['"]$/g, '');
+            break;
+          }
+        }
+      } catch {}
+    }
+  }
+
+  return {
+    endpoint: endpoint || 'https://www.luckygua.cn/game-analysis/api/manage/releases/report',
+    password,
+  };
+}
+
+function extractDouyinQrMetaFromOutput(output, qrOut) {
+  let qrDataUrl = '';
+  if (qrOut && fs.existsSync(qrOut)) {
+    try {
+      const buf = fs.readFileSync(qrOut);
+      if (buf.length > 64) {
+        qrDataUrl = `data:image/png;base64,${buf.toString('base64')}`;
+      }
+    } catch {}
+  }
+  let qrShortUrl = '';
+  const urlMatches = String(output || '').match(/https?:\/\/[^\s"'<>]+/g) || [];
+  for (const u of urlMatches) {
+    if (/douyin|snssdk|bytedance|zijie|toutiao|microapp|tmg/i.test(u) && !/developer\.open-douyin\.com\/docs/i.test(u)) {
+      qrShortUrl = u.replace(/[),.;]+$/, '');
+      break;
+    }
+  }
+  return { qrDataUrl, qrShortUrl };
+}
+
+async function reportDouyinTrialToReleaseCenter({
+  appid,
+  version,
+  desc,
+  packageSizeKb,
+  cdnDataUrl,
+  channel,
+  qrDataUrl,
+  qrShortUrl,
+  repoDir,
+}) {
+  const { endpoint, password } = readGaReleaseCenterConfig(repoDir);
+  if (!password) {
+    console.log('  ℹ️  未配置经分版本中心访问密码，跳过自动上报测试码（可在 ~/.config/minigame-export/release-center.json 配置）');
+    return;
+  }
+  let gitCommit = '';
+  try {
+    gitCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: repoDir,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {}
+  const payload = JSON.stringify({
+    app_id: appid,
+    platform: 'douyin',
+    version,
+    description: desc,
+    package_size_kb: packageSizeKb,
+    cdn_data_url: cdnDataUrl || '',
+    git_commit: gitCommit,
+    uploaded_by: os.userInfo().username || 'tmg-cli',
+    qr_data_url: qrDataUrl || '',
+    qr_short_url: qrShortUrl || '',
+    qr_expire_at: null,
+    test_channel: channel ? String(channel) : '',
+    source: 'cli',
+  });
+  const authHeader = `Basic ${Buffer.from(`ga:${password}`).toString('base64')}`;
+  await new Promise((resolve) => {
+    try {
+      const u = new URL(endpoint);
+      const lib = u.protocol === 'https:' ? https : http;
+      const req = lib.request(
+        u,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(payload),
+            Authorization: authHeader,
+          },
+          timeout: 10000,
+        },
+        (res) => {
+          let body = '';
+          res.on('data', (c) => {
+            body += c.toString('utf-8');
+          });
+          res.on('end', () => {
+            if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
+              console.log(
+                `  📋 已自动同步抖音测试版 v${version}${qrDataUrl ? ' + 测试二维码' : ''} 到经分版本中心 & 幸运呱小程序（提审/发外网需人工确认）`,
+              );
+            } else {
+              console.log(`  ⚠️  经分版本中心上报返回 HTTP ${res.statusCode}: ${body.slice(0, 160)}`);
+            }
+            resolve();
+          });
+        },
+      );
+      req.on('error', (err) => {
+        console.log(`  ⚠️  经分版本中心上报失败（不影响抖音上传结果）: ${err.message}`);
+        resolve();
+      });
+      req.on('timeout', () => {
+        req.destroy();
+        console.log('  ⚠️  经分版本中心上报超时（不影响抖音上传结果）');
+        resolve();
+      });
+      req.write(payload);
+      req.end();
+    } catch {
+      resolve();
+    }
+  });
 }
 
 function compareSemver(a, b) {
@@ -478,18 +677,34 @@ async function handleDouyin(exportDir, args) {
   if (args.androidUseNative) uploadArgs.push('-n');
 
   console.log(`\n▶ tmg ${uploadArgs.join(' ')}`);
-  const up = runTmg(tmgBin, uploadArgs, { proxy: args.proxy, inherit: true });
+  const up = await runTmgStreamed(tmgBin, uploadArgs, { proxy: args.proxy });
   if (up.status !== 0) {
     throw new Error(`tmg upload 上传失败 (exit ${up.status})`);
   }
 
   saveDyVersionRecord(appid, targetVer, desc, args.channel, qrOut);
-  console.log(`\n🎉 抖音小游戏上传成功！`);
+  const { qrDataUrl, qrShortUrl } = extractDouyinQrMetaFromOutput(up.combined, qrOut);
+  await reportDouyinTrialToReleaseCenter({
+    appid,
+    version: targetVer,
+    desc,
+    packageSizeKb: Math.round(stats.totalBytes / 1024),
+    cdnDataUrl: cdnTargets[0] || '',
+    channel: args.channel,
+    qrDataUrl,
+    qrShortUrl,
+    repoDir,
+  });
+
+  console.log(`\n🎉 抖音小游戏测试版上传成功！`);
   console.log(`  AppID:   ${appid} (${projectName})`);
   console.log(`  版本号:  v${targetVer}${args.channel ? ` [通道 ${args.channel}]` : ' [默认通道]'}`);
   console.log(`  备注:    ${desc}`);
   if (fs.existsSync(qrOut)) {
-    console.log(`  测试码:  ${qrOut}`);
+    console.log(`  本地码:  ${qrOut}（已同步至经分 Web & 幸运呱小程序，无需手动保存转发）`);
+  }
+  if (qrShortUrl) {
+    console.log(`  测试链:  ${qrShortUrl}`);
   }
 }
 

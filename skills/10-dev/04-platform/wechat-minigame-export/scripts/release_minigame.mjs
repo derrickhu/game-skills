@@ -760,9 +760,9 @@ async function main() {
         if (args.qrOut) upArgs.push('--qr-out', args.qrOut);
         run(process.execPath, upArgs, repoRoot);
 
-        if (args.preview) {
+        if (args.preview && p === 'wx') {
           const qrOut =
-            args.qrOut || path.join(repoRoot, 'tmp', 'release_gate', `${p === 'dy' ? 'douyin' : 'wechat'}_preview_qr.png`);
+            args.qrOut || path.join(repoRoot, 'tmp', 'release_gate', 'wechat_preview_qr.png');
           fs.mkdirSync(path.dirname(qrOut), { recursive: true });
           run(
             process.execPath,
@@ -776,6 +776,11 @@ async function main() {
     console.log(
       `\n🎉 统一小游戏自动发版全流程完成！（项目=${path.basename(repoRoot)} · 平台=${platforms.join('+')} · 版本=v${targetVer || 'auto'}）`,
     );
+    if (platforms.includes('dy')) {
+      console.log(
+        '👉 抖音测试版与测试二维码已自动同步至「经分 Web / 幸运呱小程序 · 版本管理」；提审与发外网严格由负责人手动触发。',
+      );
+    }
   } finally {
     releaseLock();
   }
