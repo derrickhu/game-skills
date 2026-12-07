@@ -33,6 +33,10 @@
 4. **双端无回归编译与视觉验收**：
    - 本地 C# 校验脚本必须增加独立 `DOUYIN_MINIGAME,UNITY_WEBGL` 编译目标（零 `Wx.dll` 引用）；
    - 双分辨率 GPU 审美审计覆盖抖音模拟态（`home_douyin`、`modal_sidebar_douyin`、`modal_desktop_douyin`），确保侧边栏/桌面弹窗同样遵循「图大于文 + 货币图标芯片 + 0 纯文字奖励墙」。
+5. **字节 `UnityPlugin 4.46.0` CDN 首包回退硬契约（真机血坑，严禁删除 `data-package`）**：
+   - TTSDK `DataLoadType.CDN` 模式下仅把 `.webgl.data.unityweb.bin.br` 移出 `tt-minigame/data-package/` 至 `webgl/`，但**必须保留** `game.json` 的 `{"name":"data-package","root":"data-package/"}`、0 字节 `tt-minigame/data-package/game.js`（目录内无 `.bin/.br`）与 `game.js` 中的 `loadDataPackageFromSubpackage: true`。
+   - 真机运行 `UnityPlugin` 时会先调 `tt.loadSubpackage({ name: 'data-package' })`，检出无本地数据包后自动回退 `DATA_CDN` 下载（见 `TTMiniGamePackageValidator.InspectDataPackage`）；若删除 `data-package` 分包声明，真机启动直接弹窗报错 `[UnityPlugin] download error: download data-package data error, loadSubpackage:fail module not found`。
+   - `DATA_CDN` 须保留末尾斜杠 `/`（如 `https://.../unity_wx/`），同时兼容 `DATA_CDN + dataFileSubPrefix + datafilename` 与 `${DATA_CDN}/${filename}` 两种拼接实现。
 
 广告与云存档细节见 `minigame-save-liveops` 的 `cloud-save-and-ads` 参考页。
 
