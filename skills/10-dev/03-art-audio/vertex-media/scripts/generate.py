@@ -9,9 +9,13 @@ import base64
 import io
 import json
 import os
+import re
+import socket
+import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import wave
 
 try:
@@ -29,6 +33,42 @@ DEFAULTS = {
 SPEECH_FALLBACK = "gemini-2.5-flash-tts"
 
 
+def _proxy_reachable(proxy_url):
+    try:
+        u = urllib.parse.urlparse(proxy_url)
+        host = u.hostname or "127.0.0.1"
+        port = u.port or 80
+        with socket.create_connection((host, port), timeout=0.6):
+            return True
+    except OSError:
+        return False
+
+
+def _detect_local_clash_proxy():
+    try:
+        out = subprocess.run(
+            ["/usr/sbin/scutil", "--proxy"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        ).stdout or ""
+        for en, hk, pk in (
+            ("HTTPEnable", "HTTPProxy", "HTTPPort"),
+            ("HTTPSEnable", "HTTPSProxy", "HTTPSPort"),
+        ):
+            if re.search(rf"{en}\s*:\s*1\b", out):
+                hm = re.search(rf"{hk}\s*:\s*(\S+)", out)
+                pm = re.search(rf"{pk}\s*:\s*(\d+)", out)
+                if hm and pm and hm.group(1) in ("127.0.0.1", "localhost"):
+                    cand = "http://{}:{}".format(hm.group(1), pm.group(1))
+                    if _proxy_reachable(cand):
+                        return cand
+    except Exception:
+        pass
+    return None
+
+
 def load_config():
     with open(CONFIG_PATH, encoding="utf-8") as f:
         cfg = json.load(f)
@@ -39,7 +79,12 @@ def load_config():
     )
     cfg["project_id"] = cfg.get("project_id") or "game-uitra-api"
     cfg["location"] = cfg.get("location") or "us-central1"
-    cfg["proxy"] = cfg.get("proxy") or "http://127.0.0.1:7897"
+    proxy = cfg.get("proxy") or "http://127.0.0.1:7897"
+    if not _proxy_reachable(proxy):
+        detected = _detect_local_clash_proxy()
+        if detected:
+            proxy = detected
+    cfg["proxy"] = proxy
     return cfg
 
 
