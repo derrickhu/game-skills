@@ -36,4 +36,4 @@ alwaysApply: true
 
 - **禁止在并行任务分支 / linked worktree 直接覆盖线上体验版**：`release_wx.mjs` 默认拦截非主分支/非主工作区发版（仅紧急分支联调可显式传 `--allow-branch-release`）。
 - **跨进程串行排队锁**：`release_wx.mjs` 通过 `~/.config/wechat-devtools-upload/locks/<repo>.lock` 自动排队并回收死进程陈旧锁，获锁后再自增四端版本号与同步 `/tmp/<slug>_wx_shadow`，杜绝版本号撞车与影子构建踩踏。
-- 绿灯工程在 `main` 完成发版后，须及时将同步后的版本号提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证下一并行任务 `land` 时主工作区洁净。
+- 微信小游戏工程在 `main` 完成发版后，须及时将同步后的版本号提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证下一并行任务 `land` 时主工作区洁净。

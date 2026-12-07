@@ -69,7 +69,7 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
   --strict-p1 --ship --stamp-greenlight --preview \
   --desc "品质绿灯首版：8维全绿闭环"
 
-# 3. 快速检测某工程是否已点亮品质绿灯（返回 0=已绿灯需默认自动发微信体验版，1=未绿灯）
+# 3. 快速检测某工程是否已点亮正式提审品质绿灯（返回 0=已达 8 维正式提审准出标准，1=未签发正式提审绿灯；开发迭代推体验版不受此限制）
 python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts/audit_release_readiness.py" \
   --project "<游戏工程根目录>" --check-greenlight
 

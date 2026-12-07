@@ -10,7 +10,7 @@ alwaysApply: true
 ## 必做流程
 
 1. **先过门禁再提交（Fail-Closed）**：
-   - 游戏工程：先通过构建/编译、单测、相关 TDD 审美门禁（绿灯项目同步走完 `release_wx.mjs` 微信体验版发版流）；
+   - 游戏工程：先通过构建/编译、单测、相关 TDD 审美门禁（所有已接入微信导出的小游戏工程在主分支默认同步走完 `release_wx.mjs` 微信体验版发版流）；
    - `game-skills` 仓库：先通过 `python3 "$DEV_SKILL_ROOT/scripts/skillctl.py" doctor`、`sync-readme` 与 `sync --apply`。
    - 门禁未通过或构建报错时，**严禁提交坏代码**。
 2. **推送前拉取对齐 + 洁净暂存**：
