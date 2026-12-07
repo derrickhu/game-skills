@@ -1,5 +1,11 @@
 # Skill 研发体系演进日志
 
+## 2026-12-07 — v2.1.72 补强底座静态审计门禁强制核查 `loading-cover.json` 套件接入（`minigame-save-liveops` `audit_base_kit.py`）
+
+针对老工程《宋江别慌张》（`code_2`）因沿用早期手绘 PIL 私脚本而未自动迁移至工作室 Loading v2.0 套件的问题，将 `loading-cover.json` 校验纳入底座体检第 8 项 P0 强门禁，并同步完成 `code_2` 全面升级回迁（验证 `code_2` / `code_4` / `xiaochu2` 三工程第 8 项全绿）：
+
+- **`10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py`**：第 8 项 `loading_compliance` 除校验统一包 `ComplianceConstants`、`AppVersionInfo`、`WxLoadingPage.Hide` 外，强制核查工程存在有效 `loading-cover.json`（含规范 `ageRating` ∈ `{8+,12+,16+}` 与非空 `compliance.copyrightOwner`），杜绝任意新老工程继续使用手绘粗糙适龄色块或私有封面脚本。
+
 ## 2026-12-07 — v2.1.71 沉淀「宽檐斗笠/罩式帽前后双层三明治包头防浮空标准」（`paperdoll-2d-ik-rig` v1.3.0）
 
 结合《刷宝大侠》（`code_4` v1.0.26 根治 T3 玄竹黑斗笠“仍感觉飘在头上”的真实光学病根，经 128/128 EditMode 单测 + 98/98 双分辨率审美 TDD `100.0/100` `P0=0 / P1=0` + 4× 实机 Before/After 特写肉眼验收）回流跨项目 2D 纸娃娃防浮空方法论：

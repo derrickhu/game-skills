@@ -394,10 +394,10 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
         ],
     )
 
-    # 8. 合规启动 Loading 页（必须使用统一包常量 + 著作权人 + 适龄标 + 动态版本号 + 隐藏封面）
+    # 8. 合规启动 Loading 页（必须接入工作室统一 loading-cover.json 套件 + 统一包常量 + 著作权人 + 适龄标 + 动态版本号 + 隐藏封面）
     add_check(
         "loading_compliance",
-        "8. 合规启动 Loading 页 (统一包健康忠告/适龄常量 + 动态版本号 + 著作权人 + WxLoadingPage.Hide)",
+        "8. 合规启动 Loading 页 (loading-cover.json 套件 + 统一包健康忠告/适龄常量 + 动态版本号 + 著作权人 + WxLoadingPage.Hide)",
         [
             ("统一健康游戏忠告", [r"ComplianceConstants\.HealthGameNotice|HEALTH_GAME_NOTICE"]),
             ("著作权人/软著", [r"著作权人|软著"]),
@@ -406,6 +406,31 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
             ("隐藏微信启动封面", [r"WxLoadingPage\.Hide|hideWxLoadingPage"]),
         ],
     )
+    # 追加校验工作室统一 Loading v2.0 配置文件（loading-cover.json），杜绝老工程继续使用手绘 PIL 私脚本
+    lc_check = checks[-1]
+    lc_candidates = [root / "loading-cover.json", root / "unity" / "loading-cover.json"]
+    lc_file = next((p for p in lc_candidates if p.exists()), None)
+    if lc_file is None:
+        lc_check["missing"].append("工作室统一配置 loading-cover.json (须用 compose_loading_cover.py 复用 CADPA/槽框套件)")
+        lc_check["passed"] = False
+    else:
+        try:
+            lc_data = json.loads(lc_file.read_text(encoding="utf-8"))
+            age = str(lc_data.get("ageRating") or "").strip()
+            owner = str((lc_data.get("compliance") or {}).get("copyrightOwner") or "").strip()
+            theme = str(lc_data.get("theme") or "gold").strip()
+            if age not in ("8+", "12+", "16+"):
+                lc_check["missing"].append(f"loading-cover.json ageRating 无效({age})")
+                lc_check["passed"] = False
+            if not owner:
+                lc_check["missing"].append("loading-cover.json compliance.copyrightOwner 缺失")
+                lc_check["passed"] = False
+            if lc_check["passed"] or (age in ("8+", "12+", "16+") and owner):
+                ev = f"{lc_file.relative_to(root)}(age={age}, theme={theme})"
+                lc_check["evidence"] = (lc_check["evidence"] + ", " + ev) if lc_check["evidence"] else ev
+        except Exception as exc:
+            lc_check["missing"].append(f"loading-cover.json 解析失败({exc})")
+            lc_check["passed"] = False
 
     passed = sum(1 for c in checks if c["passed"])
     p0_failed = [c for c in checks if not c["passed"] and c["severity"] == "P0"]
