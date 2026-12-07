@@ -39,6 +39,7 @@ description: >-
 - [references/sprite-sheet-qc.md](references/sprite-sheet-qc.md) — 精灵表网格/锚定/scale_profile
 - [references/map-layered-pipeline.md](references/map-layered-pipeline.md) — 可玩分层地图合同
 - [references/iso-deco-room-art.md](references/iso-deco-room-art.md) — 等距房壳与家具
+- [references/diorama-3d-25d-craft.md](references/diorama-3d-25d-craft.md) — 3D+2.5D 微缩沙盘混合工艺（青瓷江水/岛屿入水投影/保纹理受击闪/圆角进度条防折痕）
 
 抠图选型见 `remove-background` 的 `model-selection` 参考页。
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-08 00:12:41",
+  "generated_at": "2026-12-08 00:51:16",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
@@ -1736,8 +1736,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.0",
-      "summary": "端到端美术管线 + 零裁切fit-inside立绘装框与双指标质检、画面质感统一与冷暖分层、提示词硬经验、精灵表QC、分层地图与等距装修参考",
+      "version": "1.5.0",
+      "summary": "端到端美术管线 + 3D/2.5D微缩沙盘混合工艺、零裁切fit-inside立绘装框与双指标质检、画面质感统一与冷暖分层、提示词硬经验、精灵表QC、分层地图与等距装修参考",
       "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
       "keywords": [
@@ -1761,7 +1761,11 @@
         "画面质感",
         "图底分离",
         "双通道遮罩",
-        "画风统一"
+        "画风统一",
+        "微缩沙盘",
+        "diorama",
+        "青瓷江水",
+        "岛屿投影"
       ],
       "engines": [
         "any"
@@ -1771,12 +1775,13 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-art-pipeline",
-      "md_lines": 98,
+      "md_lines": 99,
       "scripts": [
         "crop_trim.py",
         "split_grid.py"
       ],
       "references": [
+        "diorama-3d-25d-craft.md",
         "iso-deco-room-art.md",
         "map-layered-pipeline.md",
         "prompt-hard-rules.md",
@@ -1791,7 +1796,7 @@
       },
       "grounding": {
         "truth_sources": [
-          "/Users/huyi/dk_proj/game_assets"
+          "$WORKSPACE_PARENT/game_assets"
         ],
         "rules": [
           "vertex-image-proxy.mdc",
@@ -1800,7 +1805,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-08"
     },
     {
       "id": "game-sfx-gen",

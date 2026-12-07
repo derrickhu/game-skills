@@ -1,5 +1,11 @@
 # Skill 研发体系演进日志
 
+## 2026-12-08 — v2.1.74 升级 `game-art-pipeline` 至 v1.5.0：沉淀「3D + 2.5D 微缩沙盘混合工艺（Museum Tabletop Diorama Craft）」
+
+结合《三国占城令》（`code_5` v0.1.0 Style A 瓷玉微缩沙盘垂直切片实机验真：Tuanjie 2022.3.62t16 真 3D 倒角青瓷砖 + 宋代青瓷江水着色器 + 岛屿入水投影 + 合围迷你长城与实体暖金灯笼 + 24 张 BiRefNet 零白边手办建筑/武将/光学特效，经 EditMode 6/6 单测 + 14/14 声学音频门禁 + 双分辨率 7 态真实 GPU 对比概念图逐张目检闭环），沉淀跨项目微缩沙盘混合渲染标准件：
+
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.5.0）**：新增 [`references/diorama-3d-25d-craft.md`](../skills/10-dev/03-art-audio/game-art-pipeline/references/diorama-3d-25d-craft.md)，固化 4 层 3D+2.5D 空间分层合同（低频青瓷水面 + 岛屿入水软阴影 + 真 3D 倒角砖/拱桥/合围垛口城墙与双层实体暖灯笼 + 保真宽高比 2.5D 手办精灵）、仅亮外倒角环的可建前沿提示、半透明保纹理受击闪白（`0.48×` 暖金混合防建筑成白纸片）、`anchorMax.x` 圆角进度条防 9-slice 折痕及全面屏启动页零割裂满铺法；同步清除 `meta.json` 个人绝对路径。
+
 ## 2026-12-07 — v2.1.73 升级 `minigame-multiplatform-build` 至 v1.2.0：沉淀 Unity/团结 微信+抖音双 SDK 影子隔离导出、抖音侧边栏/桌面强合规与无微信编译门禁
 
 结合《灵宠消消塔》（`xiaochu2` v2.20.0 抖音全量功能适配与 Unity 抖音发版管线建设：零 `Wx.dll` 纯净 `DOUYIN_MINIGAME` 程序集编译通过、56/56 NUnit + 406/406 Vitest + 50×2=100 帧双分辨率 GPU 审美门禁 `100.0/100` `P0=0/P1=0/P2=0` 含 3 组抖音专项界面肉眼验收），将 Unity/团结 多平台发版与抖音渠道差异沉淀为跨项目标准：
