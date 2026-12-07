@@ -18,7 +18,8 @@ description: >-
 > - 2D 战斗/抽卡手绘纯黑底光学 VFX 提取与亮底双通渲染，见 [`game-vfx-pipeline`](../../03-art-audio/game-vfx-pipeline/SKILL.md)；
 > - 批量短音效生成与 EBU R128 母带校准，见 [`game-sfx-gen`](../../03-art-audio/game-sfx-gen/SKILL.md)；
 > - **抽卡五幕召唤仪式、高速养成零卡顿连升与战斗飘字四边数学夹紧完整规范**，必读 [`references/gacha-summon-ceremony-standard.md`](references/gacha-summon-ceremony-standard.md)；
-> - **全操作强感知战力反馈闭环标准**（操作前 0 误差 `预计战力 +Δ` 预演 → 全殿堂最顶层 0ms 里程表滚字战力飙升横幅 → 对象原地属性浮标与升调连击 SFX → 可感知边际收益底线），必读 [`references/action-power-feedback-standard.md`](references/action-power-feedback-standard.md)。
+> - **全操作强感知战力反馈闭环标准**（操作前 0 误差 `预计战力 +Δ` 预演 → 全殿堂最顶层 0ms 里程表滚字战力飙升横幅 → 对象原地属性浮标与升调连击 SFX → 可感知边际收益底线），必读 [`references/action-power-feedback-standard.md`](references/action-power-feedback-standard.md)；
+> - **秘境/副本全链路四态仪式、差异化实景与防吞点/防秒退标准**（`DungeonIntro ≥ 1.15s` + 0 帧瞬切实景 + 多段锁血防高战秒退 + `DungeonResult` 大结算与一键连冲 + 零周期重建大厅），必读 [`references/dungeon-ceremony-and-anti-instant-exit.md`](references/dungeon-ceremony-and-anti-instant-exit.md)。
 
 ## 1. 反馈五要素与小游戏基准参数
 
@@ -48,3 +49,9 @@ description: >-
 - **操作前可见预期**：升级/升星/强化/渡劫/换装前，通过纯逻辑零副作用预演精准亮出 `预计战力 +Δ (+X%)`（换装必计入套装羁绊，杜绝单件微涨拆散 6 件套误导玩家），单测锁死 `0` 整数误差。
 - **全殿堂置顶滚字战力条**：`PowerSurgeBanner` 严禁被系统殿堂/弹窗隐藏（仅避让全屏胜利结算与抽卡五幕特写），`SetAsLastSibling()` + `blocksRaycasts = false` 置顶浮现，`EaseOutCubic` 里程表滚字 + 连点累加 `+_accDelta (+X%)`。
 - **局部原地响应**：升级瞬间同步触发对象本体原地 `+战力/+攻/+血` 浮标、微跃/扫光与升调连击音效（详情见 [`references/action-power-feedback-standard.md`](references/action-power-feedback-standard.md)）。
+
+## 5. 秘境/副本全链路仪式与防吞点/防秒退底线
+
+- **大厅零吞点**：秘境/副本大厅严禁走 `0.5~1.0s` 周期 `ClearChildren` 全量重建，须原地轻量刷新票数与倒计时；备战窗支持自由选层、3 词缀胶囊与图标化掉落预览。
+- **四态防秒退闭环**：`DungeonIntro (≥1.15s 锁倒计时 + 0 帧瞬切专属实景 + 清理主线残余飘字)` → `Fighting (每条副本独立实景与差异化机制，矿洞/木桩类必设多段锁血爆裂阀防满战 0.15s 蒸发)` → `DungeonResult (战后结算大弹窗 + 战利品图标 + 一键挑战下一层，通过 HoldDungeonResultForUi 与无头仿真解耦)`。
+- **战中双栏零重影**：进副本隐藏主线关卡牌，切专属 2 行顶栏，为首领/决斗副本完整保留 10 管 Boss 血条与专属护盾条（详见 [`references/dungeon-ceremony-and-anti-instant-exit.md`](references/dungeon-ceremony-and-anti-instant-exit.md)）。

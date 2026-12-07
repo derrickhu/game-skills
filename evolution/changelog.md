@@ -1,5 +1,11 @@
 # Skill 研发体系演进日志
 
+## 2026-12-08 — v2.1.75 升级 `gameplay-feel-juice` 至 v1.5.0：沉淀「秘境/副本全链路四态仪式、差异化实景与防吞点/防秒退标准」
+
+结合《刷宝大侠》（`code_4` v1.0.28 对标《无尽宝藏》《英雄没有闪》秘境体系全面重构——根治 `0.75s` 周期重建吞点击、满战 `0.15s` 秒杀未淡完背景即弹回主线草地、无专属场景与 Boss 血条、战后无结算闭环等 7 大痛点，经 `139/139` EditMode 单测含 11 条新增秘境/锁血/选层/金盾/30 天跑道用例 + `112/112` 双分辨率审美 TDD `100.0 / 99.9` `0 P0 / 0 P1` + 4 组 Before/After 与实景图版逐帧裸眼验收）回流跨项目通用标准件：
+
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.5.0）**：新增 [`references/dungeon-ceremony-and-anti-instant-exit.md`](../skills/10-dev/02-engine/gameplay-feel-juice/references/dungeon-ceremony-and-anti-instant-exit.md) 并登记于 `SKILL.md` §5，固化秘境/副本六大铁律：① `DungeonIntro (≥1.15s)` 开场仪式 + 0 帧瞬切专属背景 + 清主线残余飘字；② 满战防秒杀阶段锁血爆裂阀（如 4 段 `75/50/25/0%` 爆晶喷泉）与每条副本独立差异化机制；③ `DungeonResult` 大结算停留与一键连冲下一层（通过 `HoldDungeonResultForUi` 解耦无头经济仿真）；④ 大厅免周期重建零吞点 + 纯 IAA 每日限次补票 + 自由选层/3 词缀胶囊/图标化掉落；⑤ 战中隐藏主线关卡牌、专属 2 行顶栏与 10 管 Boss 血条+专属护盾条双栏零重叠；⑥ 全链路 8 屏双分辨 TDD 与裸眼拼版验收门禁。
+
 ## 2026-12-08 — v2.1.74 升级 `game-art-pipeline` 至 v1.5.0：沉淀「3D + 2.5D 微缩沙盘混合工艺（Museum Tabletop Diorama Craft）」
 
 结合《三国占城令》（`code_5` v0.1.0 Style A 瓷玉微缩沙盘垂直切片实机验真：Tuanjie 2022.3.62t16 真 3D 倒角青瓷砖 + 宋代青瓷江水着色器 + 岛屿入水投影 + 合围迷你长城与实体暖金灯笼 + 24 张 BiRefNet 零白边手办建筑/武将/光学特效，经 EditMode 6/6 单测 + 14/14 声学音频门禁 + 双分辨率 7 态真实 GPU 对比概念图逐张目检闭环），沉淀跨项目微缩沙盘混合渲染标准件：
