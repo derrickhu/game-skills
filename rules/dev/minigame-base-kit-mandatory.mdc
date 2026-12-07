@@ -25,6 +25,21 @@ alwaysApply: true
 7. **激励/插屏广告与启动即开转发**：激励视频 `isAdShowing` 互斥、`isEnded === true` 验奖、播放静音、微信多广告位 `multiton: true`（抖音不传）；插屏冷启/冷却保护；首帧即开 `ShowShareMenu` + `OnShareAppMessage` + `OnShareTimeline` + 随包分享图。
 8. **业界顶尖合规启动 Loading 页与四端版本闭环**：全屏高清主视觉 + 清边超分 Logo + **直接复用 `minigame-ui-ux/assets/loading/` 套件与 `scripts/compose_loading_cover.py`**（官方 T/CADPA 1—2021 绿 `8+`/蓝 `12+`/黄 `16+` PNG、雕塑感进度槽与流光填充、无缝大气暗场底板、菱纹饰线；**严禁代码手绘粗糙适龄色块与生硬黑底矩形框**）+ 48 字 `ComplianceConstants.HealthGameNotice` + **真实资质「有多少加多少，无则藏、严禁伪造」**（著作权人、软著登记号/软著版本/证书号、小程序备案号、版号及未来 IP 授权声明）+ **底部安全区低侵入真实动态版本号**（经 `AppVersionInfo` / `resolveAppVersion` 与导出脚本同步渲染，微信与运行期同图零跳变），揭封面调 `WxLoadingPage.Hide()`；发版流水线构建前自动同步写入 `ProjectSettings.bundleVersion` / `package.json`、启动封面与微信上传版本号，保证游戏内与后台四端严格一致。
 
+## 抖音小游戏必接底座十件套（Douyin Mandatory Base Kit，凡接抖音渠道全员必做）
+
+凡接入或导出抖音小游戏（`tt*` / `DOUYIN_MINIGAME`）的工程，除上方通用底座外，**必须一次性接齐以下抖音十项硬标准**（缺项或触发红线由上传前 4 层门禁直接阻断）：
+
+1. **独立身份与存档隔离**：AppID `tt*` 走抖音 `jscode2session`，存档/榜单使用独立 `*_tt` 命名空间与 `platform="dy"`，与微信彻底隔离防串档；共享一套 CDN 根路径（One Game = One CDN）。
+2. **官方原生隐私门**：`game.json` 必须开启 `"usePrivacyCheck": true`，由抖音宿主原生接管隐私弹窗；业务侧跳过 `WxPrivacyGate`，防双弹。
+3. **彻底去微信化**：彻底隐藏并 fail-closed 拦截「微信游戏圈」入口与弹窗；全项目 UI 文案严禁硬编码「微信」，统一读动态宿主名；激励视频按 `adUnitId` 单例复用且**严禁传 `multiton`**。
+4. **侧边栏复访有礼（提审 3 字段强合规）**：入口展示前调 `tt.checkScene({ scene: 'sidebar' })`；领奖严格同时判定 `scene === '021036' && launch_from === 'homepage' && location === 'sidebar_card'`；挂 `tt.onShow` 实时刷新弹窗领奖态，无需重启。
+5. **添加到桌面（Android + iOS 双端必接，严禁硬禁 iOS）**：抖音基础库 `>= 2.46.0` 在 Android 与 iOS 均支持 `tt.addShortcut`，**严禁**写 `&& !isIos` 屏蔽 iPhone 入口！初始化与 `tt.onShow` 均调 `tt.checkShortcut` 同步状态；须内置抖音错误码 `21500`（`must be invoked by user gesture`）的 `tt.onTouchEnd` 单次同步手势兜底；建议配首次添加奖励与主屏角标红点。
+6. **原生录屏分享「拍抖音」（`tt.getGameRecorderManager()`）**：开局自动录屏、释放核心大招/高连击打点 `recordClip`、战斗内提供轻量录屏指示开关、结算页提供「拍抖音」奖励分享芯片（`tt.shareAppMessage({ channel: 'video', extra: { videoPath, videoTopics } })`）。**合规铁律**：必须校验视频时长 `>= 3s`，**严禁静默/自动弹窗强制分享**（必须由玩家明确点击触发），支持每日首次分享激励。
+7. **原生流式 BGM**：通过 `.jslib` 桥接 `tt.createInnerAudioContext()` 流式播 CDN 音频，零 WASM 内存峰值，兼容切后台暂停/恢复与广告播放静音。
+8. **抖音好友分享与原生榜单**：首帧 `tt.showShareMenu` + `tt.onShareAppMessage`（612×489 分享图）+ 关键进度同步上报 `tt.setImRankData`；顶部胶囊安全区按 `tt.getMenuButtonBoundingClientRect().bottom * pixelRatio + 8` 避让。
+9. **零启动调试白框与内网 IP 零泄漏（体验版必防）**：导出强制 `EditorUserBuildSettings.development = false` 与 `profiling = false`；导出后补丁必须清空 `unity-namespace.js` 中的 `bootConfig: 'player-connection-ip=...'`，并在 `game.js` 头部注入 `tt.showModal` 精准守卫（仅静默吞掉字节 `UnityPlugin` 测试通道自带的 `wasm编译耗时 / callMain耗时 / 总加载耗时` 诊断白框并转 `console.info`，100% 放行真实报错与业务弹窗）。
+10. **上传前 4 层真机等价自测门禁（Fail-Closed）**：`tmg upload` 前强制通过 `verify_minigame_export.mjs`（`.jslib` `autoAddDeps` + 禁 `!isIos` → 包结构/空 `data-package`/零 `player-connection-ip`/白框拦截器 → 真 Brotli+WASM 100% ABI 对齐 → 沙盒实跑 `game.js` + `webgl.framework.js` + 白框拦截验证 + CDN HTTP 200），**红灯绝不上传**。
+
 ## 交付前一键体检门禁（必跑）
 
 完成功能交付或重构验收前，必须执行严格模式静态审计脚本（自动校验统一包安装、禁止手写重复协议、八件套接入完整度）并向用户汇报结果：

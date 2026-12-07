@@ -149,6 +149,11 @@ function verifyJslibSources(repoDir) {
       fail(`${rel}: 使用了 Emscripten 3.x 已移除的 Pointer_stringify，请改用 UTF8ToString`);
     }
 
+    // 抖音底座红线：严禁硬编码 !isIos 屏蔽添加到桌面（抖音 >= 2.46.0 双端支持 tt.addShortcut）
+    if (/shortcutSupported\s*=[^\n]*!\s*(?:[A-Za-z0-9_]+\.)?isIos/.test(src)) {
+      fail(`${rel}: 硬编码了 !isIos 屏蔽添加到桌面（会导致 iPhone 真机看不到「桌面」入口）！`);
+    }
+
     try {
       const libBox = { library: {} };
       const ctx = vm.createContext({
@@ -237,6 +242,18 @@ function verifyPackageContract(outDir) {
       fail(`抖音 game.js DATA_CDN 缺少尾斜杠 (${dataCdn})，兼容 DATA_CDN + dataFileSubPrefix + filename 拼接须以 / 结尾`);
     } else if (dataCdn) {
       pass(`抖音 DATA_CDN=${dataCdn} (带尾斜杠)`);
+    }
+
+    // 零启动调试白框 & 零内网 IP 泄漏门禁
+    if (/player-connection-ip\s*=/.test(nsJs)) {
+      fail('抖音 unity-namespace.js 残留内网调试 bootConfig (player-connection-ip=...)，请导出补丁清空 bootConfig');
+    } else {
+      pass('抖音 unity-namespace.js 无 player-connection-ip 调试残留');
+    }
+    if (!gameJs.includes('wasm编译耗时') || !gameJs.includes('showModal')) {
+      fail('抖音 game.js 缺少 UnityPlugin 启动耗时白框拦截器（测试版启动会弹出 wasm编译耗时 诊断白框）');
+    } else {
+      pass('抖音 game.js 已包含 UnityPlugin 启动耗时白框拦截器');
     }
   }
 
@@ -373,6 +390,66 @@ async function verifyFrameworkAndBoot(outDir, meta, wasmInfo, declaredHelpers, s
     }
   } catch (e) {
     fail(`${path.basename(meta.fwPath)} 沙盒解析/初始化报错: ${e.message}`);
+  }
+
+  // 4B-2. 抖音专项：校验 game.js 耗时白框拦截器实跑生效 + 编译产物含抖音底座能力（侧边栏/桌面/录屏）
+  if (meta.platform === 'dy') {
+    const dyBaseTokens = [
+      ['checkScene', '侧边栏 checkScene'],
+      ['addShortcut', '添加到桌面 addShortcut'],
+      ['getGameRecorderManager', '原生录屏 getGameRecorderManager'],
+    ];
+    const missingTokens = dyBaseTokens.filter(([tok]) => !fwSrc.includes(tok)).map(([, label]) => label);
+    if (missingTokens.length > 0) {
+      fail(`抖音 webgl.framework.js 缺少抖音必接底座能力: ${missingTokens.join('、')}`);
+    } else {
+      pass('抖音 webgl.framework.js 已编译纳入抖音必接底座（侧边栏 + 桌面 + 原生录屏）');
+    }
+
+    // 沙盒实跑 game.js 的 showModal 白框拦截器
+    const nativeModals = [];
+    const probeTt = {
+      showModal: (opts) => {
+        nativeModals.push(opts);
+        if (opts && typeof opts.success === 'function') opts.success({ confirm: true, cancel: false });
+      },
+      getSystemInfoSync: () => ({ platform: 'ios', screenWidth: 393, screenHeight: 852, pixelRatio: 3 }),
+      createCanvas: () => ({ width: 393, height: 852, getContext: () => ({}) }),
+    };
+    const probeGlobal = { tt: probeTt };
+    const probeCtx = vm.createContext({
+      GameGlobal: probeGlobal,
+      globalThis: probeGlobal,
+      window: probeGlobal,
+      self: probeGlobal,
+      tt: probeTt,
+      console: { info: () => {}, log: () => {}, warn: () => {}, error: () => {} },
+      require: (id) => (String(id).includes('plugin-config')
+        ? { launchEventType: {}, scaleMode: new Proxy({}, { get: () => '' }) }
+        : {}),
+      requirePlugin: () => class {
+        onLaunchProgress() {}
+        onModulePrepared() {}
+        startGame() {}
+      },
+    });
+    try {
+      vm.runInContext(meta.gameJs, probeCtx, { filename: 'tt-minigame/game.js#modal-probe' });
+      let perfOk = false;
+      probeTt.showModal({
+        title: '游戏版本号: 2.20.0\n4.46.0-',
+        content: 'wasm编译耗时: 90 ms\ncallMain耗时: 297 ms\n总加载耗时: 3795 ms',
+        success: (r) => { perfOk = !!(r && r.confirm); },
+      });
+      probeTt.showModal({ title: '提示', content: '真实网络错误弹窗' });
+      if (nativeModals.length !== 1 || !perfOk) {
+        fail(`抖音 game.js 启动白框拦截实测失败: nativeModals=${nativeModals.length} (期望 1), perfOk=${perfOk}`);
+      } else {
+        pass('抖音 game.js 启动耗时白框实测 100% 拦截，真实报错弹窗 100% 透传');
+      }
+    } catch (e) {
+      fail(`抖音 game.js 白框拦截沙盒验证报错: ${e.message}`);
+    }
   }
 
   // 4C. 抖音端校验 UnityPlugin 4.46.0 首包回退 URL 返回 HTTP 200
