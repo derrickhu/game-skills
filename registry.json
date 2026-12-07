@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-07 23:47:16",
+  "generated_at": "2026-12-07 23:54:11",
   "stats": {
     "total_skills": 55,
     "active_skills": 54,
@@ -2430,8 +2430,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.0",
-      "summary": "跨项目零硬编码微信小游戏一条龙发版（scripts/release_wx.mjs：主分支发版守卫 + 跨进程串行排队锁 → 四端版本号同步 → 不关 GUI 影子导出/构建 → CDN 增量上传 HTTP 200 → HTTP v2 自动上传微信体验版，支持品质绿灯自动触发）",
+      "version": "1.5.0",
+      "summary": "跨项目零硬编码微信+抖音双端统一自动发版流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs：主分支守卫 + 串行锁 → 四端版本号同步 → 不关 GUI 微信/抖音双 SDK 隔离影子导出 → 共享 CDN 上传与 HTTP 200 校验 → 微信 HTTP v2 / 抖音 tmg 无头自动上传与出码）",
       "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
       "keywords": [
@@ -2447,18 +2447,28 @@
         "参数化",
         "code_3",
         "buildTarget",
-        "影子目录"
+        "影子目录",
+        "导出抖音",
+        "抖音自动上传",
+        "tmg",
+        "ttsdk",
+        "release_minigame",
+        "upload_minigame"
       ],
       "engines": [
-        "unity-tuanjie"
+        "unity-tuanjie",
+        "pixijs-ts"
       ],
       "platforms": [
-        "wechat"
+        "wechat",
+        "douyin"
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 102,
+      "md_lines": 128,
       "scripts": [
+        "ensure_ttsdk.mjs",
+        "release_minigame.mjs",
         "release_wx.mjs",
         "upload_minigame.mjs",
         "upload_wx.mjs"
@@ -2488,7 +2498,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-07"
     },
     {
       "id": "game-perf-memory",

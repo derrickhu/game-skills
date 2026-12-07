@@ -92,6 +92,32 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
   --project <工程根目录> --ship --stamp-greenlight --desc "体验版提测"
 ```
 
+## 7. 统一微信 + 抖音双端自动发版（一套流水线 · 共享 CDN · 零手工安装模块）
+
+工作室统一发版引擎已升级支持 **微信（`wx`）+ 抖音（`dy`）一体化自动导出、共享 CDN 上传与无头自动上传**（`release_wx.mjs` 100% 向下兼容，内部直接复用 `release_minigame.mjs`）：
+
+- **脚本清单（全游戏零硬编码复用，支持 Unity/团结 与 PixiJS/TS）**：
+  1. `scripts/ensure_ttsdk.mjs`：自动从字节官方 API（`https://bgutools.bytedance.com/v2/ttsdk_version_list`）下载并缓存最新 stable 版 `com.bytedance.starksdk`（TTSDK）至 `~/.config/minigame-export/sdks/`，无需去官网找包或装 Tuanjie WebGL 模块（直接复用团结 1.10+ 已安装的 `MiniGame` / `WeixinMiniGameSupport` 编译引擎）。
+  2. `scripts/upload_minigame.mjs`：**统一上传入口**——按导出目录 `project.config.json` 的 `appid` 前缀自动识别：
+     - `wx*` → 微信开发者工具官方 HTTP v2（`upload_wx.mjs`）；
+     - `tt*` → 字节官方小游戏 CLI `tt-minigame-ide-cli`（`tmg`，无需打开抖音开发者工具 GUI，自动剔除本地代理环境变量规避 axios+代理 503 TLS 握手失败，支持 `--channel 1..24` 多测试通道并输出扫码二维码 PNG）。
+  3. `scripts/release_minigame.mjs`：**统一多端一条龙**（`--platform wx|dy|all`）：
+     - 同源版本号递增同步 → 影子目录隔离导出（抖音影子自动剥离 `WX-WASM-SDK-V2`、`Wx` asmdef 引用并注入缓存 `com.bytedance.starksdk`，绝不污染微信工程也不关 GUI）→ **同一套共享 CDN 增量上传与 HTTP 200 校验**（首包按 MD5 文件名共存，大资源只传一份）→ `upload_minigame.mjs` 自动上传。
+- **抖音首次一次性登录（全机所有抖音 AppID 共用）**：
+  ```bash
+  env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy tmg login -m
+  ```
+- **统一发版命令**：
+  ```bash
+  # 抖音单端（支持 --channel 1..24 多测试通道并行）
+  node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_minigame.mjs" \
+    --project <工程根目录> --platform dy --desc "迭代说明"
+
+  # 微信 + 抖音双端同步一条龙（共享版本号 + 共享一次 CDN 上传）
+  node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_minigame.mjs" \
+    --project <工程根目录> --platform all --desc "双端同步发版"
+  ```
+
 ## 不要做的事
 
 - 不要对 GUI 编辑器发 `kill`。

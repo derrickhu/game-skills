@@ -9,8 +9,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.4.0",
-  "summary": "跨项目零硬编码微信小游戏一条龙发版（scripts/release_wx.mjs：主分支发版守卫 + 跨进程串行排队锁 → 四端版本号同步 → 不关 GUI 影子导出/构建 → CDN 增量上传 HTTP 200 → HTTP v2 自动上传微信体验版，支持品质绿灯自动触发）",
+  "version": "1.5.0",
+  "summary": "跨项目零硬编码微信+抖音双端统一自动发版流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs：主分支守卫 + 串行锁 → 四端版本号同步 → 不关 GUI 微信/抖音双 SDK 隔离影子导出 → 共享 CDN 上传与 HTTP 200 校验 → 微信 HTTP v2 / 抖音 tmg 无头自动上传与出码）",
   "keywords": [
     "导出微信",
     "打微信包",
@@ -24,13 +24,21 @@
     "参数化",
     "code_3",
     "buildTarget",
-    "影子目录"
+    "影子目录",
+    "导出抖音",
+    "抖音自动上传",
+    "tmg",
+    "ttsdk",
+    "release_minigame",
+    "upload_minigame"
   ],
   "engines": [
-    "unity-tuanjie"
+    "unity-tuanjie",
+    "pixijs-ts"
   ],
   "platforms": [
-    "wechat"
+    "wechat",
+    "douyin"
   ],
   "cursor_sync": true,
   "relations": {
@@ -53,6 +61,6 @@
       "parallel-task-isolation.mdc"
     ]
   },
-  "last_audited": "2026-12-06",
+  "last_audited": "2026-12-07",
   "owner": "dk-studio"
 }
