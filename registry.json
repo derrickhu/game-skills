@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-08 22:56:02",
+  "generated_at": "2026-12-09 01:12:47",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -3528,10 +3528,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/01-strategy/ai-publishing-os",
-      "md_lines": 82,
+      "md_lines": 91,
       "scripts": [
         "build_dispatch_box.py",
-        "evolve_publishing_loop.mjs"
+        "evolve_publishing_loop.mjs",
+        "publish_review_hub.mjs"
       ],
       "references": [
         "human-ai-raci-playbook.md"
@@ -3931,9 +3932,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/02-creative-ua/ua-creative-factory",
-      "md_lines": 51,
+      "md_lines": 59,
       "scripts": [
+        "audit_cinema_video.py",
         "batch_remix_ua_videos.py",
+        "forge_cinema_video.py",
         "gen_creator_brief_pack.py"
       ],
       "references": [

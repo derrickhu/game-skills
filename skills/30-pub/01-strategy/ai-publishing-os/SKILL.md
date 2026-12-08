@@ -48,6 +48,15 @@ python3 "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/buil
 - `01_微信视频号/`、`02_小红书/`、`03_B站/`、`04_微信游戏圈与商店/`、`05_达人与换量私信包/`：成品音视频与 `post_copy.txt` 均就地备齐；
 - `dispatch_manifest.json`：机器可读分发台账（供归因校验与 GameOS 同步）。
 
+### Step 2b · 发布 CloudBase COS 高清在线审阅大厅（Boss 手机/浏览器秒看直链）
+每次产出一批新素材（过 `audit_cinema_video.py` 100/100 门禁后），**必须**执行在线审阅发布并把 HTTPS 直链同步写入 GameOS `promo_creatives.preview_url`：
+```bash
+node "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/publish_review_hub.mjs" \
+  --spec <project>/store/phase2_launch_kit/manifests/review_hub_spec.json \
+  --out-urls <project>/store/phase2_launch_kit/review_urls.json
+```
+自动完成：上传 1080p MP4 / 封面 / 小红书图集 / 商店素材至 CloudBase COS CDN → 校验 HTTP 200 → 发布免登录全屏审阅大厅（`https://726f-rosa-env-d7grf78r5dbd37323-1414200063.tcb.qcloud.la/publishing/review/<game_key>/index.html`，内含 Before/After 对比与一键复制文案），并可在 GameOS「全渠道发行中心 → 🎬 素材审阅台」一键点「批准可发 / 退回优化 / 淘汰」。
+
 ### Step 3 · 15 游矩阵中控台调度（GameOS `/publishing` →「15 游矩阵中控台」）
 按 3 大题材星系（`strategy_td` 策略塔防割草 / `casual_puzzle` 轻度休闲消除 / `narrative_dress` 治愈装扮剧情）在 GameOS 可视化配置 `source_game_key → target_game_key` 远程互推规则：
 - 客户端通过 `GET /api/client/v1/game-config` 自动拉取 `cross_promo` 列表（无需重新发版即可开关、换推新游或调权重）；

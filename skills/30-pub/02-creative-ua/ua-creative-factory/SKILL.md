@@ -33,15 +33,23 @@ description: >-
 - [ ] Step 5: 上线后经 `publishing-attribution-loop` 按 48h/5 天追踪创意基因排行榜（CTR、3 秒完播、D1 留存与估算 LTV）：保留赢家主体，高频只替换「前 3 秒钩子 + BGM + 首帧封面」低成本续命
 ```
 
-## 3. 确定性批量出片与达人脚本工具
+## 3. 确定性批量出片、电影级 Cinema Forge v3.0 与达人脚本工具
+
+> **品质红线（Cinema Forge v3.0 强制标准）**：对外发布的短视频**严禁**使用 720p 无配音模板或静态海报封面/尾帧。必须走 `Veo 3.1` 1080p 锁角色动画开场 + `Gemini 2.5 Pro TTS` 多角色情绪配音 + 实机节奏快剪（闪白转场 + `zoom_punch` 微震）+ 安全区弹跳花字 + 动态半透明口令浮层 + 侧链闪避 `-14 LUFS` 母带，并过 `audit_cinema_video.py` **100/100 质检**。
 
 ```bash
 UA_SCRIPTS="$DEV_SKILL_ROOT/skills/30-pub/02-creative-ua/ua-creative-factory/scripts"
 
-# 1. 3×3 模块化裂变买量短视频 + 自动输出 creative_registry.json/csv 基因台账
+# 1. Cinema Forge v3.0 电影级 1080p 竖屏短视频母带工坊（自动产出成片 + 封面 + 1fps 故事板）
+/usr/bin/python3 "$UA_SCRIPTS/forge_cinema_video.py" <cinema_spec.json> --out <out_1080p.mp4> --sheet <out_sheet.jpg>
+
+# 2. 6 维自动化品质门禁（1080p/30fps + 10-25s + 首/中/尾动态度 + -14 LUFS 响度，未达标返回非 0）
+/usr/bin/python3 "$UA_SCRIPTS/audit_cinema_video.py" <out_1080p.mp4> --json <audit.json>
+
+# 3. 3×3 模块化裂变与 creative_registry.json/csv 基因台账（轻测变体）
 python3 "$UA_SCRIPTS/batch_remix_ua_videos.py" <ua_factory_manifest.json> --out-dir <out_dir>
 
-# 2. 一键生成 5 类防查重达人人设脚本包 + 域外口令码归因表
+# 4. 一键生成 5 类防查重达人人设脚本包 + 域外口令码归因表
 python3 "$UA_SCRIPTS/gen_creator_brief_pack.py" <creator_plan.json> --out-dir <out_dir>/creator_pack
 ```
 
