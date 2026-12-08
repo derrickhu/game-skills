@@ -119,6 +119,14 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
     --project <工程根目录> --platform all --desc "双端同步发版"
   ```
 
+## 8. 移动端免扫码直提微信审核与单手机发外网（腾讯官方 `@weadmin/minigame-helper`）
+
+- **官方硬红线**：微信开放平台第三方平台不支持「小游戏」授权代码提审（权限集仅含 `173`）；`mp.weixin.qq.com` 二维码强制禁用相册选图/长按识别。严禁尝试绕过扫码安全校验。
+- **合规全链路**：常开 Mac 安装腾讯官方 `@weadmin/minigame-helper@0.1.53+` 并扫码登录 **1 次**（加密持久化于 macOS Keychain `weixin-minigame-helper`，重启进程与电脑自动续用，同一微信号下全部工作室小游戏自动互通）。
+- **零污染隔离与防串号**：为每款游戏在 `~/.config/luckygua-release-runner/wx-workspaces/<gameKey>` 维护精确锁定 `appid` 的独立 `project.config.json`（禁止直接复用缺配置的构建目录），手机端在管理小程序触发提审时按需拉起 → 校验 `get_app_info` AppID 严格一致 → 调 `submit_version_by_agent` **~2–4 秒零扫码直提微信审核** → 用完即停；配合 `install-launchagent.mjs` 开机自启与 20 分钟锚点保活。
+- **过审后单手机上线**：审核通过后，在同一台手机直接打开微信官方 **「小程序助手 / 开发者助手」** 切换本游戏点发布即可免扫码发外网。
+- 完整架构、前置参数与 `versionSubmitState` 避坑细则见：[references/wechat-mobile-zero-qr-release.md](references/wechat-mobile-zero-qr-release.md)。
+
 ## 不要做的事
 
 - 不要对 GUI 编辑器发 `kill`。

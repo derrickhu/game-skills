@@ -1,5 +1,6 @@
 # Skill 研发体系演进日志
 
+<<<<<<< Updated upstream
 ## 2026-12-08 — v2.1.77 回流手绘平面哑光 UI 去厚重标准、Unity 进度条 `Filled` 拉伸根治、日间视觉舒适度定量门禁、2.5D 手绘河道配方、微信 iOS `PIXI.Ticker.maxFPS` 永久黑屏与团结 Hub 路径识别修复
 
 合并沉淀 `mori-rosa`（`v1.0.5 ~ v1.0.9` 对标《水世界》全链路实证）、`game2D_duanju`/`xiaochu2` 真机排错经验与本机抖音发版适配修复：
@@ -8,6 +9,14 @@
 - **`10-dev/03-art-audio/game-art-pipeline`（v1.6.0）**：在 `references/visual-hierarchy-and-color-layering.md` 新增 §5「日间视觉舒适度定量门禁」（实机全屏 `L ∈ [0.46, 0.58]`、暗像素 `L<0.30 <= 18%`、背景 Sobel 噪点 `<= 0.042` + 80/20 概括背景与双方案 A/B 原型对比先定调）与 §6「2.5D 手绘漫画河道四层 WebGL1 安全渲染配方」。
 - **`10-dev/02-engine/pixijs-ts-minigame`（v1.2.1）**：在 `references/pitfalls.md` 与 `references/wechat-harmony-runtime.md` 固化微信 iOS 严禁设 `PIXI.Ticker.maxFPS`（须用 `wx.setPreferredFramesPerSecond`）与 60Hz `PIXI.Text` 回读发烫综合治理。
 - **`10-dev/04-platform/wechat-minigame-export`**：修复 `scripts/release_minigame.mjs` 的 `resolveTuanjieBinary()` 漏扫 `/Applications/Tuanjie/Hub/Editor/<ver>/Tuanjie.app/Contents/MacOS/Tuanjie` 的问题，新增按工程 `ProjectSettings/ProjectVersion.txt` 精确匹配团结/Unity Hub 版本与自然版本号倒序回退（确保 `2022.3.62t18 > 2022.3.62t8`）。
+=======
+## 2026-12-08 — v2.1.77 升级 `wechat-minigame-export` 至 v1.6.0：沉淀「微信小游戏全矩阵免扫码提审与单手机发外网全链路（腾讯官方 `@weadmin/minigame-helper`）」
+
+结合工作室 16 款微信小游戏全矩阵实测（确认微信开放平台第三方平台禁止小游戏代开发授权、`mp.weixin.qq.com` 二维码禁止相册选图识别；实证腾讯官方 `@weadmin/minigame-helper@0.1.53` 经 1 次扫码后将全局会话持久化至 macOS Keychain `weixin-minigame-helper`，按独立隔离 `project.config.json` 自动覆盖全部 16/16 款小游戏；实测《灵宠消消塔》v2.21.0 零扫码真实提审成功，且通过线上 CloudRun → 本机 LaunchAgent Runner 完成《灵宠消消塔》与《宋江别慌张》4~5 秒免扫码端到端同步）：
+
+- **`10-dev/04-platform/wechat-minigame-export`（v1.6.0）**：
+  - 新增 [`references/wechat-mobile-zero-qr-release.md`](../skills/10-dev/04-platform/wechat-minigame-export/references/wechat-mobile-zero-qr-release.md) 并登记于 `SKILL.md` §8，固化微信第三方平台与二维码相册识别两条官方硬边界、腾讯官方 `@weadmin/minigame-helper` Keychain 一次登录全矩阵互通架构、独立隔离 workspace 防污染与 AppID 硬断言防串号机制、`submit_version_by_agent` 前置标记与必填项、`initialize_progress.versionSubmitState` 老游戏防误报过审口径、LaunchAgent 常驻保活运维命令，以及过审后通过微信官方「小程序助手」单手机免扫码发外网闭环；同步清理 `meta.json` 个人绝对路径。
+>>>>>>> Stashed changes
 
 ## 2026-12-08 — v2.1.76 升级 `minigame-release-compliance` 至 v1.3.0：沉淀「抖音小游戏注册、资质提审与无版号两段备案标准 SOP 与备料校验脚本」
 

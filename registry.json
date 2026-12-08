@@ -1,6 +1,10 @@
 {
   "schema_version": "2.0.0",
+<<<<<<< Updated upstream
   "generated_at": "2026-12-08 22:27:41",
+=======
+  "generated_at": "2026-12-08 22:54:19",
+>>>>>>> Stashed changes
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -2451,8 +2455,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.5.0",
-      "summary": "跨项目零硬编码微信+抖音双端统一自动发版流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs：主分支守卫 + 串行锁 → 四端版本号同步 → 不关 GUI 微信/抖音双 SDK 隔离影子导出 → 共享 CDN 上传与 HTTP 200 校验 → 微信 HTTP v2 / 抖音 tmg 无头自动上传与出码）",
+      "version": "1.6.0",
+      "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + 腾讯官方 @weadmin/minigame-helper 全矩阵一次登录 Keychain 持久化零扫码直提审核与 LaunchAgent 常驻保活）",
       "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
       "keywords": [
@@ -2474,7 +2478,11 @@
         "tmg",
         "ttsdk",
         "release_minigame",
-        "upload_minigame"
+        "upload_minigame",
+        "minigame-helper",
+        "免扫码提审",
+        "submit_version_by_agent",
+        "手机端发版"
       ],
       "engines": [
         "unity-tuanjie",
@@ -2486,7 +2494,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 129,
+      "md_lines": 137,
       "scripts": [
         "ensure_ttsdk.mjs",
         "release_minigame.mjs",
@@ -2496,7 +2504,8 @@
         "verify_minigame_export.mjs"
       ],
       "references": [
-        "parameterized-export.md"
+        "parameterized-export.md",
+        "wechat-mobile-zero-qr-release.md"
       ],
       "relations": {
         "depends_on": [
@@ -2510,7 +2519,9 @@
       },
       "grounding": {
         "truth_sources": [
-          "/Users/huyi/dk_proj/code_2"
+          "code_2",
+          "xiaochu2",
+          "game-analysis"
         ],
         "rules": [
           "build-after-change.mdc",
@@ -2520,7 +2531,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-07"
+      "last_audited": "2026-12-08"
     },
     {
       "id": "game-perf-memory",
