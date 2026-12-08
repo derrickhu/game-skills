@@ -1,0 +1,80 @@
+{
+  "id": "ai-publishing-os",
+  "domain": "30-pub",
+  "layer": "01-strategy",
+  "category": "strategy",
+  "roles": [
+    "producer",
+    "publisher",
+    "ua",
+    "analyst"
+  ],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "validated",
+  "version": "1.0.0",
+  "summary": "AI Agent 驱动的游戏发行与多游矩阵获客生态系统总控：6 大发行 Agent 协同、每日 15 分钟人类直发箱、15 游矩阵中控台与 48h 创意基因自进化飞轮",
+  "aliases": [
+    "publishing-os",
+    "ai-publishing-ecosystem",
+    "matrix-publishing"
+  ],
+  "keywords": [
+    "ai发行系统",
+    "ai驱动发行",
+    "发行生态",
+    "矩阵获客",
+    "游戏矩阵互推",
+    "直发箱",
+    "每日分发包",
+    "发行总控",
+    "创意基因进化",
+    "48h作战决策卡",
+    "ai-publishing-os"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "wechat",
+    "douyin",
+    "xiaohongshu",
+    "bilibili",
+    "taptap"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": [
+      "publishing-attribution-loop"
+    ],
+    "related": [
+      "game-product-context",
+      "ua-creative-factory",
+      "channel-creator-publishing",
+      "gameplay-promo-pipeline",
+      "ua-campaign-ops",
+      "publishing-gtm-economics",
+      "liveops-data-iteration"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [],
+    "rules": [
+      "no-fabricated-metrics.mdc",
+      "ua-budget-and-compliance-guardrail.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "00-game-context.md#core-hooks",
+    "00-game-context.md#monetization-compliance",
+    "00-game-context.md#north-star-kpis"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "AI-Native Organic & Cross-Game Matrix Publishing Playbook (2026)",
+      "checked_at": "2026-12-08"
+    }
+  ],
+  "last_audited": "2026-12-08",
+  "owner": "dk-studio"
+}

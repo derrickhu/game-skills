@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-08T20:59:55.025+08:00",
+  "studio_brand": "幸运呱游戏社",
+  "evolution_rules": {
+    "min_installs_for_verdict": 15,
+    "winning_d1_threshold": 0.22,
+    "winning_ltv_threshold_cny": 0.35,
+    "fatiguing_days": 5,
+    "retire_d1_threshold": 0.08
+  },
+  "genes": [
+    {
+      "gene_id": "H1_COMEDY",
+      "name": "题材反差喜剧梗",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle"
+      ],
+      "hook_formula": "前 3 秒经典 IP/日常危机反差台词 + 夸张表情/手办动作 → 瞬间二合/爆发反杀",
+      "best_platforms": [
+        "wx_channels_video",
+        "douyin",
+        "bilibili"
+      ],
+      "status": "fresh",
+      "trials": 1,
+      "total_installs": 0,
+      "avg_d1": null,
+      "avg_ltv_cny": null,
+      "proven_examples": [
+        "biehuang: 宋江告急→武松三碗不过岗一拳清屏 (WXC01)"
+      ],
+      "next_mutations": [
+        "加倒计时失败边缘反杀钩子",
+        "双人配音对话吐槽开场"
+      ]
+    },
+    {
+      "gene_id": "H2_SATISFY",
+      "name": "极限割草解压爽感",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle"
+      ],
+      "hook_formula": "前 3 秒无黑屏直接满屏暴击/连环消除/Boss 融化 + 强打击音效 ASMR",
+      "best_platforms": [
+        "wx_channels_video",
+        "wechat_mp_detail",
+        "douyin"
+      ],
+      "status": "fresh",
+      "trials": 1,
+      "total_installs": 0,
+      "avg_d1": null,
+      "avg_ltv_cny": null,
+      "proven_examples": [
+        "biehuang: 全员三星满屏大招 22K 暴击 3 秒清场 (WXC02)"
+      ],
+      "next_mutations": [
+        "左右分屏「1星刮痧 vs 3星秒杀」强对比",
+        "开局纯音效无解说 12 秒极致割草"
+      ]
+    },
+    {
+      "gene_id": "H3_DESK",
+      "name": "工位通勤单手摸鱼种草",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle",
+        "narrative_dress"
+      ],
+      "hook_formula": "精准切中「不用下载 / 微信点开 / 地铁 3 站一局 / 单手随时暂停」碎片解压场景",
+      "best_platforms": [
+        "xiaohongshu",
+        "wx_channels_video",
+        "wx_game_circle"
+      ],
+      "status": "fresh",
+      "trials": 1,
+      "total_installs": 0,
+      "avg_d1": null,
+      "avg_ltv_cny": null,
+      "proven_examples": [
+        "biehuang: 打工人午休单手摸鱼神游 4 图笔记 (XHS03 / WXC03)"
+      ],
+      "next_mutations": [
+        "真实地铁/工位场景第一视角痛点切入",
+        "「同事问我在玩什么」评论区互动体"
+      ]
+    },
+    {
+      "gene_id": "H4_DEVLOG",
+      "name": "AI 独立小团队造游实录",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle",
+        "narrative_dress"
+      ],
+      "hook_formula": "真诚展示「小团队 + AI 死磕国风手绘/玩法打磨」幕后过程 + 请网友提意见/试玩领福利码",
+      "best_platforms": [
+        "xiaohongshu",
+        "bilibili",
+        "taptap"
+      ],
+      "status": "fresh",
+      "trials": 1,
+      "total_installs": 0,
+      "avg_d1": null,
+      "avg_ltv_cny": null,
+      "proven_examples": [
+        "biehuang: 用 AI 死磕 32 位 Q 萌水浒好汉手办塔防 (XHS04 / BILI04)"
+      ],
+      "next_mutations": [
+        "Before/After 美术 UI 翻新对比图（小红书收藏率极高）",
+        "「听玩家劝连夜改了第 1 关」听劝开发日志系列"
+      ]
+    },
+    {
+      "gene_id": "SHARE_ASSIST_HOOK",
+      "name": "局内战败求助借援军分享卡",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle"
+      ],
+      "hook_formula": "高情绪卡关/体力见底时刻提供体面求助卡，好友点击即可双向领福利并直达核心体验",
+      "best_platforms": [
+        "wx_share_single",
+        "wx_share_group"
+      ],
+      "status": "fresh",
+      "trials": 1,
+      "total_installs": 1,
+      "avg_d1": 1,
+      "avg_ltv_cny": 1.14,
+      "proven_examples": [
+        "biehuang: 邀好友助阵补体力 + 战败求助 5:4 分享卡 (首单种子 D1=100%, LTV=¥1.14)"
+      ],
+      "next_mutations": [
+        "高光出传说好汉炫耀分享卡领 50 元宝",
+        "好友同关卡胜率挑战卡"
+      ]
+    },
+    {
+      "gene_id": "MATRIX_IP_BRIDGE",
+      "name": "同题材姐妹游远程互推桥",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle",
+        "narrative_dress"
+      ],
+      "hook_formula": "老游通关第 1 关后亮出不打扰的「同厂新作 + 专属福利口令」入口，点击复制口令并带 UTM 直跳",
+      "best_platforms": [
+        "studio_matrix"
+      ],
+      "status": "fresh",
+      "trials": 1,
+      "total_installs": 0,
+      "avg_d1": null,
+      "avg_ltv_cny": null,
+      "proven_examples": [
+        "code_3 营救宋江 -> code_2 宋江别慌张 (MAT01)"
+      ],
+      "next_mutations": [
+        "扩展至 blackrosa(墨字防线) / jiancai(扫荡菜场) / hotpot / huahua Top 5 流量池"
+      ]
+    }
+  ]
+}

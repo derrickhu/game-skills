@@ -1,23 +1,23 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-08 02:01:51",
+  "generated_at": "2026-12-08 20:55:33",
   "stats": {
-    "total_skills": 55,
-    "active_skills": 54,
-    "cursor_synced_skills": 54,
+    "total_skills": 56,
+    "active_skills": 55,
+    "cursor_synced_skills": 55,
     "archived_skills": 1,
     "global_rules": 12,
-    "relation_edges": 242,
+    "relation_edges": 250,
     "by_domain": {
       "00-foundation": 8,
       "10-dev": 29,
       "20-ops": 7,
-      "30-pub": 10,
+      "30-pub": 11,
       "99-archive": 1
     },
     "by_maturity": {
       "battle-tested": 35,
-      "validated": 10,
+      "validated": 11,
       "seed": 9
     }
   },
@@ -96,6 +96,7 @@
     },
     "30-pub": {
       "01-strategy": [
+        "ai-publishing-os",
         "publishing-attribution-loop",
         "publishing-gtm-economics"
       ],
@@ -3463,6 +3464,95 @@
       "last_audited": "2026-12-04"
     },
     {
+      "id": "ai-publishing-os",
+      "domain": "30-pub",
+      "layer": "01-strategy",
+      "category": "strategy",
+      "roles": [
+        "producer",
+        "publisher",
+        "ua",
+        "analyst"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "validated",
+      "version": "1.0.0",
+      "summary": "AI Agent 驱动的游戏发行与多游矩阵获客生态系统总控：6 大发行 Agent 协同、每日 15 分钟人类直发箱、15 游矩阵中控台与 48h 创意基因自进化飞轮",
+      "description": "Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem (Scout -> Capture -> Forge -> Channel & Matrix -> Growth Analyst -> Evolution). Builds daily ready-to-post human Dispatch Boxes (15 min/day human cadence), manages cross-game UnionID matrix routing via GameOS, runs 48h autonomous creative-gene evolution & Boss Decision Cards (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the AI publishing ecosystem, building daily/weekly multi-platform dispatch packs, configuring cross-game matrix traffic loops, or running 48h publishing evolution reviews.",
+      "aliases": [
+        "publishing-os",
+        "ai-publishing-ecosystem",
+        "matrix-publishing"
+      ],
+      "keywords": [
+        "ai发行系统",
+        "ai驱动发行",
+        "发行生态",
+        "矩阵获客",
+        "游戏矩阵互推",
+        "直发箱",
+        "每日分发包",
+        "发行总控",
+        "创意基因进化",
+        "48h作战决策卡",
+        "ai-publishing-os"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin",
+        "xiaohongshu",
+        "bilibili",
+        "taptap"
+      ],
+      "cursor_sync": true,
+      "path": "skills/30-pub/01-strategy/ai-publishing-os",
+      "md_lines": 82,
+      "scripts": [
+        "build_dispatch_box.py",
+        "evolve_publishing_loop.mjs"
+      ],
+      "references": [
+        "human-ai-raci-playbook.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "publishing-attribution-loop"
+        ],
+        "related": [
+          "game-product-context",
+          "ua-creative-factory",
+          "channel-creator-publishing",
+          "gameplay-promo-pipeline",
+          "ua-campaign-ops",
+          "publishing-gtm-economics",
+          "liveops-data-iteration"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [],
+        "rules": [
+          "no-fabricated-metrics.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "00-game-context.md#core-hooks",
+        "00-game-context.md#monetization-compliance",
+        "00-game-context.md#north-star-kpis"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "AI-Native Organic & Cross-Game Matrix Publishing Playbook (2026)",
+          "checked_at": "2026-12-08"
+        }
+      ],
+      "last_audited": "2026-12-08"
+    },
+    {
       "id": "publishing-attribution-loop",
       "domain": "30-pub",
       "layer": "01-strategy",
@@ -5235,6 +5325,46 @@
       "from": "social-viral-retention",
       "type": "related",
       "to": "game-telemetry-analytics"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "depends_on",
+      "to": "publishing-attribution-loop"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "ua-creative-factory"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "channel-creator-publishing"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "gameplay-promo-pipeline"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "ua-campaign-ops"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "publishing-gtm-economics"
+    },
+    {
+      "from": "ai-publishing-os",
+      "type": "related",
+      "to": "liveops-data-iteration"
     },
     {
       "from": "publishing-attribution-loop",

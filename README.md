@@ -18,10 +18,10 @@
 <!-- SKILLCTL:BEGIN -->
 > 以下统计与目录地图由 `python3 scripts/skillctl.py sync-readme` 自动编译自 `registry.json`（Schema `2.0.0`）。
 
-- **Skill 总数**：**55**（活跃 **54** / 归档 **1**）
-- **域分布**：基座 `00-foundation` (**8**) · 开发 `10-dev` (**29**) · 运营 `20-ops` (**7**) · 发行 `30-pub` (**10**) · 归档 `99-archive` (**1**)
-- **成熟度分布（活跃）**：`battle-tested` (**35**) · `validated` (**10**) · `seed` (**9**)
-- **分域红线 Rules**：**12** 条 | **知识关系边**：**242** 条
+- **Skill 总数**：**56**（活跃 **55** / 归档 **1**）
+- **域分布**：基座 `00-foundation` (**8**) · 开发 `10-dev` (**29**) · 运营 `20-ops` (**7**) · 发行 `30-pub` (**11**) · 归档 `99-archive` (**1**)
+- **成熟度分布（活跃）**：`battle-tested` (**35**) · `validated` (**11**) · `seed` (**9**)
+- **分域红线 Rules**：**12** 条 | **知识关系边**：**250** 条
 
 ```text
 game-skills/
@@ -85,8 +85,9 @@ game-skills/
 │   │   └── 04-community/ (2)
 │   │       ├── player-community-ops           [○] TapTap 评分与差评归因闭环、微信游戏圈冷启动、抖音评论区维护与去官腔版本 DevLo…
 │   │       └── social-viral-retention         [○] 微信/抖音小游戏合规社交裂变分享卡、群排行助推、抖音侧边栏复访与微信订阅消息召回闭环
-│   ├── 30-pub/                # 发行域（商业测算、买量素材、可玩广告、投放风控、ASO/达人与合规） (10)
-│   │   ├── 01-strategy/ (2)
+│   ├── 30-pub/                # 发行域（商业测算、买量素材、可玩广告、投放风控、ASO/达人与合规） (11)
+│   │   ├── 01-strategy/ (3)
+│   │   │   ├── ai-publishing-os               [●] AI Agent 驱动的游戏发行与多游矩阵获客生态系统总控：6 大发行 Agent 协同、…
 │   │   │   ├── publishing-attribution-loop    [●] 四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、创意基因台账、全渠道成…
 │   │   │   └── publishing-gtm-economics       [○] 发行立项单位经济测算（CPI 吸量测试、幂律 LTV/ROAS/回本周期仿真）与 Soft…
 │   │   ├── 02-creative-ua/ (3)
