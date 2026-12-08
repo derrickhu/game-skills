@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-08 — v2.1.76 升级 `minigame-release-compliance` 至 v1.3.0：沉淀「抖音小游戏注册、资质提审与无版号两段备案标准 SOP 与备料校验脚本」
+
+结合《一裙又一裙》（`game2D_cat`，新注册 AppID `ttf71881a5696951e307`）与已过审上线参考项目《花花妙屋》在抖音开放平台（`developer.open-douyin.com`）的真实全链路控制台巡检、创建小游戏、基础信息 + 600×600 无圆角图标 + 电子软著 PNG + 9 项自审自查报告一次提审成功实证，沉淀跨项目可复用抖音注册提审标准件：
+
+- **`30-pub/04-compliance/minigame-release-compliance`（v1.3.0）**：
+  - 新增 [`references/douyin-registration-and-filing-sop.md`](../skills/30-pub/04-compliance/minigame-release-compliance/references/douyin-registration-and-filing-sop.md) 并登记于 `SKILL.md` §3，完整固化无版号 IAA 小游戏 5 阶段串行门禁（创建拿 AppID → 基础信息+软著+自审自查 1–2 工作日 → 首次版本提审 + 解锁适龄提示 → 小游戏备案 ~20 工作日 → ICP 备案 ~20 工作日 → 上线开流量主）、电子软著 PDF 直转 PNG 免另盖公司章规范、`600×600` 无圆角无水印图标规范、双口径字数铁律（简介 1 汉字=2 字符上限 30 汉字、详细介绍 130–148 汉字双口径兼容且禁「微信」字样、适龄提示 4 项短描述禁 `/` `|` 空格与句末标点），以及跨站 `用户隐私保护指引` 人工接力协议；
+  - 新增确定性零硬编码备料校验脚本 [`scripts/prepare_douyin_materials.py`](../skills/30-pub/04-compliance/minigame-release-compliance/scripts/prepare_douyin_materials.py)，一键将电子软著 PDF 渲染为 ≤ 5 MB PNG、校验/裁切 600×600 无圆角图标并 fail-closed 拦截文案超长/跨平台词/适龄提示句末标点违规。
+
 ## 2026-12-08 — v2.1.75 升级 `gameplay-feel-juice` 至 v1.5.0：沉淀「秘境/副本全链路四态仪式、差异化实景与防吞点/防秒退标准」
 
 结合《刷宝大侠》（`code_4` v1.0.28 对标《无尽宝藏》《英雄没有闪》秘境体系全面重构——根治 `0.75s` 周期重建吞点击、满战 `0.15s` 秒杀未淡完背景即弹回主线草地、无专属场景与 Boss 血条、战后无结算闭环等 7 大痛点，经 `139/139` EditMode 单测含 11 条新增秘境/锁血/选层/金盾/30 天跑道用例 + `112/112` 双分辨率审美 TDD `100.0 / 99.9` `0 P0 / 0 P1` + 4 组 Before/After 与实景图版逐帧裸眼验收）回流跨项目通用标准件：

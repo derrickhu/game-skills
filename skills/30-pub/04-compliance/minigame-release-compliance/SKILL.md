@@ -1,10 +1,12 @@
 ---
 name: minigame-release-compliance
 description: >-
-  Handle minigame submission, store listing state transitions, pre-filing
-  qualifications, and China software copyright (软著) preparation across WeChat,
-  Douyin, and TapTap. Use when preparing store submission, fixing "敬请期待"
-  not playable on TapTap, or generating softcopyright materials.
+  Handle minigame registration, qualification submission, store listing state
+  transitions, Douyin two-stage filing (小游戏备案 + ICP备案), and China software
+  copyright (软著) preparation across WeChat, Douyin, and TapTap. Use when
+  registering a game on Douyin Open Platform, preparing icons/certs/self-audit
+  reports for review, fixing "敬请期待" not playable on TapTap, or generating
+  softcopyright materials.
 ---
 
 # 小游戏提审、上架合规与软著准备
@@ -25,7 +27,25 @@ description: >-
 - **包体与 CDN**：首包符合平台规范或已走 CDN 整包下载；线上 CDN 增量资源已提前上传并校验 200 可达。
 - **合规文案与隐私**：无未授权 IP 素材、无违禁/敏感词、隐私协议与适龄提示/防沉迷按平台规范接入；**审核高频驳回秒修对策、前置备案时间轴与出海 GDPR/COPPA/ATT 合规清单**详见 [references/privacy-and-rejection-guide.md](references/privacy-and-rejection-guide.md)。
 
-## 3. 软著（`softcopyright/`）材料准备
+## 3. 抖音小游戏注册、资质提审与无版号两段备案 SOP
+
+无版号 IAA 小游戏在抖音开放平台（`https://developer.open-douyin.com`）遵循严格 5 阶段串行门禁，全流程字段、字数口径、避坑项与人机协同协议详见 [references/douyin-registration-and-filing-sop.md](references/douyin-registration-and-filing-sop.md)：
+
+1. **备料预处理与脚本自检**：先盘点本地软著证书 PDF、公司证件与主视觉素材，执行确定性脚本一键渲染电子软著 PNG（≤ 5 MB，国家版权局电子原件自带登记专用章无需另盖公章）、裁切 `600×600` 无圆角无水印图标（≤ 6 MB）并校验全部文案字数与禁词：
+   ```bash
+   python3 "$DEV_SKILL_ROOT/skills/30-pub/04-compliance/minigame-release-compliance/scripts/prepare_douyin_materials.py" \
+     --softcopyright-pdf "<软著.pdf>" --icon "<源图标.png>" --resize-icon \
+     --out-dir "<工程>/docs/douyin-assets" --check-json "<提审文案.json>"
+   ```
+2. **创建前单次确认 + 登录态协同**：在浏览器打开抖音开放平台（未登录则暂停请用户授权），向负责人一次性确认「联系人姓名/手机/邮箱」「分类与标签（每月限改 1 次）」「600×600 图标」后，执行创建并记录新 `AppID`。
+3. **基础信息与软著一次提审**：填报名称（4–30 字节）、简介（**实测 1 汉字=2 字符，≤ 30 汉字**）、详细介绍（120–300 字符，严禁「微信」字样，130–148 汉字双口径安全）、600×600 图标、软著 PNG + 登记号，并在线勾选完成 **游戏自审自查报告（9 项全部确认）**；提交审核（1–2 工作日）。
+4. **人工接力与隐藏门禁**：
+   - `用户隐私保护指引` 因跨站 `summon.bytedance.com` 弹窗需用户在已登录浏览器手动点击完善；
+   - `适龄提示`（`/setting/rightAge`）在首次提交「版本提审」前按钮置灰不可提交，提交时 `背景/剧情/玩法/主题` 四项**禁止写 `/` `|` 空格与句末标点（去掉结尾 `。`）**；
+   - **无版号两段串联备案**：`基础信息 + 版本提审` 均通过才解锁 **小游戏备案**（~20 工作日，需 3 张含健康游戏忠告/防沉迷截图 + 3 张玩法截图）；`小游戏备案` 通过才解锁 **ICP 备案**（~20 工作日，含负责人人证核验）。
+5. **工程归档**：将新 `AppID`、软著号、提审文案与后续待办写入 `<工程>/docs/30-抖音小游戏注册与资质提审记录.md`（严禁记录个人身份证号或密钥）。
+
+## 4. 软著（`softcopyright/`）材料准备
 
 - 各工程软著文档与源码抽提统一放在 `<工程>/softcopyright/`（不要放仓库根目录）。
 - **一句话自动化出全套软著材料（实机控图 + 60 页纯代码源程序 PDF + 一体化设计说明书 PDF + 申请信息表 + 合规审计）**请直接调用专项管线 **`game-softcopyright-pipeline`**。
