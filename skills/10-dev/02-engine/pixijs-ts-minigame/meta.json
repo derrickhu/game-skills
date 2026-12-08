@@ -9,7 +9,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "summary": "PixiJS + TS + Vite 架构解耦、微信/鸿蒙真机运行时、性能缓存防坑、新手指引与 Vitest 验证",
   "keywords": [
     "pixi",
@@ -59,6 +59,6 @@
       "build-after-change.mdc"
     ]
   },
-  "last_audited": "2026-12-04",
+  "last_audited": "2026-12-05",
   "owner": "dk-studio"
 }

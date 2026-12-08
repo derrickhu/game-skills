@@ -1,5 +1,6 @@
 # Skill 研发体系演进日志
 
+<<<<<<< Updated upstream
 ## 2026-12-08 — v2.1.76 升级 `minigame-release-compliance` 至 v1.3.0：沉淀「抖音小游戏注册、资质提审与无版号两段备案标准 SOP 与备料校验脚本」
 
 结合《一裙又一裙》（`game2D_cat`，新注册 AppID `ttf71881a5696951e307`）与已过审上线参考项目《花花妙屋》在抖音开放平台（`developer.open-douyin.com`）的真实全链路控制台巡检、创建小游戏、基础信息 + 600×600 无圆角图标 + 电子软著 PNG + 9 项自审自查报告一次提审成功实证，沉淀跨项目可复用抖音注册提审标准件：
@@ -7,6 +8,16 @@
 - **`30-pub/04-compliance/minigame-release-compliance`（v1.3.0）**：
   - 新增 [`references/douyin-registration-and-filing-sop.md`](../skills/30-pub/04-compliance/minigame-release-compliance/references/douyin-registration-and-filing-sop.md) 并登记于 `SKILL.md` §3，完整固化无版号 IAA 小游戏 5 阶段串行门禁（创建拿 AppID → 基础信息+软著+自审自查 1–2 工作日 → 首次版本提审 + 解锁适龄提示 → 小游戏备案 ~20 工作日 → ICP 备案 ~20 工作日 → 上线开流量主）、电子软著 PDF 直转 PNG 免另盖公司章规范、`600×600` 无圆角无水印图标规范、双口径字数铁律（简介 1 汉字=2 字符上限 30 汉字、详细介绍 130–148 汉字双口径兼容且禁「微信」字样、适龄提示 4 项短描述禁 `/` `|` 空格与句末标点），以及跨站 `用户隐私保护指引` 人工接力协议；
   - 新增确定性零硬编码备料校验脚本 [`scripts/prepare_douyin_materials.py`](../skills/30-pub/04-compliance/minigame-release-compliance/scripts/prepare_douyin_materials.py)，一键将电子软著 PDF 渲染为 ≤ 5 MB PNG、校验/裁切 600×600 无圆角图标并 fail-closed 拦截文案超长/跨平台词/适龄提示句末标点违规。
+=======
+## 2026-12-08 — v2.1.76 回流手绘平面哑光 UI 去厚重标准、Unity 进度条 `Filled` 拉伸根治、日间视觉舒适度定量门禁、2.5D 手绘河道配方与微信 iOS `PIXI.Ticker.maxFPS` 永久黑屏实证
+
+合并沉淀 `mori-rosa`（`v1.0.5 ~ v1.0.9` 对标《水世界》全链路实证）与 `game2D_duanju`/`xiaochu2` 真机排错经验：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.23.0）**：在 `references/comic-ui-polish-and-tmp.md` §2 固化「`Sliced` 底槽(`R`) → 同心 `Sliced Mask`(`R-pad`) → `4×4 SolidWhite Filled`」根治圆角进度条被 `Image.Type.Filled` 拉成尖椭圆漏暗角；新增 §5「去厚重」纯平面哑光手绘 2D UI 体系（根除 3D 高光胶囊/粗黑硬边/铆钉/按钮字粗描边/PIL 透明挖洞）；在 `references/ui-case-method.md` 新增 4× 局部放大取证与视觉舒适度对比清单。
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.6.0）**：在 `references/visual-hierarchy-and-color-layering.md` 新增 §5「日间视觉舒适度定量门禁」（实机全屏 `L ∈ [0.46, 0.58]`、暗像素 `L<0.30 <= 18%`、背景 Sobel 噪点 `<= 0.042` + 80/20 概括背景与双方案 A/B 原型对比先定调）与 §6「2.5D 手绘漫画河道四层 WebGL1 安全渲染配方」。
+- **`10-dev/02-engine/pixijs-ts-minigame`（v1.2.1）**：在 `references/pitfalls.md` 与 `references/wechat-harmony-runtime.md` 固化微信 iOS 严禁设 `PIXI.Ticker.maxFPS`（须用 `wx.setPreferredFramesPerSecond`）与 60Hz `PIXI.Text` 回读发烫综合治理。
+- **`10-dev/04-platform/wechat-minigame-export`**：修复 `scripts/release_minigame.mjs` 的 `resolveTuanjieBinary()` 漏扫 `/Applications/Tuanjie/Hub/Editor/<ver>/Tuanjie.app/Contents/MacOS/Tuanjie` 的问题，新增按工程 `ProjectSettings/ProjectVersion.txt` 精确匹配团结/Unity Hub 版本与自然版本号倒序回退（确保 `2022.3.62t18 > 2022.3.62t8`）。
+>>>>>>> Stashed changes
 
 ## 2026-12-08 — v2.1.75 升级 `gameplay-feel-juice` 至 v1.5.0：沉淀「秘境/副本全链路四态仪式、差异化实景与防吞点/防秒退标准」
 

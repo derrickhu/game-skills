@@ -46,6 +46,8 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 微信 iOS 真机进游戏零报错但永久黑屏（日志无任何渲染/纹理上传） | 在小游戏真机上设置 `PIXI.Ticker.maxFPS`（微信 iOS 的 `rAF` 时间戳与 `performance.now()` 时钟源不一致，导致 `Ticker._lastFrame` 算出负 `delta` 永久跳过 `update`/渲染） | 小游戏端严禁设 `ticker.maxFPS`（保持默认 `0`）；需要 30/60fps 动态控帧降耗时，改调宿主原生 `wx.setPreferredFramesPerSecond(30 / 60)`（浏览器端仍可用 `maxFPS`） |
+| 微信真机玩几分钟后手机明显发烫 | 被动收益每帧 60Hz 广播 `moneyChanged` + 每帧改 `PIXI.Text.text`（真机 `pixiPatch` 每次文字上传都要做同步 `ctx.getImageData + gl.texImage2D`）；全屏二级页打开时底层主舞台未隐藏；未解锁剪影挂大量实时 `ColorMatrixFilter` | 被动收益广播节流至 ~4Hz、跳字文本 ≤10Hz 且加字符串相等脏检查；全屏不透明页淡入完成后自动隐藏/暂停底层主场景；静态剪影/灰度离线烘焙至带上限的 `RenderTexture` 缓存；高频短音效加 45~75ms 节流与微信并发实例上限 |
 | 场景待机或白天仍掉帧卡顿 | `ticker` 60 FPS 调存档迁移/深拷贝、每帧扫描光源/`new Set()`/拼指纹 | 进入或变更时缓存状态；迁移函数加 `WeakSet` O(1) 快路径；稳态早退零分配 |
 | 小游戏或过场退幕掉帧 | 每帧 `Graphics.clear()` 重绘虚线；过场每帧重绘 200+ 圆 Stencil Mask；星点各自独立 `Graphics` | 白底只画一次运行时改 `tint/alpha`；过场改 `0.28s` 轻淡出；星点/粒子共享单张微纹理合批为 1 DrawCall |
 | 二次进场景抛 `Cannot set properties of null (setting '_parentID')` | 复用子容器（托盘/工具栏）未先 `removeChild` 就销毁父容器子节点 | `onExit` 先将所有跨次复用子组件从父容器摘除，再执行 `destroyDisplayChildren` |

@@ -18,7 +18,7 @@
 4. **补丁只许尽力而为**：只给 android/ohos/华为；重入标记放 `WeakSet` 不要写原生 gl；每处装载与 `getContext` 包装整体 try/catch——iOS 原生上下文只读，抛出去就卡在建 renderer。
 5. **UA**：`platform=ohos` 时伪装成 Android，避免引擎当桌面开 WebGL2。
 6. **禁止探测 `OffscreenCanvas`**：API 在、一调原生崩，`try/catch` 接不住；只用 `wx.createCanvas()`。启动期不要再多开 WebGL 做探测。
-7. **DPR 封顶 2**；关 `antialias` / `preserveDrawingBuffer`。
+7. **DPR 封顶 2**；关 `antialias` / `preserveDrawingBuffer`；**严禁在小游戏端设置 `PIXI.Ticker.maxFPS`**（微信 iOS 上 `rAF` 时间戳与 `performance.now()` 不同源，会导致 `Ticker` 算出负 `delta` 永久跳过渲染导致零报错黑屏），动态控帧必须改走宿主原生 `wx.setPreferredFramesPerSecond(30 / 60)`。
 8. **多路 boot**：双 `rAF` 在华为经常不回调。并行 `setTimeout(0)`、`setTimeout(300)`、`wx.nextTick`、`onShow`，`game.js` 再 400ms 补踢。
 9. **先画后业务**：`createPixiHost` 后立刻 `renderer.render(空舞台)`，再跑 Loading / 云同步；分享 API（尤其 `onShareTimeline`）放首帧之后。
 10. **诊断**：5–8 秒无 `__gameRendered` 用 `wx.showModal` 倒启动日志（鸿蒙控制台常空）。

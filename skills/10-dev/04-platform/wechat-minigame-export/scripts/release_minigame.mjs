@@ -275,17 +275,50 @@ function compareSemver(a, b) {
   return 0;
 }
 
-function resolveTuanjieBinary(explicit) {
+function readProjectEditorVersion(engineRoot) {
+  if (!engineRoot) return '';
+  const pv = path.join(engineRoot, 'ProjectSettings', 'ProjectVersion.txt');
+  if (!fs.existsSync(pv)) return '';
+  try {
+    const raw = fs.readFileSync(pv, 'utf-8');
+    const m = raw.match(/^\s*m_EditorVersion:\s*(\S+)/m);
+    return m ? m[1].trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+function compareVersionNamesDesc(a, b) {
+  return b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function resolveTuanjieBinary(explicit, engineRoot = '') {
   if (explicit && fs.existsSync(explicit)) return explicit;
-  const candidates = [
-    '/Applications/Tuanjie/Tuanjie.app/Contents/MacOS/Tuanjie',
-    '/Applications/Unity/Hub/Editor',
+
+  const projectVer = readProjectEditorVersion(engineRoot);
+  const hubRoots = [
+    { root: '/Applications/Tuanjie/Hub/Editor', app: 'Tuanjie.app', bin: 'Tuanjie' },
+    { root: '/Applications/Unity/Hub/Editor', app: 'Unity.app', bin: 'Unity' },
   ];
-  if (fs.existsSync(candidates[0])) return candidates[0];
-  if (fs.existsSync(candidates[1])) {
-    const dirs = fs.readdirSync(candidates[1]).sort().reverse();
+
+  // 1. 优先按工程 ProjectVersion.txt 精确匹配 Tuanjie Hub / Unity Hub 版本
+  if (projectVer) {
+    for (const h of hubRoots) {
+      const exact = path.join(h.root, projectVer, h.app, 'Contents', 'MacOS', h.bin);
+      if (fs.existsSync(exact)) return exact;
+    }
+  }
+
+  // 2. 兼容独立安装的 /Applications/Tuanjie/Tuanjie.app
+  const standaloneTuanjie = '/Applications/Tuanjie/Tuanjie.app/Contents/MacOS/Tuanjie';
+  if (fs.existsSync(standaloneTuanjie)) return standaloneTuanjie;
+
+  // 3. 按自然版本号倒序扫描 Tuanjie Hub / Unity Hub（确保 2022.3.62t18 > 2022.3.62t8）
+  for (const h of hubRoots) {
+    if (!fs.existsSync(h.root)) continue;
+    const dirs = fs.readdirSync(h.root).sort(compareVersionNamesDesc);
     for (const d of dirs) {
-      const bin = path.join(candidates[1], d, 'Unity.app', 'Contents', 'MacOS', 'Unity');
+      const bin = path.join(h.root, d, h.app, 'Contents', 'MacOS', h.bin);
       if (fs.existsSync(bin)) return bin;
     }
   }
@@ -541,7 +574,7 @@ function findUnifiedCdnScript(repoRoot, engineRoot) {
 }
 
 async function exportUnityPlatform(repoRoot, engineRoot, platform, targetVer, args, glData) {
-  const tuanjie = resolveTuanjieBinary(args.tuanjieBin);
+  const tuanjie = resolveTuanjieBinary(args.tuanjieBin, engineRoot);
   if (!tuanjie) throw new Error('未找到团结/Unity 编辑器二进制，请设置 TUANJIE_BIN 或 --tuanjie-bin');
   const executeMethod = detectUnityExportMethod(engineRoot, platform, args.executeMethod);
   const shadowDir = resolveShadowDir(repoRoot, platform, args, glData);
