@@ -11,8 +11,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.23.0",
-  "summary": "竖屏安全区、胶囊避让、黄金5级大字阶(26px硬底线/34-40px动词巨钮)、同心圆角进度条防Filled拉伸变形、纯平面哑光手绘2D UI去厚重标准、4×竞品视觉舒适度对标、一线主城布局、纯净头像个人中心、旗舰多榜与4×超采9-Slice/Loading套件",
+  "version": "1.24.0",
+  "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊标准(禁裸画平面胶囊)、黄金5级大字阶(26px硬底线/34-40px动词巨钮)、同心圆角进度条防Filled拉伸变形、纯平面哑光手绘2D UI去厚重标准、4×竞品视觉舒适度对标、一线主城布局、纯净头像个人中心、旗舰多榜与4×超采9-Slice/Loading套件",
   "keywords": [
     "安全区",
     "胶囊按钮",
@@ -110,6 +110,6 @@
     ],
     "rules": []
   },
-  "last_audited": "2026-12-08",
+  "last_audited": "2026-12-09",
   "owner": "dk-studio"
 }

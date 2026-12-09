@@ -1,5 +1,14 @@
 # Skill 研发体系演进日志
 
+## 2026-12-09 — v2.1.80 升级 `minigame-ui-ux` 至 v1.24.0：确立全工作室「高定 9-Slice 雕金珐琅胶囊/铭牌标准（全面禁绝程序裸画平面胶囊）」
+
+响应负责人对全游胶囊/标签质感的审美升级要求（严禁再用 `RoundRect` / `drawRoundedRect` 裸画平面单色胶囊或用扁平椭圆冒充行动钮），沉淀全工作室可直接复用的高定手绘雕金珐琅 9-Slice 胶囊套件与自动化烘焙管线：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.24.0）**：
+  - 新增通用 6+1 语义资产套件 `assets/pill_kit/`（`pill_{obsidian,gold,crimson,jade,azure,ivory,neutral}.png`，`256×64`、9-slice `(48,0,48,0)`，经 `gemini-3.1-flash-image` 统一手绘雕金珐琅质感 + `birefnet-general` 无白边抠图 + 100% 镜像对称与中段均质零接缝拉伸烘焙）；
+  - 新增确定性题材重烘焙脚本 [`scripts/bake_pill_9slice.py`](../skills/10-dev/02-engine/minigame-ui-ux/scripts/bake_pill_9slice.py)（自动切行 + BiRefNet 去白边反预乘 + 左右镜像对称 + 中段均质化 + 3 宽度深色底板自检图）；
+  - 新增 [`references/luxury-9slice-pill-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/luxury-9slice-pill-standard.md) 并登记于 `SKILL.md` §3，固化「高度 `>= 24px` 胶囊全面禁绝程序裸画」「行动钮必走立体 3D 釉面钮」「`scale = h / 64` 端帽防变形法则」与双引擎接入规范（同步于 `code_2` v1.2.0 全面落地验真）。
+
 ## 2026-12-09 — v2.1.79 确立「默认仅自动发微信体验版、抖音严格按需手动触发」全工作室发版标准
 
 响应工作室灰度测试节奏优化（迭代改动一律先在微信体验版测通确认 OK，后续再由负责人主动发起抖音打包上传，避免每次小改重复跑双端重型导出与占用抖音测试通道）：
