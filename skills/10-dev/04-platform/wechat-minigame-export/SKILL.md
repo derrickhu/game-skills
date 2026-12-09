@@ -92,9 +92,13 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
   --project <工程根目录> --ship --stamp-greenlight --desc "体验版提测"
 ```
 
-## 7. 统一微信 + 抖音双端自动发版（一套流水线 · 共享 CDN · 零手工安装模块）
+## 7. 统一微信 + 抖音双端发版（默认只发微信体验版 · 抖音严格按需手动发起 · 共享 CDN）
 
-工作室统一发版引擎已升级支持 **微信（`wx`）+ 抖音（`dy`）一体化自动导出、共享 CDN 上传与无头自动上传**（`release_wx.mjs` 100% 向下兼容，内部直接复用 `release_minigame.mjs`）：
+工作室统一发版引擎支持 **微信（`wx`）+ 抖音（`dy`）一体化导出、共享 CDN 上传与无头自动上传**（`release_wx.mjs` 100% 向下兼容，内部直接复用 `release_minigame.mjs`）。
+
+- **发版触发纪律（铁律）**：
+  - **常规迭代默认只打包上传微信体验版（`--platform wx`）**，严禁默认顺手导出或上传抖音（禁止默认跑 `--platform all` / `--platform dy`）；
+  - **抖音出包与上传严格按需触发**：待用户在微信体验版测通确认 OK、并**明确主动发起抖音发版指令**时，才执行 `--platform dy`（或按要求执行 `--platform all`）。
 
 - **脚本清单（全游戏零硬编码复用，支持 Unity/团结 与 PixiJS/TS）**：
   1. `scripts/ensure_ttsdk.mjs`：自动从字节官方 API（`https://bgutools.bytedance.com/v2/ttsdk_version_list`）下载并缓存最新 stable 版 `com.bytedance.starksdk`（TTSDK）至 `~/.config/minigame-export/sdks/`，无需去官网找包或装 Tuanjie WebGL 模块（直接复用团结 1.10+ 已安装的 `MiniGame` / `WeixinMiniGameSupport` 编译引擎）。

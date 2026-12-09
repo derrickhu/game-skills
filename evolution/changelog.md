@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-09 — v2.1.79 确立「默认仅自动发微信体验版、抖音严格按需手动触发」全工作室发版标准
+
+响应工作室灰度测试节奏优化（迭代改动一律先在微信体验版测通确认 OK，后续再由负责人主动发起抖音打包上传，避免每次小改重复跑双端重型导出与占用抖音测试通道）：
+
+- **`rules/dev/build-after-change.mdc`**：将自动发版硬标准收口为 **WeChat-First Default, Douyin On-Demand**——常规开发/灰度迭代默认**只自动打包上传微信体验版（`--platform wx`）**，严禁默认附带打包或上传抖音（禁止默认跑 `--platform all` / `--platform dy`）；`npm run build` 内秒级 `DOUYIN_MINIGAME` 编译与 `.jslib` 静态校验照常保留防回归；仅在用户明确提出发抖音体验版/测试版时才触发 `--platform dy` 全闭环无头上传（并澄清 `upload_wx.mjs --preview` 仅出预览码不传开发版）。
+- **`10-dev/04-platform/wechat-minigame-export`（v1.6.1）** & **`10-dev/04-platform/minigame-multiplatform-build`（v1.3.1）**：同步对齐 §7 / §3 触发纪律，确保所有多端构建与发版技能与全局规则 100% 一致。
+
 ## 2026-12-08 — v2.1.78 升级 `wechat-minigame-export` 至 v1.6.0：沉淀「微信小游戏全矩阵免扫码提审与单手机发外网全链路（腾讯官方 `@weadmin/minigame-helper`）」
 
 结合工作室 16 款微信小游戏全矩阵实测（确认微信开放平台第三方平台禁止小游戏代开发授权、`mp.weixin.qq.com` 二维码禁止相册选图识别；实证腾讯官方 `@weadmin/minigame-helper@0.1.53` 经 1 次扫码后将全局会话持久化至 macOS Keychain `weixin-minigame-helper`，按独立隔离 `project.config.json` 自动覆盖全部 16/16 款小游戏；实测《灵宠消消塔》v2.21.0 零扫码真实提审成功，且通过线上 CloudRun → 本机 LaunchAgent Runner 完成《灵宠消消塔》与《宋江别慌张》4~5 秒免扫码端到端同步）：

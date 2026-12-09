@@ -45,7 +45,9 @@ description: >-
 
 ## 3. 各端标准出包与自检
 
-1. **微信 / 抖音统一出包（推荐）**：Unity 统一走工作室 `release_minigame.mjs --platform wx|dy|all`（同源版本号 → 双 SDK 影子隔离导出不关 GUI → **同一套共享 CDN 脚本增量上传并校验 HTTP 200** → 统一 `upload_minigame.mjs` 走微信 HTTP v2 或抖音 `tmg` 无头直传出二维码）；TS/PixiJS 走 `npm run build:wechat` / `build:douyin` + 同一套共享 CDN + `upload_minigame.mjs`。
+1. **微信 / 抖音统一出包（默认只发微信，抖音严格按需手动发起）**：
+   - **日常迭代与灰度验收默认仅执行 `--platform wx`**（微信体验版一条龙：同源版本号 → 影子导出不关 GUI → 唯一共享 CDN 增量上传 HTTP 200 → 微信 HTTP v2 上传），**严禁默认顺带导出/上传抖音**；本地秒级 `DOUYIN_MINIGAME` 编译与 `.jslib` 静态校验照常保留在 `npm run build` 中防回归；
+   - **仅当微信测通确认 OK 且用户明确主动要求发抖音时**，再执行 `release_minigame.mjs --platform dy`（或明确要求双端时 `--platform all`），走完 4 层真机等价门禁 → 抖音影子隔离导出 → 同一套共享 CDN 增量上传 HTTP 200 → `tmg` 无头直传并上报测试码至经分与管理小程序；TS/PixiJS 同理按需走 `npm run build:wechat` / `build:douyin` + 同一套共享 CDN + `upload_minigame.mjs`。
 3. **TapTap**：`build:taptap` + `pack:taptap`（版本水印）→ 真机 3 局 → 见 `taptap-minigame-adapt`。
 4. **团结多端**：绝不杀 GUI；所有渠道专属入口（如抖音右翼「侧边栏 + 桌面」置换「游戏圈」）须纳入双分辨率 GPU 审美审计。
 

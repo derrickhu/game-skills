@@ -1,9 +1,9 @@
 ---
-description: 改代码后必须执行项目 build；所有已接入微信或抖音小游戏导出的工程，主分支每次开发迭代默认自动执行完整导出+共享CDN+自动上传流水线（绝不自动提审/发外网）
+description: 改代码后必须执行项目 build；默认仅自动打包并上传微信体验版（绝不默认附带打包上传抖音，抖音仅在微信测完确认 OK 后由用户主动要求再发；绝不自动提审/发外网）
 alwaysApply: true
 ---
 
-# 改代码后必须 Build（微信 & 抖音小游戏工程默认自动走标准自动上传流水线）
+# 改代码后必须 Build（默认仅自动发微信体验版；抖音严格按需手动发起）
 
 完成任何**源码、资源、音频、数值或构建相关配置**改动后，Agent **必须在本轮对话内实际执行**项目的构建与验收命令，不得只口头提醒用户自行 build，也不得等用户催促。
 
@@ -14,19 +14,23 @@ alwaysApply: true
 3. **构建失败须先修复再继续**，不得向用户报告「已完成」并留下 broken 产物。
 4. **线上服务（云托管 / 云函数）改完必须同步部署并验活**：
    - 修改 `game-analysis`（CloudRun）、`publish_sdk/cloudfunctions/*` 或各游戏 `*-api` 云函数后，不得只停留在本地 build 让用户看不到效果；构建/单测通过后应直接执行部署（`tcb cloudrun deploy` / `tcb fn code update` / `tcb fn deploy`），并实测线上接口返回 HTTP 200 后再汇报完成（涉及破坏性库表变更、线上商业化/广告位或买量开关等高危操作仍须先二次确认）。
-5. **工作室硬标准：微信 & 抖音小游戏工程每次开发迭代默认自动走标准自动上传流水线（Auto-Ship to Trial/Test）**：
-   - **适用范围（不再受是否已盖 `release-greenlight.json` 限制）**：
-     - **微信通道**：凡已接入微信小游戏导出能力的游戏工程（命中任一指纹：`Assets/WX-WASM-SDK-V2/`、`wechat-minigame/`、`tools/upload_cdn.mjs`、`project.config.json` 或 `docs/release-greenlight.json`），主分支修改运行代码/美术/音频/配置/UI 后，**必须**自动执行 `--platform wx`（或双端变更时 `--platform all`）；
-     - **抖音通道（强制集成标准流水线）**：凡已接入抖音小游戏导出能力的游戏工程（命中任一指纹：`DyMiniGame.cs`、`douyin-minigame/`、`build:dy`、`platform/douyin` 或 `tt*` AppID），只要本轮**修改了抖音适配/多渠道逻辑、或用户要求发抖音版本/改抖音**，Agent **严禁只停留在本地导包或让用户手动传码**，必须在本轮内自动执行 `--platform dy`（双端联动改版时 `--platform all`）走完「影子导出 → 唯一共享 CDN 增量上传与 HTTP 200 校验 → `tmg upload` 无头自动上传 → 自动将测试版与测试二维码上报至经分 Web & 幸运呱小程序版本中心」全闭环；
+5. **工作室硬标准：默认只自动打包上传微信体验版；抖音严格按需由用户主动发起（WeChat-First Default, Douyin On-Demand）**：
+   - **默认迭代通道 = 仅微信体验版（`--platform wx`，严禁默认连发抖音）**：
+     - 凡已接入微信小游戏导出能力的游戏工程（命中任一指纹：`Assets/WX-WASM-SDK-V2/`、`wechat-minigame/`、`tools/upload_cdn.mjs`、`project.config.json` 或 `docs/release-greenlight.json`），主分支修改运行代码/美术/音频/配置/UI 并通过验收后，**默认只自动执行微信体验版发版（`--platform wx` / `release-unity-wx.mjs`）**；
+     - **严禁默认顺手导出或上传抖音**（禁止默认跑 `--platform all` 或自动补跑 `--platform dy`）：全工作室迭代与灰度测试统一先在**微信体验版**测通确认，避免每次小改都重复跑双端导出浪费构建时间与通道槽位；
+     - 注：本地秒级的 `DOUYIN_MINIGAME` C# 隔离编译与 `.jslib` 静态校验仍保留在 `npm run build` 中照常执行，确保抖音代码零编译回归，但不自动触发重型抖音影子导出与上传。
+   - **抖音通道 = 严格按需触发（仅用户明确要求发抖音时执行）**：
+     - 待用户在微信体验版测试确认 OK、并**明确主动发起抖音打包/上传指令**（例如明确说「发抖音体验版 / 打抖音包并上传 / 微信测完没问题了，现在发抖音 / 双端同步发版」）时，才执行 `--platform dy`（或用户明确要求双端时再跑 `--platform all`）；
+     - 一旦用户明确要求发抖音版本，Agent **严禁只停留在本地导包或让用户手动传码**，必须在本轮内一次性走完「4 层上传前真机等价自测门禁 → 影子导出 → 唯一共享 CDN 增量上传与 HTTP 200 校验 → `tmg upload` 无头自动上传 → 自动将测试版与测试二维码上报至经分 Web & 幸运呱小程序版本中心」全闭环。
    - **统一命令**：
      1. 本地编译 + 单元测试（涉及 UI / 角色 / 视觉 / 引导 / 商业化入口改动时同步过双分辨率视觉前后对比 QA 门禁）；
-     2. 自动执行跨项目通用发版脚本：
-        `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_minigame.mjs" --project <工程路径> --platform wx|dy|all --desc "<本轮迭代摘要>" --preview`
-        （`release_wx.mjs` 为向下兼容别名；内置主分支/主工作区守卫与项目级跨进程串行排队锁：自动递增并同步四端版本号 → 影子工程隔离导出微信/抖音小游戏不关 GUI → **调用工程唯一一套共享 CDN 上传脚本增量同步并校验 HTTP 200（严禁按渠道拆多套 CDN 脚本）** → 经微信 HTTP v2 / 抖音官方 `tmg` CLI 自动上传对应平台 → 自动上报版本号、更新说明及抖音测试二维码/短链到经分版本中心 & 幸运呱管理小程序）；
-     3. **人工可控红线（严禁越权自动提审/发外网）**：自动化流水线**只上传到体验版 / 抖音测试版（`trial_uploaded`）**，严禁脚本或 Agent 自动调用提审（`submit-audit`）或全量发外网（`publish`）；提审、撤回审核、灰度/全量发外网与线上回滚一律由负责人在**经分 Web 或幸运呱管理小程序**手动确认触发；
+     2. 默认仅执行微信体验版发版脚本（仅当用户明确要求发抖音时，才按需切换 `--platform dy` 或 `--platform all`）：
+        `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_minigame.mjs" --project <工程路径> --platform wx --desc "<本轮迭代摘要>"`
+        （`release_wx.mjs` 为向下兼容别名；内置主分支/主工作区守卫与项目级跨进程串行排队锁：自动递增并同步四端版本号 → 影子工程隔离导出小游戏不关 GUI → **调用工程唯一一套共享 CDN 上传脚本增量同步并校验 HTTP 200（严禁按渠道拆多套 CDN 脚本）** → 经微信 HTTP v2 / 按需抖音 `tmg` CLI 自动上传对应平台 → 自动上报版本号、更新说明及测试二维码/短链到经分版本中心 & 幸运呱管理小程序；注意微信 `upload_wx.mjs` 中 `--preview` 仅出本地预览码不传开发/体验版，正式推送体验版须走上传而非仅 `--preview`）；
+     3. **人工可控红线（严禁越权自动提审/发外网）**：自动化流水线**只上传到微信开发/体验版或按需抖音测试版（`trial_uploaded`）**，严禁脚本或 Agent 自动调用提审（`submit-audit`）或全量发外网（`publish`）；提审、撤回审核、灰度/全量发外网与线上回滚一律由负责人在**经分 Web 或幸运呱管理小程序**手动确认触发；
      4. 发版完成后，及时将递增同步后的版本号（如 `ProjectSettings.asset` / `package.json`）提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证主工作区洁净；
-     5. **并行分支仅验证不发版**：在 `task/*` worktree 分支仅执行本地编译/单测/UI 审美审计，严禁绕过主分支直接覆盖体验版/测试版；统一通过 `wt_task.mjs land --release --desc "<摘要>"` 合入 `main` 后再串行发版；
-     6. **Fail-Closed 熔断 & 上传前 4 层真机等价自测门禁**：任一编译、单测、TDD P0 门禁、**上传前 4 层导出自测门禁**（`verify_minigame_export.mjs`：`.jslib` Emscripten `autoAddDeps` 依赖扫描 → `UnityPlugin` 包契约校验 → 真 WASM Brotli 编译与 100% ABI 对齐 → 真 `game.js`/`webgl.framework.js` 沙盒实跑与 CDN HTTP 200）失败时立即阻断上传并先修根因，严禁把未过真机等价门禁的坏包推上体验版/测试版让人工踩技术雷；若本机微信开发者工具未登录/未开端口或 `tmg` 登录态过期，如实汇报具体报错与恢复命令。
+     5. **并行分支仅验证不发版**：在 `task/*` worktree 分支仅执行本地编译/单测/UI 审美审计，严禁绕过主分支直接覆盖体验版/测试版；统一通过 `wt_task.mjs land --release --desc "<摘要>"` 合入 `main` 后再串行发版（默认仅发微信体验版）；
+     6. **Fail-Closed 熔断 & 上传前 4 层真机等价自测门禁**：任一编译、单测、TDD P0 门禁、**上传前 4 层导出自测门禁**（`verify_minigame_export.mjs`：`.jslib` Emscripten `autoAddDeps` 依赖扫描 → `UnityPlugin` 包契约校验 → 真 WASM Brotli 编译与 100% ABI 对齐 → 真 `game.js`/`webgl.framework.js` 沙盒实跑与 CDN HTTP 200）失败时立即阻断上传并先修根因，严禁把未过真机等价门禁的坏包推上体验版/测试版让人工踩技术雷；若本机微信开发者工具未登录/未开端口或按需发抖音时 `tmg` 登录态过期，如实汇报具体报错与恢复命令。
    - **品质绿灯标识（`docs/release-greenlight.json`）定位澄清**：由 `game-release-readiness-gate`（`audit_release_readiness.py --stamp-greenlight`）在 8 大维度 0 P0 达标后签发，作为**正式提审上架外网**的品质准出凭证，**不再作为阻止开发版本推送体验版/测试版的前置条件**。
 
 ## 可跳过微信体验版发版的情况
@@ -47,4 +51,4 @@ alwaysApply: true
 
 ## 完成标准
 
-向用户汇报完成前，确认已执行 build 且 exit code 为 0；所有微信/抖音小游戏工程须回报本次同步后的四端版本号、共享 CDN HTTP 200 状态、体验版/测试版自动上传与经分版本中心同步结果；涉及已上线的云托管/云函数服务时，确认已部署上线且线上验活通过（或已明确说明阻塞原因）。
+向用户汇报完成前，确认已执行 build 且 exit code 为 0；所有已接入微信导出的小游戏工程须回报本次同步后的四端版本号、共享 CDN HTTP 200 状态、微信体验版自动上传与经分版本中心同步结果（**常规迭代默认不打抖音，不主动触发抖音上传**；仅在用户明确要求发抖音时回报抖音测试版与测试码结果）；涉及已上线的云托管/云函数服务时，确认已部署上线且线上验活通过（或已明确说明阻塞原因）。
