@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-10 — v2.1.81 固化「微信 `readCompressedFile` 100 MB 解压硬上限 + `Resources/` 重复未压缩 `SpriteAtlas` 源图零画质损治理」与 `< 96 MB` Fail-Closed 门禁
+
+结合《末日囤货狂》（`mori-rosa` v1.0.12 → v1.0.13）微信真机启动报错 `资源下载失败: readCompressedFile:fail convert native buffer parameter fail. native buffer exceed size limit` 实证根因剖析与修复验收（将 273 张图集源 PNG 从 `Resources/ForestArt/` 迁至非 Resources 目录 `AtlasSources/`、4 张 `ASTC_4x4` `SpriteAtlas` 迁入 `Resources/Atlases/` 由运行时缓存加载并修正 9 张 3D 载具/炮塔 `_albedo` 误跳过压缩问题，**零画质损失**将解压后 `data.bin` 从 `102.66 MB` 压降至 `59.91 MB`（立减 `42.75 MB` / `-41.6%`），CDN `.br` 降至 `50.82 MB`，Unity MCP 四场景实拍 + 微信导出 + CDN HTTP 200 全绿）：
+
+- **`10-dev/02-engine/unity-tuanjie`（v1.5.1）**：在 `references/pitfalls.md`「性能、GC 与显存（WebGL / WASM）」顶部固化 `readCompressedFile` 100 MB Native Buffer 硬悬崖、`Resources/` 留存未压缩 `SpriteAtlas` 源图双份膨胀陷阱及 `AtlasSources/` + `Resources/Atlases/` + `< 96 MB` 强门禁标准解法。
+- **`10-dev/04-platform/minigame-cdn-subpkg`（v1.4.0）**：在 `SKILL.md` §2 补全 CDN 模式下仍受微信 100 MB 解压 Native Buffer 硬限约束的红线与零画质损瘦身规范，并顺带清理 `meta.json` 遗留个人绝对路径。
+
 ## 2026-12-09 — v2.1.80 升级 `minigame-ui-ux` 至 v1.24.0：确立全工作室「高定 9-Slice 雕金珐琅胶囊/铭牌标准（全面禁绝程序裸画平面胶囊）」
 
 响应负责人对全游胶囊/标签质感的审美升级要求（严禁再用 `RoundRect` / `drawRoundedRect` 裸画平面单色胶囊或用扁平椭圆冒充行动钮），沉淀全工作室可直接复用的高定手绘雕金珐琅 9-Slice 胶囊套件与自动化烘焙管线：

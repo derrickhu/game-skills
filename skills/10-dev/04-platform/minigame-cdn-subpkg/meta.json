@@ -9,7 +9,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "summary": "首包/分包/ArtCdn、多发行渠道单一共享 CDN 铁律（One Game = One CDN Script）与构建前 CDN dry-run、零白闪异步加载标准",
   "keywords": [
     "cdn",
@@ -42,12 +42,12 @@
   },
   "grounding": {
     "truth_sources": [
-      "/Users/huyi/dk_proj/code_2/tools/upload_cdn.mjs"
+      "code_2/tools/upload_cdn.mjs"
     ],
     "rules": [
       "art-quality-over-package-size.mdc"
     ]
   },
-  "last_audited": "2026-12-08",
+  "last_audited": "2026-12-10",
   "owner": "dk-studio"
 }

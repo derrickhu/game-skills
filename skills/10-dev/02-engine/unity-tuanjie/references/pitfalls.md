@@ -16,6 +16,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 微信真机首次加载首包弹窗报 `资源下载失败: readCompressedFile:fail convert native buffer parameter fail. native buffer exceed size limit`（即使首包已走 CDN 且 `.br` 仅 ~80MB） | ① 误以为走 CDN 后首包体积无上限，未监控 `wx-game-kit/config.json` 中解压后的 `launch.data.fileSize`（微信 `readCompressedFile` 单次 Native Buffer 返回硬上限为 **100 MB / 104,857,600 B**）；② 将 `SpriteAtlas` 源 PNG 留在 `Resources/` 内且设为 `Uncompressed RGBA32`，导致 Unity 同时把 ASTC 图集与原始未压缩散图**双份打进 `data.bin`**（白白多出 60–80MB）；③ 图集前缀过滤误命中 3D 模型 `_albedo` 跳过压缩 | ① 所有 `SpriteAtlas` 源 PNG 迁出 `Resources/` 至独立非 Resources 目录（如 `AtlasSources/`），仅把 `.spriteatlas` 放进 `Resources/Atlases/`，运行时通过 `Resources.LoadAll<SpriteAtlas>("Atlases")` + `atlas.GetSprite(key)` 缓存加载（完整保留 9-Slice `border`/`pivot`/`PPU`，**零画质损失立减 40%+ `data.bin` 体积**）；② 导出脚本加 fail-closed 强门禁：解析 `wx-game-kit/config.json` 拦截 `launch.data.fileSize >= 96 MB`；③ 3D 模型 `_albedo` 排除图集前缀并显式压 `ASTC_4x4 Q100` |
 | 角色/灵宠升级、强化按钮连点发粘掉帧、刚播粒子瞬间消失 | 每次点击都调用整页 `ClearChildren + BuildScene()` 且连调 `LevelUp.Save()` + `ReportQuest.Save()` 触发 4 次同步 `wx.setStorageSync` | 缓存节点引用执行 `<0.3ms` 原位刷新（仅跨技能里程碑才局部重建）；升级接入 `OnPointerDown` + 长按连升 + `0.35s` 防抖存盘（离场/`onHide` 强制冲刷），粒子挂独立不销毁的 `FxOverlay` 层 |
 | 战斗/大地图周期性掉帧（GC 尖刺） | `Update` 中 `new` 集合/闭包、LINQ、字符串拼接、`GetComponent`/`Find` | 缓存组件引用、预分配缓冲集合、高频特效/飘字统一对象池 |
 | 真机玩几局后 WASM/显存闪退 | 换局未卸载 `ArtCdn` AssetBundle 或滥用 `Resources.Load` | 大图/逐帧放 `ArtCdn` 按局装卸；换局显式 `Unload(true)` 并清理引用 |

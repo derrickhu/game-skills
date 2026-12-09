@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-09 21:35:20",
+  "generated_at": "2026-12-10 07:37:05",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -1160,8 +1160,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.23.0",
-      "summary": "竖屏安全区、胶囊避让、黄金5级大字阶(26px硬底线/34-40px动词巨钮)、同心圆角进度条防Filled拉伸变形、纯平面哑光手绘2D UI去厚重标准、4×竞品视觉舒适度对标、一线主城布局、纯净头像个人中心、旗舰多榜与4×超采9-Slice/Loading套件",
+      "version": "1.24.0",
+      "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊标准(禁裸画平面胶囊)、黄金5级大字阶(26px硬底线/34-40px动词巨钮)、同心圆角进度条防Filled拉伸变形、纯平面哑光手绘2D UI去厚重标准、4×竞品视觉舒适度对标、一线主城布局、纯净头像个人中心、旗舰多榜与4×超采9-Slice/Loading套件",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -1240,8 +1240,9 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 68,
+      "md_lines": 69,
       "scripts": [
+        "bake_pill_9slice.py",
         "compose_loading_cover.py",
         "render_ad_button_kit.py",
         "render_loading_kit.py"
@@ -1254,6 +1255,7 @@
         "flagship-leaderboard-hall-standard.md",
         "handcrafted-ui-and-display-typography.md",
         "loading-screen-standard.md",
+        "luxury-9slice-pill-standard.md",
         "meta-vs-core-architecture.md",
         "portrait-readability-and-anti-clutter.md",
         "ringless-character-showcase-standard.md",
@@ -1287,7 +1289,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-08"
+      "last_audited": "2026-12-09"
     },
     {
       "id": "paperdoll-2d-ik-rig",
@@ -1525,7 +1527,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "summary": "团结/Unity 2022.3 C#、多系统长线解耦可扩展架构（注册表/IStatContributor/CommitMutation/EventBus/SaveMigrator）、ArtCdn、踩坑速查、无头编检与 Unity MCP 截图验收",
       "description": "Develop, structure, compile-check, MCP-verify, and manage assets for Tuanjie/Unity 2022.3 LTS minigame projects (such as code_2, code_3, game2D_cat, black-rosa, mori-rosa, srpg-rosa). Use when writing Unity C# scripts, uGUI/Sprite code, ArtImporter rules, ArtCdn AssetBundles, Editor tools, WeChat project setup/bundle identifier changes, running Tuanjie batchmode checks, or running Unity MCP Play Mode screenshot verification.",
       "aliases": [],
@@ -1594,7 +1596,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-10"
     },
     {
       "id": "colab-gpu-studio",
@@ -2114,7 +2116,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "summary": "首包/分包/ArtCdn、多发行渠道单一共享 CDN 铁律（One Game = One CDN Script）与构建前 CDN dry-run、零白闪异步加载标准",
       "description": "Manage minigame initial package size, subpackages, Unity ArtCdn AssetBundles, incremental CDN uploads, and pre-build CDN dry-run checks without sacrificing art quality. Use when configuring subpackages, splitting first-package vs CDN assets, uploading StreamingAssets, or fixing 80051 size limit errors.",
       "aliases": [],
@@ -2142,7 +2144,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-cdn-subpkg",
-      "md_lines": 62,
+      "md_lines": 65,
       "scripts": [],
       "references": [
         "preflight-and-hooks.md"
@@ -2155,7 +2157,7 @@
       },
       "grounding": {
         "truth_sources": [
-          "/Users/huyi/dk_proj/code_2/tools/upload_cdn.mjs"
+          "code_2/tools/upload_cdn.mjs"
         ],
         "rules": [
           "art-quality-over-package-size.mdc"
@@ -2163,7 +2165,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-08"
+      "last_audited": "2026-12-10"
     },
     {
       "id": "minigame-multiplatform-build",

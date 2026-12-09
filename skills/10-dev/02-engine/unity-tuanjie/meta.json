@@ -9,7 +9,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "summary": "团结/Unity 2022.3 C#、多系统长线解耦可扩展架构（注册表/IStatContributor/CommitMutation/EventBus/SaveMigrator）、ArtCdn、踩坑速查、无头编检与 Unity MCP 截图验收",
   "keywords": [
     "unity",
@@ -63,6 +63,6 @@
       "art-quality-over-package-size.mdc"
     ]
   },
-  "last_audited": "2026-12-06",
+  "last_audited": "2026-12-10",
   "owner": "dk-studio"
 }

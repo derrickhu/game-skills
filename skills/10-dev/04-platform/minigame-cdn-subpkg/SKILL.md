@@ -30,6 +30,9 @@ node tools/upload_cdn.mjs
 ```
 
 - 首包 `{md5}.webgl.data...` 与 `game.js` 的 `DATA_CDN` 对齐；md5 每次导出都变。缺文件 → `下载资源包失败 404` / `start game fail`。
+- **微信 `readCompressedFile` 100 MB 解压硬悬崖（即使走 CDN 同样受限！）**：微信基础库 `wx.getFileSystemManager().readCompressedFile()` 单次返回 Native Buffer 上限为 **100 MB（`104,857,600` 字节）**。只要 `wx-game-kit/config.json` 中解压后的 `launch.data.fileSize` 超过 100 MB，真机就会直接弹窗报错 `readCompressedFile:fail convert native buffer parameter fail. native buffer exceed size limit`。
+  - **头号元凶（零画质损立减 40%+ 体积）**：把 `SpriteAtlas` 的未压缩源 PNG 留在 `Resources/` 目录内，会导致 Unity 同时打包 `SpriteAtlas`（ASTC）与所有 `Uncompressed RGBA32` 散图两份进 `data.bin`。**强制规范**：源 PNG 统一放非 Resources 目录（如 `AtlasSources/`），仅把 `.spriteatlas` 放 `Resources/Atlases/` 由代码通过 `Resources.LoadAll<SpriteAtlas>("Atlases")` + `GetSprite(key)` 缓存加载（无损保留 9-Slice `border`/`pivot`/`PPU`）。
+  - **Fail-Closed 导出门禁**：微信导出脚本须在 `DoExport` 后校验 `launch.data.fileSize < 96 MB`（留足 4 MB 安全缓冲），超限直接熔断阻断上传，并优先把超标大背景/逐帧图迁入 `ArtCdn` 按需 AssetBundle。
 - `StreamingAssets` 没传：能进游戏但角色帧/战场背景缺失。
 - 汇报必须写：包体大小、是否走 CDN、本次新上传的首包文件名。
 
