@@ -112,6 +112,27 @@
 
 ---
 
+## 3.5 Unity 统一基础包零重复接入（`com.gp.publish-sdk` ≥ 0.5.0）
+
+自 `com.gp.publish-sdk` **v0.5.0** 起，工作室已将 v2.0 标准启动屏收口为基础包内置组件 **`Gp.PublishSdk.PublishLoadingView`**（源码位于 `publish_sdk/packages/sdk-unity/Runtime/UI/PublishLoadingView.cs`），**严禁后续新游或改版工程再向业务目录复制 300+ 行重复的 `LoadingScreen` UI 代码**：
+
+```csharp
+// 任意 Unity/团结 游戏仅需极薄包装（~15 行配置）即可一次接齐全部 v2.0 规范：
+PublishLoadingView.SuppressAutoHide();
+var loading = PublishLoadingView.Open(new PublishLoadingOptions {
+    ParentRoot = Ui.Root,            // 默认自动上寻根 Canvas，全面屏 19.5:9 / 21:9 零黑边 noBorder 铺满
+    CopyrightOwner = "深圳幸运呱科技有限公司",
+    AgeRatingLabel = ComplianceConstants.CadpaAge12,
+    StatusFont = Fonts.Kai,
+    CompleteText = "开始游戏",
+}, transform);
+```
+
+- 自动完成：`1080×1920 noBorder` 铺满、套件 `Art/loading_bar_fill` + `RectMask2D` 圆角零变形、脉冲前端星芒 `Art/loading_bar_head`、底部正中 `y=40px` 实时动态版本号 `AppVersionInfo.Display`、微信端首帧落屏后自动 `WxLoadingPage.Hide()` 从 86% 平滑推进至 100%、淡出瞬间释放 `blocksRaycasts`、以及 `SetProgressForInspect` / `HideImmediate` 软著与审计定帧契约。
+- 同步内置 **`Gp.PublishSdk.PublishDiagnosticDialog`**（搭配 `FiveTapTrigger` 一行唤起标准「账号诊断信息 + 6 位一次性认领码」弹窗）。
+
+---
+
 ## 4. 自动化验收与软著截屏定帧契约
 
 每个工程的 `LoadingScreenView`（或 `LoadingScene`）必须预留干净的定帧检视接口，供自动化 UI 审美审计与 `game-softcopyright-pipeline` 捕获 `00_loading_screen.png`：

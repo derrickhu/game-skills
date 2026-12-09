@@ -378,7 +378,7 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
             ("玩家ID与复制", [r"复制\s*ID|玩家\s*ID"]),
             ("统一动态版本号", [r"AppVersionInfo|resolveAppVersion|formatVersionFooter"]),
             ("5连点触发器", [r"FiveTapTrigger"]),
-            ("账号诊断/认领码弹窗", [r"账号诊断|一次性认领码|RequestClaimCode"]),
+            ("账号诊断/认领码弹窗", [r"账号诊断|一次性认领码|RequestClaimCode|PublishDiagnosticDialog"]),
         ],
     )
 
@@ -394,19 +394,19 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
         ],
     )
 
-    # 8. 合规启动 Loading 页（必须接入工作室统一 loading-cover.json 套件 + 统一包常量 + 著作权人 + 适龄标 + 动态版本号 + 隐藏封面）
+    # 8. 合规启动 Loading 页（必须接入工作室统一 loading-cover.json v2.0 完整配置 + 套件资产 + 统一包 PublishLoadingView/常量 + 动态版本号 + 隐藏封面）
     add_check(
         "loading_compliance",
-        "8. 合规启动 Loading 页 (loading-cover.json 套件 + 统一包健康忠告/适龄常量 + 动态版本号 + 著作权人 + WxLoadingPage.Hide)",
+        "8. 合规启动 Loading 页 (loading-cover.json v2.0 完整套件 + PublishLoadingView/统一常量 + 动态版本号 + 著作权人 + WxLoadingPage.Hide)",
         [
-            ("统一健康游戏忠告", [r"ComplianceConstants\.HealthGameNotice|HEALTH_GAME_NOTICE"]),
-            ("著作权人/软著", [r"著作权人|软著"]),
-            ("CADPA适龄标", [r"ComplianceConstants\.CadpaAge|CADPA_AGE_LABELS|适龄提示"]),
-            ("启动页动态版本号", [r"AppVersionInfo|resolveAppVersion|formatVersionFooter"]),
-            ("隐藏微信启动封面", [r"WxLoadingPage\.Hide|hideWxLoadingPage"]),
+            ("统一健康游戏忠告", [r"ComplianceConstants\.HealthGameNotice|HEALTH_GAME_NOTICE|PublishLoadingView"]),
+            ("著作权人/软著", [r"著作权人|软著|CopyrightOwner"]),
+            ("CADPA适龄标", [r"ComplianceConstants\.CadpaAge|CADPA_AGE_LABELS|适龄提示|AgeRatingLabel|PublishLoadingView"]),
+            ("启动页动态版本号", [r"AppVersionInfo|resolveAppVersion|formatVersionFooter|PublishLoadingView"]),
+            ("隐藏微信启动封面", [r"WxLoadingPage\.Hide|hideWxLoadingPage|PublishLoadingView"]),
         ],
     )
-    # 追加校验工作室统一 Loading v2.0 配置文件（loading-cover.json），杜绝老工程继续使用手绘 PIL 私脚本
+    # 追加深度校验工作室统一 Loading v2.0 配置文件（loading-cover.json）及生成产物，彻底拦截 10 行空壳占位配置与老旧手绘 PIL 脚本
     lc_check = checks[-1]
     lc_candidates = [root / "loading-cover.json", root / "unity" / "loading-cover.json"]
     lc_file = next((p for p in lc_candidates if p.exists()), None)
@@ -415,18 +415,46 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
         lc_check["passed"] = False
     else:
         try:
+            lc_base = lc_file.parent
             lc_data = json.loads(lc_file.read_text(encoding="utf-8"))
             age = str(lc_data.get("ageRating") or "").strip()
             owner = str((lc_data.get("compliance") or {}).get("copyrightOwner") or "").strip()
             theme = str(lc_data.get("theme") or "gold").strip()
+            kv_path = str(lc_data.get("kvPath") or "").strip()
+            ver_src = str(lc_data.get("versionSource") or "").strip()
+            outputs = lc_data.get("outputs") if isinstance(lc_data.get("outputs"), dict) else {}
+
             if age not in ("8+", "12+", "16+"):
                 lc_check["missing"].append(f"loading-cover.json ageRating 无效({age})")
                 lc_check["passed"] = False
             if not owner:
                 lc_check["missing"].append("loading-cover.json compliance.copyrightOwner 缺失")
                 lc_check["passed"] = False
-            if lc_check["passed"] or (age in ("8+", "12+", "16+") and owner):
-                ev = f"{lc_file.relative_to(root)}(age={age}, theme={theme})"
+            if not kv_path:
+                lc_check["missing"].append("loading-cover.json 缺少 kvPath（空壳占位配置会被发版流水线跳过统一合成器，导致启动封面缺版本号与官方 CADPA 徽章）")
+                lc_check["passed"] = False
+            elif not (lc_base / kv_path).exists():
+                lc_check["missing"].append(f"loading-cover.json kvPath 指向文件不存在({kv_path})")
+                lc_check["passed"] = False
+            if not ver_src:
+                lc_check["missing"].append("loading-cover.json 缺少 versionSource（无法自动同步印刻 vX.Y.Z 版本号）")
+                lc_check["passed"] = False
+            if engine == "unity":
+                for key in ("unityCover", "unityBarFill", "unityBarHead", "wechatCover", "gameJs"):
+                    rel = str(outputs.get(key) or "").strip()
+                    if not rel:
+                        lc_check["missing"].append(f"loading-cover.json outputs.{key} 缺失")
+                        lc_check["passed"] = False
+                    elif key in ("unityCover", "unityBarFill", "unityBarHead") and not (lc_base / rel).exists():
+                        lc_check["missing"].append(f"尚未跑 compose_loading_cover.py 生成套件产物({rel})")
+                        lc_check["passed"] = False
+            else:
+                if not outputs:
+                    lc_check["missing"].append("loading-cover.json outputs 缺失")
+                    lc_check["passed"] = False
+
+            if lc_check["passed"]:
+                ev = f"{lc_file.relative_to(root)}(v2.0 full, age={age}, theme={theme}, verSrc={ver_src})"
                 lc_check["evidence"] = (lc_check["evidence"] + ", " + ev) if lc_check["evidence"] else ev
         except Exception as exc:
             lc_check["missing"].append(f"loading-cover.json 解析失败({exc})")

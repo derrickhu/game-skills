@@ -14,9 +14,9 @@ description: >-
 
 ## 0. 统一包唯一接入与一键体检门禁（交付必跑）
 
-- **Unity / 团结**：`Packages/manifest.json` 声明 `"com.gp.publish-sdk": "file:.../publish_sdk/packages/sdk-unity"` + 业务 `.asmdef` 引用 `"Gp.PublishSdk"`（同包内 `Gp.PublishSdk.WeChat` 在安装微信小游戏 SDK 时自动编译并注册 `WxRuntimeDriver`）。
+- **Unity / 团结**：`Packages/manifest.json` 声明 `"com.gp.publish-sdk": "file:.../publish_sdk/packages/sdk-unity"` + 业务 `.asmdef` 引用 `"Gp.PublishSdk"`（同包内 `Gp.PublishSdk.WeChat` 在安装微信小游戏 SDK 时自动编译并注册 `WxRuntimeDriver`；`v0.5.0+` 内置开箱即用统一启动屏 `PublishLoadingView` 与 5 连点账号诊断弹窗 `PublishDiagnosticDialog`，严禁逐项目复制 300+ 行 Loading UI 代码）。
 - **PixiJS / TS**：`package.json` 声明 `"@gp/publish-sdk": "file:../publish_sdk/packages/sdk-ts"`。
-- **严禁拷贝/重造轮子**：禁止将 `PublishAuthClient.cs`、`WxPrivacyGate.cs`、`GameManageClient.cs`、`PublishAnalyticsClient.cs`、`LocalDualSlotStore.cs`、`CloudBaseHttpClient.cs` 拷贝进业务目录，也禁止在业务层硬编码 `tcloudbase.com` 域名、`/analytics-ingest/track`、`/game-analysis/api/client/v1/*` 或直调微信隐私/剪贴板/封面 API。
+- **严禁拷贝/重造轮子**：禁止将 `PublishAuthClient.cs`、`WxPrivacyGate.cs`、`GameManageClient.cs`、`PublishAnalyticsClient.cs`、`LocalDualSlotStore.cs`、`CloudBaseHttpClient.cs` 拷贝进业务目录，也禁止在业务层硬编码 `tcloudbase.com` 域名、`/analytics-ingest/track`、`/game-analysis/api/client/v1/*` 或直调微信隐私/剪贴板/封面 API；启动封面配置 `loading-cover.json` 必须完整声明 `kvPath`/`logoPath`/`outputs`/`versionSource` 并经 `compose_loading_cover.py` 生成套件资源（`audit_base_kit.py --strict` 强拦截 10 行空壳占位配置）。
 
 ```bash
 python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict
