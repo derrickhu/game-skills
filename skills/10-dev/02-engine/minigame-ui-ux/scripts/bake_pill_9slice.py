@@ -15,8 +15,8 @@ production-grade, halo-free, 100% symmetric, seamless-stretch 9-slice PNGs:
 
 Output specs:
   - Canvas size: 256 x 64 px (RGBA, 0 white halo)
-  - 9-slice border (Unity L,B,R,T): (60, 0, 60, 0)  [use scale = height / 64]
-  - PixiJS NineSlicePlane: left=60, top=0, right=60, bottom=0 (scale = h / 64)
+  - 9-slice border (Unity L,B,R,T): (48, 0, 48, 0)  [use scale = height / 64]
+  - PixiJS NineSlicePlane: left=48, top=0, right=48, bottom=0 (scale = h / 64)
 
 Usage:
   /usr/bin/python3 bake_pill_9slice.py --sheet raw_pill_sheet.png --out assets/pill_kit [--proof /tmp/pill_proof.png]
@@ -115,9 +115,9 @@ def bake_single_pill(rgba_img: Image.Image, target_w=TARGET_W, target_h=TARGET_H
     sarr = np.asarray(scaled_img, dtype=np.float32)
 
     # 4. Build exact (target_h x target_w) 9-slice with razor-sharp endcaps and seamless center stretch band
-    # Take the clean endcap [0 : cap_px - 6] and smooth 18px luminance feather into pure uniform center_slice
-    keep = max(36, cap_px - 8)
-    blend = 18
+    # Take the clean endcap [0 : cap_px - 14] and smooth 14px luminance feather ending exactly at cap_px
+    keep = max(32, cap_px - 14)
+    blend = cap_px - keep
     center_slice = np.median(sarr[:, scaled_w // 2 - 14:scaled_w // 2 + 14, :], axis=1, keepdims=True)
     # Build output canvas with 1px transparent top/bottom padding so Unity clamping never smears edge pixels
     out = np.zeros((target_h, target_w, 4), dtype=np.float32)
