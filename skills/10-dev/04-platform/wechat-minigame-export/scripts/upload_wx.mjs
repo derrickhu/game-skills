@@ -444,7 +444,63 @@ function assertDevToolsOk(actionLabel, res) {
   }
 }
 
-async function runDevToolsAction({ port, projectDir, appid, version, desc, preview, open, qrOut }) {
+function findDroppedSubpackages(sz, sizes) {
+  if (!sz || !Array.isArray(sz.packages) || !sizes || !Array.isArray(sizes.subRoots)) return [];
+  const norm = (s) => String(s || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+  const dropped = [];
+  for (const sub of sizes.subRoots) {
+    if (!sub || sub.bytes < 256 * 1024) continue; // 忽略空占位分包（如 CDN 模式下空的 data-package）
+    const subKey = norm(sub.root || sub.name);
+    const nameKey = norm(sub.name);
+    const matched = sz.packages.find((p) => {
+      const pk = norm(p?.name);
+      return pk && (pk === subKey || pk === nameKey);
+    });
+    const uploadedBytes = matched ? Number(matched.size || 0) : 0;
+    if (uploadedBytes < Math.max(64 * 1024, Math.floor(sub.bytes * 0.5))) {
+      dropped.push({ name: sub.name, root: sub.root, localBytes: sub.bytes, uploadedBytes });
+    }
+  }
+  return dropped;
+}
+
+function createCleanUploadStageDir(projectDir, appid) {
+  const stageDir = path.join(os.tmpdir(), `wx_clean_upload_${appid}_${Date.now()}`);
+  const cpRes = spawnSync('cp', ['-c', '-R', projectDir, stageDir], { stdio: 'ignore' });
+  if (cpRes.status !== 0 || !fs.existsSync(stageDir)) {
+    fs.rmSync(stageDir, { recursive: true, force: true });
+    fs.cpSync(projectDir, stageDir, { recursive: true });
+  }
+  const cfgPath = path.join(stageDir, 'project.config.json');
+  if (fs.existsSync(cfgPath)) {
+    try {
+      const cfg = readJson(cfgPath);
+      cfg.setting = cfg.setting || {};
+      cfg.setting.ignoreUploadUnusedFiles = false;
+      cfg.setting.ignoreDevUnusedFiles = false;
+      fs.writeFileSync(cfgPath, `${JSON.stringify(cfg, null, 2)}\n`, 'utf-8');
+    } catch (_) {}
+  }
+  return stageDir;
+}
+
+async function uploadViaDevToolsHttp(port, targetDir, version, desc) {
+  const qs = new URLSearchParams({ project: targetDir, version, desc });
+  let res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
+  // 微信开发者工具 Electron v2.02 已知缺陷：首次直接调 /v2/upload 跳过了 initElectronBackend，
+  // 报 _winIdAndProjectPathMap；先调一次 /v2/preview?qr-format=base64 完成窗口映射预热后再重传即可 100% 命中。
+  if (res.status !== 200 && /_winIdAndProjectPathMap|RENDERER_PROJECT/.test(res.raw || '')) {
+    console.log(`[DevTools HTTP :${port}] 检测到 Electron 窗口映射未初始化，先调 /v2/preview 预热后再上传...`);
+    const warmQs = new URLSearchParams({ project: targetDir, 'qr-format': 'base64' });
+    await httpGetJson(`http://127.0.0.1:${port}/v2/preview?${warmQs.toString()}`, 120000).catch(() => null);
+    await new Promise((r) => setTimeout(r, 1500));
+    res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
+  }
+  assertDevToolsOk('上传', res);
+  return res;
+}
+
+async function runDevToolsAction({ port, projectDir, appid, version, desc, preview, open, qrOut, sizes }) {
   if (open) {
     const qs = new URLSearchParams({ project: projectDir });
     console.log(`[DevTools HTTP :${port}] 正在打开项目 ${projectDir}...`);
@@ -469,23 +525,41 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
     return;
   }
 
-  const qs = new URLSearchParams({ project: projectDir, version, desc });
   console.log(`[DevTools HTTP :${port}] 正在上传版本 ${version} 到微信公众平台...`);
-  let res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
-  // 微信开发者工具 Electron v2.02 已知缺陷：首次直接调 /v2/upload 跳过了 initElectronBackend，
-  // 报 _winIdAndProjectPathMap；先调一次 /v2/preview?qr-format=base64 完成窗口映射预热后再重传即可 100% 命中。
-  if (res.status !== 200 && /_winIdAndProjectPathMap|RENDERER_PROJECT/.test(res.raw || '')) {
-    console.log(`[DevTools HTTP :${port}] 检测到 Electron 窗口映射未初始化，先调 /v2/preview 预热后再上传...`);
-    const warmQs = new URLSearchParams({ project: projectDir, 'qr-format': 'base64' });
-    await httpGetJson(`http://127.0.0.1:${port}/v2/preview?${warmQs.toString()}`, 120000).catch(() => null);
-    await new Promise((r) => setTimeout(r, 1500));
-    res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
+  let res = await uploadViaDevToolsHttp(port, projectDir, version, desc);
+  let sz = res.json?.info?.size || res.json?.size;
+  let dropped = findDroppedSubpackages(sz, sizes);
+
+  // 微信开发者工具 GUI 长期打开项目后，fileUtils 内存索引与 WeappLocalData 容易陈旧，
+  // 导致外部 rsync 覆盖 wasmcode/<hash>.wasm.br 后 DevTools 静默漏打（实传 0.00 MB，真机报 load wasm failed!）。
+  // 命中时自动通过独立干净暂存目录重传并二次强校验，严禁静默交付 0 MB 坏包！
+  if (dropped.length > 0) {
+    const detail = dropped.map((d) => `${d.name}(本地 ${mb(d.localBytes)} → 实传 ${mb(d.uploadedBytes)})`).join(', ');
+    console.warn(`⚠️ 检测到微信开发者工具漏打关键分包：${detail}`);
+    console.warn('   自动克隆至干净隔离暂存目录重传（绕过 DevTools 旧窗口文件缓存，不关闭 GUI）...');
+    let stageDir = '';
+    try {
+      stageDir = createCleanUploadStageDir(projectDir, appid);
+      res = await uploadViaDevToolsHttp(port, stageDir, version, desc);
+      sz = res.json?.info?.size || res.json?.size;
+      dropped = findDroppedSubpackages(sz, sizes);
+    } finally {
+      if (stageDir) {
+        try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch (_) {}
+      }
+    }
+    if (dropped.length > 0) {
+      const stillBad = dropped.map((d) => `${d.name}(本地 ${mb(d.localBytes)} → 实传 ${mb(d.uploadedBytes)})`).join(', ');
+      throw new Error(
+        `[FAIL-CLOSED] 隔离目录重传后关键分包依然缺失：${stillBad}！\n` +
+        `请检查 project.config.json 的 packOptions.ignore 或 game.json 的 subpackages 配置，严禁将缺 wasmcode 的坏包交付体验版！`
+      );
+    }
   }
-  assertDevToolsOk('上传', res);
+
   saveVersionRecord(appid, version, desc, port);
   console.log(`✅ 上传成功！版本 ${version} 已推送至微信公众平台「版本管理 → 开发版本」`);
   console.log(`   备注: ${desc}`);
-  const sz = res.json?.info?.size || res.json?.size;
   if (sz) {
     const pkgs = Array.isArray(sz.packages)
       ? sz.packages.map((p) => `${p.name}=${mb(p.size)}`).join(' | ')
@@ -606,6 +680,7 @@ async function main() {
     preview: args.preview,
     open: args.open,
     qrOut: args.qrOut,
+    sizes,
   });
 
   // 体验版上传成功后，静默异步上报至经分统一版本管理台账（最佳努力，绝不阻断上传主流程）

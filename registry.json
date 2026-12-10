@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-10 09:29:13",
+  "generated_at": "2026-12-10 23:50:15",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -2462,7 +2462,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.6.1",
+      "version": "1.6.2",
       "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + 腾讯官方 @weadmin/minigame-helper 全矩阵一次登录 Keychain 持久化零扫码直提审核与 LaunchAgent 常驻保活）",
       "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
@@ -2501,7 +2501,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 141,
+      "md_lines": 142,
       "scripts": [
         "ensure_ttsdk.mjs",
         "release_minigame.mjs",
@@ -2528,7 +2528,8 @@
         "truth_sources": [
           "code_2",
           "xiaochu2",
-          "game-analysis"
+          "game-analysis",
+          "mori-rosa"
         ],
         "rules": [
           "build-after-change.mdc",
@@ -2538,7 +2539,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-09"
+      "last_audited": "2026-12-10"
     },
     {
       "id": "game-perf-memory",

@@ -9,7 +9,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + 腾讯官方 @weadmin/minigame-helper 全矩阵一次登录 Keychain 持久化零扫码直提审核与 LaunchAgent 常驻保活）",
   "keywords": [
     "导出微信",
@@ -59,7 +59,8 @@
     "truth_sources": [
       "code_2",
       "xiaochu2",
-      "game-analysis"
+      "game-analysis",
+      "mori-rosa"
     ],
     "rules": [
       "build-after-change.mdc",
@@ -67,6 +68,6 @@
       "parallel-task-isolation.mdc"
     ]
   },
-  "last_audited": "2026-12-09",
+  "last_audited": "2026-12-10",
   "owner": "dk-studio"
 }

@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-10 — v2.1.83 根治微信开发者工具 Electron v2.02 常驻窗口静默漏打 `/wasmcode/` 分包（`0.00 MB` → 真机 `load wasm failed!`）并落地 Fail-Closed 隔离重传保险丝
+
+结合《末日囤货狂》（`mori-rosa` `v1.0.20 → v1.0.21`）真机报 `Error: <Error: load wasm failed!>` / `still waiting runDependencies, ids=["wasm-instantiate"]` 实证排障：对照主目录与影子目录 `/v2/preview` 打包体积，定位到微信开发者工具 GUI 长期打开项目后，外部 `rsync --delete` 替换 `wasmcode/<md5>.wasm.br` 会导致 DevTools 窗口内存状态与 `WeappLocalData`（含 `ignoreDevUnusedFiles: true`）陈旧，即使调用 `/v2/resetfileutils` 仍仅上传 `13 B`（`/wasmcode/=0.00 MB`）而静默丢弃 `6.25 MB` WASM 二进制：
+
+- **`10-dev/04-platform/wechat-minigame-export`（v1.6.2）**：
+  - 在 `scripts/upload_wx.mjs` 新增 **`findDroppedSubpackages()` Fail-Closed 实传分包体量对账**与 **`createCleanUploadStageDir()` APFS 零拷贝干净隔离目录自动重传**（显式强制 `ignoreUploadUnusedFiles = false` / `ignoreDevUnusedFiles = false`），无需关闭用户 GUI 即可绕过 DevTools 脏缓存补齐完整 `wasmcode` 分包，二次对账仍缺失则直接熔断报错；
+  - 同步于 `mori-rosa` `v1.0.21` 实测验真（自动检出 `6.25 MB → 0.00 MB` 并一键隔离重传至 `TOTAL=8.62 MB | /wasmcode/=6.25 MB`），并在 `SKILL.md` §6 沉淀完整避坑条目。
+
 ## 2026-12-10 — v2.1.82 沉淀《末日囤货狂》`v1.0.10–v1.0.12` 美术与 UI 全面升级实证：清透异形顶饰 UI、2048 锐利 SDF 防双重加粗、废土战斗「晴日破败」多城区差异化与离屏 3D 载具 `1024 MSAA + Alpha 涂装蒙版`
 
 结合《末日囤货狂》（`mori-rosa` `v1.0.10 → v1.0.12`）多轮视觉原型对比与 Unity MCP 双分辨率实机验收实证（二级面板彻底告别暗沉割裂与糊字、丧尸城五大战区从 `L=0.207 / dark=91.4%` 跃升至 `L=0.524 / dark=8.2%` 并落地 5 色零贴图增量实时涂装），提炼跨项目可复用美术与 UI 标准件：

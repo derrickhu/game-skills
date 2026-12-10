@@ -66,6 +66,7 @@ node tools/upload_cdn.mjs
 - **关键实证避坑（Electron v2.02.x）**：
   1. HTTP v2 的项目目录参数名是 **`project`**（不是 v1 的 `projectpath`，传错会报 `code 31 缺失参数 'project / appid'`）。
   2. Electron v2.02 存在官方缺陷：首次直接调 `/v2/upload` 时跳过了 `initElectronBackend`，导致报错 `winId is not found in _winIdAndProjectPathMap in electron mode`；脚本检测到该错误后自动先调一次 `/v2/preview?project=<dir>&qr-format=base64` 完成窗口映射预热，再重调 `/v2/upload` 即可 100% 上传成功。
+  3. **GUI 常驻窗口 `fileUtils` / `WeappLocalData` 陈旧导致 `/wasmcode/` 静默漏打（`0.00 MB`，真机报 `load wasm failed!` / `still waiting runDependencies ["wasm-instantiate"]`）**：当微信开发者工具已打开目标小游戏目录，外部 `rsync --delete` 替换 `wasmcode/<md5>.wasm.br` 后，即使调 `/v2/resetfileutils`，DevTools 仍可能只打进 `13B` 空 `game.js` 而把 `6 MB` `.wasm.br` 静默丢弃。`upload_wx.mjs` 现已内置 **Fail-Closed 分包体积对账 + APFS 干净隔离目录自动重传**：一旦检测到本地 `>= 256 KB` 的分包在 DevTools 实传中 `< 50%`，自动克隆至 `/tmp/wx_clean_upload_<appid>_<ts>`（同时覆写 `ignoreUploadUnusedFiles/ignoreDevUnusedFiles = false`）重传并二次对账，若仍缺失则直接熔断报错，彻底杜绝 0 MB 坏包上线。
 - **内置防坑保险丝**：
   - **主分支独占发版 + 跨进程串行排队锁**：`release_wx.mjs` 默认拒绝在并行任务 worktree 或非主分支（`task/*`）直接发版（紧急分支联调需显式加 `--allow-branch-release`），并通过 `~/.config/wechat-devtools-upload/locks/<repo>.lock` 自动串行排队（死 PID / 超时锁自动回收），在获锁后再自增版本号，彻底消除并发发版撞版本号或踩踏 `/tmp/*_wx_shadow`。
   - **四端版本号单一真相源**：发版流水线（`release_wx.mjs`）导出前自动递增/同步 `ProjectSettings/ProjectSettings.asset` 的 `bundleVersion`，使构建进 WASM 的 `Application.version`、微信启动封面水印、游戏内 Loading/设置页（统一由 `Gp.PublishSdk.AppVersionInfo` 渲染）及微信后台上传版本号 100% 一致。
