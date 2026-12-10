@@ -46,6 +46,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 微信真机挂了自定义 `PIXI.Filter` 的 Sprite/Container 整层消失（0 像素，Mac 模拟器正常且 `new PIXI.Filter()` 不抛异常） | 片元着色器用 `precision mediump float` 声明 `inputSize`/`outputFrame`（与 PixiJS 默认顶点着色器隐式 `highp` 冲突，OpenGL ES 2.0 `gl.linkProgram` 静默失败），或给已设 `Graphics.mask` 的关键底层容器直接挂自定义 Filter | 自定义 `PIXI.Filter` 必须显式提供匹配 `precision highp float` 的 vertex+fragment 并声明 `uniform highp vec4 inputSize; uniform highp vec4 outputFrame;`；关键不透明底层与已挂载遮罩的容器绝不直接挂自定义 Filter，仅将滤镜挂在无遮罩叠加流光层以保底永不白屏/透底 |
 | 微信 iOS 真机进游戏零报错但永久黑屏（日志无任何渲染/纹理上传） | 在小游戏真机上设置 `PIXI.Ticker.maxFPS`（微信 iOS 的 `rAF` 时间戳与 `performance.now()` 时钟源不一致，导致 `Ticker._lastFrame` 算出负 `delta` 永久跳过 `update`/渲染） | 小游戏端严禁设 `ticker.maxFPS`（保持默认 `0`）；需要 30/60fps 动态控帧降耗时，改调宿主原生 `wx.setPreferredFramesPerSecond(30 / 60)`（浏览器端仍可用 `maxFPS`） |
 | 微信真机玩几分钟后手机明显发烫 | 被动收益每帧 60Hz 广播 `moneyChanged` + 每帧改 `PIXI.Text.text`（真机 `pixiPatch` 每次文字上传都要做同步 `ctx.getImageData + gl.texImage2D`）；全屏二级页打开时底层主舞台未隐藏；未解锁剪影挂大量实时 `ColorMatrixFilter` | 被动收益广播节流至 ~4Hz、跳字文本 ≤10Hz 且加字符串相等脏检查；全屏不透明页淡入完成后自动隐藏/暂停底层主场景；静态剪影/灰度离线烘焙至带上限的 `RenderTexture` 缓存；高频短音效加 45~75ms 节流与微信并发实例上限 |
 | 场景待机或白天仍掉帧卡顿 | `ticker` 60 FPS 调存档迁移/深拷贝、每帧扫描光源/`new Set()`/拼指纹 | 进入或变更时缓存状态；迁移函数加 `WeakSet` O(1) 快路径；稳态早退零分配 |
