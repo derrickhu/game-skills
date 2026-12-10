@@ -35,7 +35,7 @@ description: >-
 动手前先读：
 
 - [references/prompt-hard-rules.md](references/prompt-hard-rules.md) — 禁否定句、实物色、参考图防主体污染
-- [references/visual-hierarchy-and-color-layering.md](references/visual-hierarchy-and-color-layering.md) — 画面质感统一、地面低饱和调冷与前景暖色分层、日间视觉舒适度定量门禁（明度/暗像素/背景噪点）、2.5D 手绘漫画河道四层 Shader 配方
+- [references/visual-hierarchy-and-color-layering.md](references/visual-hierarchy-and-color-layering.md) — 画面质感统一、地面低饱和调冷与前景暖色分层、日间视觉舒适度定量门禁（明度/暗像素/背景噪点）、2.5D 手绘漫画河道四层 Shader 配方、废土战斗「晴日破败」多城区差异化方法论与离屏 3D 载具 `1024 MSAA + Alpha 涂装蒙版` 融入 2D 手绘世界标准
 - [references/sprite-sheet-qc.md](references/sprite-sheet-qc.md) — 精灵表网格/锚定/scale_profile
 - [references/map-layered-pipeline.md](references/map-layered-pipeline.md) — 可玩分层地图合同
 - [references/iso-deco-room-art.md](references/iso-deco-room-art.md) — 等距房壳与家具

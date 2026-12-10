@@ -1,5 +1,17 @@
 # Skill 研发体系演进日志
 
+## 2026-12-10 — v2.1.82 沉淀《末日囤货狂》`v1.0.10–v1.0.12` 美术与 UI 全面升级实证：清透异形顶饰 UI、2048 锐利 SDF 防双重加粗、废土战斗「晴日破败」多城区差异化与离屏 3D 载具 `1024 MSAA + Alpha 涂装蒙版`
+
+结合《末日囤货狂》（`mori-rosa` `v1.0.10 → v1.0.12`）多轮视觉原型对比与 Unity MCP 双分辨率实机验收实证（二级面板彻底告别暗沉割裂与糊字、丧尸城五大战区从 `L=0.207 / dark=91.4%` 跃升至 `L=0.524 / dark=8.2%` 并落地 5 色零贴图增量实时涂装），提炼跨项目可复用美术与 UI 标准件：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.25.0）**：
+  - 在 `references/comic-ui-polish-and-tmp.md` §3 新增第 4 条「杜绝粗体 TTF 叠加 `FontStyles.Bold` 双重加粗糊团 + `2048×2048`（`pt=64, pad=10, Sharpness=0.28`）高清 SDF 图集 + 零模糊硬投影」；
+  - 新增 §5.3「面板与大世界同画风融合 + 异形手绘顶饰 + `2× Retina (PPU=200) ASTC_4x4 Q100` + 高饱和 Ben-Day 漫画半调品质卡」，彻底破解二级面板发暗、方正、与主世界割裂的通病；
+  - 在 `references/ui-case-method.md` 新增第 6 条「视觉原型多维试色 × 异形定调闭环（先选调再铺量）」。
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.7.0）**：
+  - 在 `references/visual-hierarchy-and-color-layering.md` 新增 §7「废土/末日战斗场景『晴日破败（Daylight Ruined）』改造与多城区差异化方法论」（破败靠裂纹/野草/锈车/残垣结构叙事而非压黑屏幕；多套优秀原型直接收编为递进章节生态矩阵；敌怪高对比着装 + `+15%~20%` 体型 + `ASTC_4x4 Q100` 保黑线）；
+  - 新增 §8「2.5D 游戏中离屏 3D 载具/单位融入 2D 手绘世界标准」（`1024×1024` + `4× MSAA` 离屏 RT、零新增贴图 `*_albedo.png` Alpha 通道涂装蒙版实时换色保护黑线与轮胎、平滑法线切线烘焙无裂缝漫画描边 + 轻盈脚底定位环）。
+
 ## 2026-12-10 — v2.1.81 固化「微信 `readCompressedFile` 100 MB 解压硬上限 + `Resources/` 重复未压缩 `SpriteAtlas` 源图零画质损治理」与 `< 96 MB` Fail-Closed 门禁
 
 结合《末日囤货狂》（`mori-rosa` v1.0.12 → v1.0.13）微信真机启动报错 `资源下载失败: readCompressedFile:fail convert native buffer parameter fail. native buffer exceed size limit` 实证根因剖析与修复验收（将 273 张图集源 PNG 从 `Resources/ForestArt/` 迁至非 Resources 目录 `AtlasSources/`、4 张 `ASTC_4x4` `SpriteAtlas` 迁入 `Resources/Atlases/` 由运行时缓存加载并修正 9 张 3D 载具/炮塔 `_albedo` 误跳过压缩问题，**零画质损失**将解压后 `data.bin` 从 `102.66 MB` 压降至 `59.91 MB`（立减 `42.75 MB` / `-41.6%`），CDN `.br` 降至 `50.82 MB`，Unity MCP 四场景实拍 + 微信导出 + CDN HTTP 200 全绿）：
