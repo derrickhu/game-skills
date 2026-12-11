@@ -54,5 +54,6 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts
 
 ## 4. 激励视频摘要
 
-- `isAdShowing` 互斥；`isEnded === true` 才发奖；无填充友好提示。
+- `isAdShowing` 互斥；`isEnded === true` 才发奖；无填充友好提示；局内直点式广告钮（无弹窗遮罩）须在 `Ads.IsBusy` 期间即时冻结战斗防加载期城墙被拆毁。
+- **真机零演示片铁律（Fail-Closed）**：微信真机（`!IsDevEnv`）严禁因新增场景漏配 `adUnitId` 或 `CreateRewardedVideoAd` 抛异常而穿透到内置 2 秒演示片；`DefaultRewarded` 严禁留空，且必须用单测自动扫描全工程所有 `Ads.Show` 调用点强制 100% 映射真实 `adunit-*` 与经分业务组。
 - 测试广告位上线前全部换成正式位。

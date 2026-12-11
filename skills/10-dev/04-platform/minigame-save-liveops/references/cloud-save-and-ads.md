@@ -46,6 +46,13 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
 - **抖音不要传 `multiton`**（部分基础库 create 会失败）。
 - 同一时刻仍只允许一条在播。
 - 真机发布前测试广告位全部换成正式位；GM 跳过广告仅 `devtools` 生效。
+- **【真机零演示片与全场景防漏配铁律（`code_2` 实证复盘）】**：
+  - **踩坑实证**：迭代中新增了局内角楼救场（`wall_rescue`）与协作加次（`coop_extra_try`）两个广告入口，但漏补 `AdUnits.RewardedOf` 映射，加之 `DefaultRewarded` 为空且 `#if WX` 分支外存在穿透到 `ShowFallback` 演示片的路径，导致线上真机直接播放 2 秒「（演示）激励视频」白发奖励、零收入。
+  - **四重硬护栏**：
+    1. **编译级隔离演示片**：`#if WX ... #else ShowFallback() #endif`，微信编译分支内仅允许 `if (IsDevEnv)` 开发者工具走演示片；真机空 `adUnitId` 或 `CreateRewardedVideoAd` 异常一律走 `FailWx` 报错提示并 `return`，**物理杜绝真机穿透演示片**。
+    2. **非空默认兜底**：一旦接入正式流量主，必须将 `DefaultRewarded` 设为正式主激励位（严禁留空 `""`），确保兜底不白给。
+    3. **单测全工程自动扫描**：在 EditMode/Vitest 写入正则扫描测试（如 `AdsIntegrityTests`），扫描全工程所有 `Ads.Show(...)` / 封装调用点，强制每个场景字面量 100% 登记在 `AllRewardedScenes`、`RewardedOf`（解析为真实 `adunit-*`）与 `GroupKeyOf`（非 `reward_default`）。
+    4. **局内直点广告冻结保护**：挂在战斗 HUD 上、无全屏模态弹窗遮罩的广告入口（如城墙救场技），战斗主循环必须接入 `Ads.IsBusy` 即时冻结时间与输入，避免 1–3 秒广告加载期间城墙被拆毁导致看完视频无法兑奖。
 
 ## 5. 启动即开转发
 
