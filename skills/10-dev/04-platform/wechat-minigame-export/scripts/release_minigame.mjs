@@ -380,6 +380,7 @@ function findExportDir(repoRoot, engineRoot, platform) {
           path.join(repoRoot, 'dist-wx'),
           path.join(repoRoot, 'build-wx'),
           path.join(repoRoot, 'minigame'),
+          repoRoot,
         ];
   for (const c of candidates) {
     if (fs.existsSync(path.join(c, 'project.config.json'))) return c;
@@ -757,7 +758,7 @@ async function main() {
         `=== [0/3] 四端版本号统一同步：v${targetVer} (${path.basename(repoRoot)} / ${engine} / 平台=${platforms.join('+')}) ===`,
       );
       syncVersionToProject(repoRoot, engineRoot, targetVer);
-      if (engine === 'unity') composeLoadingCoverIfConfigured(repoRoot, engineRoot, targetVer);
+      composeLoadingCoverIfConfigured(repoRoot, engineRoot, targetVer);
 
       for (const p of platforms) {
         if (engine === 'unity') {

@@ -653,7 +653,13 @@ async function main() {
     }
   }
 
-  const repoDir = path.resolve(projectDir, '..', '..');
+  const repoDir =
+    [projectDir, path.resolve(projectDir, '..'), path.resolve(projectDir, '..', '..')].find(
+      (d) =>
+        fs.existsSync(path.join(d, '.git')) ||
+        fs.existsSync(path.join(d, 'package.json')) ||
+        fs.existsSync(path.join(d, 'ProjectSettings', 'ProjectSettings.asset')),
+    ) || path.resolve(projectDir, '..', '..');
   const version = peekNextVersion(appid, args.ver, repoDir);
   const desc = args.desc || buildDefaultDesc(repoDir);
   const devtools = await detectDevToolsServicePort(args.port);
