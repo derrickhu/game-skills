@@ -31,6 +31,9 @@ alwaysApply: true
      4. 发版完成后，及时将递增同步后的版本号（如 `ProjectSettings.asset` / `package.json`）提交回 `origin/main`（如 `chore(release): sync version vX.Y.Z`），保证主工作区洁净；
      5. **并行分支仅验证不发版**：在 `task/*` worktree 分支仅执行本地编译/单测/UI 审美审计，严禁绕过主分支直接覆盖体验版/测试版；统一通过 `wt_task.mjs land --release --desc "<摘要>"` 合入 `main` 后再串行发版（默认仅发微信体验版）；
      6. **Fail-Closed 熔断 & 上传前 4 层真机等价自测门禁**：任一编译、单测、TDD P0 门禁、**上传前 4 层导出自测门禁**（`verify_minigame_export.mjs`：`.jslib` Emscripten `autoAddDeps` 依赖扫描 → `UnityPlugin` 包契约校验 → 真 WASM Brotli 编译与 100% ABI 对齐 → 真 `game.js`/`webgl.framework.js` 沙盒实跑与 CDN HTTP 200）失败时立即阻断上传并先修根因，严禁把未过真机等价门禁的坏包推上体验版/测试版让人工踩技术雷；若本机微信开发者工具未登录/未开端口或按需发抖音时 `tmg` 登录态过期，如实汇报具体报错与恢复命令。
+     7. **「用完即清」资源、临时产物与工具窗口回收红线（Resource & Window Hygiene）**：
+        - **微信开发者工具窗口用完即清**：严禁从 `task/*` worktree 直接打开/上传微信开发者工具（防删目录后残留幽灵窗口占满多窗口上限）；`upload_wx.mjs` 已内置自愈与回收机制——每次上传自动清理陈旧 `/tmp/wx_clean_upload_*`、上传后尝试 `/v2/close`，遇多窗口上限（`已经打开多个项目窗口了`）或单进程累计自动打开窗口 `>= 4` / 渲染进程 `>= 24` 时，在确认无其他工程并发发版锁前提下自动通过官方 `/v2/quit` + 后台静默重启（`open -g`）清空僵尸窗口（也可随时手动运行 `node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/upload_wx.mjs" --cleanup` 一键回收）；
+        - **临时截图 / 探针脚本 / 本地服务用完即清**：凡本轮任务在 `/tmp/<task>_*` 创建的临时抓图脚本、原始截图、临时构建产物，在最终对比图与 QA 报告归档至 Artifact 目录并完成验收后，**必须在本轮收尾前清理干净**；为验收/抓图临时拉起的 Vite dev server、HTTP 静态服务或无头 Chrome 进程必须在验收完毕后显式关闭，严禁遗留后台孤儿进程或污染工作区。
    - **品质绿灯标识（`docs/release-greenlight.json`）定位澄清**：由 `game-release-readiness-gate`（`audit_release_readiness.py --stamp-greenlight`）在 8 大维度 0 P0 达标后签发，作为**正式提审上架外网**的品质准出凭证，**不再作为阻止开发版本推送体验版/测试版的前置条件**。
 
 ## 可跳过微信体验版发版的情况

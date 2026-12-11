@@ -66,7 +66,8 @@ node tools/upload_cdn.mjs
 - **关键实证避坑（Electron v2.02.x）**：
   1. HTTP v2 的项目目录参数名是 **`project`**（不是 v1 的 `projectpath`，传错会报 `code 31 缺失参数 'project / appid'`）。
   2. Electron v2.02 存在官方缺陷：首次直接调 `/v2/upload` 时跳过了 `initElectronBackend`，导致报错 `winId is not found in _winIdAndProjectPathMap in electron mode`；脚本检测到该错误后自动先调一次 `/v2/preview?project=<dir>&qr-format=base64` 完成窗口映射预热，再重调 `/v2/upload` 即可 100% 上传成功。
-  3. **GUI 常驻窗口 `fileUtils` / `WeappLocalData` 陈旧导致 `/wasmcode/` 静默漏打（`0.00 MB`，真机卡「初始化中」/报 `load wasm failed!`）**：当微信开发者工具已打开目标小游戏目录，外部 `rsync --delete` 替换 `wasmcode/<md5>.wasm.br` 后，即使调 `/v2/resetfileutils`，DevTools 仍可能只打进 `13B` 空 `game.js` 而把 `5~6 MB` `.wasm.br` 静默丢弃。`upload_wx.mjs` 现已内置 **上传前目录探针刷新 + Fail-Closed 分包体积对账 + 双重自愈重传**：① 上传前显式关闭 `ignoreUploadUnusedFiles/ignoreDevUnusedFiles` 并刷新 `wasmcode/` 权限/时间戳及目录探针；② 一旦检测到本地 `>= 256 KB` 的分包在 DevTools 实传中 `< 50%`，先尝试克隆至干净隔离暂存目录重传，若遇 DevTools 多窗口上限（`已经打开多个项目窗口了`）或仍缺失则自动 `/v2/close` 关闭该工程陈旧窗口重建索引后直接重传；二次对账仍缺失则直接熔断报错，彻底杜绝 0 MB 坏包上线。
+  3. **GUI 常驻窗口 `fileUtils` / `WeappLocalData` 陈旧导致 `/wasmcode/` 静默漏打（`0.00 MB`，真机卡「初始化中」/报 `load wasm failed!`）**：当微信开发者工具已打开目标小游戏目录，外部 `rsync --delete` 替换 `wasmcode/<md5>.wasm.br` 后，即使调 `/v2/resetfileutils`，DevTools 仍可能只打进 `13B` 空 `game.js` 而把 `5~6 MB` `.wasm.br` 静默丢弃。`upload_wx.mjs` 现已内置 **上传前目录探针刷新 + Fail-Closed 分包体积对账 + 双重自愈重传**：① 上传前显式关闭 `ignoreUploadUnusedFiles/ignoreDevUnusedFiles` 并刷新 `wasmcode/` 权限/时间戳及目录探针；② 一旦检测到本地 `>= 256 KB` 的分包在 DevTools 实传中 `< 50%`，先尝试克隆至干净隔离暂存目录重传，若遇 DevTools 多窗口上限（`已经打开多个项目窗口了`）或仍缺失则自动 `/v2/close` 或复位重建索引后直接重传；二次对账仍缺失则直接熔断报错，彻底杜绝 0 MB 坏包上线。
+  4. **Electron v2.02.2603302 `/v2/close` 静默不关窗导致多窗口积压撞上限（`已经打开多个项目窗口了，请先关闭一些后重试 (code 10)`）**：实测该版本 `/v2/close` 虽返回 HTTP 200 `{}` 但不会销毁 Electron 项目窗口，连续跨项目/临时目录上传约 15 次后必定撞多窗口上限（且目录已删除的 `.wt-*` 幽灵窗口更会令 `/v2/close` 报 `code 19`）。`upload_wx.mjs` 现已内置 **「用完即清」多窗口自愈与自动回收机制**：① 上传前自动清理陈旧 `/tmp/wx_clean_upload_*`；② `/v2/preview` 预热命中多窗口上限时，在确认 `~/.config/wechat-devtools-upload/locks/` 无其他工程并发发版锁前提下，自动调用官方 `GET /v2/quit` → 等待进程优雅退出 → `open -g -a /Applications/wechatwebdevtools.app` 后台静默重启（不抢焦点、保留登录态与服务端口）→ 恢复端口后自动续传；③ 每次上传完成后尝试 `/v2/close`，若使用临时目录上传或单 DevTools 进程累计窗口 `>= 4` / Renderer 进程 `>= 24`（且无 `--keep-open` 与其他并发锁），自动触发上述优雅复位保持工具轻量；也可随时手动执行 `node upload_wx.mjs --cleanup` 一键回收。
 - **内置防坑保险丝**：
   - **主分支独占发版 + 跨进程串行排队锁**：`release_wx.mjs` 默认拒绝在并行任务 worktree 或非主分支（`task/*`）直接发版（紧急分支联调需显式加 `--allow-branch-release`），并通过 `~/.config/wechat-devtools-upload/locks/<repo>.lock` 自动串行排队（死 PID / 超时锁自动回收），在获锁后再自增版本号，彻底消除并发发版撞版本号或踩踏 `/tmp/*_wx_shadow`。
   - **四端版本号单一真相源**：发版流水线（`release_wx.mjs`）导出前自动递增/同步 `ProjectSettings/ProjectSettings.asset` 的 `bundleVersion`，使构建进 WASM 的 `Application.version`、微信启动封面水印、游戏内 Loading/设置页（统一由 `Gp.PublishSdk.AppVersionInfo` 渲染）及微信后台上传版本号 100% 一致。
@@ -76,6 +77,9 @@ node tools/upload_cdn.mjs
 ```bash
 # 自检服务端口、登录态、包体与首包 CDN
 node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/upload_wx.mjs" --project <导出目录> --check
+
+# 用完即清：一键清理陈旧 /tmp/wx_clean_upload_* 并优雅复位微信开发者工具积压窗口
+node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/upload_wx.mjs" --cleanup
 
 # 【推荐·跨项目通用一条龙】四端版本号递增同步 → 影子导出微信（不关 GUI）→ 增量上传 CDN → 自动上传微信开发/体验版
 node "$DEV_SKILL_ROOT/skills/10-dev/04-platform/wechat-minigame-export/scripts/release_wx.mjs" \

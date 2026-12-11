@@ -33,6 +33,48 @@ const RELEASE_WX_SCRIPT = path.resolve(
 );
 const RELEASE_LOCKS_DIR = path.join(os.homedir(), '.config', 'wechat-devtools-upload', 'locks');
 
+function detectActiveDevToolsPortSync() {
+  if (process.platform !== 'darwin') return 0;
+  const base = path.join(os.homedir(), 'Library', 'Application Support', '微信开发者工具');
+  if (!fs.existsSync(base)) return 0;
+  const candidates = [];
+  try {
+    for (const ent of fs.readdirSync(base, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      const defDir = path.join(base, ent.name, 'Default');
+      const ideFile = path.join(defDir, '.ide');
+      if (!fs.existsSync(ideFile)) continue;
+      const port = Number(fs.readFileSync(ideFile, 'utf-8').trim());
+      if (!Number.isInteger(port) || port <= 1024 || port >= 65536) continue;
+      const statusFile = path.join(defDir, '.ide-status');
+      const statusOn = fs.existsSync(statusFile) && fs.readFileSync(statusFile, 'utf-8').trim() === 'On';
+      candidates.push({ port, statusOn, mtime: fs.statSync(ideFile).mtimeMs });
+    }
+  } catch (_) {}
+  candidates.sort((a, b) => Number(b.statusOn) - Number(a.statusOn) || b.mtime - a.mtime);
+  return candidates[0]?.port || 0;
+}
+
+function closeDevToolsForWorktree(wtRoot) {
+  const port = detectActiveDevToolsPortSync();
+  if (!port || !wtRoot || !fs.existsSync(wtRoot)) return;
+  const candidates = [
+    wtRoot,
+    path.join(wtRoot, 'wechat-minigame', 'minigame'),
+    path.join(wtRoot, 'unity', 'wechat-minigame', 'minigame'),
+    path.join(wtRoot, 'build', 'wechat'),
+  ];
+  for (const dir of candidates) {
+    if (!fs.existsSync(path.join(dir, 'project.config.json'))) continue;
+    try {
+      const qs = new URLSearchParams({ project: dir });
+      spawnSync('curl', ['-sS', '--max-time', '3', `http://127.0.0.1:${port}/v2/close?${qs.toString()}`], {
+        stdio: 'ignore',
+      });
+    } catch (_) {}
+  }
+}
+
 function usage() {
   console.log(`用法: node wt_task.mjs <command> [options]
 
@@ -696,6 +738,7 @@ function cmdLand(opts) {
         execGit(['push', 'origin', '--delete', taskBranch], ctx.currentRoot, { allowFail: true });
       }
       if (!opts.keepWt) {
+        closeDevToolsForWorktree(ctx.currentRoot);
         execGit(['worktree', 'remove', '--force', ctx.currentRoot], ctx.mainRoot, { inherit: true });
         execGit(['branch', '-D', taskBranch], ctx.mainRoot, { inherit: true });
         execGit(['worktree', 'prune'], ctx.mainRoot, { allowFail: true });
@@ -711,6 +754,7 @@ function cmdLand(opts) {
       }
 
       if (!opts.keepWt) {
+        closeDevToolsForWorktree(ctx.currentRoot);
         execGit(['worktree', 'remove', '--force', ctx.currentRoot], ctx.mainRoot, { inherit: true });
         execGit(['branch', '-d', taskBranch], ctx.mainRoot, { inherit: true });
         execGit(['worktree', 'prune'], ctx.mainRoot, { allowFail: true });
@@ -793,6 +837,7 @@ function cmdClean(opts) {
       console.log(`⚠️  跳过 ${wt.branch || abs}（dirty=${dirty.length}, merged=${merged}；强删请加 --force）`);
       continue;
     }
+    closeDevToolsForWorktree(abs);
     execGit(['worktree', 'remove', '--force', abs], ctx.mainRoot, { inherit: true });
     if (wt.branch) {
       execGit(['branch', opts.force || mergedOrigin ? '-D' : '-d', wt.branch], ctx.mainRoot, { allowFail: true });

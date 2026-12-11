@@ -29,6 +29,11 @@ const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
 const STATE_DIR = path.join(os.homedir(), '.config', 'wechat-devtools-upload');
 const VERSIONS_DIR = path.join(STATE_DIR, 'versions');
+const LOCKS_DIR = path.join(STATE_DIR, 'locks');
+const DEVTOOLS_SESSION_FILE = path.join(STATE_DIR, 'devtools_session.json');
+const DEVTOOLS_APP_PATH = '/Applications/wechatwebdevtools.app';
+const DEVTOOLS_AUTO_RECYCLE_PROJECTS = 4;
+const DEVTOOLS_AUTO_RECYCLE_RENDERERS = 24;
 
 function parseArgs(argv) {
   const args = {
@@ -43,6 +48,9 @@ function parseArgs(argv) {
     open: false,
     withCdn: false,
     skipCdnCheck: false,
+    cleanup: false,
+    keepOpen: false,
+    noAutoReset: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -59,6 +67,9 @@ function parseArgs(argv) {
     else if (a === '--open') args.open = true;
     else if (a === '--with-cdn') args.withCdn = true;
     else if (a === '--skip-cdn-check') args.skipCdnCheck = true;
+    else if (a === '--cleanup') args.cleanup = true;
+    else if (a === '--keep-open') args.keepOpen = true;
+    else if (a === '--no-auto-reset') args.noAutoReset = true;
     else if (a === '--help' || a === '-h') args.help = true;
   }
   return args;
@@ -80,6 +91,9 @@ function printHelp() {
   --open                   在微信开发者工具中打开项目目录
   --with-cdn               上传前自动跑一次 node tools/upload_cdn.mjs
   --skip-cdn-check         跳过首包 CDN HTTP 200 预检
+  --cleanup                清理陈旧 /tmp/wx_clean_upload_* 并优雅复位微信开发者工具多窗口
+  --keep-open              上传后保留开发者工具窗口，跳过自动窗口回收检查
+  --no-auto-reset          遇多窗口上限时不自动 /v2/quit 复位，直接报错退出
   --port <端口号>          显式指定服务端口（默认自动读取 .ide 文件）
   --project, -p <目录>     指定含 project.config.json 的小游戏导出目录（跨项目通用）
 `);
@@ -527,23 +541,226 @@ function createCleanUploadStageDir(projectDir, appid) {
   return stageDir;
 }
 
-async function uploadViaDevToolsHttp(port, targetDir, version, desc) {
-  const qs = new URLSearchParams({ project: targetDir, version, desc });
-  let res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err && err.code === 'EPERM';
+  }
+}
+
+function hasOtherActiveReleaseLocks(selfRepoSlug = '') {
+  if (!fs.existsSync(LOCKS_DIR)) return false;
+  try {
+    for (const ent of fs.readdirSync(LOCKS_DIR, { withFileTypes: true })) {
+      if (!ent.isDirectory() || !ent.name.endsWith('.lock')) continue;
+      const ownerPath = path.join(LOCKS_DIR, ent.name, 'owner.json');
+      if (!fs.existsSync(ownerPath)) continue;
+      try {
+        const owner = readJson(ownerPath);
+        if (!owner || !isPidAlive(Number(owner.pid))) continue;
+        if (selfRepoSlug && owner.repo === selfRepoSlug) continue;
+        if (Number(owner.pid) === process.pid || Number(owner.pid) === process.ppid) continue;
+        return true;
+      } catch (_) {}
+    }
+  } catch (_) {}
+  return false;
+}
+
+function getDevToolsMainPid() {
+  if (process.platform !== 'darwin') return 0;
+  try {
+    const out = execFileSync('pgrep', ['-f', `${DEVTOOLS_APP_PATH}/Contents/MacOS/Electron`], {
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    const first = Number(out.split(/\s+/)[0]);
+    return Number.isInteger(first) && first > 0 ? first : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function countDevToolsRenderers() {
+  if (process.platform !== 'darwin') return 0;
+  try {
+    const out = execFileSync('pgrep', ['-f', 'wechatwebdevtools Helper \\(Renderer\\)'], {
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return out ? out.split(/\r?\n/).filter(Boolean).length : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function cleanupStaleTempUploads(maxAgeMs = 30 * 60 * 1000) {
+  const tmpDir = os.tmpdir();
+  let removed = 0;
+  try {
+    const now = Date.now();
+    for (const ent of fs.readdirSync(tmpDir, { withFileTypes: true })) {
+      if (!ent.isDirectory() || !ent.name.startsWith('wx_clean_upload_')) continue;
+      const full = path.join(tmpDir, ent.name);
+      try {
+        const st = fs.statSync(full);
+        if (maxAgeMs <= 0 || now - st.mtimeMs >= maxAgeMs) {
+          fs.rmSync(full, { recursive: true, force: true });
+          removed++;
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+  if (removed > 0) {
+    console.log(`🧹 已清理 ${removed} 个陈旧的微信上传临时目录 (/tmp/wx_clean_upload_*)`);
+  }
+  return removed;
+}
+
+function recordDevToolsOpenedProject(targetDir) {
+  const pid = getDevToolsMainPid();
+  if (!pid) return { pid: 0, count: 0 };
+  let session = { pid, projects: [] };
+  try {
+    if (fs.existsSync(DEVTOOLS_SESSION_FILE)) {
+      const prev = readJson(DEVTOOLS_SESSION_FILE);
+      if (prev && Number(prev.pid) === pid && Array.isArray(prev.projects)) {
+        session = { pid, projects: prev.projects };
+      }
+    }
+  } catch (_) {}
+  const norm = path.resolve(targetDir);
+  if (!session.projects.includes(norm)) {
+    session.projects.push(norm);
+  }
+  try {
+    fs.mkdirSync(STATE_DIR, { recursive: true });
+    fs.writeFileSync(DEVTOOLS_SESSION_FILE, `${JSON.stringify(session, null, 2)}\n`, 'utf-8');
+  } catch (_) {}
+  return { pid, count: session.projects.length };
+}
+
+function resetDevToolsSessionTracker(newPid = 0) {
+  try {
+    fs.mkdirSync(STATE_DIR, { recursive: true });
+    fs.writeFileSync(DEVTOOLS_SESSION_FILE, `${JSON.stringify({ pid: newPid, projects: [] }, null, 2)}\n`, 'utf-8');
+  } catch (_) {}
+}
+
+async function recycleDevToolsGracefully(port, reason, explicitPort = 0) {
+  if (process.platform !== 'darwin' || !fs.existsSync(DEVTOOLS_APP_PATH)) {
+    return null;
+  }
+  console.log(`🧹 [DevTools 用完即清] ${reason} → 通过官方 /v2/quit 优雅退出并后台重启...`);
+  if (port) {
+    await httpGetJson(`http://127.0.0.1:${port}/v2/quit`, 8000).catch(() => null);
+  }
+  const exitDeadline = Date.now() + 12000;
+  while (Date.now() < exitDeadline) {
+    if (!getDevToolsMainPid()) break;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  if (getDevToolsMainPid()) {
+    console.warn('⚠️ 微信开发者工具在 12s 内未完成退出（可能存在未关闭弹窗），跳过自动重启。');
+    return null;
+  }
+  spawnSync('open', ['-g', '-a', DEVTOOLS_APP_PATH], { stdio: 'ignore' });
+  const readyDeadline = Date.now() + 25000;
+  while (Date.now() < readyDeadline) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const fresh = await detectDevToolsServicePort(explicitPort);
+    if (fresh && fresh.loggedIn) {
+      resetDevToolsSessionTracker(getDevToolsMainPid());
+      console.log(`✅ 微信开发者工具已洁净重启并恢复服务端口 :${fresh.port}（已登录，历史积压窗口已清零）`);
+      return fresh;
+    }
+  }
+  console.warn('⚠️ 微信开发者工具后台重启后 25s 内未就绪，请检查服务端口或登录态。');
+  return null;
+}
+
+async function uploadViaDevToolsHttp(port, targetDir, version, desc, opts = {}) {
+  let activePort = port;
+  const doUpload = (p) => {
+    const qs = new URLSearchParams({ project: targetDir, version, desc });
+    return httpGetJson(`http://127.0.0.1:${p}/v2/upload?${qs.toString()}`, 240000);
+  };
+  const doWarmPreview = (p) => {
+    const warmQs = new URLSearchParams({ project: targetDir, 'qr-format': 'base64' });
+    return httpGetJson(`http://127.0.0.1:${p}/v2/preview?${warmQs.toString()}`, 120000).catch((e) => ({
+      status: 0,
+      raw: String(e?.message || e),
+      json: null,
+    }));
+  };
+
+  let res = await doUpload(activePort);
+  let warmRes = null;
   // 微信开发者工具 Electron v2.02 已知缺陷：首次直接调 /v2/upload 跳过了 initElectronBackend，
   // 报 _winIdAndProjectPathMap；先调一次 /v2/preview?qr-format=base64 完成窗口映射预热后再重传即可 100% 命中。
   if (res.status !== 200 && /_winIdAndProjectPathMap|RENDERER_PROJECT/.test(res.raw || '')) {
-    console.log(`[DevTools HTTP :${port}] 检测到 Electron 窗口映射未初始化，先调 /v2/preview 预热后再上传...`);
-    const warmQs = new URLSearchParams({ project: targetDir, 'qr-format': 'base64' });
-    await httpGetJson(`http://127.0.0.1:${port}/v2/preview?${warmQs.toString()}`, 120000).catch(() => null);
-    await new Promise((r) => setTimeout(r, 1500));
-    res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
+    console.log(`[DevTools HTTP :${activePort}] 检测到 Electron 窗口映射未初始化，先调 /v2/preview 预热后再上传...`);
+    warmRes = await doWarmPreview(activePort);
+    const windowCapHit = /已经打开多个项目窗口了|打开过多/.test(`${warmRes?.raw || ''} ${res?.raw || ''}`);
+    if (windowCapHit) {
+      if (!opts.noAutoReset && !hasOtherActiveReleaseLocks(opts.selfRepoSlug)) {
+        const fresh = await recycleDevToolsGracefully(
+          activePort,
+          '检测到多窗口上限（已经打开多个项目窗口了）',
+          opts.explicitPort || 0,
+        );
+        if (fresh && fresh.port) {
+          activePort = fresh.port;
+          warmRes = await doWarmPreview(activePort);
+          await new Promise((r) => setTimeout(r, 1500));
+          res = await doUpload(activePort);
+        }
+      } else {
+        throw new Error(
+          `DevTools 预热失败：微信开发者工具已达多窗口上限（已经打开多个项目窗口了）。\n` +
+          `请关闭多余窗口，或运行 node ${path.basename(__filename)} --cleanup 一键清理复位后重试。`,
+        );
+      }
+    } else {
+      await new Promise((r) => setTimeout(r, 1500));
+      res = await doUpload(activePort);
+    }
+  }
+  if (res.status !== 200 && warmRes && warmRes.status !== 200 && /_winIdAndProjectPathMap/.test(res.raw || '')) {
+    const warmDetail = warmRes.json?.message || warmRes.raw || `HTTP ${warmRes.status}`;
+    throw new Error(`DevTools 预热(/v2/preview)失败导致上传中断：${warmDetail}`);
   }
   assertDevToolsOk('上传', res);
-  return res;
+  return { res, port: activePort };
 }
 
-async function runDevToolsAction({ port, projectDir, appid, version, desc, preview, open, qrOut, sizes }) {
+async function postUploadCleanup(activePort, targetDir, { selfRepoSlug = '', explicitPort = 0, keepOpen = false, noAutoReset = false } = {}) {
+  // 1. 最佳努力通知 DevTools 关闭本次项目窗口（兼容新版修复 /v2/close 的工具）
+  try {
+    const closeQs = new URLSearchParams({ project: targetDir });
+    await httpGetJson(`http://127.0.0.1:${activePort}/v2/close?${closeQs.toString()}`, 5000).catch(() => null);
+  } catch (_) {}
+
+  // 2. 记录本轮 DevTools 进程累计打开窗口数；Electron v2.02 中 /v2/close 不回收窗口，
+  //    达到安全阈值后在无并发发版锁前提下自动优雅复位，避免长期累积撞多窗口上限与吃满内存。
+  const session = recordDevToolsOpenedProject(targetDir);
+  const renderers = countDevToolsRenderers();
+  if (keepOpen || noAutoReset) return;
+  const isDisposableDir = targetDir.startsWith(os.tmpdir()) || path.basename(targetDir).startsWith('.wt-');
+  const overThreshold = session.count >= DEVTOOLS_AUTO_RECYCLE_PROJECTS || renderers >= DEVTOOLS_AUTO_RECYCLE_RENDERERS;
+  if ((isDisposableDir || overThreshold) && !hasOtherActiveReleaseLocks(selfRepoSlug)) {
+    const why = isDisposableDir
+      ? `已使用临时目录(${path.basename(targetDir)})上传完成`
+      : `本轮累计窗口=${session.count} / 渲染进程=${renderers} 达回收阈值`;
+    await recycleDevToolsGracefully(activePort, why, explicitPort);
+  }
+}
+
+async function runDevToolsAction({ port, explicitPort = 0, selfRepoSlug = '', keepOpen = false, noAutoReset = false, projectDir, appid, version, desc, preview, open, qrOut, sizes }) {
+  cleanupStaleTempUploads();
   if (open) {
     const qs = new URLSearchParams({ project: projectDir });
     console.log(`[DevTools HTTP :${port}] 正在打开项目 ${projectDir}...`);
@@ -568,14 +785,18 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
     return;
   }
 
-  console.log(`[DevTools HTTP :${port}] 正在上传版本 ${version} 到微信公众平台...`);
-  let res = await uploadViaDevToolsHttp(port, projectDir, version, desc);
+  let activePort = port;
+  let lastOpenedTarget = projectDir;
+  console.log(`[DevTools HTTP :${activePort}] 正在上传版本 ${version} 到微信公众平台...`);
+  let up = await uploadViaDevToolsHttp(activePort, projectDir, version, desc, { selfRepoSlug, explicitPort, noAutoReset });
+  let res = up.res;
+  activePort = up.port;
   let sz = res.json?.info?.size || res.json?.size;
   let dropped = findDroppedSubpackages(sz, sizes);
 
   // 微信开发者工具 GUI 长期打开项目后，fileUtils 内存索引与 WeappLocalData 容易陈旧，
   // 导致外部 rsync 覆盖 wasmcode/<hash>.wasm.br 后 DevTools 静默漏打（实传 0.00 MB，真机卡「初始化中」/报 load wasm failed!）。
-  // 命中时依次采用双层自愈：① 独立干净暂存目录重传（不关 GUI）；② 若遇多窗口上限或仍缺失，自动 /v2/close 该工程缓存窗口重建索引再重传；
+  // 命中时依次采用双层自愈：① 独立干净暂存目录重传（不关 GUI）；② 若遇多窗口上限或仍缺失，自动 /v2/close 或复位重建索引再重传；
   // 二次强校验仍异常则 Fail-Closed 硬熔断，严禁静默交付 0 MB 坏包！
   if (dropped.length > 0) {
     const detail = dropped.map((d) => `${d.name}(本地 ${mb(d.localBytes)} → 实传 ${mb(d.uploadedBytes)})`).join(', ');
@@ -584,22 +805,32 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
     let stageDir = '';
     try {
       stageDir = createCleanUploadStageDir(projectDir, appid);
-      res = await uploadViaDevToolsHttp(port, stageDir, version, desc);
+      lastOpenedTarget = stageDir;
+      up = await uploadViaDevToolsHttp(activePort, stageDir, version, desc, { selfRepoSlug, explicitPort, noAutoReset });
+      res = up.res;
+      activePort = up.port;
       sz = res.json?.info?.size || res.json?.size;
       dropped = findDroppedSubpackages(sz, sizes);
     } catch (stageErr) {
       console.warn(`   ⚠️ 隔离暂存目录重传受限（${stageErr?.message || stageErr}），回退为关闭该工程陈旧窗口重建索引...`);
     } finally {
       if (stageDir) {
+        try {
+          const closeStageQs = new URLSearchParams({ project: stageDir });
+          await httpGetJson(`http://127.0.0.1:${activePort}/v2/close?${closeStageQs.toString()}`, 5000).catch(() => null);
+        } catch (_) {}
         try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch (_) {}
       }
     }
     if (dropped.length > 0) {
       console.warn(`🔄 正在关闭该工程在 DevTools 中的陈旧缓存窗口 (/v2/close) 并直接重传版本 ${version}...`);
       const closeQs = new URLSearchParams({ project: projectDir });
-      await httpGetJson(`http://127.0.0.1:${port}/v2/close?${closeQs.toString()}`, 15000).catch(() => null);
+      await httpGetJson(`http://127.0.0.1:${activePort}/v2/close?${closeQs.toString()}`, 15000).catch(() => null);
       await new Promise((r) => setTimeout(r, 1800));
-      res = await uploadViaDevToolsHttp(port, projectDir, version, desc);
+      lastOpenedTarget = projectDir;
+      up = await uploadViaDevToolsHttp(activePort, projectDir, version, desc, { selfRepoSlug, explicitPort, noAutoReset });
+      res = up.res;
+      activePort = up.port;
       sz = res.json?.info?.size || res.json?.size;
       dropped = findDroppedSubpackages(sz, sizes);
     }
@@ -613,7 +844,7 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
     console.log('✅ 自愈重传后，微信实传关键分包体积校验 100% 恢复正常！');
   }
 
-  saveVersionRecord(appid, version, desc, port);
+  saveVersionRecord(appid, version, desc, activePort);
   console.log(`✅ 上传成功！版本 ${version} 已推送至微信公众平台「版本管理 → 开发版本」`);
   console.log(`   备注: ${desc}`);
   if (sz) {
@@ -624,12 +855,33 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
   } else if (res.raw && res.raw.trim() && res.raw.trim() !== '{}') {
     console.log('   返回:', res.raw.trim().slice(0, 400));
   }
+
+  await postUploadCleanup(activePort, lastOpenedTarget, {
+    selfRepoSlug,
+    explicitPort,
+    keepOpen,
+    noAutoReset,
+  });
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     printHelp();
+    return;
+  }
+  if (args.cleanup) {
+    cleanupStaleTempUploads(0);
+    if (hasOtherActiveReleaseLocks()) {
+      console.warn('⚠️ 检测到其他工程正在执行串行发版锁，跳过微信开发者工具重启回收以免中断对方上传。');
+      return;
+    }
+    const cur = await detectDevToolsServicePort(args.port);
+    if (!cur) {
+      console.log('ℹ️ 微信开发者工具未运行或未开启服务端口，临时目录清理完成。');
+      return;
+    }
+    await recycleDevToolsGracefully(cur.port, '手动执行 --cleanup 用完即清', args.port);
     return;
   }
 
@@ -734,8 +986,13 @@ async function main() {
     }
   }
 
+  const selfRepoSlug = path.basename(repoDir).replace(/[^a-zA-Z0-9_-]/g, '_');
   await runDevToolsAction({
     port: devtools.port,
+    explicitPort: args.port,
+    selfRepoSlug,
+    keepOpen: args.keepOpen,
+    noAutoReset: args.noAutoReset,
     projectDir,
     appid,
     version,
