@@ -133,6 +133,9 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
 - **官方硬红线**：微信开放平台第三方平台不支持「小游戏」授权代码提审（权限集仅含 `173`）；`mp.weixin.qq.com` 二维码强制禁用相册选图/长按识别。严禁尝试绕过扫码安全校验。
 - **合规全链路**：常开 Mac 安装腾讯官方 `@weadmin/minigame-helper@0.1.53+` 并扫码登录 **1 次**（加密持久化于 macOS Keychain `weixin-minigame-helper`，重启进程与电脑自动续用，同一微信号下全部工作室小游戏自动互通）。
 - **零污染隔离与防串号**：为每款游戏在 `~/.config/luckygua-release-runner/wx-workspaces/<gameKey>` 维护精确锁定 `appid` 的独立 `project.config.json`（禁止直接复用缺配置的构建目录），手机端在管理小程序触发提审时按需拉起 → 校验 `get_app_info` AppID 严格一致 → 调 `submit_version_by_agent` **~2–4 秒零扫码直提微信审核** → 用完即停；配合 `install-launchagent.mjs` 开机自启与 20 分钟锚点保活。
+- **发版与提审必发最新版铁律**：
+  - 所有微信/抖音提审与发外网操作必须严格锁定最新目标版本号；多开发者草稿并存时必须按最新 SemVer / 上传时间排序，**严禁按页面或列表顺序盲选第 1 行**，严禁匹配包含多版本的外层容器（如微信 `.code_mod`）导致错提旧草稿，且找不到目标版本或按钮置灰时必须 Fail-Closed 拦截报错；
+  - 每次提审/撤回/发布后必须重载官方后台强校验审核区/线上区版本号与目标最新版本号完全一致；微信 MP「撤回审核」位于审核区「详情」右侧 `.arrowBtn` 下拉菜单内。
 - **过审后单手机上线**：审核通过后，在同一台手机直接打开微信官方 **「小程序助手 / 开发者助手」** 切换本游戏点发布即可免扫码发外网。
 - 完整架构、前置参数与 `versionSubmitState` 避坑细则见：[references/wechat-mobile-zero-qr-release.md](references/wechat-mobile-zero-qr-release.md)。
 
