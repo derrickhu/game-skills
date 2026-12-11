@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-11 14:20:47",
+  "generated_at": "2026-12-12 02:38:09",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -16,8 +16,8 @@
       "99-archive": 1
     },
     "by_maturity": {
-      "battle-tested": 35,
-      "validated": 11,
+      "battle-tested": 36,
+      "validated": 10,
       "seed": 9
     }
   },
@@ -333,15 +333,20 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.1.0",
-      "summary": "品类顶级对标与五阶段工业化研发管线：分阶段竞品视频拆解、水下四表逆向、多模态工业化量产、15分钟FTUE与14天三画像数值仿真门禁、买量验证与五维漏斗闭环",
-      "description": "Orchestrate the 5-stage genre-top benchmark and industrial game production pipeline: lifecycle-sliced competitor video analysis, 4-table underwater teardown (15m FTUE, 14-day multi-archetype economy, tiered audio dopamine, BD vs boss counters), multimodal asset/system production, deterministic FTUE/14-day simulation + visual screenshot gates, and soft-launch 5-funnel surgery. Use when benchmarking a game against Tier-1 genre leaders, planning a systematic full-aspect upgrade, or codifying a reusable production pipeline.",
+      "maturity": "battle-tested",
+      "version": "2.0.0",
+      "summary": "跨项目业界顶级竞品十维对标工作台与五阶段工业化研发管线：统一10大通用维度加权定档（T0-T4）、UI精细度微观7刀拆解、交互式HTML/SVG雷达看板与ROI追赶路线图，联动水下四表、多模态量产与双门禁验收",
+      "description": "Orchestrate the Tier-0 multi-dimension competitor benchmark workbench and 5-stage industrial game production pipeline: 10-dimension weighted industry scoring (T0-T4 tiering), UI fineness 7-knife microscope (beyond mechanical 100-score audit floors), lifecycle-sliced competitor video analysis, 4-table underwater teardown (15m FTUE, 14-day economy, tiered audio dopamine, BD vs boss counters), multimodal asset/system production, deterministic FTUE/14-day simulation + visual screenshot gates, and soft-launch 5-funnel surgery. Use when benchmarking a game against Tier-0 genre leaders, evaluating current industry standing or UI fineness gaps, planning a systematic full-aspect upgrade, or codifying a reusable competitor benchmark workbench.",
       "aliases": [],
       "keywords": [
         "genre-benchmark-pipeline",
         "品类顶级",
         "顶级对标",
+        "竞品对标工作台",
+        "十维对标",
+        "水平评估",
+        "UI精细度",
+        "知己知彼",
         "工业化研发管线",
         "研发管线",
         "水下四表",
@@ -360,10 +365,13 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/genre-benchmark-pipeline",
-      "md_lines": 79,
-      "scripts": [],
+      "md_lines": 99,
+      "scripts": [
+        "benchmark_workbench.py"
+      ],
       "references": [
-        "pipeline-templates.md"
+        "pipeline-templates.md",
+        "tier0-benchmark-rubric.md"
       ],
       "relations": {
         "depends_on": [],
@@ -407,9 +415,13 @@
         {
           "name": "code_4 Sprint 1 empirical validation (19 SFX + FTUE + 14-day 3-archetype sim)",
           "checked_at": "2026-12-05"
+        },
+        {
+          "name": "code_2 v1.5.0 vs 永远的蔚蓝星球 10-dim workbench & UI 7-knife empirical audit",
+          "checked_at": "2026-12-12"
         }
       ],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-12"
     },
     {
       "id": "parallel-worktree-dev",

@@ -12,13 +12,18 @@
   ],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "validated",
-  "version": "1.1.0",
-  "summary": "品类顶级对标与五阶段工业化研发管线：分阶段竞品视频拆解、水下四表逆向、多模态工业化量产、15分钟FTUE与14天三画像数值仿真门禁、买量验证与五维漏斗闭环",
+  "maturity": "battle-tested",
+  "version": "2.0.0",
+  "summary": "跨项目业界顶级竞品十维对标工作台与五阶段工业化研发管线：统一10大通用维度加权定档（T0-T4）、UI精细度微观7刀拆解、交互式HTML/SVG雷达看板与ROI追赶路线图，联动水下四表、多模态量产与双门禁验收",
   "keywords": [
     "genre-benchmark-pipeline",
     "品类顶级",
     "顶级对标",
+    "竞品对标工作台",
+    "十维对标",
+    "水平评估",
+    "UI精细度",
+    "知己知彼",
     "工业化研发管线",
     "研发管线",
     "水下四表",
@@ -78,8 +83,12 @@
     {
       "name": "code_4 Sprint 1 empirical validation (19 SFX + FTUE + 14-day 3-archetype sim)",
       "checked_at": "2026-12-05"
+    },
+    {
+      "name": "code_2 v1.5.0 vs 永远的蔚蓝星球 10-dim workbench & UI 7-knife empirical audit",
+      "checked_at": "2026-12-12"
     }
   ],
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-12",
   "owner": "dk-studio"
 }

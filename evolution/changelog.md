@@ -1,5 +1,14 @@
 # Skill 研发体系演进日志
 
+## 2026-12-12 — v2.1.85 升级 `genre-benchmark-pipeline` 至 v2.0.0（晋升 `battle-tested`）：沉淀跨项目「业界顶级竞品十维对标工作台」与「UI 精细度微观 7 刀」标尺
+
+结合《宋江别慌张》（`code_2` `v1.5.0`）对标品类 T0 标杆《永远的蔚蓝星球》的全维度实证体检（揭穿「机械双分辨率 UI 体检 100.0 分」与「裸眼商业精细度 71.0 分」的代差，定位出材质/统一光源、单主美线稿、动态活景扫光等 7 项精确美术工艺差距，同时量化轻量化 IAA 在减负体面度维度 `+23` 分的差异化护城河），沉淀全工作室可复用的知己知彼标准工作台：
+
+- **`00-foundation/01-orchestration/genre-benchmark-pipeline`（v2.0.0，`battle-tested`）**：
+  - 新增 [`references/tier0-benchmark-rubric.md`](../skills/00-foundation/01-orchestration/genre-benchmark-pipeline/references/tier0-benchmark-rubric.md)：固化全品类通用 T0–T4 五档行业坐标、10 大加权对标维度（`D1–D10`，权重 100%）、「UI 精细度微观 7 刀（`K1–K7`）」显微镜标尺与「对标维度统一、轻量化解法差异化」战略守则；
+  - 新增零外网依赖确定性工作台脚本 [`scripts/benchmark_workbench.py`](../skills/00-foundation/01-orchestration/genre-benchmark-pipeline/scripts/benchmark_workbench.py)：强制校验 100% 权重与实证依据，自动计算加权总分/T0–T4 定档/加权拖累分/ROI 追赶优先级，一键生成 Markdown 体检报告、离线自包含交互式 HTML 仪表盘（纯 SVG 十维雷达 + UI 7 刀对比图 + ROI 看板）与 1600×960 PNG 雷达对比总图；
+  - 更新 `SKILL.md` 新增 Stage 0 编排入口，扩充 `meta.json` 路由关键词与 `evals.json` 回归断言。
+
 ## 2026-12-11 — v2.1.84 加固 `wechat-minigame-export`（v1.6.3）：补齐 DevTools 多窗口上限 `/v2/close` 二级自愈与上传前分包索引刷新
 
 结合《灵宠消消塔》（`xiaochu2` v2.33.1）实机卡「初始化中」排障实证（本机 DevTools 同时开满 15 个小游戏窗口时，克隆新暂存目录重传会触发 `已经打开多个项目窗口了 (code 10)`）：
