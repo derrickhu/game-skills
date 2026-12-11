@@ -1,10 +1,6 @@
 {
   "schema_version": "2.0.0",
-<<<<<<< Updated upstream
-  "generated_at": "2026-12-10 23:50:15",
-=======
-  "generated_at": "2026-12-11 08:29:47",
->>>>>>> Stashed changes
+  "generated_at": "2026-12-11 08:32:10",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -1164,13 +1160,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-<<<<<<< Updated upstream
       "version": "1.25.0",
       "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊标准、黄金5级大字阶、同心圆角进度条防Filled拉伸、纯平面哑光手绘2D UI与清透异形顶饰/2×Retina半调品质卡、2048高清TMP SDF防双重加粗、4×竞品舒适度对标、一线主城布局、纯净头像个人中心与旗舰多榜",
-=======
-      "version": "1.24.0",
-      "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊标准(禁裸画平面胶囊)、黄金5级大字阶(26px硬底线/34-40px动词巨钮)、同心圆角进度条防Filled拉伸变形、纯平面哑光手绘2D UI去厚重标准、4×竞品视觉舒适度对标、一线主城布局、纯净头像个人中心、旗舰多榜与4×超采9-Slice/Loading套件",
->>>>>>> Stashed changes
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -1302,11 +1293,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-<<<<<<< Updated upstream
       "last_audited": "2026-12-10"
-=======
-      "last_audited": "2026-12-09"
->>>>>>> Stashed changes
     },
     {
       "id": "paperdoll-2d-ik-rig",
@@ -2475,12 +2462,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.6.2",
-<<<<<<< Updated upstream
+      "version": "1.6.3",
       "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + 腾讯官方 @weadmin/minigame-helper 全矩阵一次登录 Keychain 持久化零扫码直提审核与 LaunchAgent 常驻保活）",
-=======
-      "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + Fail-Closed 分包实传自愈防 wasmcode 0MB 坑 + 腾讯官方 @weadmin/minigame-helper 全矩阵免扫码直提审核）",
->>>>>>> Stashed changes
       "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
       "keywords": [
@@ -2556,11 +2539,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-<<<<<<< Updated upstream
-      "last_audited": "2026-12-10"
-=======
       "last_audited": "2026-12-11"
->>>>>>> Stashed changes
     },
     {
       "id": "game-perf-memory",

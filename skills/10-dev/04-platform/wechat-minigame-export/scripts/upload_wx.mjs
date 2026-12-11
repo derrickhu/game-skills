@@ -369,78 +369,6 @@ function patchUnityWeChatSdkBridge(projectDir) {
   }
 }
 
-/**
- * 防止微信开发者工具因以下两个已知坑把 Unity wasmcode 分包上传成 0.00 MB (13 字节) 导致真机永久卡「初始化中」：
- *   1) project.config.json 未显式关闭 ignoreUploadUnusedFiles/ignoreDevUnusedFiles 时，DevTools 本地配置可能误过滤动态加载的 .wasm.br；
- *   2) 影子导出 rsync --delete 覆盖已打开的 DevTools 工程目录后，Electron Chokidar 文件索引偶现丢掉新建/重命名的 wasmcode/*.wasm.br。
- * 在上传前显式写回安全配置，并规范权限 + 刷新各非空分包目录 mtime，促使文件监听立即重扫分包。
- */
-function ensureUnitySubpackageUploadReadiness(projectDir, projCfg, sizes) {
-  const hasWasmSubpkg = (sizes?.subRoots || []).some((s) => s.name === 'wasmcode' || s.bytes >= 65536);
-  const hasUnityFramework =
-    fs.existsSync(path.join(projectDir, 'webgl.wasm.framework.unityweb.js')) ||
-    fs.existsSync(path.join(projectDir, 'webgl.framework.js'));
-  if (!hasWasmSubpkg && !hasUnityFramework) return;
-
-  const projCfgPath = path.join(projectDir, 'project.config.json');
-  if (fs.existsSync(projCfgPath) && projCfg && typeof projCfg === 'object') {
-    projCfg.setting = projCfg.setting && typeof projCfg.setting === 'object' ? projCfg.setting : {};
-    let cfgChanged = false;
-    for (const key of ['ignoreUploadUnusedFiles', 'ignoreDevUnusedFiles']) {
-      if (projCfg.setting[key] !== false) {
-        projCfg.setting[key] = false;
-        cfgChanged = true;
-      }
-    }
-    if (cfgChanged) {
-      fs.writeFileSync(projCfgPath, JSON.stringify(projCfg, null, 2) + '\n', 'utf-8');
-      console.log('🔧 已在 project.config.json 显式关闭 ignoreUploadUnusedFiles / ignoreDevUnusedFiles（保护 Unity 动态 WASM 分包）');
-    }
-  }
-
-  const now = new Date();
-  for (const sub of sizes?.subRoots || []) {
-    const subDir = path.join(projectDir, sub.root.replace(/\/+$/, ''));
-    if (!fs.existsSync(subDir)) continue;
-    try {
-      for (const ent of fs.readdirSync(subDir, { withFileTypes: true })) {
-        if (!ent.isFile()) continue;
-        const fp = path.join(subDir, ent.name);
-        try {
-          const st = fs.statSync(fp);
-          if ((st.mode & 0o777) === 0o600) fs.chmodSync(fp, 0o644);
-          fs.utimesSync(fp, now, now);
-        } catch (_) {}
-      }
-      // 触发一次目录项变更事件（创建即删），强制已打开的 DevTools 窗口重建该分包目录索引
-      const marker = path.join(subDir, '.wx_subpkg_sync_probe');
-      fs.writeFileSync(marker, '1');
-      fs.unlinkSync(marker);
-    } catch (_) {}
-  }
-}
-
-function findTruncatedUploadedSubpackages(sizes, sz) {
-  const bad = [];
-  if (!sz || !Array.isArray(sz.packages) || !sizes || !Array.isArray(sizes.subRoots)) return bad;
-  const normPkgName = (raw) => String(raw || '').replace(/^\/+|\/+$/g, '');
-  for (const sub of sizes.subRoots) {
-    // 只强检 >= 64 KB 的真实内容分包（例如 4~6 MB 的 wasmcode）
-    if (sub.bytes < 65536) continue;
-    const expectedKey = normPkgName(sub.root || sub.name);
-    const match = sz.packages.find((p) => {
-      const k = normPkgName(p?.name);
-      return k === expectedKey || k === normPkgName(sub.name);
-    });
-    const uploadedBytes = match && typeof match.size === 'number' ? match.size : 0;
-    const minAcceptable = Math.floor(sub.bytes * 0.5);
-    if (uploadedBytes < minAcceptable) {
-      bad.push({ name: sub.name, localBytes: sub.bytes, uploadedBytes });
-    }
-  }
-  return bad;
-}
-
 function httpGetJson(urlStr, timeoutMs = 240000, maxRedirects = 40) {
   const deadline = Date.now() + timeoutMs;
   const step = (currentUrl, remaining) =>
@@ -516,7 +444,49 @@ function assertDevToolsOk(actionLabel, res) {
   }
 }
 
-<<<<<<< Updated upstream
+function ensureUnitySubpackageUploadReadiness(projectDir, projCfg, sizes) {
+  const hasWasmSubpkg = (sizes?.subRoots || []).some((s) => s.name === 'wasmcode' || s.bytes >= 65536);
+  const hasUnityFramework =
+    fs.existsSync(path.join(projectDir, 'webgl.wasm.framework.unityweb.js')) ||
+    fs.existsSync(path.join(projectDir, 'webgl.framework.js'));
+  if (!hasWasmSubpkg && !hasUnityFramework) return;
+
+  const projCfgPath = path.join(projectDir, 'project.config.json');
+  if (fs.existsSync(projCfgPath) && projCfg && typeof projCfg === 'object') {
+    projCfg.setting = projCfg.setting && typeof projCfg.setting === 'object' ? projCfg.setting : {};
+    let cfgChanged = false;
+    for (const key of ['ignoreUploadUnusedFiles', 'ignoreDevUnusedFiles']) {
+      if (projCfg.setting[key] !== false) {
+        projCfg.setting[key] = false;
+        cfgChanged = true;
+      }
+    }
+    if (cfgChanged) {
+      fs.writeFileSync(projCfgPath, `${JSON.stringify(projCfg, null, 2)}\n`, 'utf-8');
+      console.log('🔧 已在 project.config.json 显式关闭 ignoreUploadUnusedFiles / ignoreDevUnusedFiles（保护 Unity 动态 WASM 分包）');
+    }
+  }
+
+  const now = new Date();
+  for (const sub of sizes?.subRoots || []) {
+    const subDir = path.join(projectDir, String(sub.root || sub.name).replace(/\/+$/, ''));
+    if (!fs.existsSync(subDir)) continue;
+    try {
+      for (const ent of fs.readdirSync(subDir, { withFileTypes: true })) {
+        if (!ent.isFile()) continue;
+        const fp = path.join(subDir, ent.name);
+        try {
+          if ((fs.statSync(fp).mode & 0o777) === 0o600) fs.chmodSync(fp, 0o644);
+          fs.utimesSync(fp, now, now);
+        } catch (_) {}
+      }
+      const marker = path.join(subDir, '.wx_subpkg_sync_probe');
+      fs.writeFileSync(marker, '1');
+      fs.unlinkSync(marker);
+    } catch (_) {}
+  }
+}
+
 function findDroppedSubpackages(sz, sizes) {
   if (!sz || !Array.isArray(sz.packages) || !sizes || !Array.isArray(sizes.subRoots)) return [];
   const norm = (s) => String(s || '').replace(/^\/+|\/+$/g, '').toLowerCase();
@@ -573,8 +543,6 @@ async function uploadViaDevToolsHttp(port, targetDir, version, desc) {
   return res;
 }
 
-=======
->>>>>>> Stashed changes
 async function runDevToolsAction({ port, projectDir, appid, version, desc, preview, open, qrOut, sizes }) {
   if (open) {
     const qs = new URLSearchParams({ project: projectDir });
@@ -600,15 +568,15 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
     return;
   }
 
-<<<<<<< Updated upstream
   console.log(`[DevTools HTTP :${port}] 正在上传版本 ${version} 到微信公众平台...`);
   let res = await uploadViaDevToolsHttp(port, projectDir, version, desc);
   let sz = res.json?.info?.size || res.json?.size;
   let dropped = findDroppedSubpackages(sz, sizes);
 
   // 微信开发者工具 GUI 长期打开项目后，fileUtils 内存索引与 WeappLocalData 容易陈旧，
-  // 导致外部 rsync 覆盖 wasmcode/<hash>.wasm.br 后 DevTools 静默漏打（实传 0.00 MB，真机报 load wasm failed!）。
-  // 命中时自动通过独立干净暂存目录重传并二次强校验，严禁静默交付 0 MB 坏包！
+  // 导致外部 rsync 覆盖 wasmcode/<hash>.wasm.br 后 DevTools 静默漏打（实传 0.00 MB，真机卡「初始化中」/报 load wasm failed!）。
+  // 命中时依次采用双层自愈：① 独立干净暂存目录重传（不关 GUI）；② 若遇多窗口上限或仍缺失，自动 /v2/close 该工程缓存窗口重建索引再重传；
+  // 二次强校验仍异常则 Fail-Closed 硬熔断，严禁静默交付 0 MB 坏包！
   if (dropped.length > 0) {
     const detail = dropped.map((d) => `${d.name}(本地 ${mb(d.localBytes)} → 实传 ${mb(d.uploadedBytes)})`).join(', ');
     console.warn(`⚠️ 检测到微信开发者工具漏打关键分包：${detail}`);
@@ -619,61 +587,30 @@ async function runDevToolsAction({ port, projectDir, appid, version, desc, previ
       res = await uploadViaDevToolsHttp(port, stageDir, version, desc);
       sz = res.json?.info?.size || res.json?.size;
       dropped = findDroppedSubpackages(sz, sizes);
+    } catch (stageErr) {
+      console.warn(`   ⚠️ 隔离暂存目录重传受限（${stageErr?.message || stageErr}），回退为关闭该工程陈旧窗口重建索引...`);
     } finally {
       if (stageDir) {
         try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch (_) {}
       }
     }
     if (dropped.length > 0) {
+      console.warn(`🔄 正在关闭该工程在 DevTools 中的陈旧缓存窗口 (/v2/close) 并直接重传版本 ${version}...`);
+      const closeQs = new URLSearchParams({ project: projectDir });
+      await httpGetJson(`http://127.0.0.1:${port}/v2/close?${closeQs.toString()}`, 15000).catch(() => null);
+      await new Promise((r) => setTimeout(r, 1800));
+      res = await uploadViaDevToolsHttp(port, projectDir, version, desc);
+      sz = res.json?.info?.size || res.json?.size;
+      dropped = findDroppedSubpackages(sz, sizes);
+    }
+    if (dropped.length > 0) {
       const stillBad = dropped.map((d) => `${d.name}(本地 ${mb(d.localBytes)} → 实传 ${mb(d.uploadedBytes)})`).join(', ');
       throw new Error(
-        `[FAIL-CLOSED] 隔离目录重传后关键分包依然缺失：${stillBad}！\n` +
+        `[FAIL-CLOSED] 双重自愈重传后关键分包依然缺失：${stillBad}！\n` +
         `请检查 project.config.json 的 packOptions.ignore 或 game.json 的 subpackages 配置，严禁将缺 wasmcode 的坏包交付体验版！`
       );
     }
-=======
-  const qs = new URLSearchParams({ project: projectDir, version, desc });
-  const doUpload = async () => {
-    let res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
-    // 微信开发者工具 Electron v2.02 已知缺陷：首次直接调 /v2/upload 跳过了 initElectronBackend，
-    // 报 _winIdAndProjectPathMap；先调一次 /v2/preview?qr-format=base64 完成窗口映射预热后再重传即可 100% 命中。
-    if (res.status !== 200 && /_winIdAndProjectPathMap|RENDERER_PROJECT/.test(res.raw || '')) {
-      console.log(`[DevTools HTTP :${port}] 检测到 Electron 窗口映射未初始化，先调 /v2/preview 预热后再上传...`);
-      const warmQs = new URLSearchParams({ project: projectDir, 'qr-format': 'base64' });
-      await httpGetJson(`http://127.0.0.1:${port}/v2/preview?${warmQs.toString()}`, 120000).catch(() => null);
-      await new Promise((r) => setTimeout(r, 1500));
-      res = await httpGetJson(`http://127.0.0.1:${port}/v2/upload?${qs.toString()}`, 240000);
-    }
-    assertDevToolsOk('上传', res);
-    return res;
-  };
-
-  console.log(`[DevTools HTTP :${port}] 正在上传版本 ${version} 到微信公众平台...`);
-  let res = await doUpload();
-  let sz = res.json?.info?.size || res.json?.size;
-  let badSubs = findTruncatedUploadedSubpackages(sizes, sz);
-
-  // Fail-Closed 自愈：若 DevTools 实传分包异常缩水（例如 rsync 后 Chokidar 缓存陈旧导致 /wasmcode/=0.00 MB），
-  // 自动关闭该工程的 DevTools 缓存窗口重建索引并重传一次；若仍异常则硬阻断，严禁把缺 WASM 的坏包放行到体验版！
-  if (badSubs.length > 0) {
-    const summary = badSubs.map((b) => `${b.name}(本地 ${mb(b.localBytes)} vs 实传 ${mb(b.uploadedBytes)})`).join(', ');
-    console.warn(`⚠️  检测到微信开发者工具分包缓存脱节：${summary}`);
-    console.warn(`🔄 正在关闭该工程在 DevTools 中的陈旧缓存窗口 (/v2/close) 并自动重传版本 ${version}...`);
-    const closeQs = new URLSearchParams({ project: projectDir });
-    await httpGetJson(`http://127.0.0.1:${port}/v2/close?${closeQs.toString()}`, 15000).catch(() => null);
-    await new Promise((r) => setTimeout(r, 1800));
-    res = await doUpload();
-    sz = res.json?.info?.size || res.json?.size;
-    badSubs = findTruncatedUploadedSubpackages(sizes, sz);
-    if (badSubs.length > 0) {
-      const retrySummary = badSubs.map((b) => `${b.name}(本地 ${mb(b.localBytes)} vs 实传 ${mb(b.uploadedBytes)})`).join(', ');
-      throw new Error(
-        `微信实传分包完整性门禁失败（Fail-Closed）：${retrySummary}！\n` +
-        `该包缺失关键 WASM/资源分包，真机将永久卡在「初始化中」，已中止上报。请检查微信开发者工具项目设置与 wasmcode 目录后重试。`
-      );
-    }
-    console.log('✅ 自动关闭陈旧窗口重传后，微信实传分包体积校验 100% 恢复正常！');
->>>>>>> Stashed changes
+    console.log('✅ 自愈重传后，微信实传关键分包体积校验 100% 恢复正常！');
   }
 
   saveVersionRecord(appid, version, desc, port);
