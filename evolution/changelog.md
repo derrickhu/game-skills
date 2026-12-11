@@ -1,5 +1,6 @@
 # Skill 研发体系演进日志
 
+<<<<<<< Updated upstream
 ## 2026-12-10 — v2.1.83 根治微信开发者工具 Electron v2.02 常驻窗口静默漏打 `/wasmcode/` 分包（`0.00 MB` → 真机 `load wasm failed!`）并落地 Fail-Closed 隔离重传保险丝
 
 结合《末日囤货狂》（`mori-rosa` `v1.0.20 → v1.0.21`）真机报 `Error: <Error: load wasm failed!>` / `still waiting runDependencies, ids=["wasm-instantiate"]` 实证排障：对照主目录与影子目录 `/v2/preview` 打包体积，定位到微信开发者工具 GUI 长期打开项目后，外部 `rsync --delete` 替换 `wasmcode/<md5>.wasm.br` 会导致 DevTools 窗口内存状态与 `WeappLocalData`（含 `ignoreDevUnusedFiles: true`）陈旧，即使调用 `/v2/resetfileutils` 仍仅上传 `13 B`（`/wasmcode/=0.00 MB`）而静默丢弃 `6.25 MB` WASM 二进制：
@@ -26,6 +27,15 @@
 
 - **`10-dev/02-engine/unity-tuanjie`（v1.5.1）**：在 `references/pitfalls.md`「性能、GC 与显存（WebGL / WASM）」顶部固化 `readCompressedFile` 100 MB Native Buffer 硬悬崖、`Resources/` 留存未压缩 `SpriteAtlas` 源图双份膨胀陷阱及 `AtlasSources/` + `Resources/Atlases/` + `< 96 MB` 强门禁标准解法。
 - **`10-dev/04-platform/minigame-cdn-subpkg`（v1.4.0）**：在 `SKILL.md` §2 补全 CDN 模式下仍受微信 100 MB 解压 Native Buffer 硬限约束的红线与零画质损瘦身规范，并顺带清理 `meta.json` 遗留个人绝对路径。
+=======
+## 2026-12-11 — v2.1.81 升级 `wechat-minigame-export` 至 v1.6.2：根治 DevTools 已开窗口 `wasmcode=0.00 MB` 幽灵空包并新增 Fail-Closed 实传分包自愈门禁
+
+针对《灵宠消消塔》（`xiaochu2` v2.33.1）实机卡「初始化中」的根因排查实证（影子导出 `rsync -a --delete` 覆盖已打开的微信开发者工具目录后，DevTools Electron 文件监听索引偶现丢掉重命名后的 `wasmcode/*.wasm.br`，导致微信实传 `/wasmcode/=0.00 MB (13 B)`、真机未启动 Unity WASM 即永久卡死），全工作室统一升级上传与发版流水线：
+
+- **`10-dev/04-platform/wechat-minigame-export`（v1.6.2）**：
+  - `scripts/release_minigame.mjs`：微信影子 `rsync` 回写后规范 `wasmcode/` 文件权限（`0600 -> 0644`）并刷新 mtime，主动触发目录重扫；
+  - `scripts/upload_wx.mjs`：上传前对含 `wasmcode` / Unity 框架的工程自动在 `project.config.json` 显式写入 `ignoreUploadUnusedFiles: false` 与 `ignoreDevUnusedFiles: false` 并触发分包目录刷新探针；上传后新增 **Fail-Closed 实传分包体校验与自动自愈**（比对微信返回 `size.packages` 与本地 `>= 64 KB` 分包，实传 `< 50%` 时自动调用 `/v2/close` 关闭陈旧缓存窗口重建索引并重传一次，复检仍异常则硬阻断并中止上报经分版本中心）。
+>>>>>>> Stashed changes
 
 ## 2026-12-09 — v2.1.80 升级 `minigame-ui-ux` 至 v1.24.0：确立全工作室「高定 9-Slice 雕金珐琅胶囊/铭牌标准（全面禁绝程序裸画平面胶囊）」
 

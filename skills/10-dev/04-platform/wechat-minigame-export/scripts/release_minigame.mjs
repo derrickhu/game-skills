@@ -685,6 +685,22 @@ async function exportUnityPlatform(repoRoot, engineRoot, platform, targetVer, ar
   fs.mkdirSync(path.join(engineRoot, outRel), { recursive: true });
   run('rsync', ['-a', '--delete', `${shadowDir}/${outRel}/`, `${engineRoot}/${outRel}/`], repoRoot);
 
+  // 微信分包目录权限与时间戳刷新：防止已打开的微信开发者工具在 rsync --delete 后文件索引脱节漏打 wasmcode/*.wasm.br
+  if (platform === 'wx') {
+    const wasmDir = path.join(engineRoot, outRel, 'minigame', 'wasmcode');
+    if (fs.existsSync(wasmDir)) {
+      const now = new Date();
+      for (const ent of fs.readdirSync(wasmDir, { withFileTypes: true })) {
+        if (!ent.isFile()) continue;
+        const fp = path.join(wasmDir, ent.name);
+        try {
+          if ((fs.statSync(fp).mode & 0o777) === 0o600) fs.chmodSync(fp, 0o644);
+          fs.utimesSync(fp, now, now);
+        } catch {}
+      }
+    }
+  }
+
   const shadowSa = path.join(shadowDir, 'Assets', 'StreamingAssets');
   if (fs.existsSync(shadowSa)) {
     fs.mkdirSync(path.join(engineRoot, 'Assets', 'StreamingAssets'), { recursive: true });

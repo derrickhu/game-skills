@@ -10,7 +10,11 @@
   "lifecycle": "active",
   "maturity": "battle-tested",
   "version": "1.6.2",
+<<<<<<< Updated upstream
   "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + 腾讯官方 @weadmin/minigame-helper 全矩阵一次登录 Keychain 持久化零扫码直提审核与 LaunchAgent 常驻保活）",
+=======
+  "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + Fail-Closed 分包实传自愈防 wasmcode 0MB 坑 + 腾讯官方 @weadmin/minigame-helper 全矩阵免扫码直提审核）",
+>>>>>>> Stashed changes
   "keywords": [
     "导出微信",
     "打微信包",
@@ -68,6 +72,10 @@
       "parallel-task-isolation.mdc"
     ]
   },
+<<<<<<< Updated upstream
   "last_audited": "2026-12-10",
+=======
+  "last_audited": "2026-12-11",
+>>>>>>> Stashed changes
   "owner": "dk-studio"
 }
