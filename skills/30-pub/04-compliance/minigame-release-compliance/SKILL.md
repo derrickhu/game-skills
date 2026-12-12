@@ -2,10 +2,12 @@
 name: minigame-release-compliance
 description: >-
   Handle minigame registration, qualification submission, store listing state
-  transitions, Douyin two-stage filing (小游戏备案 + ICP备案), and China software
-  copyright (软著) preparation across WeChat, Douyin, and TapTap. Use when
-  registering a game on Douyin Open Platform, preparing icons/certs/self-audit
-  reports for review, fixing "敬请期待" not playable on TapTap, or generating
+  transitions, WeChat & Douyin two-stage filing (资质提交 + 小游戏备案 + 小程序/ICP备案)
+  with MP Token keepalive monitoring, and China software copyright (软著)
+  preparation across WeChat, Douyin, and TapTap. Use when submitting WeChat
+  minigame filing (微信小游戏备案 / 小程序备案), registering a game on Douyin Open
+  Platform, preparing icons/certs/self-audit reports/deduplicated filing
+  screenshots, fixing "敬请期待" not playable on TapTap, or generating
   softcopyright materials.
 ---
 
@@ -26,6 +28,28 @@ description: >-
 - **真机可玩底线**：打开即玩无白屏/卡死；完成「开始 → 玩法 → 结算 → 再来一局」至少 3 局闭环；GM 面板在真机环境已自动禁用（仅 `devtools` 可见）。
 - **包体与 CDN**：首包符合平台规范或已走 CDN 整包下载；线上 CDN 增量资源已提前上传并校验 200 可达。
 - **合规文案与隐私**：无未授权 IP 素材、无违禁/敏感词、隐私协议与适龄提示/防沉迷按平台规范接入；**审核高频驳回秒修对策、前置备案时间轴与出海 GDPR/COPPA/ATT 合规清单**详见 [references/privacy-and-rejection-guide.md](references/privacy-and-rejection-guide.md)。
+
+## 2.5 微信小游戏资质提审、两段备案（小游戏备案 + 小程序 ICP 备案）与 MP Token 保活 SOP
+
+无版号企业主体纯 IAA 微信小游戏在微信公众平台（`https://mp.weixin.qq.com`）存在硬性门禁依赖，全流程实证规范、类目词表差异、电子公章签署、跨模块截图零重复与 Token 保活巡检详见 [references/wechat-registration-and-filing-sop.md](references/wechat-registration-and-filing-sop.md)：
+
+1. **硬性前置门禁（Gate 0）**：未补充 **服务类目**（`/wxamp/category/get`，需管理员微信扫码，每月最多添加 5 次）时，**「设置 → 基本设置」与「小程序备案」均会被强制锁定**；须先完成服务类目（如 `游戏 > 角色游戏`）。
+2. **三项可并行前置（全部完成后解锁「小程序备案 / ICP 备案」）**：
+   - **资质提交**（`game.weixin.qq.com` 嵌页，~1 工作日秒过）：选三级类目（如 `小游戏 → 角色 → ARPG`）、纯 IAA 选 **`不申请支付资质`**（软著/商标/授权书均为选填）、在线完成 **《自查报告》** 确认后免扫码直提；
+   - **小游戏备案**（`/wxamp/subApp/game/minigame/new-pre-approval-file`，~10 工作日）：
+     - Step 1：选游戏类型与二级类目（注意词表与资质提交不同，如 `角色类` 仅提供 `卡牌 / 回合 / 策略` 无 `ARPG`）、选网络类型（`单机` 仅需小游戏备案；含云存档/排行榜选 `联网`，需补小程序 ICP 备案），并用微信扫码免费完成 **电子公章签署**（`《著作权自我声明》` + `《代备案授权书》`，首次注册需企业营业执照，同主体后续复用，签署后约 5 分钟同步）；
+     - Step 2：填报 4 大必填板块（`场景` ≥30 字、`玩法` ≥50 字、`扮演角色` ≥30 字、`系统功能` 每项 ≥30 字且须全量披露货币/商城/兑换码/道具/排行榜/设置并显式声明无人民币充值与提现），上传 `JPG/PNG`、`60KB–5MB` 实机截图（前三项各 ≥3 张、每系统 ≥1 张，启动/设置页含当前小游戏名），**严禁不同模块复用同一张截图**（`submitgameintro` 强制哈希拦截），上传前必跑确定性校验脚本：
+       ```bash
+       python3 "$DEV_SKILL_ROOT/skills/30-pub/04-compliance/minigame-release-compliance/scripts/prepare_wechat_filing_materials.py" \
+         --spec "<工程>/docs/wx-filing-spec.json" --out-dir "<暂存目录>"
+       ```
+     - Step 3：信息预览无误后直提（返回 `errcode=0, sec_check_fail_list=[]`）。**小程序备案完成前严禁改名或迁移主体**，否则全部备案作废重来。
+   - **微信认证**（`/wxamp/webpocnew/wxverifyAudit`）：企业主体需完成认证后方可点亮「小程序备案 → 开始备案」（涉及认证费支付环节须交由负责人本人于浏览器完成）。
+3. **MP Token 保活与零扫码备案巡检**：
+   - 对接工作室 `game-analysis/scripts/release-runner/wx-mp-session.mjs`（一游一独立持久化 Cookie + URL `token`，由 LaunchAgent 每 3–4 分钟自动续活）：
+     - 首次合法扫码绑定：`node scripts/release-runner/runner.mjs --wx-login <gameKey>`；
+     - 零扫码巡检四门禁进度（资质 / 小游戏备案 / 小程序备案 / 版本提审）并同步续期 Cookie：`node scripts/release-runner/runner.mjs --wx-filing <gameKey>`。
+4. **工程归档**：将 `AppID`、类目、提交文案、20+ 去重截图映射与四门禁进度归档至 `<工程>/docs/30-微信小游戏资质与备案提交记录.md`（严禁入库身份证/营业执照/Cookie/Token）。
 
 ## 3. 抖音小游戏注册、资质提审与无版号两段备案 SOP
 

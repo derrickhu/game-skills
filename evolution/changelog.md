@@ -1,5 +1,15 @@
 # Skill 研发体系演进日志
 
+## 2026-12-12 — v2.1.87 升级 `minigame-release-compliance` 至 v1.4.0：沉淀微信小游戏资质与两段备案全流程 SOP、跨模块零重复备料校验器与 MP Token 保活四门禁巡检
+
+结合《刷宝大侠》（`code_4` / `wx4a84339b407db603`）在微信公众平台（`mp.weixin.qq.com`）真实全链路提审与小游戏备案提交实证（一次过关「服务类目 → 资质提交已完成 → 电子公章签署 → 4 大必填板块 + 6 大系统全披露 + 20 张唯一实机截图直提 `submitgameintro` 成功进入平台审核中」，并实测捕获跨模块相同截图哈希硬拦截、类目词表差异与未设类目锁死基本设置/备案入口等真实卡点），同时打通 `game-analysis` 微信 MP 会话 Token 保活巡检：
+
+- **`30-pub/04-compliance/minigame-release-compliance`（v1.4.0，`battle-tested`）**：
+  - 新增 [`references/wechat-registration-and-filing-sop.md`](../skills/30-pub/04-compliance/minigame-release-compliance/references/wechat-registration-and-filing-sop.md) 并登记于 `SKILL.md` §2.5，固化微信无版号企业小游戏 5 门禁状态机（服务类目 → 并行资质提交/小游戏备案/微信认证 → 小程序 ICP 备案 → 版本发布）、`单机` vs `联网` 判定红线、免费电子公章扫码签署规则、Step 2 文案/截图规格与 6 大商业化/联网系统零隐瞒披露范式，以及「小程序备案完成前严禁改名或迁移主体」红线；
+  - 新增确定性校验脚本 [`scripts/prepare_wechat_filing_materials.py`](../skills/30-pub/04-compliance/minigame-release-compliance/scripts/prepare_wechat_filing_materials.py)：上传前自动批量转出 `60KB–5MB` 清晰 `JPG`，强制执行**跨模块 SHA-256 零重复去重**、字数上下限（`30/50–800`）与纯 IAA 无版号敏感词拦截（Fail-Closed）；
+  - 联动 `game-analysis/scripts/release-runner/wx-mp-session.mjs` 新增 `buildWechatFilingGuideUrl` / `parseWechatFilingGuideText` / `probeWechatMpFilingHeadless` 与 `--wx-filing` 命令，复用一游一独立持久化 MP Cookie/Token 会话仓实现**零扫码备案四门禁进度巡检 + 滑动续期保活**；
+  - 同步更新 `meta.json` 触发关键词与 `evals.json` 路由评测用例。
+
 ## 2026-12-12 — v2.1.86 升级 `minigame-ui-ux` 至 v1.26.0：沉淀「一体化低噪二级面板设计铁律（去程序套娃框、图先于字、一体手绘美术、页签分流与重点聚焦）」
 
 结合《别捞水果》（`hot-pot` `v1.0.29`）每日签到与营业目标面板实机重构验收（将 25+ 处程序 `drawRoundedRect` / `drawCircle` 嵌套碎框与 145+ 字杂乱说明重塑为 10 件套一体化夏日果店手绘看板、双书签页签智能落页、全量奖励真实大图标 + 粗体 `×N` 直出、手绘翡翠印章替代已签灰字、单屏文字压降 ≥ 60% 且全部美术归入分包实现 `0 KB` 微信主包增量），提炼为全工作室通用的二级面板设计标准：
