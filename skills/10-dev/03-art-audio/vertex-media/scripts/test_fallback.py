@@ -41,6 +41,10 @@ class TestFallbackLogic(unittest.TestCase):
         self.assertEqual(vg.resolve_edge_voice("zh-CN-XiaoxiaoNeural", "zh-CN"), "zh-CN-XiaoxiaoNeural")
         self.assertEqual(vg.resolve_edge_voice("Kore", "en-US"), "en-US-AndrewNeural")
 
+    def test_vidu_script_paths_resolved(self):
+        self.assertTrue(os.path.exists(vg.VIDU_VIDEO_SCRIPT))
+        self.assertTrue(os.path.exists(vg.VIDU_AUDIO_SCRIPT))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -46,8 +46,8 @@ python3 ~/.cursor/skills/vertex-media/scripts/generate.py speech \
 | 媒体类型 | 主通道 | 自动保底通道 | 说明 |
 |---|---|---|---|
 | **生图 (`image`)** | Vertex AI | **Google Flow (`Nano Banana 3`, Ultra `0 点数`)** 或 Antigravity `image-generator` | 支持 `1:1`/`9:16`/`16:9`/`3:4` 等比例与 `--image` 参考图，强制 `x1` |
-| **视频 (`video`)** | Vertex AI | **Google Flow (`Veo 3.1 - Lite` `5 点数` / `Omni 1.2 Flash` `24 点数`)** | 支持 `9:16`/`16:9`、`720p`/`1080p` 原片下载与 `--image` 参考图，强制 `x1` |
-| **配音 (`speech`)** | Vertex AI | **`edge-tts`（免费微软中文神经网络音色）** | 自动剥离「用激动的语气说：」等表演前缀并按情绪调语速，转码为 24kHz 单声道 WAV，与 Vertex 输出完全兼容 |
+| **视频 (`video`)** | Vertex AI | **Google Flow (`Veo 3.1 - Lite` `5 点数`)** / **Vidu API (`viduq3-turbo`，需在 `config.json` 显式配置 `"video_fallback": "vidu"` 或 `--provider vidu`)** | Flow 用已登录 Chrome；Vidu 为 100% 无人值守纯 API（Key 存 `~/.config/dk-skills/vidu-video-gen/api_key.local`） |
+| **配音 (`speech`)** | Vertex AI | **`edge-tts`（免费微软中文神经网络音色）** / **Vidu TTS（`--provider vidu`，支持 `badao_shaoye` 等情感音色）** | 自动剥离「用激动的语气说：」等表演前缀并按情绪调语速，转码为 24kHz 单声道 WAV，与 Vertex 输出完全兼容 |
 | **音乐 (`music`)** | Vertex AI | 本地免版权 BGM 曲库 | Google Flow 无独立纯音乐下载接口 |
 
 ### Google Flow 保底一次性登录与用法

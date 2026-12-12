@@ -26,6 +26,10 @@ except ImportError:
 CONFIG_PATH = os.path.expanduser("~/.config/vertex/config.json")
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 FLOW_FALLBACK_SCRIPT = os.path.join(SCRIPT_DIR, "flow_fallback.mjs")
+VIDU_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "vidu-video-gen", "scripts"))
+VIDU_VIDEO_SCRIPT = os.path.join(VIDU_DIR, "generate_video.py")
+VIDU_AUDIO_SCRIPT = os.path.join(VIDU_DIR, "vidu_audio.py")
+VIDU_KEY_FILE = os.path.expanduser("~/.config/dk-skills/vidu-video-gen/api_key.local")
 DEFAULTS = {
     "image": "gemini-2.5-flash-image",
     "music": "lyria-002",
@@ -224,6 +228,87 @@ def run_flow_fallback(cfg, args, prompt):
     if not os.path.exists(args.output) or os.path.getsize(args.output) < 1024:
         raise SystemExit("Google Flow fallback finished without valid output file: " + args.output)
     return os.path.getsize(args.output)
+
+
+def has_vidu_key():
+    return bool(os.environ.get("VIDU_API_KEY") or os.path.exists(VIDU_KEY_FILE))
+
+
+def run_vidu_video(args, prompt):
+    if not os.path.exists(VIDU_VIDEO_SCRIPT):
+        raise SystemExit("Vidu video script missing: " + VIDU_VIDEO_SCRIPT)
+    if not has_vidu_key():
+        raise SystemExit("Vidu API key not found (set VIDU_API_KEY or ~/.config/dk-skills/vidu-video-gen/api_key.local)")
+    vidu_model = getattr(args, "vidu_model", "") or "viduq3-turbo"
+    dur = max(1, min(16, int(args.duration or 5)))
+    res = args.resolution if args.resolution in ("540p", "720p", "1080p") else "720p"
+    cmd = [
+        sys.executable,
+        VIDU_VIDEO_SCRIPT,
+        "--prompt",
+        prompt,
+        "--model",
+        vidu_model,
+        "--duration",
+        str(dur),
+        "--resolution",
+        res,
+        "--aspect-ratio",
+        args.aspect_ratio,
+        "--output",
+        args.output,
+        "--force",
+    ]
+    if args.image:
+        cmd.extend(["--image", args.image])
+    print("  [provider:vidu] model={} duration={}s res={} ratio={}".format(vidu_model, dur, res, args.aspect_ratio), flush=True)
+    # Vidu is a China-hosted API (api.vidu.cn); unset proxy so local Clash doesn't interfere
+    env = {k: v for k, v in os.environ.items() if k.lower() not in ("http_proxy", "https_proxy", "all_proxy")}
+    proc = subprocess.run(cmd, env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit("Vidu video generation failed with code {}".format(proc.returncode))
+    if not os.path.exists(args.output) or os.path.getsize(args.output) < 1024:
+        raise SystemExit("Vidu video finished without valid output file: " + args.output)
+    return os.path.getsize(args.output)
+
+
+def run_vidu_speech(args, prompt):
+    import tempfile
+
+    if not os.path.exists(VIDU_AUDIO_SCRIPT):
+        raise SystemExit("Vidu audio script missing: " + VIDU_AUDIO_SCRIPT)
+    if not has_vidu_key():
+        raise SystemExit("Vidu API key not found (set VIDU_API_KEY or ~/.config/dk-skills/vidu-video-gen/api_key.local)")
+    clean_text, _ = strip_speech_direction(prompt, getattr(args, "voice_rate", ""))
+    voice = args.voice if args.voice and args.voice != "Kore" else "badao_shaoye"
+    env = {k: v for k, v in os.environ.items() if k.lower() not in ("http_proxy", "https_proxy", "all_proxy")}
+    with tempfile.TemporaryDirectory(prefix="vidu_tts_") as td:
+        tmp_mp3 = os.path.join(td, "vidu_tts.mp3")
+        tmp_wav = os.path.join(td, "vidu_tts.wav")
+        cmd = [
+            sys.executable,
+            VIDU_AUDIO_SCRIPT,
+            "tts",
+            "--voice",
+            voice,
+            "--text",
+            clean_text,
+            "--out",
+            tmp_mp3,
+            "--force",
+        ]
+        print("  [provider:vidu-tts] voice={}".format(voice), flush=True)
+        subprocess.run(cmd, env=env, check=True)
+        if args.output.lower().endswith(".mp3"):
+            with open(tmp_mp3, "rb") as f:
+                return f.read(), "audio/mpeg"
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", tmp_mp3, "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", tmp_wav],
+            check=True,
+            capture_output=True,
+        )
+        with open(tmp_wav, "rb") as f:
+            return f.read(), "audio/wav"
 
 
 def _proxy_reachable(proxy_url):
@@ -611,11 +696,12 @@ def main():
     ap.add_argument("--voice-rate", default="", help="Optional rate for edge-tts fallback, e.g. +8%%")
     ap.add_argument(
         "--provider",
-        choices=("auto", "vertex", "flow", "edge-tts"),
+        choices=("auto", "vertex", "flow", "vidu", "edge-tts"),
         default="auto",
-        help="auto (default): Vertex primary, auto-fallback to Google Flow (image/video) or edge-tts (speech) on 403/429 cap",
+        help="auto (default): Vertex primary; on 403/429 cap falls back to configured video_fallback (flow/vidu) or edge-tts (speech)",
     )
     ap.add_argument("--flow-model", default="", help="Override Google Flow model (e.g. 'Veo 3.1 - Lite', 'Omni 1.2 Flash', 'Nano Banana 3')")
+    ap.add_argument("--vidu-model", default="", help="Override Vidu model (default: viduq3-turbo)")
     ap.add_argument("--flow-headed", action="store_true", help="Show browser window when running Google Flow fallback")
     args = ap.parse_args()
     prompt = read_prompt(args)
@@ -630,10 +716,22 @@ def main():
     # Explicit fallback providers
     if args.provider == "flow":
         if args.kind not in ("image", "video"):
-            raise SystemExit("Google Flow only supports image and video (for speech use --provider edge-tts)")
+            raise SystemExit("Google Flow only supports image and video (for speech use --provider edge-tts or --provider vidu)")
         nbytes = run_flow_fallback(cfg, args, prompt)
         print("done {} bytes (provider=flow) -> {}".format(nbytes, args.output), flush=True)
         return
+
+    if args.provider == "vidu":
+        if args.kind == "video":
+            nbytes = run_vidu_video(args, prompt)
+            print("done {} bytes (provider=vidu) -> {}".format(nbytes, args.output), flush=True)
+            return
+        if args.kind == "speech":
+            data, mime = run_vidu_speech(args, prompt)
+            write_output(args.output, data, mime)
+            print("done {} bytes (provider=vidu-tts) -> {}".format(len(data), args.output), flush=True)
+            return
+        raise SystemExit("--provider vidu supports kind=video and kind=speech")
 
     if args.provider == "edge-tts":
         if args.kind != "speech":
@@ -662,11 +760,34 @@ def main():
         if args.provider != "auto" or not is_quota_or_cap_error(err_msg):
             raise
         print("  Vertex quota/cap hit ({}); engaging automatic fallback...".format(err_msg[:180]), flush=True)
-        if args.kind in ("image", "video"):
+        if args.kind == "video":
+            preferred = str(cfg.get("video_fallback") or "flow").strip().lower()
+            if preferred == "vidu" and has_vidu_key():
+                nbytes = run_vidu_video(args, prompt)
+                print("done {} bytes (provider=vidu) -> {}".format(nbytes, args.output), flush=True)
+                return
+            try:
+                nbytes = run_flow_fallback(cfg, args, prompt)
+                print("done {} bytes (provider=flow) -> {}".format(nbytes, args.output), flush=True)
+                return
+            except SystemExit as flow_err:
+                if str(cfg.get("allow_vidu_fallback")).lower() in ("1", "true", "yes") and has_vidu_key():
+                    print("  Google Flow unavailable ({}); falling back to Vidu API...".format(str(flow_err)[:120]), flush=True)
+                    nbytes = run_vidu_video(args, prompt)
+                    print("done {} bytes (provider=vidu) -> {}".format(nbytes, args.output), flush=True)
+                    return
+                raise
+        if args.kind == "image":
             nbytes = run_flow_fallback(cfg, args, prompt)
             print("done {} bytes (provider=flow) -> {}".format(nbytes, args.output), flush=True)
             return
         if args.kind == "speech":
+            preferred_tts = str(cfg.get("speech_fallback") or "edge-tts").strip().lower()
+            if preferred_tts == "vidu" and has_vidu_key():
+                data, mime = run_vidu_speech(args, prompt)
+                write_output(args.output, data, mime)
+                print("done {} bytes (provider=vidu-tts) -> {}".format(len(data), args.output), flush=True)
+                return
             data, mime = generate_speech_edge_tts(cfg, args, prompt)
             write_output(args.output, data, mime)
             print("done {} bytes (provider=edge-tts) -> {}".format(len(data), args.output), flush=True)
