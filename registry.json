@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-12 15:44:27",
+  "generated_at": "2026-12-12 16:06:32",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -1174,7 +1174,7 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.26.0",
+      "version": "1.27.0",
       "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊、一体化低噪手绘面板标准（去程序套娃框/图先于字/页签分流/重点文字）、黄金5级大字阶、同心圆角进度条、纯平面哑光手绘2D UI、2048高清TMP SDF、一线主城与旗舰多榜",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
@@ -4367,7 +4367,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "summary": "微信/抖音/TapTap 注册、资质提审与无版号两段备案全流程 SOP（含微信电子公章/跨模块截图去重脚本/MP Token 保活四门禁巡检）、TapTap 敬请期待改正式上线、一体化软著材料校验、高频驳回对策与海内外隐私合规",
       "description": "Handle minigame registration, qualification submission, store listing state transitions, WeChat & Douyin two-stage filing (资质提交 + 小游戏备案 + 小程序/ICP备案) with MP Token keepalive monitoring, and China software copyright (软著) preparation across WeChat, Douyin, and TapTap. Use when submitting WeChat minigame filing (微信小游戏备案 / 小程序备案), registering a game on Douyin Open Platform, preparing icons/certs/self-audit reports/deduplicated filing screenshots, fixing \"敬请期待\" not playable on TapTap, or generating softcopyright materials.",
       "aliases": [],

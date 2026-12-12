@@ -1,5 +1,15 @@
 # Skill 研发体系演进日志
 
+## 2026-12-12 — v2.1.89 升级 `minigame-ui-ux`（v1.27.0）与 `minigame-release-compliance`（v1.4.1）：修复官方 `T/CADPA 1—2021` 适龄标识矢量源与微信备案适龄一致性红线
+
+结合《刷宝大侠》（`code_4` / `wx4a84339b407db603`）微信小游戏备案初审实证驳回（`所提供文字或截图中，适龄提示标记、《健康游戏忠告》，存在信息不全、不准确或不一致`，`违规图示` 红框精准标出旧版启动图左上角自绘白底蓝字 `12+` 徽章，叠加 MP 后台 `适龄提示` 尚未配置），完成跨项目根治升级：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.27.0）**：
+  - 将 `assets/loading/` 替换为中国音数协 `T/CADPA 1—2021` 官方原版纯路径矢量源文件（`cadpa_8.svg` / `cadpa_12.svg` / `cadpa_16.svg`，标准黑框+实色绿 `#67C13D`/蓝 `#1497DB`/黄 `#FFB840` 块+白字 `8+/12+/16+` 与白字衬线 `CADPA` + 白底黑字「适龄提示」），更新 `scripts/render_loading_kit.py` 直接由官方矢量光栅化，彻底淘汰自绘反色样式；
+  - 更新 `scripts/compose_loading_cover.py` 强制 CADPA 徽章最小宽度 `>= 110px`（`1080×1920` 严格满足国标 `>= 屏幕短边 1/10 = 108px`）。
+- **`30-pub/04-compliance/minigame-release-compliance`（v1.4.1）**：
+  - 在 `references/wechat-registration-and-filing-sop.md` 新增 `[Gate 0.5] 适龄提示` 门禁与 §1.5「适龄提示标记与《健康游戏忠告》零驳回铁律」，明确 MP 后台先提交适龄分级（禁 `未设置` 贴 `12+`）、严禁自绘反色标识及适龄说明表单禁特殊符号/句末冗余标点规范。
+
 ## 2026-12-12 — v2.1.88 升级 `studio-router` 与 `minigame-release-compliance`：接入公司公开主体档案与本机 Studio Vault 脱敏查询协议
 
 建立独立本机离线开发账号与公司资质管理站点 `studio-vault`（仅监听 `127.0.0.1:4399`，SQLite 数据库隔离存放于 `~/.config/luckygua-studio-vault/vault.db` 权限 `0600`，代码仓零明文凭据），并在 `game-skills` 沉淀脱敏公开真源使全域 Skill 统一感知公司主体与 19 款小游戏 AppID 矩阵：

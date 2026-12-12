@@ -501,11 +501,11 @@ def compose_from_config(
 
         canvas.alpha_composite(lg, (cx - lw // 2, cy - lh // 2))
 
-    # 4. 贴入官方 T/CADPA 1—2021 适龄提示可复用 PNG 徽章（绝非代码画绿块！）
+    # 4. 贴入官方 T/CADPA 1—2021 适龄提示可复用 PNG 徽章（强制 >= 1/10 短边 = 108px，默认 112px）
     bl = cfg.get("badgeLayout") or {}
-    badge_w = int(bl.get("width", 112))
+    badge_w = max(int(bl.get("width", 112)), 110)
     badge_left = int(bl.get("left", 144))
-    badge_top = int(bl.get("top", 104))
+    badge_top = int(bl.get("top", 94))
     badge_src = load_kit_asset(CADPA_MAP[age_rating])
     badge_h = round(badge_src.height * badge_w / badge_src.width)
     badge = badge_src.resize((badge_w, badge_h), Image.Resampling.LANCZOS)

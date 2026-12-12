@@ -32,65 +32,22 @@ OUT_DIR = SKILL_DIR / "assets" / "loading"
 CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
-def svg_cadpa(age: str, main_top: str, main_bot: str, border_col: str, text_col: str) -> tuple[int, int, str]:
-    """官方 T/CADPA 1—2021 标准结构：白底圆角卡 + 标准色外框 + CADPA + 大号适龄数字 + 底部纯色「适龄提示」条。"""
-    w, h = 300, 360
-    # 卡片主体留 14px 柔和外投影边距，确保在极亮或极暗天空上都清晰浮起
-    font_size = 104 if len(age) == 2 else 96
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <defs>
-    <filter id="cardShadow" x="-15%" y="-12%" width="130%" height="132%">
-      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.28"/>
-    </filter>
-    <linearGradient id="bandGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{main_top}"/>
-      <stop offset="100%" stop-color="{main_bot}"/>
-    </linearGradient>
-    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="82%" stop-color="#FBFDFC"/>
-      <stop offset="100%" stop-color="#EEF3F0"/>
-    </linearGradient>
-    <clipPath id="innerClip">
-      <rect x="24" y="20" width="252" height="312" rx="28" ry="28"/>
-    </clipPath>
-  </defs>
-
-  <g filter="url(#cardShadow)">
-    <!-- 外部纯白描边护圈：保证在深色或彩色主视觉上边界利落 -->
-    <rect x="18" y="14" width="264" height="324" rx="34" ry="34" fill="#FFFFFF"/>
-    <!-- 标准色主外框 -->
-    <rect x="24" y="20" width="252" height="312" rx="28" ry="28" fill="url(#cardBg)" stroke="{border_col}" stroke-width="8"/>
-
-    <!-- 底部标准色「适龄提示」纯色横条（裁切入圆角） -->
-    <g clip-path="url(#innerClip)">
-      <rect x="24" y="246" width="252" height="88" fill="url(#bandGrad)"/>
-      <!-- 顶部微弱玻璃反光 -->
-      <rect x="30" y="26" width="240" height="44" rx="18" fill="#FFFFFF" opacity="0.45"/>
-      <!-- 横条顶部分界亮线 -->
-      <line x1="24" y1="246" x2="276" y2="246" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
-    </g>
-
-    <!-- CADPA 顶部英文标识 -->
-    <text x="150" y="82" text-anchor="middle"
-          font-family="'Helvetica Neue', 'Arial', 'PingFang SC', sans-serif"
-          font-size="31" font-weight="800" letter-spacing="3.5" fill="{text_col}">CADPA</text>
-
-    <!-- 核心大号年龄数字（8+ / 12+ / 16+） -->
-    <text x="152" y="198" text-anchor="middle"
-          font-family="'Helvetica Neue', 'SF Pro Display', 'Arial Black', sans-serif"
-          font-size="{font_size}" font-weight="900" letter-spacing="-2" fill="{text_col}">{age}</text>
-
-    <!-- 底部「适龄提示」汉字 -->
-    <text x="150" y="303" text-anchor="middle"
-          font-family="'PingFang SC', 'Hiragino Sans GB', 'Heiti SC', sans-serif"
-          font-size="40" font-weight="700" letter-spacing="4" fill="#FFFFFF">适龄提示</text>
-
-    <!-- 内沿细描边增强精致感 -->
-    <rect x="24" y="20" width="252" height="312" rx="28" ry="28" fill="none" stroke="{border_col}" stroke-width="8"/>
-  </g>
-</svg>"""
-    return w, h, svg
+def svg_cadpa_official(svg_filename: str) -> tuple[int, int, str]:
+    """
+    严格加载中国音数协《网络游戏适龄提示》（T/CADPA 1—2021）官方原版矢量 SVG（144:183，全路径无字体依赖）：
+    黑色圆角外框 + 实色绿/蓝/黄底白字 8+/12+/16+ 与白色衬线 CADPA + 底部白底黑字「适龄提示」。
+    严禁自绘反色或擅改比例/色值，避免微信小游戏备案因“适龄提示标记不规范”被驳回。
+    """
+    svg_path = OUT_DIR / svg_filename
+    if not svg_path.exists():
+        raise FileNotFoundError(f"缺少官方 T/CADPA 1—2021 矢量原文件: {svg_path}")
+    raw = svg_path.read_text(encoding="utf-8")
+    # 剥离 XML 声明并规范尺寸为 300x382（严格保持官方 144:183 宽高比，仅 1px 抗锯齿净边）
+    if "?>" in raw:
+        raw = raw.split("?>", 1)[1].lstrip()
+    w, h = 300, 382
+    raw = raw.replace("<svg ", f'<svg width="{w}" height="{h}" ', 1)
+    return w, h, raw
 
 
 def svg_bar_slot(theme: str) -> tuple[int, int, str]:
@@ -318,9 +275,9 @@ def svg_bottom_plate(theme: str) -> tuple[int, int, str]:
 def render_all() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     items: list[tuple[str, tuple[int, int, str]]] = [
-        ("cadpa_8.png", svg_cadpa("8+", "#26B248", "#189436", "#1F9F3E", "#199437")),
-        ("cadpa_12.png", svg_cadpa("12+", "#0B95EA", "#006EC7", "#0082D6", "#0078C8")),
-        ("cadpa_16.png", svg_cadpa("16+", "#F7A60A", "#DC7F00", "#EA9100", "#DF8400")),
+        ("cadpa_8.png", svg_cadpa_official("cadpa_8.svg")),
+        ("cadpa_12.png", svg_cadpa_official("cadpa_12.svg")),
+        ("cadpa_16.png", svg_cadpa_official("cadpa_16.svg")),
         ("bar_slot_gold.png", svg_bar_slot("gold")),
         ("bar_slot_jade_gold.png", svg_bar_slot("jade_gold")),
         ("bar_slot_modern.png", svg_bar_slot("modern")),

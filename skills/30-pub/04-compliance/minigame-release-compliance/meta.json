@@ -11,7 +11,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "summary": "微信/抖音/TapTap 注册、资质提审与无版号两段备案全流程 SOP（含微信电子公章/跨模块截图去重脚本/MP Token 保活四门禁巡检）、TapTap 敬请期待改正式上线、一体化软著材料校验、高频驳回对策与海内外隐私合规",
   "keywords": [
     "提审",
