@@ -63,6 +63,17 @@ def probe_duration(ffprobe: str, media: Path) -> float:
     return float(out)
 
 
+def has_audio_stream(ffprobe: str, media: Path) -> bool:
+    try:
+        out = subprocess.check_output(
+            [ffprobe, "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "default=noprint_wrappers=1:nokey=1", str(media)],
+            text=True,
+        ).strip()
+        return out == "audio"
+    except Exception:
+        return False
+
+
 def resolve_path(raw: str | None, base_dir: Path) -> Path | None:
     if not raw:
         return None
@@ -388,50 +399,37 @@ def encode_segment(
     sharpen = bool(seg.get("sharpen", False))
     frames = max(2, round(dur * fps))
 
-    # Build crisp 1080x1920 camera-motion filter
+    # Build crisp 1080x1920 camera-motion filter (ZERO integer-trunc pulsing & ZERO fake HUD shake!)
     if fx == "zoom_in":
-        # Smooth push-in 1.0 -> 1.09 toward upper-center battlefield
-        z_expr = f"1.00+0.09*min(1,on/{max(1, frames - 1)})"
+        # Gentle, ultra-smooth zoom only for full-bleed cinematic shots (avoid on game HUDs; use 'clean' for gameplay!)
         vf = (
-            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={fps},"
-            f"scale=iw*1.16:ih*1.16:flags=lanczos,"
-            f"crop={w}:{h}:(iw-{w})/2:(ih-{h})*0.42+((ih-{h})*0.18*sin(n*0.06)),"
+            f"scale={w*2}:{h*2}:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"zoompan=z='1.0+0.05*on/{max(1, frames - 1)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={w}x{h}:fps={fps},"
             f"setsar=1"
         )
-        # Simpler rock-solid smooth progressive crop zoom (zero zoompan jitter!)
-        z_start, z_end = 1.00, 1.09
-        vf = (
-            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={fps},"
-            f"scale=w='trunc({w}*({z_start}+({z_end-z_start})*t/{dur:.3f})/2)*2':h='trunc({h}*({z_start}+({z_end-z_start})*t/{dur:.3f})/2)*2':eval=frame:flags=lanczos,"
-            f"crop={w}:{h}:(iw-{w})/2:(ih-{h})/2,setsar=1"
-        )
     elif fx == "zoom_punch":
-        # High-energy impact punch: starts at 1.13x, eases to 1.02x with subtle micro-shake in first 0.55s
-        vf = (
-            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={fps},"
-            f"scale=w='trunc({w}*(1.02+0.11*exp(-t*4.0))/2)*2':h='trunc({h}*(1.02+0.11*exp(-t*4.0))/2)*2':eval=frame:flags=lanczos,"
-            f"crop=w={w}:h={h}:x='(iw-{w})/2+if(lt(t,0.55),8*sin(t*48),0)':y='(ih-{h})/2+if(lt(t,0.55),6*cos(t*56),0)',setsar=1"
-        )
+        # Clean crisp cut-in (no artificial sin/cos screen-wobble that makes gameplay look floaty/jittery)
+        vf = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={fps},setsar=1"
     elif fx == "slow_glow":
-        # Gentle slow breathing motion for live-motion CTA backdrop
         vf = (
             f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={fps},"
-            f"scale=w='trunc({w}*(1.03+0.05*t/{dur:.3f})/2)*2':h='trunc({h}*(1.03+0.05*t/{dur:.3f})/2)*2':eval=frame:flags=lanczos,"
-            f"crop={w}:{h}:(iw-{w})/2:(ih-{h})/2,gblur=sigma=2.2,setsar=1"
+            f"gblur=sigma=2.0,setsar=1"
         )
     else:
         vf = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={fps},setsar=1"
 
     if sharpen:
-        vf += ",unsharp=5:5:0.45:3:3:0.2"
+        vf += ",unsharp=5:5:0.35:3:3:0.15"
     vf += ",format=yuv420p"
 
     in_args = (["-ss", f"{st:.3f}"] if st > 0 else []) + ["-i", str(src)]
+    keep_audio = (bool(seg.get("keep_audio", False)) or float(seg.get("audio_volume", 0.0) or 0.0) > 0.0) and has_audio_stream(ffprobe, src)
+    audio_args = ["-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2"] if keep_audio else ["-an"]
     run([
         ffmpeg, "-y", "-v", "error", *in_args,
         "-t", f"{dur:.3f}",
         "-vf", vf,
-        "-an", "-r", str(fps),
+        *audio_args, "-r", str(fps),
         "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
         str(out_mp4),
     ])
@@ -441,24 +439,28 @@ def encode_segment(
 def concat_segments(
     ffmpeg: str,
     ffprobe: str,
-    segs: list[tuple[Path, float, str, float]],  # (path, dur, trans_in, trans_dur)
+    segs: list[tuple[Path, float, str, float, float]],  # (path, dur, trans_in, trans_dur, audio_vol)
     fps: int,
     out_mp4: Path,
-) -> float:
+) -> tuple[float, list[dict[str, Any]]]:
     if len(segs) == 1:
         shutil.copy2(segs[0][0], out_mp4)
-        return segs[0][1]
+        p0, d0, _, _, av0 = segs[0]
+        stems = [{"file": p0, "start_sec": 0.0, "duration_sec": d0, "volume": av0}] if av0 > 0 and has_audio_stream(ffprobe, p0) else []
+        return d0, stems
     inputs: list[str] = []
-    for p, _, _, _ in segs:
+    for p, _, _, _, _ in segs:
         inputs += ["-i", str(p)]
     parts: list[str] = []
     cur = "[0:v]"
     cur_d = segs[0][1]
+    starts = [0.0]
     for i in range(1, len(segs)):
-        _, d, tr, td = segs[i]
+        _, d, tr, td, _ = segs[i]
         tr = tr or "fade"
         td = max(0.08, min(td, cur_d * 0.4, d * 0.4))
         off = max(0.05, cur_d - td)
+        starts.append(off)
         nxt = f"[v{i}]"
         parts.append(f"{cur}[{i}:v]xfade=transition={tr}:duration={td:.3f}:offset={off:.3f}{nxt}")
         cur = nxt
@@ -470,7 +472,11 @@ def concat_segments(
         "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
         str(out_mp4),
     ])
-    return probe_duration(ffprobe, out_mp4)
+    audio_stems: list[dict[str, Any]] = []
+    for (p, d, _, _, av), st_sec in zip(segs, starts):
+        if av > 0 and has_audio_stream(ffprobe, p):
+            audio_stems.append({"file": p, "start_sec": st_sec, "duration_sec": d, "volume": av})
+    return probe_duration(ffprobe, out_mp4), audio_stems
 
 
 def apply_timed_overlays(
@@ -518,15 +524,17 @@ def mix_broadcast_audio(
     vo_list: list[dict[str, Any]],
     sfx_list: list[dict[str, Any]],
     veo_ambience: list[dict[str, Any]],
+    seg_audio_stems: list[dict[str, Any]],
     base_dir: Path,
     out_m4a: Path,
 ) -> None:
     """
-    4-layer broadcast mix:
-      1. Expressive Voiceover stem (lead)
+    5-layer broadcast mix:
+      1. Expressive Beat-Locked Voiceover stem (lead)
       2. BGM auto-ducked smoothly via sidechaincompress whenever VO speaks
-      3. Optional Veo native ambience bed (softly mixed at -16dB during Act 1)
-      4. Beat-synced SFX hits + final EBU R128 -14 LUFS loudness mastering
+      3. Real in-game audio stems (synced 1:1 to gameplay segments, lightly ducked under VO so hits/skills stay punchy)
+      4. Optional Veo/Vidu native ambience bed (softly mixed during opening)
+      5. Beat-synced SFX hits + final EBU R128 -14 LUFS loudness mastering
     """
     inputs: list[str] = []
     filters: list[str] = []
@@ -565,13 +573,16 @@ def mix_broadcast_audio(
         vo_labels.append(lbl)
         idx += 1
 
+    has_seg_audio = bool(seg_audio_stems)
     if vo_labels:
+        split_n = 3 if has_seg_audio else 2
+        split_out = "[vo_mix][vo_sc][vo_sc_game]" if has_seg_audio else "[vo_mix][vo_sc]"
         if len(vo_labels) == 1:
-            filters.append(f"{vo_labels[0]}asplit=2[vo_mix][vo_sc]")
+            filters.append(f"{vo_labels[0]}asplit={split_n}{split_out}")
         else:
             filters.append(
                 f"{''.join(vo_labels)}amix=inputs={len(vo_labels)}:duration=first:dropout_transition=0:normalize=0,"
-                f"asplit=2[vo_mix][vo_sc]"
+                f"asplit={split_n}{split_out}"
             )
         # Sidechain duck BGM cleanly (-10dB) whenever voiceover is active!
         filters.append(
@@ -580,6 +591,43 @@ def mix_broadcast_audio(
         mix_labels = ["[bgm_ducked]", "[vo_mix]"]
     else:
         mix_labels = ["[bgm_raw]"]
+
+    # 2.5) Real in-game audio stems aligned 1:1 with gameplay segments
+    if has_seg_audio:
+        game_labels: list[str] = []
+        for stem in seg_audio_stems:
+            gp = Path(stem["file"])
+            if not gp.is_file():
+                continue
+            g_st_ms = max(0, int(round(float(stem["start_sec"]) * 1000)))
+            g_dur = max(0.2, float(stem["duration_sec"]))
+            g_vol = float(stem["volume"])
+            fade_d = min(0.14, g_dur * 0.2)
+            inputs += ["-i", str(gp)]
+            lbl = f"[game{idx}]"
+            filters.append(
+                f"[{idx}:a]atrim=0:{g_dur:.3f},asetpts=PTS-STARTPTS,"
+                f"aformat=sample_rates=44100:channel_layouts=stereo,"
+                f"volume={g_vol:.2f},afade=t=in:st=0:d={fade_d:.3f},afade=t=out:st={max(0.05, g_dur - fade_d):.3f}:d={fade_d:.3f},"
+                f"adelay={g_st_ms}|{g_st_ms},apad=whole_dur={total_dur:.3f},atrim=0:{total_dur:.3f}{lbl}"
+            )
+            game_labels.append(lbl)
+            idx += 1
+        if game_labels:
+            if len(game_labels) == 1:
+                filters.append(f"{game_labels[0]}acopy[game_raw]")
+            else:
+                filters.append(
+                    f"{''.join(game_labels)}amix=inputs={len(game_labels)}:duration=first:dropout_transition=0:normalize=0[game_raw]"
+                )
+            if vo_labels:
+                # Gently duck in-game SFX (~-3.5dB) during VO so hits/skills pop naturally without fighting speech
+                filters.append(
+                    "[game_raw][vo_sc_game]sidechaincompress=threshold=0.03:ratio=2.4:attack=20:release=180:makeup=1[game_ducked]"
+                )
+                mix_labels.append("[game_ducked]")
+            else:
+                mix_labels.append("[game_raw]")
 
     # 3) Optional Veo native audio ambience
     for amb in veo_ambience:
@@ -747,18 +795,19 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="forge_cinema_") as td:
         work = Path(td)
 
-        # 1) Encode all video segments cleanly with editorial camera juice
-        encoded: list[tuple[Path, float, str, float]] = []
+        # 1) Encode all video segments cleanly (zero jitter; optionally keep real gameplay audio)
+        encoded: list[tuple[Path, float, str, float, float]] = []
         for idx, seg in enumerate(cfg["segments"]):
             sp = work / f"seg_{idx:02d}.mp4"
             d = encode_segment(ffmpeg=ffmpeg, ffprobe=ffprobe, seg=seg, base_dir=base_dir, out_mp4=sp, w=w, h=h, fps=fps)
-            encoded.append((sp, d, str(seg.get("transition_in") or "fade"), float(seg.get("transition_sec", 0.22))))
-            print(f"  [seg {idx:02d}] {d:.2f}s fx={seg.get('fx','clean')} ({Path(seg['video_file']).name})")
+            av = float(seg.get("audio_volume", 0.45 if seg.get("keep_audio") else 0.0) or 0.0)
+            encoded.append((sp, d, str(seg.get("transition_in") or "fade"), float(seg.get("transition_sec", 0.22)), av))
+            print(f"  [seg {idx:02d}] {d:.2f}s fx={seg.get('fx','clean')} aud={av:.2f} ({Path(seg['video_file']).name})")
 
-        # 2) Concatenate segments with crisp editorial transitions
+        # 2) Concatenate segments with crisp editorial transitions + compute synced gameplay audio timeline
         base_video = work / "base_concat.mp4"
-        total_dur = concat_segments(ffmpeg, ffprobe, encoded, fps, base_video)
-        print(f"  [concat] total video duration = {total_dur:.2f}s")
+        total_dur, seg_audio_stems = concat_segments(ffmpeg, ffprobe, encoded, fps, base_video)
+        print(f"  [concat] total video duration = {total_dur:.2f}s | gameplay_audio_stems = {len(seg_audio_stems)}")
 
         # 2.5) Guard VO timing (no overlap, no truncation) + spoken brand name & entry path
         audio_cfg = cfg.get("audio") or {}
@@ -789,7 +838,7 @@ def main() -> int:
         vid_with_ov = work / "vid_ov.mp4"
         apply_timed_overlays(ffmpeg=ffmpeg, base_mp4=base_video, overlays=overlays, out_mp4=vid_with_ov, fps=fps)
 
-        # 4) Mix 4-layer broadcast audio (-14 LUFS + sidechain BGM ducking)
+        # 4) Mix 5-layer broadcast audio (-14 LUFS + sidechain BGM ducking + synced real gameplay audio)
         aud_m4a = work / "mix.m4a"
         mix_broadcast_audio(
             ffmpeg=ffmpeg,
@@ -798,6 +847,7 @@ def main() -> int:
             vo_list=audio_cfg.get("voiceovers") or [],
             sfx_list=audio_cfg.get("sfx") or [],
             veo_ambience=audio_cfg.get("veo_ambience") or [],
+            seg_audio_stems=seg_audio_stems,
             base_dir=base_dir,
             out_m4a=aud_m4a,
         )
