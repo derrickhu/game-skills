@@ -11,13 +11,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-<<<<<<< Updated upstream
-  "version": "1.1.1",
-  "summary": "通过 Vertex AI（走 Clash 7897）按决策表生成图片、BGM 音乐、视频与 TTS 配音",
-=======
   "version": "1.2.0",
   "summary": "通过 Vertex AI（主通道）生成图片、BGM、视频与 TTS 配音，额度耗尽/403 时自动降级 Google Flow（Veo 3.1/Nano Banana 3）与免费 edge-tts",
->>>>>>> Stashed changes
   "keywords": [
     "vertex",
     "google flow",
