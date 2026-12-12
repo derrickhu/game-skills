@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-12 — v2.1.90 升级 `wechat-minigame-export`（v1.6.4）：彻底根治 macOS `/tmp` 清理毁坏影子 `Library/Artifacts` 致微信包静默缺图事故
+
+结合《刷宝大侠》（`code_4` `v1.0.36–v1.0.38`）线上体验版角色/武器/贴图大面积丢失实证诊断（`/tmp/c4_wx_shadow/Library/Artifacts` 遭 macOS `/tmp` 定时清理删毁数百个哈希文件，团结 batchmode 打印 `Unregistered 1491/425/282 artifacts that had missing hashed content file(s)` 却仍返回 exit 0，导致 `Resources/Art` 实打张数从 416 张暴跌至 180–289 张），完成全工作室永久防呆加固：
+
+- **`10-dev/04-platform/wechat-minigame-export`（v1.6.4，`battle-tested`）**：
+  - 升级 `scripts/release_minigame.mjs`：默认影子目录永久迁出 `/tmp/` 至 `~/Library/Caches/studio-minigame-shadows/<slug>_{wx,dy}_shadow`（同 APFS 卷保留秒级 CoW 克隆且免受 `/tmp` 清理器删毁）；
+  - 新增 `auditUnityExportResourcesCompleteness()` 导出后强门禁：自动解析团结导出日志中的 `missing hashed content file` 与 `Build Report` 逐文件比对 `Assets/Resources/Art/**/*.{png,jpg,jpeg}`，一旦缺失任意 1 张原图立即自动清空影子 `Library` 执行 100% 纯净重导自愈，二次仍缺失则 Fail-Closed 熔断阻断 CDN 与体验版上传。
+
 ## 2026-12-12 — v2.1.89 升级 `minigame-ui-ux`（v1.27.0）与 `minigame-release-compliance`（v1.4.1）：修复官方 `T/CADPA 1—2021` 适龄标识矢量源与微信备案适龄一致性红线
 
 结合《刷宝大侠》（`code_4` / `wx4a84339b407db603`）微信小游戏备案初审实证驳回（`所提供文字或截图中，适龄提示标记、《健康游戏忠告》，存在信息不全、不准确或不一致`，`违规图示` 红框精准标出旧版启动图左上角自绘白底蓝字 `12+` 徽章，叠加 MP 后台 `适龄提示` 尚未配置），完成跨项目根治升级：

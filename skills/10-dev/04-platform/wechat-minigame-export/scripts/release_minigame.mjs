@@ -491,15 +491,78 @@ function resolveShadowDir(repoRoot, platform, args, glData) {
   if (platform === 'dy' && args.dyShadowDir) return args.dyShadowDir;
   if (platform === 'wx' && args.shadowDir) return args.shadowDir;
   const slug = path.basename(repoRoot).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const shadowBase =
+    process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Caches', 'studio-minigame-shadows')
+      : path.join(os.homedir(), '.cache', 'studio-minigame-shadows');
   if (platform === 'wx') {
     const glShadow = glData?.autoPublishOnDevIteration?.shadowDir;
-    if (glShadow && typeof glShadow === 'string') return glShadow;
-    const shortAlias = slug.replace(/^code_/, 'c');
-    const legacyWarm = `/tmp/${shortAlias}_wx_shadow`;
-    if (fs.existsSync(path.join(legacyWarm, 'Library'))) return legacyWarm;
-    return `/tmp/${slug}_wx_shadow`;
+    // 禁止沿用 /tmp 下的旧影子目录（macOS 定时清理 /tmp 会静默删毁 Library/Artifacts 导致微信包缺图！）
+    if (glShadow && typeof glShadow === 'string' && !glShadow.startsWith('/tmp/') && !glShadow.startsWith('/private/tmp/')) {
+      return glShadow;
+    }
+    return path.join(shadowBase, `${slug}_wx_shadow`);
   }
-  return `/tmp/${slug}_dy_shadow`;
+  return path.join(shadowBase, `${slug}_dy_shadow`);
+}
+
+function listDiskResourcesArtImages(engineRoot) {
+  const artRoot = path.join(engineRoot, 'Assets', 'Resources', 'Art');
+  if (!fs.existsSync(artRoot)) return [];
+  const exts = new Set(['.png', '.jpg', '.jpeg']);
+  const results = [];
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (ent.name.startsWith('.')) continue;
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else if (ent.isFile() && exts.has(path.extname(ent.name).toLowerCase())) {
+        const rel = path.relative(engineRoot, full).split(path.sep).join('/');
+        results.push(rel);
+      }
+    }
+  };
+  walk(artRoot);
+  return results.sort();
+}
+
+function auditUnityExportResourcesCompleteness(engineRoot, logFile) {
+  const diskImages = listDiskResourcesArtImages(engineRoot);
+  if (!fs.existsSync(logFile)) {
+    return { ok: true, diskCount: diskImages.length, packedCount: 0, missingImages: [], missingArtifactsCount: 0 };
+  }
+  const txt = fs.readFileSync(logFile, 'utf-8');
+  let missingArtifactsCount = 0;
+  for (const m of txt.matchAll(/Unregistered\s+(\d+)\s+artifacts?\s+that\s+had\s+missing\s+hashed\s+content\s+file/gi)) {
+    missingArtifactsCount += Number(m[1] || 0);
+  }
+  if (diskImages.length === 0) {
+    return {
+      ok: missingArtifactsCount === 0,
+      diskCount: 0,
+      packedCount: 0,
+      missingImages: [],
+      missingArtifactsCount,
+    };
+  }
+  const reportIdx = txt.lastIndexOf('Build Report');
+  const reportText = reportIdx >= 0 ? txt.slice(reportIdx) : '';
+  const packedSet = new Set();
+  for (const m of reportText.matchAll(/^\s*[\d.]+\s+[kmg]?b\s+[\d.]+%\s+(Assets\/Resources\/Art\/[^\r\n]+)/gim)) {
+    packedSet.add(m[1].trim());
+  }
+  // 仅当日志含 Build Report 明细时按逐文件精确比对；若含缺失 hashed artifact 也一律拦截
+  const hasDetailList = packedSet.size > 0;
+  const missingImages = hasDetailList ? diskImages.filter((rel) => !packedSet.has(rel)) : [];
+  const ok = missingArtifactsCount === 0 && (!hasDetailList || missingImages.length === 0);
+  return {
+    ok,
+    diskCount: diskImages.length,
+    packedCount: packedSet.size,
+    missingImages,
+    missingArtifactsCount,
+    hasDetailList,
+  };
 }
 
 function rewriteShadowManifestFileDeps(engineRoot, shadowDir, extraDeps = {}) {
@@ -656,30 +719,63 @@ async function exportUnityPlatform(repoRoot, engineRoot, platform, targetVer, ar
   const logDir = path.join(repoRoot, 'tmp', 'release_gate');
   fs.mkdirSync(logDir, { recursive: true });
   const logFile = path.join(logDir, `${platform}_export_v${targetVer.replace(/\./g, '_')}.log`);
-  try {
-    run(
-      tuanjie,
-      [
-        '-batchmode',
-        '-nographics',
-        '-quit',
-        '-buildTarget',
-        'WeixinMiniGame',
-        '-projectPath',
-        shadowDir,
-        '-executeMethod',
-        executeMethod,
-        '-logFile',
-        logFile,
-      ],
-      repoRoot,
-    );
-  } catch (err) {
-    if (fs.existsSync(logFile)) {
-      const tail = fs.readFileSync(logFile, 'utf-8').split('\n').slice(-80).join('\n');
-      console.error(`\n[导出日志末尾 80 行: ${logFile}]\n${tail}`);
+  const runTuanjieExport = (targetLog) => {
+    for (const lock of ['Temp/UnityLockfile', 'Library/ArtifactDB-lock', 'Library/SourceAssetDB-lock', 'Library/ShaderCache.db-lock']) {
+      const f = path.join(shadowDir, lock);
+      if (fs.existsSync(f)) fs.unlinkSync(f);
     }
-    throw err;
+    try {
+      run(
+        tuanjie,
+        [
+          '-batchmode',
+          '-nographics',
+          '-quit',
+          '-buildTarget',
+          'WeixinMiniGame',
+          '-projectPath',
+          shadowDir,
+          '-executeMethod',
+          executeMethod,
+          '-logFile',
+          targetLog,
+        ],
+        repoRoot,
+      );
+    } catch (err) {
+      if (fs.existsSync(targetLog)) {
+        const tail = fs.readFileSync(targetLog, 'utf-8').split('\n').slice(-80).join('\n');
+        console.error(`\n[导出日志末尾 80 行: ${targetLog}]\n${tail}`);
+      }
+      throw err;
+    }
+  };
+
+  runTuanjieExport(logFile);
+
+  // 强制完整性门禁：检测影子 Library 缓存损坏或 Assets/Resources/Art 漏打图；异常时自动销毁影子 Library 纯净重导一次，仍不完整则 Fail-Closed 阻断发版！
+  let audit = auditUnityExportResourcesCompleteness(engineRoot, logFile);
+  if (!audit.ok) {
+    console.warn(
+      `\n⚠️  [Shadow Library 完整性告警] 检测到导出资产异常：` +
+        `missingArtifacts=${audit.missingArtifactsCount}, Resources/Art=${audit.packedCount}/${audit.diskCount} (缺失 ${audit.missingImages.length} 张)` +
+        (audit.missingImages.length ? `\n   示例缺失: ${audit.missingImages.slice(0, 8).join(', ')}` : '') +
+        `\n   正在清空影子工程 Library 并执行 100% 纯净重导自愈...`,
+    );
+    fs.rmSync(path.join(shadowDir, 'Library'), { recursive: true, force: true });
+    fs.rmSync(path.join(shadowDir, 'Temp'), { recursive: true, force: true });
+    runTuanjieExport(logFile);
+    audit = auditUnityExportResourcesCompleteness(engineRoot, logFile);
+    if (!audit.ok) {
+      throw new Error(
+        `[Fail-Closed 阻断] 纯净重导后仍检测到美术资产缺失：` +
+          `missingArtifacts=${audit.missingArtifactsCount}, Resources/Art=${audit.packedCount}/${audit.diskCount} ` +
+          `(缺失 ${audit.missingImages.length} 张，如: ${audit.missingImages.slice(0, 10).join(', ')})。严禁上传残缺包体！`,
+      );
+    }
+  }
+  if (audit.diskCount > 0 && audit.hasDetailList) {
+    console.log(`✅ [Resources/Art 完整性门禁] ${audit.packedCount}/${audit.diskCount} (100.0%) 美术原图已完整打入首包，0 缺失缓存产物`);
   }
 
   const outRel = platform === 'dy' ? 'douyin-minigame' : 'wechat-minigame';
