@@ -11,7 +11,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "summary": "通过 Vertex AI（走 Clash 7897）按决策表生成图片、BGM 音乐、视频与 TTS 配音",
   "keywords": [
     "vertex",
@@ -22,6 +22,10 @@
     "配乐",
     "lyria",
     "veo",
+    "生成视频",
+    "文生视频",
+    "图生视频",
+    "参考生视频",
     "配音",
     "tts",
     "旁白"
@@ -40,6 +44,7 @@
     "related": [
       "game-art-pipeline",
       "game-sfx-gen",
+      "vidu-video-gen",
       "colab-gpu-studio"
     ]
   },
@@ -51,6 +56,6 @@
       "vertex-image-proxy.mdc"
     ]
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-12",
   "owner": "dk-studio"
 }

@@ -56,6 +56,7 @@ description: >-
 | 竖屏安全区、胶囊避让、商业漫画 UI、TMP 中文字体烘焙 | `minigame-ui-ux` |
 | 打击感、顿帧、震屏、受击反馈、缓动与音画协同 | `gameplay-feel-juice` |
 | 生图、生 BGM、生视频、TTS 配音（Vertex 优先） | `vertex-media` |
+| 点名 Vidu、9–16 秒连续镜头、参考主体绑定音色、视频对口型 | `vidu-video-gen` |
 | Colab GPU 算力、MiniMax-H3 视频、See-Through 拆层 PSD / UniRig | `colab-gpu-studio` |
 | 宫格出图、切图、画面冷暖分层、精灵表/地图参考 | `game-art-pipeline` + `remove-background` |
 | 2D 战斗/普攻/技能 AAA 特效制作、黑底光学去黑反预乘、亮底双通渲染、5 层打击编排与流畅攻速节奏 | `game-vfx-pipeline` |

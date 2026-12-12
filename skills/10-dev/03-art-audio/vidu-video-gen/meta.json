@@ -1,0 +1,33 @@
+{
+  "id": "vidu-video-gen",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": ["artist", "designer", "ua", "publisher"],
+  "kind": "studio_workflow",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "1.0.0",
+  "summary": "Vidu 视频与音频备选管线：长镜头、参考生视频、首尾帧、指定音色配音、音效与对口型",
+  "aliases": ["vidu", "生数科技"],
+  "keywords": [
+    "viduq3", "viduq4", "vidu_audio", "对口型", "口型同步", "唇形同步",
+    "lip-sync", "lipsync", "绑定音色", "voice_id", "秒长镜头",
+    "单镜头超过8秒", "秒连续镜头", "秒一镜到底"
+  ],
+  "engines": ["any"],
+  "platforms": ["any"],
+  "cursor_sync": true,
+  "relations": {
+    "depends_on": ["vertex-media"],
+    "related": ["game-sfx-gen", "gameplay-promo-pipeline", "ua-creative-factory"]
+  },
+  "grounding": {
+    "truth_sources": ["references/api.md", "https://platform.vidu.cn/docs/introduction"],
+    "rules": ["vertex-image-proxy.mdc", "ua-budget-and-compliance-guardrail.mdc"]
+  },
+  "shared_context_reads": [],
+  "benchmark_sources": [],
+  "last_audited": "2026-12-12",
+  "owner": "dk-studio"
+}

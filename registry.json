@@ -1,16 +1,16 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-12 21:37:22",
+  "generated_at": "2026-12-12 22:16:26",
   "stats": {
-    "total_skills": 56,
-    "active_skills": 55,
-    "cursor_synced_skills": 55,
+    "total_skills": 57,
+    "active_skills": 56,
+    "cursor_synced_skills": 56,
     "archived_skills": 1,
     "global_rules": 12,
-    "relation_edges": 250,
+    "relation_edges": 255,
     "by_domain": {
       "00-foundation": 8,
-      "10-dev": 29,
+      "10-dev": 30,
       "20-ops": 7,
       "30-pub": 11,
       "99-archive": 1
@@ -18,7 +18,7 @@
     "by_maturity": {
       "battle-tested": 36,
       "validated": 10,
-      "seed": 9
+      "seed": 10
     }
   },
   "domains": {
@@ -59,7 +59,8 @@
         "game-sfx-gen",
         "game-vfx-pipeline",
         "remove-background",
-        "vertex-media"
+        "vertex-media",
+        "vidu-video-gen"
       ],
       "04-platform": [
         "minigame-cdn-subpkg",
@@ -595,7 +596,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 110,
+      "md_lines": 111,
       "scripts": [],
       "references": [
         "studio-company-profile.md"
@@ -2083,7 +2084,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "summary": "通过 Vertex AI（走 Clash 7897）按决策表生成图片、BGM 音乐、视频与 TTS 配音",
       "description": "Generate images, music, video, and speech on Vertex AI for every project. Use when a project needs 生图, 出图, 插画, 图标, 立绘, 音乐, BGM, 配乐, 视频, 动画镜头, 配音, 旁白, TTS, or voiceover. Prefer this over Cursor GenerateImage, Suno, and ad-hoc Gemini API keys. Choose the model from the decision table. Short game sound effects (clicks, hits, pickups) stay on game-sfx-gen.",
       "aliases": [],
@@ -2096,6 +2097,10 @@
         "配乐",
         "lyria",
         "veo",
+        "生成视频",
+        "文生视频",
+        "图生视频",
+        "参考生视频",
         "配音",
         "tts",
         "旁白"
@@ -2108,7 +2113,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/vertex-media",
-      "md_lines": 111,
+      "md_lines": 113,
       "scripts": [
         "generate.py",
         "list_media.py"
@@ -2121,6 +2126,7 @@
         "related": [
           "game-art-pipeline",
           "game-sfx-gen",
+          "vidu-video-gen",
           "colab-gpu-studio"
         ]
       },
@@ -2134,7 +2140,88 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-12"
+    },
+    {
+      "id": "vidu-video-gen",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "designer",
+        "ua",
+        "publisher"
+      ],
+      "kind": "studio_workflow",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "1.0.0",
+      "summary": "Vidu 视频与音频备选管线：长镜头、参考生视频、首尾帧、指定音色配音、音效与对口型",
+      "description": "Generate Vidu video, speech, sound effects and lip-sync. Use when explicitly asked for Vidu / 生数, a continuous 9–16 second shot, named subjects with voice IDs, or 对口型. Supports text, image, reference and start/end frames, dry runs, batch jobs and download recovery. General media defaults to vertex-media.",
+      "aliases": [
+        "vidu",
+        "生数科技"
+      ],
+      "keywords": [
+        "viduq3",
+        "viduq4",
+        "vidu_audio",
+        "对口型",
+        "口型同步",
+        "唇形同步",
+        "lip-sync",
+        "lipsync",
+        "绑定音色",
+        "voice_id",
+        "秒长镜头",
+        "单镜头超过8秒",
+        "秒连续镜头",
+        "秒一镜到底"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/vidu-video-gen",
+      "md_lines": 79,
+      "scripts": [
+        "generate_video.py",
+        "test_vidu.py",
+        "vertex_client.py",
+        "vertex_tts.py",
+        "vertex_video.py",
+        "vidu_audio.py"
+      ],
+      "references": [
+        "api.md"
+      ],
+      "relations": {
+        "depends_on": [
+          "vertex-media"
+        ],
+        "related": [
+          "game-sfx-gen",
+          "gameplay-promo-pipeline",
+          "ua-creative-factory"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "references/api.md",
+          "https://platform.vidu.cn/docs/introduction"
+        ],
+        "rules": [
+          "vertex-image-proxy.mdc",
+          "ua-budget-and-compliance-guardrail.mdc"
+        ]
+      },
+      "shared_context_reads": [],
+      "benchmark_sources": [],
+      "last_audited": "2026-12-12"
     },
     {
       "id": "minigame-cdn-subpkg",
@@ -4996,12 +5083,37 @@
     {
       "from": "vertex-media",
       "type": "related",
+      "to": "vidu-video-gen"
+    },
+    {
+      "from": "vertex-media",
+      "type": "related",
       "to": "colab-gpu-studio"
     },
     {
       "from": "vertex-media",
       "type": "supersedes",
       "to": "gemini-image-gen"
+    },
+    {
+      "from": "vidu-video-gen",
+      "type": "depends_on",
+      "to": "vertex-media"
+    },
+    {
+      "from": "vidu-video-gen",
+      "type": "related",
+      "to": "game-sfx-gen"
+    },
+    {
+      "from": "vidu-video-gen",
+      "type": "related",
+      "to": "gameplay-promo-pipeline"
+    },
+    {
+      "from": "vidu-video-gen",
+      "type": "related",
+      "to": "ua-creative-factory"
     },
     {
       "from": "minigame-cdn-subpkg",
