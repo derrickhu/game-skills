@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-12 02:38:09",
+  "generated_at": "2026-12-12 11:07:53",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -1172,8 +1172,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.25.0",
-      "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊标准、黄金5级大字阶、同心圆角进度条防Filled拉伸、纯平面哑光手绘2D UI与清透异形顶饰/2×Retina半调品质卡、2048高清TMP SDF防双重加粗、4×竞品舒适度对标、一线主城布局、纯净头像个人中心与旗舰多榜",
+      "version": "1.26.0",
+      "summary": "竖屏安全区、胶囊避让、高定9-Slice雕金珐琅胶囊、一体化低噪手绘面板标准（去程序套娃框/图先于字/页签分流/重点文字）、黄金5级大字阶、同心圆角进度条、纯平面哑光手绘2D UI、2048高清TMP SDF、一线主城与旗舰多榜",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -1242,7 +1242,13 @@
         "个人中心",
         "头像展开",
         "头像枢纽",
-        "设置收口"
+        "设置收口",
+        "签到面板",
+        "面板设计",
+        "一体化面板",
+        "图先于字",
+        "去程序框",
+        "每日目标"
       ],
       "engines": [
         "any"
@@ -1256,7 +1262,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 69,
+      "md_lines": 70,
       "scripts": [
         "bake_pill_9slice.py",
         "compose_loading_cover.py",
@@ -1270,6 +1276,7 @@
         "flagship-home-lobby-standard.md",
         "flagship-leaderboard-hall-standard.md",
         "handcrafted-ui-and-display-typography.md",
+        "integrated-panel-design-standard.md",
         "loading-screen-standard.md",
         "luxury-9slice-pill-standard.md",
         "meta-vs-core-architecture.md",
@@ -1299,13 +1306,14 @@
           "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleLayoutMetrics.cs",
           "xiaochu2/unity/Assets/Scripts/UI/Battle/BattleHudView.cs",
           "xiaochu2/unity/Assets/Scripts/UI/ChromeWidgets.cs",
-          "xiaochu2/unity/Assets/Scripts/UI/ModalOverlays.cs"
+          "xiaochu2/unity/Assets/Scripts/UI/ModalOverlays.cs",
+          "hot-pot/src/gameobjects/DailyActivityOverlay.ts"
         ],
         "rules": []
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-10"
+      "last_audited": "2026-12-12"
     },
     {
       "id": "paperdoll-2d-ik-rig",
