@@ -237,6 +237,61 @@ def build_cta_overlay_png(
     footer = str(cta.get("footer") or "")
     entry_html = f'<div class="entry">{esc(entry_line)}</div>' if entry_line else ""
 
+    cta_style = str(cta.get("style") or "modal").strip().lower()
+    if cta_style == "native_bar":
+        # v4 业界顶级原生风：零黑屏遮罩，保留满屏高燃实机在背景持续播放，仅底部安全区悬浮极简通透搜索条
+        icon_src = resolve_path(cta.get("icon") or cta.get("hero_image"), base_dir)
+        icon_html = f'<img class="n-icon" src="{file_uri(icon_src)}" />' if icon_src and icon_src.is_file() else ""
+        title_line = str(cta.get("entry_line") or btn_text or "微信搜「宋江别慌张」")
+        sub_line = str(cta.get("footer") or reward_line or "免下载即点即玩 · 福利口令见置顶首评")
+        pill_text = str(cta.get("pill_label") or "免下载秒开")
+        bottom_px = int(cta.get("bottom_px") or 248)
+        html_str = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        {fonts_css}
+        *{{box-sizing:border-box;margin:0;padding:0;}}
+        html,body{{width:{w+40}px;height:{h+40}px;overflow:hidden;background:transparent;}}
+        .stage{{position:relative;width:{w}px;height:{h}px;overflow:hidden;background:transparent;font-family:'CineBold','PingFang SC',sans-serif;}}
+        .bar{{
+          position:absolute;left:50%;bottom:{bottom_px}px;transform:translateX(-50%);
+          width:880px;padding:20px 26px;border-radius:28px;
+          background:linear-gradient(135deg,rgba(12,24,21,0.86),rgba(18,24,36,0.90));
+          border:2.5px solid rgba(94,234,172,0.72);
+          box-shadow:0 18px 46px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.16);
+          display:flex;align-items:center;gap:20px;
+        }}
+        .n-icon{{
+          width:90px;height:90px;border-radius:20px;object-fit:cover;flex-shrink:0;
+          border:2.5px solid rgba(255,232,140,0.88);box-shadow:0 6px 16px rgba(0,0,0,0.45);
+        }}
+        .n-mid{{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left;}}
+        .n-title{{
+          font-family:'CineDisplay','CineBold','PingFang SC',sans-serif;
+          font-size:38px;font-weight:900;color:#ffffff;letter-spacing:1px;line-height:1.15;
+          text-shadow:0 3px 10px rgba(0,0,0,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+        }}
+        .n-sub{{
+          font-size:24px;font-weight:700;color:#a7f3d0;letter-spacing:0.6px;line-height:1.25;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+        }}
+        .n-pill{{
+          flex-shrink:0;padding:14px 24px;border-radius:999px;
+          background:linear-gradient(180deg,#34d399,#059669);
+          color:#042014;font-size:26px;font-weight:900;letter-spacing:1px;
+          box-shadow:0 8px 20px rgba(5,150,105,0.45);white-space:nowrap;
+        }}
+        </style></head><body>
+        <div class="stage">
+          <div class="bar">
+            {icon_html}
+            <div class="n-mid">
+              <div class="n-title">{esc(title_line)}</div>
+              <div class="n-sub">{esc(sub_line)}</div>
+            </div>
+            <div class="n-pill">{esc(pill_text)}</div>
+          </div>
+        </div></body></html>"""
+        return render_transparent_png(chrome, ffmpeg, html_str, work / f"cta_{tag}.png", w, h, work, f"cta_{tag}")
+
     html_str = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     {fonts_css}
     *{{box-sizing:border-box;margin:0;padding:0;}}
