@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-12 11:07:53",
+  "generated_at": "2026-12-12 12:42:31",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -3560,7 +3560,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/01-strategy/ai-publishing-os",
-      "md_lines": 91,
+      "md_lines": 98,
       "scripts": [
         "build_dispatch_box.py",
         "evolve_publishing_loop.mjs",

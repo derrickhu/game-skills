@@ -505,6 +505,63 @@ async function main() {
     fs.writeFileSync(path.resolve(outUrls), JSON.stringify(uploaded, null, 2) + '\n', 'utf-8');
     console.log(`[OK] Wrote URL manifest -> ${outUrls}`);
   }
+
+  // 可选：--enqueue-channels 自动把 100/100 过检旗舰成片推入 GameOS「视频号自动发行」待审核队列（严禁越权自动发片，默认 pending_review）
+  if (process.argv.includes('--enqueue-channels')) {
+    const apiBase = (
+      getFlag('--gameos-api') ||
+      process.env.GA_BASE_URL ||
+      'https://www.luckygua.cn/game-analysis'
+    ).replace(/\/+$/, '');
+    let password = process.env.GA_BASIC_PASS || '';
+    const cfgPath = path.join(os.homedir(), '.config', 'luckygua-release-runner', 'config.json');
+    if (!password && fs.existsSync(cfgPath)) {
+      try {
+        const j = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+        if (j.password) password = String(j.password);
+      } catch {}
+    }
+    if (!password) {
+      const mpCfg = path.resolve(baseDir, '..', 'babySaver', 'miniprogram', 'utils', 'config.js');
+      if (fs.existsSync(mpCfg)) {
+        const m = fs.readFileSync(mpCfg, 'utf-8').match(/accessPassword:\s*['"]([^'"]+)['"]/);
+        if (m) password = m[1];
+      }
+    }
+    if (!password) {
+      throw new Error('启用 --enqueue-channels 时缺少 GameOS 鉴权密码（GA_BASIC_PASS 或 ~/.config/luckygua-release-runner/config.json）');
+    }
+    const authHeader = `Basic ${Buffer.from(`ga:${password}`).toString('base64')}`;
+    const u = new URL(`${apiBase}/api/publishing/channels/jobs`);
+    for (const v of uploaded.flagship_videos) {
+      const payload = {
+        game_key: gameKey,
+        account_key: spec.account_key || 'luckygua_official',
+        creative_id: v.creative_id,
+        action: 'publish_video',
+        publish_mode: spec.default_publish_mode || 'draft',
+        video_url: v.video_url,
+        cover_url: v.cover_url || '',
+        short_title: v.short_title || (v.titles?.[0] || v.title || '').slice(0, 16),
+        description: v.body || v.title || '',
+        tags: v.tags || [],
+        gift_code: v.gift_code || '',
+        pinned_comment: v.pinned_comment || '',
+        mount_minigame_name: spec.game_name || '',
+        mount_minigame_appid: spec.wechat_app_id || '',
+        require_minigame_mount: false,
+        declare_original: false,
+      };
+      const res = await httpReq({
+        method: 'POST',
+        hostname: u.hostname,
+        path: u.pathname,
+        headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      console.log(`[ENQUEUE] ${v.creative_id} -> HTTP ${res.statusCode} ${res.body.toString('utf-8').slice(0, 140)}`);
+    }
+  }
 }
 
 main().catch((err) => {

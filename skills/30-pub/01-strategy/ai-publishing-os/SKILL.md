@@ -49,13 +49,20 @@ python3 "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/buil
 - `dispatch_manifest.json`：机器可读分发台账（供归因校验与 GameOS 同步）。
 
 ### Step 2b · 发布 CloudBase COS 高清在线审阅大厅（Boss 手机/浏览器秒看直链）
-每次产出一批新素材（过 `audit_cinema_video.py` 100/100 门禁后），**必须**执行在线审阅发布并把 HTTPS 直链同步写入 GameOS `promo_creatives.preview_url`：
+每次产出一批新素材（过 `audit_cinema_video.py` 100/100 门禁后），**必须**执行在线审阅发布并把 HTTPS 直链同步写入 GameOS `promo_creatives.preview_url`；附加 `--enqueue-channels` 即可自动推入 GameOS「🚀 视频号自动发行」待审核队列（严禁越权自动发片，默认 `pending_review`）：
 ```bash
 node "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/publish_review_hub.mjs" \
   --spec <project>/store/phase2_launch_kit/manifests/review_hub_spec.json \
-  --out-urls <project>/store/phase2_launch_kit/review_urls.json
+  --out-urls <project>/store/phase2_launch_kit/review_urls.json \
+  --enqueue-channels
 ```
-自动完成：上传 1080p MP4 / 封面 / 小红书图集 / 商店素材至 CloudBase COS CDN → 校验 HTTP 200 → 发布免登录全屏审阅大厅（`https://726f-rosa-env-d7grf78r5dbd37323-1414200063.tcb.qcloud.la/publishing/review/<game_key>/index.html`，内含 Before/After 对比与一键复制文案），并可在 GameOS「全渠道发行中心 → 🎬 素材审阅台」一键点「批准可发 / 退回优化 / 淘汰」。
+自动完成：上传 1080p MP4 / 封面 / 小红书图集 / 商店素材至 CloudBase COS CDN → 校验 HTTP 200 → 发布免登录全屏审阅大厅（`https://726f-rosa-env-d7grf78r5dbd37323-1414200063.tcb.qcloud.la/publishing/review/<game_key>/index.html`）→ 自动写入 GameOS「🚀 视频号自动发行」待审核发片单。
+
+### Step 2c · 微信视频号 AI 原生全流程自动发片闭环（审核即发）
+依托工作室本机常驻执行器 `cn.luckygua.release-runner`（`game-analysis/scripts/release-runner/wx-channels-publisher.mjs`）+ GameOS `/publishing`「🚀 视频号自动发行」工作台实现**老板仅需审阅点一次通过，后续全自动发布与数据回流**：
+1. **一次性零密码扫码绑定**：老板在 GameOS 页内点「🔗 扫码绑定微信视频号」，Runner 实时截取 `channels.weixin.qq.com` 官方二维码弹窗展示，手机微信扫码后会话持久化落盘（`~/.config/luckygua-release-runner/wx-channels-sessions/`）并每 10 分钟静默保活 + 自动拉回粉丝/播放/点赞/评论数据；
+2. **三模式审核拍板**：老板看片微调短标题/文案/#话题/挂载小游戏后，选「📝 仅传草稿箱（首跑验通推荐） / 🚀 立即自动发表 / 🕒 定时发表」点一键通过；
+3. **自动上传 + 强验真回执**：Runner 自动从 COS 拉取 1080p 成片 → 穿透视频号微前端上传并等待真实转码完成 → 填正文/#话题/短标题 → 尝试挂载小游戏扩展链接 → 提交并回查 `post/list` 截全屏回执图回传 GameOS（若遇微信安全确认二维码，绝不绕过，实时回传扫码确认）。
 
 ### Step 3 · 15 游矩阵中控台调度（GameOS `/publishing` →「15 游矩阵中控台」）
 按 3 大题材星系（`strategy_td` 策略塔防割草 / `casual_puzzle` 轻度休闲消除 / `narrative_dress` 治愈装扮剧情）在 GameOS 可视化配置 `source_game_key → target_game_key` 远程互推规则：
