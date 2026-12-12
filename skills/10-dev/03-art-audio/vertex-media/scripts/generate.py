@@ -24,6 +24,8 @@ except ImportError:
     requests = None
 
 CONFIG_PATH = os.path.expanduser("~/.config/vertex/config.json")
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+FLOW_FALLBACK_SCRIPT = os.path.join(SCRIPT_DIR, "flow_fallback.mjs")
 DEFAULTS = {
     "image": "gemini-2.5-flash-image",
     "music": "lyria-002",
@@ -31,6 +33,197 @@ DEFAULTS = {
     "speech": "gemini-3.1-flash-tts-preview",
 }
 SPEECH_FALLBACK = "gemini-2.5-flash-tts"
+
+EDGE_VOICE_MAP_ZH = {
+    "kore": "zh-CN-YunxiNeural",
+    "puck": "zh-CN-YunxiNeural",
+    "fenrir": "zh-CN-YunjianNeural",
+    "charon": "zh-CN-YunjianNeural",
+    "orus": "zh-CN-YunyangNeural",
+    "aoede": "zh-CN-XiaoyiNeural",
+    "leda": "zh-CN-XiaoxiaoNeural",
+    "zephyr": "zh-CN-XiaoxiaoNeural",
+}
+EDGE_VOICE_MAP_EN = {
+    "kore": "en-US-AndrewNeural",
+    "fenrir": "en-US-BrianNeural",
+    "aoede": "en-US-AvaNeural",
+    "zephyr": "en-US-EmmaNeural",
+}
+
+QUOTA_ERROR_PATTERNS = (
+    "spend cap",
+    "spending cap",
+    "resource_exhausted",
+    "quota",
+    "billing_disabled",
+    "rate limit",
+    "http 429",
+    "http 403",
+)
+
+
+def is_quota_or_cap_error(err_text):
+    low = str(err_text or "").lower()
+    if "http 403" in low and any(k in low for k in ("cap", "quota", "billing", "disabled", "limit", "exceeded", "permission")):
+        return True
+    return any(p in low for p in QUOTA_ERROR_PATTERNS if p != "http 403")
+
+
+def resolve_edge_voice(voice_name, language):
+    v = (voice_name or "").strip()
+    if v.endswith("Neural"):
+        return v
+    lang = (language or "zh-CN").lower()
+    if lang.startswith("zh"):
+        return EDGE_VOICE_MAP_ZH.get(v.lower(), "zh-CN-YunxiNeural")
+    if lang.startswith("ja"):
+        return "ja-JP-NanamiNeural"
+    return EDGE_VOICE_MAP_EN.get(v.lower(), "en-US-AvaNeural")
+
+
+def strip_speech_direction(prompt, explicit_rate=""):
+    """Strip Vertex-style acting direction prefixes (e.g. '用激动的语气说：...') for edge-tts."""
+    text = (prompt or "").strip()
+    rate = (explicit_rate or "").strip()
+    m = re.match(r"^(?:请)?(?:用|以)[^：:\n]{1,36}(?:说|念|读|播报|朗读|讲述)?[：:]\s*(.+)$", text, flags=re.DOTALL)
+    if m:
+        prefix = text[: m.start(1)]
+        text = m.group(1).strip()
+        if not rate:
+            if any(k in prefix for k in ("快", "激动", "热血", "高燃", "紧迫", "兴奋", "炸裂")):
+                rate = "+10%"
+            elif any(k in prefix for k in ("慢", "低沉", "平静", "温柔", "舒缓")):
+                rate = "-6%"
+    # Remove enclosing quotes if the stripped speech was wrapped in quotation marks
+    if len(text) >= 2 and ((text[0] == "「" and text[-1] == "」") or (text[0] == "“" and text[-1] == "”") or (text[0] == '"' and text[-1] == '"')):
+        text = text[1:-1].strip()
+    return text, (rate or "+4%")
+
+
+def _find_edge_tts_python_or_bin():
+    """Find a working edge_tts runner even if invoked via /usr/bin/python3 without edge_tts installed."""
+    import glob
+    import shutil
+
+    exe = shutil.which("edge-tts")
+    if exe:
+        return ("bin", exe)
+    for pattern in (
+        os.path.expanduser("~/Library/Python/*/bin/edge-tts"),
+        "/opt/homebrew/bin/edge-tts",
+        "/usr/local/bin/edge-tts",
+    ):
+        matches = sorted(glob.glob(pattern), reverse=True)
+        if matches and os.access(matches[0], os.X_OK):
+            return ("bin", matches[0])
+    for py in ("/opt/homebrew/bin/python3", "/usr/local/bin/python3"):
+        if os.access(py, os.X_OK):
+            chk = subprocess.run([py, "-c", "import edge_tts"], capture_output=True, check=False)
+            if chk.returncode == 0:
+                return ("py", py)
+    return (None, None)
+
+
+def generate_speech_edge_tts(cfg, args, prompt):
+    import tempfile
+
+    clean_text, rate = strip_speech_direction(prompt, getattr(args, "voice_rate", ""))
+    if not clean_text:
+        raise SystemExit("speech prompt is empty after stripping acting prefix")
+    edge_voice = resolve_edge_voice(args.voice, args.language)
+    proxy = cfg.get("proxy") if _proxy_reachable(cfg.get("proxy") or "") else None
+    print(
+        "  [fallback:edge-tts] voice={} rate={} proxy={}".format(edge_voice, rate, proxy or "direct"),
+        flush=True,
+    )
+
+    with tempfile.TemporaryDirectory(prefix="edge_tts_") as td:
+        tmp_mp3 = os.path.join(td, "speech.mp3")
+        tmp_wav = os.path.join(td, "speech.wav")
+
+        try:
+            import asyncio
+            import edge_tts
+
+            async def _synth():
+                kwargs = {"voice": edge_voice, "rate": rate}
+                if proxy:
+                    kwargs["proxy"] = proxy
+                comm = edge_tts.Communicate(clean_text, **kwargs)
+                await comm.save(tmp_mp3)
+
+            asyncio.run(_synth())
+        except ImportError:
+            mode, runner = _find_edge_tts_python_or_bin()
+            if not runner:
+                raise SystemExit(
+                    "edge-tts 未安装，无法执行中文免费配音保底。请运行: python3 -m pip install --user --break-system-packages edge-tts"
+                )
+            cmd = (
+                [runner, "--voice", edge_voice, "--rate", rate, "--text", clean_text, "--write-media", tmp_mp3]
+                if mode == "bin"
+                else [runner, "-m", "edge_tts", "--voice", edge_voice, "--rate", rate, "--text", clean_text, "--write-media", tmp_mp3]
+            )
+            if proxy:
+                cmd.extend(["--proxy", proxy])
+            subprocess.run(cmd, check=True)
+
+        if args.output.lower().endswith(".mp3"):
+            with open(tmp_mp3, "rb") as f:
+                return f.read(), "audio/mpeg"
+
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", tmp_mp3, "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", tmp_wav],
+            check=True,
+            capture_output=True,
+        )
+        with open(tmp_wav, "rb") as f:
+            return f.read(), "audio/wav"
+
+
+def run_flow_fallback(cfg, args, prompt):
+    if not os.path.exists(FLOW_FALLBACK_SCRIPT):
+        raise SystemExit("Google Flow fallback script missing: " + FLOW_FALLBACK_SCRIPT)
+    cmd = [
+        "node",
+        FLOW_FALLBACK_SCRIPT,
+        args.kind,
+        "--prompt",
+        prompt,
+        "--output",
+        args.output,
+        "--aspect-ratio",
+        args.aspect_ratio,
+    ]
+    flow_model = getattr(args, "flow_model", "") or args.model
+    if flow_model:
+        cmd.extend(["--model", flow_model])
+    if args.image:
+        cmd.extend(["--image", args.image])
+    if args.kind == "video" and args.resolution:
+        cmd.extend(["--resolution", args.resolution])
+    if cfg.get("proxy"):
+        cmd.extend(["--proxy", cfg["proxy"]])
+    if getattr(args, "flow_headed", False):
+        cmd.append("--headed")
+
+    print("  [fallback:google-flow] launching {}".format(" ".join(cmd[:3])), flush=True)
+    proc = subprocess.run(cmd, check=False)
+    if proc.returncode == 41:
+        raise SystemExit(
+            "Google Flow 登录态未初始化或已过期。请在终端运行一次并完成登录:\n"
+            "  node {} login".format(FLOW_FALLBACK_SCRIPT)
+        )
+    if proc.returncode == 42:
+        raise SystemExit(
+            "Google Flow 触发了人机验证，请手动在 Chrome 中完成验证后重试（脚本绝不绕过验证码）。"
+        )
+    if proc.returncode != 0:
+        raise SystemExit("Google Flow fallback exited with code {}".format(proc.returncode))
+    if not os.path.exists(args.output) or os.path.getsize(args.output) < 1024:
+        raise SystemExit("Google Flow fallback finished without valid output file: " + args.output)
+    return os.path.getsize(args.output)
 
 
 def _proxy_reachable(proxy_url):
@@ -415,6 +608,15 @@ def main():
     ap.add_argument("--resolution", default="720p", help="Veo: 720p, 1080p, or 4k")
     ap.add_argument("--voice", default="Kore")
     ap.add_argument("--language", default="zh-CN")
+    ap.add_argument("--voice-rate", default="", help="Optional rate for edge-tts fallback, e.g. +8%%")
+    ap.add_argument(
+        "--provider",
+        choices=("auto", "vertex", "flow", "edge-tts"),
+        default="auto",
+        help="auto (default): Vertex primary, auto-fallback to Google Flow (image/video) or edge-tts (speech) on 403/429 cap",
+    )
+    ap.add_argument("--flow-model", default="", help="Override Google Flow model (e.g. 'Veo 3.1 - Lite', 'Omni 1.2 Flash', 'Nano Banana 3')")
+    ap.add_argument("--flow-headed", action="store_true", help="Show browser window when running Google Flow fallback")
     args = ap.parse_args()
     prompt = read_prompt(args)
     if not prompt:
@@ -422,21 +624,57 @@ def main():
     if args.kind == "video" and args.aspect_ratio == "1:1":
         args.aspect_ratio = "16:9"
     cfg = load_config()
-    session = session_for(cfg["proxy"])
     model = args.model or DEFAULTS[args.kind]
-    print("kind={} model={} proxy={}".format(args.kind, model, cfg["proxy"]), flush=True)
-    if args.kind == "image":
-        data = generate_image(session, cfg, args, prompt)
-        mime = "image/png"
-    elif args.kind == "music":
-        data, mime = generate_music(session, cfg, args, prompt)
-    elif args.kind == "video":
-        data = generate_video(session, cfg, args, prompt)
-        mime = "video/mp4"
-    else:
-        data, mime = generate_speech(session, cfg, args, prompt)
-    write_output(args.output, data, mime)
-    print("done {} bytes -> {}".format(len(data), args.output), flush=True)
+    print("kind={} provider={} model={} proxy={}".format(args.kind, args.provider, model, cfg["proxy"]), flush=True)
+
+    # Explicit fallback providers
+    if args.provider == "flow":
+        if args.kind not in ("image", "video"):
+            raise SystemExit("Google Flow only supports image and video (for speech use --provider edge-tts)")
+        nbytes = run_flow_fallback(cfg, args, prompt)
+        print("done {} bytes (provider=flow) -> {}".format(nbytes, args.output), flush=True)
+        return
+
+    if args.provider == "edge-tts":
+        if args.kind != "speech":
+            raise SystemExit("--provider edge-tts is only valid for kind=speech")
+        data, mime = generate_speech_edge_tts(cfg, args, prompt)
+        write_output(args.output, data, mime)
+        print("done {} bytes (provider=edge-tts) -> {}".format(len(data), args.output), flush=True)
+        return
+
+    session = session_for(cfg["proxy"])
+    try:
+        if args.kind == "image":
+            data = generate_image(session, cfg, args, prompt)
+            mime = "image/png"
+        elif args.kind == "music":
+            data, mime = generate_music(session, cfg, args, prompt)
+        elif args.kind == "video":
+            data = generate_video(session, cfg, args, prompt)
+            mime = "video/mp4"
+        else:
+            data, mime = generate_speech(session, cfg, args, prompt)
+        write_output(args.output, data, mime)
+        print("done {} bytes (provider=vertex) -> {}".format(len(data), args.output), flush=True)
+    except SystemExit as e:
+        err_msg = str(e)
+        if args.provider != "auto" or not is_quota_or_cap_error(err_msg):
+            raise
+        print("  Vertex quota/cap hit ({}); engaging automatic fallback...".format(err_msg[:180]), flush=True)
+        if args.kind in ("image", "video"):
+            nbytes = run_flow_fallback(cfg, args, prompt)
+            print("done {} bytes (provider=flow) -> {}".format(nbytes, args.output), flush=True)
+            return
+        if args.kind == "speech":
+            data, mime = generate_speech_edge_tts(cfg, args, prompt)
+            write_output(args.output, data, mime)
+            print("done {} bytes (provider=edge-tts) -> {}".format(len(data), args.output), flush=True)
+            return
+        raise SystemExit(
+            "Vertex music 额度耗尽，Google Flow 暂无独立纯音乐下载接口；请先复用本地免版权 BGM 库或恢复 Vertex 预算上限。原始报错: "
+            + err_msg
+        )
 
 
 if __name__ == "__main__":

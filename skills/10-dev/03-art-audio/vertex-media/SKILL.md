@@ -37,7 +37,43 @@ python3 ~/.cursor/skills/vertex-media/scripts/generate.py speech \
 
 参考图用 `--image`。图生图、Lyria 3、Veo 图生视频都认这个参数。
 
-失败时先看是不是代理或 429。换模型再试一次。仍失败，生图可以回退 Cursor 内置 `GenerateImage`。音乐、视频、配音不要改去 Suno 或别的密钥，除非用户明确要求。
+失败时先看是不是代理或 429。换模型再试一次。
+
+## 自动保底通道（Vertex 403 预算上限 / 429 额度耗尽时）
+
+`generate.py` 默认 `--provider auto`：仍优先走 Vertex AI；当 Vertex 返回 `HTTP 403 Spend cap breached`、`429` 或 `RESOURCE_EXHAUSTED` 时，按媒体类型自动无缝降级：
+
+| 媒体类型 | 主通道 | 自动保底通道 | 说明 |
+|---|---|---|---|
+| **生图 (`image`)** | Vertex AI | **Google Flow (`Nano Banana 3`, Ultra `0 点数`)** 或 Antigravity `image-generator` | 支持 `1:1`/`9:16`/`16:9`/`3:4` 等比例与 `--image` 参考图，强制 `x1` |
+| **视频 (`video`)** | Vertex AI | **Google Flow (`Veo 3.1 - Lite` `5 点数` / `Omni 1.2 Flash` `24 点数`)** | 支持 `9:16`/`16:9`、`720p`/`1080p` 原片下载与 `--image` 参考图，强制 `x1` |
+| **配音 (`speech`)** | Vertex AI | **`edge-tts`（免费微软中文神经网络音色）** | 自动剥离「用激动的语气说：」等表演前缀并按情绪调语速，转码为 24kHz 单声道 WAV，与 Vertex 输出完全兼容 |
+| **音乐 (`music`)** | Vertex AI | 本地免版权 BGM 曲库 | Google Flow 无独立纯音乐下载接口 |
+
+### Google Flow 保底一次性登录与用法
+
+```bash
+# 1. 首次使用（仅需 1 次）：拉起原生 Chrome 登录有 Flow 点数的 Google 账号，看到工作台后关窗即保存登录态
+node ~/.cursor/skills/vertex-media/scripts/flow_fallback.mjs login
+
+# 2. 检查登录态
+node ~/.cursor/skills/vertex-media/scripts/flow_fallback.mjs status
+
+# 3. 平时照常调 generate.py（默认 --provider auto，Vertex 403 时自动切 Flow / edge-tts）
+#    或显式指定走保底省一次 Vertex 探测：
+python3 ~/.cursor/skills/vertex-media/scripts/generate.py video \
+  --provider flow --flow-model "Veo 3.1 - Lite" --aspect-ratio 9:16 --resolution 1080p \
+  --prompt "..." --output out.mp4
+
+python3 ~/.cursor/skills/vertex-media/scripts/generate.py image \
+  --provider flow --aspect-ratio 1:1 --prompt "..." --output out.png
+
+python3 ~/.cursor/skills/vertex-media/scripts/generate.py speech \
+  --provider edge-tts --voice Kore --language zh-CN \
+  --prompt "用快速激动的旁白说：城墙只剩一丝血，满星武松一拳清屏！" --output vo.wav
+```
+
+> **合规红线**：`flow_fallback.mjs` 仅复用用户亲手在原生 Chrome 登录的会话（`~/.config/vertex/flow-profile`），绝不绕过任何登录鉴权或人机验证（reCAPTCHA）。若遇到登录过期（退出码 `41`）或人机验证（退出码 `42`），必须停机提示用户手动操作后再继续。在 Antigravity 内置浏览器已登录 `flow.google.com` 时，也可直接用 `browser` 子代理交互出图/出片。音乐、视频、配音仍禁止擅自切去 Suno 或未授权第三方密钥。
 
 ## 用之前对一下目录
 

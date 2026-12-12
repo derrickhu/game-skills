@@ -1,6 +1,10 @@
 {
   "schema_version": "2.0.0",
+<<<<<<< Updated upstream
   "generated_at": "2026-12-12 22:16:26",
+=======
+  "generated_at": "2026-12-12 22:19:48",
+>>>>>>> Stashed changes
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -2084,12 +2088,19 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
+<<<<<<< Updated upstream
       "version": "1.1.1",
       "summary": "通过 Vertex AI（走 Clash 7897）按决策表生成图片、BGM 音乐、视频与 TTS 配音",
+=======
+      "version": "1.2.0",
+      "summary": "通过 Vertex AI（主通道）生成图片、BGM、视频与 TTS 配音，额度耗尽/403 时自动降级 Google Flow（Veo 3.1/Nano Banana 3）与免费 edge-tts",
+>>>>>>> Stashed changes
       "description": "Generate images, music, video, and speech on Vertex AI for every project. Use when a project needs 生图, 出图, 插画, 图标, 立绘, 音乐, BGM, 配乐, 视频, 动画镜头, 配音, 旁白, TTS, or voiceover. Prefer this over Cursor GenerateImage, Suno, and ad-hoc Gemini API keys. Choose the model from the decision table. Short game sound effects (clicks, hits, pickups) stay on game-sfx-gen.",
       "aliases": [],
       "keywords": [
         "vertex",
+        "google flow",
+        "flow",
         "生图",
         "出图",
         "立绘",
@@ -2103,6 +2114,7 @@
         "参考生视频",
         "配音",
         "tts",
+        "edge-tts",
         "旁白"
       ],
       "engines": [
@@ -2113,10 +2125,16 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/vertex-media",
+<<<<<<< Updated upstream
       "md_lines": 113,
+=======
+      "md_lines": 147,
+>>>>>>> Stashed changes
       "scripts": [
+        "flow_fallback.mjs",
         "generate.py",
-        "list_media.py"
+        "list_media.py",
+        "test_fallback.py"
       ],
       "references": [],
       "relations": {
@@ -2141,6 +2159,7 @@
       "shared_context_reads": [],
       "benchmark_sources": [],
       "last_audited": "2026-12-12"
+<<<<<<< Updated upstream
     },
     {
       "id": "vidu-video-gen",
@@ -2222,6 +2241,8 @@
       "shared_context_reads": [],
       "benchmark_sources": [],
       "last_audited": "2026-12-12"
+=======
+>>>>>>> Stashed changes
     },
     {
       "id": "minigame-cdn-subpkg",
