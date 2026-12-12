@@ -33,18 +33,21 @@ description: >-
 - [ ] Step 5: 上线后经 `publishing-attribution-loop` 按 48h/5 天追踪创意基因排行榜（CTR、3 秒完播、D1 留存与估算 LTV）：保留赢家主体，高频只替换「前 3 秒钩子 + BGM + 首帧封面」低成本续命
 ```
 
-## 3. 确定性批量出片、电影级 Cinema Forge v3.0 与达人脚本工具
+## 3. 确定性批量出片、电影级 Cinema Forge v3.1 与达人脚本工具
 
-> **品质红线（Cinema Forge v3.0 强制标准）**：对外发布的短视频**严禁**使用 720p 无配音模板或静态海报封面/尾帧。必须走 `Veo 3.1` 1080p 锁角色动画开场 + `Gemini 2.5 Pro TTS` 多角色情绪配音 + 实机节奏快剪（闪白转场 + `zoom_punch` 微震）+ 安全区弹跳花字 + 动态半透明口令浮层 + 侧链闪避 `-14 LUFS` 母带，并过 `audit_cinema_video.py` **100/100 质检**。
+> **品质与品牌召回红线（Cinema Forge v3.1 强制标准）**：
+> 1. **电影级音画底线**：对外发布的短视频**严禁**使用 720p 无配音模板或静态海报封面/尾帧。必须走 `Veo 3.1` 1080p 锁角色动画开场 + `Gemini 2.5 Pro TTS`（`vertex-media`）多角色情绪配音 + 实机节奏快剪（闪白转场 + `zoom_punch` 微震）+ 安全区弹跳花字 + 动态半透明口令浮层 + 侧链闪避 `-14 LUFS` 母带。
+> 2. **「有梗更要有名有入口」口播铁律**：前中段（0–13s）专注玩梗、反差喜剧与满屏解压，**结尾 3–5 秒必须由声优清晰口播游戏正式名 + 全平台可用的搜索/登录路径**（如「微信搜一搜《宋江别慌张》，免下载点开就能玩」），并与尾帧字幕、主 CTA 按钮保持三端一致；**严禁**全片不念游戏名、或只说视频号专属的「点左下角」导致抖音/小红书/B站及转发观众找不到游戏入口；**严禁**出现 `白嫖`/`白拿` 等合规风险词，且最后一句配音须在视频结束前 ≥ `0.10s` 完整落音（零重叠、零截断）。
+> 3. **8 维 Fail-Closed 质检**：所有成片必须过 `audit_cinema_video.py --require-brand` **100/100 质检**（自动核验 1080p/30fps + 10-25s + 首/中/尾动态度 + `-14 LUFS` 响度 + 口播游戏名与登录入口 + 配音零撞车零截断）。
 
 ```bash
 UA_SCRIPTS="$DEV_SKILL_ROOT/skills/30-pub/02-creative-ua/ua-creative-factory/scripts"
 
-# 1. Cinema Forge v3.0 电影级 1080p 竖屏短视频母带工坊（自动产出成片 + 封面 + 1fps 故事板）
-/usr/bin/python3 "$UA_SCRIPTS/forge_cinema_video.py" <cinema_spec.json> --out <out_1080p.mp4> --sheet <out_sheet.jpg>
+# 1. Cinema Forge v3.1 电影级 1080p 竖屏短视频母带工坊（自动产出成片 + 封面 + 1fps 故事板 + .cinema_meta.json）
+/usr/bin/python3 "$UA_SCRIPTS/forge_cinema_video.py" <cinema_spec.json>
 
-# 2. 6 维自动化品质门禁（1080p/30fps + 10-25s + 首/中/尾动态度 + -14 LUFS 响度，未达标返回非 0）
-/usr/bin/python3 "$UA_SCRIPTS/audit_cinema_video.py" <out_1080p.mp4> --json <audit.json>
+# 2. 8 维自动化品质与品牌口播门禁（含口播游戏名/入口校验与零截断校验，未达标返回非 0）
+/usr/bin/python3 "$UA_SCRIPTS/audit_cinema_video.py" <out_1080p.mp4> --require-brand --json-out <audit.json>
 
 # 3. 3×3 模块化裂变与 creative_registry.json/csv 基因台账（轻测变体）
 python3 "$UA_SCRIPTS/batch_remix_ua_videos.py" <ua_factory_manifest.json> --out-dir <out_dir>

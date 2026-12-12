@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-12 16:14:45",
+  "generated_at": "2026-12-12 19:02:39",
   "stats": {
     "total_skills": 56,
     "active_skills": 55,
@@ -3937,7 +3937,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "validated",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
       "description": "Run an industrialized AI-powered UA ad creative production pipeline for minigames: dissect winning competitor hooks (with game-research-ref), write 3-second hook / mini-drama / sub-gameplay contrast scripts and storyboards, batch-produce video and image variations via vertex-media and colab-gpu-studio (MiniMax-H3), and systematically replace creatives against 5-day ad fatigue. Use when creating UA ad scripts, video storyboards, ad creative matrices, or refreshing fatigued creatives.",
       "aliases": [],
@@ -3966,7 +3966,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/02-creative-ua/ua-creative-factory",
-      "md_lines": 59,
+      "md_lines": 62,
       "scripts": [
         "audit_cinema_video.py",
         "batch_remix_ua_videos.py",
@@ -4007,7 +4007,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-12"
     },
     {
       "id": "channel-creator-publishing",

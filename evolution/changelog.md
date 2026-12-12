@@ -1,5 +1,17 @@
 # Skill 研发体系演进日志
 
+## 2026-12-12 — v2.1.91 升级 `ua-creative-factory`（v1.2.0）：Cinema Forge v3.1 强制口播「游戏名 + 登录入口」与 8 维零撞车/零截断质检门禁
+
+结合《宋江别慌张》（`code_2` / `biehuang`）发行工作台 4 支旗舰短视频全量实听审计（4 支中 3 支全片未语音念出游戏名、仅说视频号专属「点左下角」导致抖音/小红书/B站观众不知道游戏名与登录入口，H2 尾段配音重叠 0.90s，H4 尾句超长截断至「求…」），将「前中段有梗 + 结尾必口播游戏名与搜索入口」固化为全工作室硬性门禁：
+
+- **`30-pub/02-creative-ua/ua-creative-factory`（v1.2.0）**：
+  - 升级 [`scripts/forge_cinema_video.py`](../skills/30-pub/02-creative-ua/ua-creative-factory/scripts/forge_cinema_video.py) 至 Cinema Forge v3.1：
+    - 新增 `inspect_and_guard_voiceovers()` Fail-Closed 门禁：出片前自动 `ffprobe` 实测每条配音时长，拦截配音互撞（重叠 `> 0.12s`）与尾句截断（距片尾余量 `< 0.10s`），并强制校验 `game_name` + 全平台通用搜索/登录口播词 + 合规敏感词清零；
+    - 升级尾帧 CTA 卡片，新增醒目微信绿搜索入口胶囊（`entry_line`）与单行不折行搜索按钮，彻底替代「点左下角」单一话术；
+    - 自动输出旁路审计元数据 `.cinema_meta.json`。
+  - 升级 [`scripts/audit_cinema_video.py`](../skills/30-pub/02-creative-ua/ua-creative-factory/scripts/audit_cinema_video.py) 为 **8 维自动化品质与品牌口播门禁**：在原有 6 维音画指标基础上新增 `brand_name_and_entry_vo`（口播游戏名 + 入口 + 0 违禁词）与 `vo_timing_no_clip`（配音零重叠零截断），支持 `--require-brand` 强拦截；
+  - 同步更新 `SKILL.md` 与 `references/hook-formulas-2026.md` 固化「有梗更要有名有入口」标准。
+
 ## 2026-12-12 — v2.1.90 升级 `wechat-minigame-export`（v1.6.4）：彻底根治 macOS `/tmp` 清理毁坏影子 `Library/Artifacts` 致微信包静默缺图事故
 
 结合《刷宝大侠》（`code_4` `v1.0.36–v1.0.38`）线上体验版角色/武器/贴图大面积丢失实证诊断（`/tmp/c4_wx_shadow/Library/Artifacts` 遭 macOS `/tmp` 定时清理删毁数百个哈希文件，团结 batchmode 打印 `Unregistered 1491/425/282 artifacts that had missing hashed content file(s)` 却仍返回 exit 0，导致 `Resources/Art` 实打张数从 416 张暴跌至 180–289 张），完成全工作室永久防呆加固：

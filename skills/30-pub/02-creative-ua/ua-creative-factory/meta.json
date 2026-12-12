@@ -7,7 +7,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "validated",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
   "keywords": [
     "买量素材",
@@ -50,6 +50,6 @@
       "checked_at": "2026-12-04"
     }
   ],
-  "last_audited": "2026-12-06",
+  "last_audited": "2026-12-12",
   "owner": "dk-studio"
 }

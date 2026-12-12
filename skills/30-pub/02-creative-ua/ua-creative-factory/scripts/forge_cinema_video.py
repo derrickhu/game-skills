@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cinema-Grade AI UA Short Video Forge Engine (v3.0 — Studio Universal, Python 3.9+ stdlib).
+Cinema-Grade AI UA Short Video Forge Engine (v3.1 — Studio Universal, Python 3.9+ stdlib).
 
 Replaces cheap static-HTML slideshows with 2026 Tier-1 mobile game creative craft:
   1. Zero-static-poster openings: native 1080x1920 Veo 3.1 AI animated cinema hooks (or instant action)
@@ -20,8 +20,10 @@ import html
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -230,8 +232,10 @@ def build_cta_overlay_png(
     code = str(cta.get("gift_code") or "")
     reward_line = str(cta.get("reward_line") or "")
     how_line = str(cta.get("how_line") or "")
-    btn_text = str(cta.get("cta_button") or "微信即点即玩 ▶")
+    btn_text = str(cta.get("cta_button") or "微信搜游戏名 免下载即玩 ▶")
+    entry_line = str(cta.get("entry_line") or "")
     footer = str(cta.get("footer") or "")
+    entry_html = f'<div class="entry">{esc(entry_line)}</div>' if entry_line else ""
 
     html_str = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     {fonts_css}
@@ -273,21 +277,28 @@ def build_cta_overlay_png(
       padding:12px 26px;border-radius:16px;background:rgba(255,225,130,0.12);
       border:1.5px solid rgba(255,220,128,0.45);color:#fff2cf;font-size:29px;font-weight:700;
     }}
-    .btn{{
-      margin-top:4px;padding:20px 72px;border-radius:999px;
-      background:linear-gradient(180deg,#ff6a2c,#c91d10);
-      border:3.5px solid #ffe588;color:#fffdf0;font-size:42px;font-weight:900;letter-spacing:3px;
-      box-shadow:0 12px 28px rgba(0,0,0,0.62);
+    .entry{{
+      padding:10px 28px;border-radius:999px;
+      background:linear-gradient(180deg,rgba(20,148,72,0.92),rgba(11,104,50,0.96));
+      border:2.5px solid #9ef8be;color:#f6fff9;font-size:31px;font-weight:900;letter-spacing:1.5px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.45);white-space:nowrap;
     }}
-    .foot{{color:#ffebb8;font-size:26px;font-weight:700;letter-spacing:1.5px;}}
+    .btn{{
+      margin-top:4px;padding:19px 44px;border-radius:999px;
+      background:linear-gradient(180deg,#ff6a2c,#c91d10);
+      border:3.5px solid #ffe588;color:#fffdf0;font-size:37px;font-weight:900;letter-spacing:2px;
+      box-shadow:0 12px 28px rgba(0,0,0,0.62);white-space:nowrap;
+    }}
+    .foot{{color:#ffebb8;font-size:25px;font-weight:700;letter-spacing:1.2px;}}
     .hero{{
-      position:absolute;right:-8px;bottom:14px;width:185px;
+      position:absolute;right:-14px;bottom:8px;width:168px;
       filter:drop-shadow(0 12px 22px rgba(0,0,0,0.75));
     }}
     </style></head><body>
     <div class="stage">
       <div class="panel">
         {logo_html}
+        {entry_html}
         <div class="tag">🎁 视频专属开局福利</div>
         <div class="code-row"><span class="code-k">口令码</span><span class="code-v">{esc(code)}</span></div>
         <div class="rew">{esc(reward_line)}</div>
@@ -565,9 +576,101 @@ def mix_broadcast_audio(
     ])
 
 
+def inspect_and_guard_voiceovers(
+    *,
+    ffprobe: str,
+    cfg: dict[str, Any],
+    vo_list: list[dict[str, Any]],
+    total_dur: float,
+    base_dir: Path,
+    strict: bool,
+) -> dict[str, Any]:
+    """
+    Studio Voiceover & Brand-Recall Guard:
+      1. Probes every VO stem duration and rejects overlapping clips (> 0.12s) or clipped endings (> total_dur - 0.10s).
+      2. When `game_name` is declared, verifies spoken VO transcripts explicitly speak BOTH the game name
+         AND a platform-universal search/login entry path (not WeChat-Channels-only '点左下角'), with zero redline words.
+    """
+    entries: list[dict[str, Any]] = []
+    max_overlap = 0.0
+    max_overflow = 0.0
+    prev_end = -1.0
+    for v in vo_list:
+        vp = resolve_path(v.get("file"), base_dir)
+        if not vp or not vp.is_file():
+            raise FileNotFoundError(f"Missing voiceover file: {v.get('file')}")
+        st = float(v.get("start_sec", 0.0))
+        dur = probe_duration(ffprobe, vp)
+        ed = st + dur
+        if prev_end >= 0:
+            ov = prev_end - st
+            if ov > max_overlap:
+                max_overlap = ov
+        if ed - total_dur > max_overflow:
+            max_overflow = ed - total_dur
+        prev_end = max(prev_end, ed)
+        entries.append({
+            "file": str(vp),
+            "start_sec": round(st, 3),
+            "duration_sec": round(dur, 3),
+            "end_sec": round(ed, 3),
+            "transcript": str(v.get("transcript") or "").strip(),
+        })
+
+    game_name = str(cfg.get("game_name") or "").strip().strip("《》「」")
+    entry_guide = str(cfg.get("entry_guide") or "").strip()
+    full_transcript = " ".join(e["transcript"] for e in entries if e["transcript"]).strip()
+
+    errors: list[str] = []
+    if max_overlap > 0.12:
+        errors.append(f"Voiceover clips overlap by {max_overlap:.2f}s (> 0.12s limit); adjust start_sec to prevent vocal collision.")
+    if max_overflow > -0.10 and entries:
+        last_end = max(e["end_sec"] for e in entries)
+        if last_end > total_dur - 0.10:
+            errors.append(
+                f"Last voiceover ends at {last_end:.2f}s vs total video {total_dur:.2f}s (needs >= 0.10s tail margin to avoid mid-word cutoff)."
+            )
+
+    if game_name:
+        if not full_transcript:
+            errors.append(f"game_name='{game_name}' is set, so audio.voiceovers[].transcript must be populated for brand-recall verification.")
+        else:
+            norm_tr = re.sub(r"[\s《》「」【】“”\"'，。！？、,.!?]", "", full_transcript)
+            norm_gn = re.sub(r"[\s《》「」【】]", "", game_name)
+            if norm_gn not in norm_tr:
+                errors.append(f"Spoken voiceover NEVER says game name '{game_name}'! Viewers won't know what game this is.")
+            if not re.search(r"(微信搜|搜一搜|抖音搜|小程序搜|小游戏搜|搜索|去微信|打开微信|微信小游戏)", full_transcript):
+                errors.append("Spoken voiceover lacks a clear search/login entry path (e.g. '微信搜一搜《游戏名》免下载点开就能玩'). Never rely solely on '点左下角'.")
+            bad_words = [w for w in ("白嫖", "白拿", "白领两张", "提现", "领现金", "赚钱") if w in full_transcript]
+            if bad_words:
+                errors.append(f"Spoken voiceover contains compliance-risk words: {bad_words}")
+
+    for e in entries:
+        print(f"  [vo] {e['start_sec']:5.2f}s -> {e['end_sec']:5.2f}s ({e['duration_sec']:.2f}s) {Path(e['file']).name}")
+
+    if errors:
+        for msg in errors:
+            print(f"  [VO-GUARD] {msg}", file=sys.stderr)
+        if strict:
+            raise RuntimeError("Voiceover / Brand Recall Guard failed:\n  - " + "\n  - ".join(errors))
+
+    return {
+        "game_name": game_name,
+        "entry_guide": entry_guide,
+        "total_dur_sec": round(total_dur, 3),
+        "cta_button": str((cfg.get("cta_overlay") or {}).get("cta_button") or ""),
+        "voiceovers": entries,
+        "full_vo_transcript": full_transcript,
+        "max_vo_overlap_sec": round(max(0.0, max_overlap), 3),
+        "last_vo_end_sec": round(max((e["end_sec"] for e in entries), default=0.0), 3),
+        "vo_tail_margin_sec": round(total_dur - max((e["end_sec"] for e in entries), default=0.0), 3),
+    }
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Cinema-Grade AI UA Video Forge v3.0")
+    ap = argparse.ArgumentParser(description="Cinema-Grade AI UA Video Forge v3.1")
     ap.add_argument("manifest", help="Path to cinema manifest JSON")
+    ap.add_argument("--allow-vo-warnings", action="store_true", help="Warn instead of failing closed on VO timing/brand checks")
     args = ap.parse_args()
 
     mpath = Path(args.manifest).expanduser().resolve()
@@ -602,6 +705,17 @@ def main() -> int:
         total_dur = concat_segments(ffmpeg, ffprobe, encoded, fps, base_video)
         print(f"  [concat] total video duration = {total_dur:.2f}s")
 
+        # 2.5) Guard VO timing (no overlap, no truncation) + spoken brand name & entry path
+        audio_cfg = cfg.get("audio") or {}
+        vo_meta = inspect_and_guard_voiceovers(
+            ffprobe=ffprobe,
+            cfg=cfg,
+            vo_list=audio_cfg.get("voiceovers") or [],
+            total_dur=total_dur,
+            base_dir=base_dir,
+            strict=not args.allow_vo_warnings,
+        )
+
         # 3) Render kinetic safe-zone subtitles & live-motion translucent CTA overlay
         overlays: list[tuple[Path, float, float, float]] = []
         for idx, cue in enumerate(cfg.get("subtitles") or []):
@@ -622,7 +736,6 @@ def main() -> int:
 
         # 4) Mix 4-layer broadcast audio (-14 LUFS + sidechain BGM ducking)
         aud_m4a = work / "mix.m4a"
-        audio_cfg = cfg.get("audio") or {}
         mix_broadcast_audio(
             ffmpeg=ffmpeg,
             total_dur=total_dur,
@@ -659,8 +772,12 @@ def main() -> int:
             run([ffmpeg, "-y", "-v", "error", "-i", str(out_mp4), "-vf", f"fps=1,scale=270:-1,tile={cols}x{rows}", "-frames:v", "1", "-q:v", "3", str(sheet_out)])
 
     final_dur = probe_duration(ffprobe, out_mp4)
+    vo_meta["video_file"] = out_mp4.name
+    vo_meta["final_dur_sec"] = round(final_dur, 3)
+    meta_out = out_mp4.with_suffix(".cinema_meta.json")
+    meta_out.write_text(json.dumps(vo_meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     mb = out_mp4.stat().st_size / (1024 * 1024)
-    print(f"[OK] Cinema video -> {out_mp4} ({w}x{h} @ {fps}fps, {final_dur:.2f}s, {mb:.2f} MB)")
+    print(f"[OK] Cinema video -> {out_mp4} ({w}x{h} @ {fps}fps, {final_dur:.2f}s, {mb:.2f} MB) | meta -> {meta_out.name}")
     return 0
 
 

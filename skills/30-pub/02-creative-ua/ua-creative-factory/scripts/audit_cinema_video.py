@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """
-6-Dimension Cinema UA Video Quality Gate (Python 3.9+ stdlib + ffmpeg/PIL).
+8-Dimension Cinema UA Video Quality Gate (Python 3.9+ stdlib + ffmpeg/PIL).
 
 Blocks low-quality automated template videos BEFORE they ever reach boss review:
   1. Resolution & Codec Gate: 1080x1920 (or 1920x1080), 30fps, H.264 + AAC 44.1kHz stereo
   2. Duration Sweet-Spot Gate: 10s - 25s
-  3. First-3s Hook Motion Energy Gate: rejects frozen/static HTML poster intros (mean pixel MAD >= 4.5)
+  3. First-3s Hook Motion Energy Gate: rejects frozen/static HTML poster intros (mean pixel MAD >= 4.0)
   4. Mid-Video Visual Pacing Gate: verifies continuous action across middle frames
-  5. Ending Alive Gate: rejects frozen 3-second static outro posters (final 3s MAD >= 1.5)
-  6. Broadcast Audio Loudness Gate: EBU R128 Integrated Loudness within [-17.5, -11.5] LUFS & active audio
+  5. Ending Alive Gate: rejects frozen 3-second static outro posters (final 2.4s MAD >= 1.0)
+  6. Broadcast Audio Loudness Gate: EBU R128 Integrated Loudness within [-17.0, -11.5] LUFS & active audio
+  7. Brand Name & Entry-Path Spoken VO Gate (auto when .cinema_meta.json or --manifest/--game-name is present):
+     spoken voiceover MUST clearly name the game AND give a platform-universal search/login entry path
+     (e.g. '微信搜一搜《游戏名》免下载点开就能玩'), with zero compliance redlines ('白嫖'/'白拿'/'提现'/'赚钱')
+  8. Voiceover Timing & Non-Truncation Gate (auto when .cinema_meta.json is present):
+     no overlapping VO collisions (<= 0.12s) and last VO finishes >= 0.10s before video end
 """
 from __future__ import annotations
 
@@ -72,7 +77,31 @@ def measure_lufs(ffmpeg: str, video: Path) -> tuple[float | None, float | None]:
     return lufs, peak
 
 
-def audit_video(video: Path) -> dict[str, Any]:
+REDLINE_VO_WORDS = ("白嫖", "白拿", "白领两张", "提现", "领现金", "赚钱")
+ENTRY_VO_RE = re.compile(r"(微信搜|搜一搜|抖音搜|小程序搜|小游戏搜|搜索|去微信|打开微信|微信小游戏)")
+
+
+def load_vo_meta(video: Path, explicit_meta: Path | None, game_name_override: str | None) -> dict[str, Any] | None:
+    meta: dict[str, Any] | None = None
+    candidates = [explicit_meta] if explicit_meta else [video.with_suffix(".cinema_meta.json")]
+    for c in candidates:
+        if c and c.is_file():
+            meta = json.loads(c.read_text(encoding="utf-8"))
+            break
+    if meta is None and game_name_override:
+        meta = {"game_name": game_name_override, "full_vo_transcript": "", "voiceovers": []}
+    elif meta is not None and game_name_override and not meta.get("game_name"):
+        meta["game_name"] = game_name_override
+    return meta
+
+
+def audit_video(
+    video: Path,
+    *,
+    explicit_meta: Path | None = None,
+    game_name: str | None = None,
+    require_brand: bool = False,
+) -> dict[str, Any]:
     ffmpeg = find_bin("ffmpeg")
     ffprobe = find_bin("ffprobe")
     probe = json.loads(
@@ -103,6 +132,35 @@ def audit_video(video: Path) -> dict[str, Any]:
         {"name": "ending_alive", "pass": end_med >= 1.0, "actual": f"medianMAD={end_med} (mean={end_mean}, >=1.0 禁死板尾帧)"},
         {"name": "broadcast_loudness", "pass": (lufs is not None and -17.0 <= lufs <= -11.5 and astream is not None), "actual": f"{lufs} LUFS (peak {peak} dBFS)"},
     ]
+
+    vo_meta = load_vo_meta(video, explicit_meta, game_name)
+    if vo_meta is not None or require_brand:
+        gn = str((vo_meta or {}).get("game_name") or game_name or "").strip().strip("《》「」")
+        transcript = str((vo_meta or {}).get("full_vo_transcript") or "").strip()
+        norm_tr = re.sub(r"[\s《》「」【】“”\"'，。！？、,.!?]", "", transcript)
+        norm_gn = re.sub(r"[\s《》「」【】]", "", gn)
+        has_name = bool(norm_gn and norm_gn in norm_tr)
+        has_entry = bool(ENTRY_VO_RE.search(transcript))
+        redlines = [w for w in REDLINE_VO_WORDS if w in transcript]
+        brand_ok = bool(vo_meta) and has_name and has_entry and not redlines
+        brand_detail = (
+            f"口播含《{gn}》+入口引导 · 0违禁词"
+            if brand_ok
+            else f"game_name={gn or 'MISSING'} has_name={has_name} has_entry={has_entry} redlines={redlines}"
+        )
+        checks.append({"name": "brand_name_and_entry_vo", "pass": brand_ok, "actual": brand_detail})
+
+        if vo_meta and vo_meta.get("voiceovers"):
+            max_ov = float(vo_meta.get("max_vo_overlap_sec", 0.0))
+            last_end = float(vo_meta.get("last_vo_end_sec", 0.0))
+            margin = round(dur - last_end, 2)
+            timing_ok = max_ov <= 0.12 and margin >= 0.10
+            checks.append({
+                "name": "vo_timing_no_clip",
+                "pass": timing_ok,
+                "actual": f"lastVO={last_end:.2f}s / {dur:.2f}s (余量{margin:+.2f}s, 重叠{max_ov:.2f}s)",
+            })
+
     passed = sum(1 for c in checks if c["pass"])
     score = round(passed / len(checks) * 100)
     return {
@@ -117,6 +175,7 @@ def audit_video(video: Path) -> dict[str, Any]:
         "end_motion_mad": end_med,
         "lufs": lufs,
         "peak_dbfs": peak,
+        "vo_transcript": (vo_meta or {}).get("full_vo_transcript", ""),
         "score": score,
         "all_passed": passed == len(checks),
         "checks": checks,
@@ -124,16 +183,25 @@ def audit_video(video: Path) -> dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="6-Dimension Cinema UA Video Quality Gate")
+    ap = argparse.ArgumentParser(description="8-Dimension Cinema UA Video Quality Gate")
     ap.add_argument("videos", nargs="+", help="MP4 video paths to audit")
-    ap.add_argument("--json-out", help="Optional JSON summary output path")
+    ap.add_argument("--json-out", "--json", dest="json_out", help="Optional JSON summary output path")
+    ap.add_argument("--meta", help="Optional explicit .cinema_meta.json path (single-video mode)")
+    ap.add_argument("--game-name", help="Expected game name spoken in voiceover")
+    ap.add_argument("--require-brand", action="store_true", help="Fail if sidecar .cinema_meta.json with spoken brand+entry is missing")
     args = ap.parse_args()
 
     results = []
     any_fail = False
+    explicit_meta = Path(args.meta).expanduser().resolve() if args.meta else None
     for raw in args.videos:
         vp = Path(raw).expanduser().resolve()
-        res = audit_video(vp)
+        res = audit_video(
+            vp,
+            explicit_meta=explicit_meta if len(args.videos) == 1 else None,
+            game_name=args.game_name,
+            require_brand=args.require_brand,
+        )
         results.append(res)
         status = "PASS" if res["all_passed"] else "FAIL"
         print(f"[{status} {res['score']}/100] {res['file']} ({res['width']}x{res['height']} {res['fps']}fps {res['duration_sec']}s {res['size_mb']}MB | hookMAD={res['hook_motion_mad']} endMAD={res['end_motion_mad']} lufs={res['lufs']})")
