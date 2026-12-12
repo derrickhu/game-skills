@@ -15,8 +15,9 @@ description: >-
 
 ## 1. Tier-1：业务域与工程指纹识别
 
-### 1.1 优先对齐共享上下文与品质绿灯标识
+### 1.1 优先对齐共享上下文、公司主体档案与品质绿灯标识
 - 涉及策划、商业化、买量、商店页或活动运营前，先检查目标工程是否存在 `<工程>/docs/00-game-context.md`；缺失则先调用 `game-product-context` 建立研运发统一真源。
+- **公司主体与本地账号保险箱真源**：凡涉及公司名称、统一社会信用代码、注册地址、开户行、微信认证/备案联系人、多端 AppID 对照表或本地开发账号管理，统一查阅 [references/studio-company-profile.md](references/studio-company-profile.md) 及本机脱敏 CLI（`studio-vault/vault_cli.py`，数据库位于 `~/.config/luckygua-studio-vault/vault.db`，仅本机 `127.0.0.1:4399` 可管理，**严禁将任何密码/Secret/API Key/身份证号写入 Git 仓库**）。
 - **Foundation 绿灯自动发版检测**：涉及任意游戏工程的研发迭代（Feature / 数值 / 美术 / 音效 / Bug 修复）时，先检查 `<工程>/docs/release-greenlight.json`；若 `"greenlight": true`，表明 QA 已确认音乐/音效/美术/玩法机制/数值/UI/工程 8 维品质全部达标，本轮改动验收通过后**默认自动衔接 `wechat-minigame-export/scripts/release_wx.mjs`**（四端版本号同步 → 影子导出微信 → CDN HTTP 200 → 自动上传微信体验版通道），无需用户每次口头催促。
 
 ### 1.2 研发引擎指纹（互斥，一次只选一个）

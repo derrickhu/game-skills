@@ -1,5 +1,14 @@
 # Skill 研发体系演进日志
 
+## 2026-12-12 — v2.1.88 升级 `studio-router` 与 `minigame-release-compliance`：接入公司公开主体档案与本机 Studio Vault 脱敏查询协议
+
+建立独立本机离线开发账号与公司资质管理站点 `studio-vault`（仅监听 `127.0.0.1:4399`，SQLite 数据库隔离存放于 `~/.config/luckygua-studio-vault/vault.db` 权限 `0600`，代码仓零明文凭据），并在 `game-skills` 沉淀脱敏公开真源使全域 Skill 统一感知公司主体与 19 款小游戏 AppID 矩阵：
+
+- **`00-foundation/01-orchestration/studio-router`**：
+  - 新增 [`references/studio-company-profile.md`](../skills/00-foundation/01-orchestration/studio-router/references/studio-company-profile.md) 并登记于 `SKILL.md` §1.1，固化深圳幸运呱科技有限公司公开工商主体、统一社会信用代码、备案联系人偏好（徐艳 / 电子营业执照首选）、CloudBase 统一 CDN 域名、19 款小游戏公开 AppID/原始 ID 对照表及本机 `studio-vault` 脱敏 CLI/API 查阅协议，严守密钥零入库红线；
+- **`30-pub/04-compliance/minigame-release-compliance`**：
+  - 在 `SKILL.md` §2.5 微信认证环节关联公司主体真源与电子营业执照首选约定。
+
 ## 2026-12-12 — v2.1.87 升级 `minigame-release-compliance` 至 v1.4.0：沉淀微信小游戏资质与两段备案全流程 SOP、跨模块零重复备料校验器与 MP Token 保活四门禁巡检
 
 结合《刷宝大侠》（`code_4` / `wx4a84339b407db603`）在微信公众平台（`mp.weixin.qq.com`）真实全链路提审与小游戏备案提交实证（一次过关「服务类目 → 资质提交已完成 → 电子公章签署 → 4 大必填板块 + 6 大系统全披露 + 20 张唯一实机截图直提 `submitgameintro` 成功进入平台审核中」，并实测捕获跨模块相同截图哈希硬拦截、类目词表差异与未设类目锁死基本设置/备案入口等真实卡点），同时打通 `game-analysis` 微信 MP 会话 Token 保活巡检：

@@ -44,7 +44,7 @@ description: >-
          --spec "<工程>/docs/wx-filing-spec.json" --out-dir "<暂存目录>"
        ```
      - Step 3：信息预览无误后直提（返回 `errcode=0, sec_check_fail_list=[]`）。**小程序备案完成前严禁改名或迁移主体**，否则全部备案作废重来。
-   - **微信认证**（`/wxamp/webpocnew/wxverifyAudit`）：企业主体需完成认证后方可点亮「小程序备案 → 开始备案」（涉及认证费支付环节须交由负责人本人于浏览器完成）。
+   - **微信认证**（`/wxamp/webpocnew/wxverifyAudit`）：企业主体需完成认证后方可点亮「小程序备案 → 开始备案」（优先采用 **`电子营业执照`** 方式、联系人与公司公开资质口径统一查阅 `studio-router/references/studio-company-profile.md` 与本机 `studio-vault`，涉及认证费支付环节须交由负责人本人于浏览器完成）。
 3. **MP Token 保活与零扫码备案巡检**：
    - 对接工作室 `game-analysis/scripts/release-runner/wx-mp-session.mjs`（一游一独立持久化 Cookie + URL `token`，由 LaunchAgent 每 3–4 分钟自动续活）：
      - 首次合法扫码绑定：`node scripts/release-runner/runner.mjs --wx-login <gameKey>`；
