@@ -8,7 +8,7 @@
   "lifecycle": "active",
   "maturity": "validated",
   "version": "1.0.0",
-  "summary": "顶级游戏运营数据驱动版本迭代闭环：经分实测体检、5维漏斗与6大反模式诊断、分层活服处方、ICE排期与Keep/Revert验证",
+  "summary": "顶级游戏运营数据驱动版本迭代闭环：GameOS 实测体检、5维漏斗与6大反模式诊断、分层活服处方、ICE排期与Keep/Revert验证",
   "keywords": [
     "数据驱动版本迭代",
     "数据驱动迭代",

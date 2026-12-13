@@ -42,13 +42,13 @@
 3. **双向漏斗闭环**：
    - 源游调用 `PublishSdk.Analytics.TrackCrossPromoEvent("expose" / "click", targetGame, slotId, creativeId)`；
    - 目标游启动自动捕获 `utm_source=studio_matrix&from_game=<源游>&utm_content=<creative_id>`；
-   - 经分一键算出「源游展示 → 源游点击 → 目标游激活 → 目标游 D1/D7/LTV」全链路效率！
+   - GameOS 一键算出「源游展示 → 源游点击 → 目标游激活 → 目标游 D1/D7/LTV」全链路效率！
 
 ---
 
 ## 四、域外种草漏斗（小红书 KOC + B站 UP 主）+ 口令码归因 SOP
 
-域外平台禁止硬挂跳转微信外链，标准高转化链路为：**内容种草 → 引导「微信搜一搜游戏名」 → 进游输专属口令码领福利 → 经分 7 天内自动反向染色**！
+域外平台禁止硬挂跳转微信外链，标准高转化链路为：**内容种草 → 引导「微信搜一搜游戏名」 → 进游输专属口令码领福利 → GameOS 7 天内自动反向染色**！
 
 | 平台 | 爆款内容切口 | 转化钩子与归因做法 |
 |---|---|---|

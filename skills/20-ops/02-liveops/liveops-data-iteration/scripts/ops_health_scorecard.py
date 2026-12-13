@@ -101,7 +101,7 @@ def compute_scorecard(data: dict[str, Any]) -> dict[str, Any]:
         add_finding(
             code="TELEMETRY_P1_BLIND",
             severity="P0",
-            title="经分数据雷达存在核心盲区，无法精确评估版本迭代效果",
+            title="GameOS 数据雷达存在核心盲区，无法精确评估版本迭代效果",
             evidence=f"检测到 {len(p1_flags)} 项数据质量异常：{', '.join(p1_flags)}",
             root_cause_hint="客户端硬编码版本号、切后台未报 duration_ms、冷启动/分享未解析 scene/query 参数或未迁入统一包 com.gp.publish-sdk",
             prescription="第一波 P0 先清零真实 app_version、session_duration_ms、attribution 与分享/活动埋点，确保后续版本可按版本号精准对比 Cohort",

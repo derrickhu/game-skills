@@ -15,7 +15,7 @@
 - **标准解**：
   - 定义 `[Flags] enum MutationFlags`（`Save / RedDots / Quests / Unlocks / Stats / HealOnStats / Loadout / AutoSettings`）与语义预设 `MutationPresets`（`MetaProgress / CombatGrowth / CombatLoadout / Breakthrough`）；
   - 聚合根提供支持**安全重入合并**（`_commitDepth`）的唯一入口 `CommitMutation(MutationFlags)`，按确定性顺序级联执行 `AutoSettings → Loadout → Stats/PowerChanged → Unlocks → Quests → Save → RedDots → PublishSessionMutated`；
-  - 配套纯 C# `SessionEventBus`（`MetaEventEmitted / PowerChanged / FeatureUnlocked / QuestClaimed / StageCleared / DailyResetOccurred`），让经分埋点（`GameApp`）、音效与未来新系统以**即时订阅**替代脆弱的帧末轮询。
+  - 配套纯 C# `SessionEventBus`（`MetaEventEmitted / PowerChanged / FeatureUnlocked / QuestClaimed / StageCleared / DailyResetOccurred`），让 GameOS 埋点（`GameApp`）、音效与未来新系统以**即时订阅**替代脆弱的帧末轮询。
 
 ## 3. 声明式单一真源注册表（`FeatureRegistry` & `QuestGoalRegistry`）
 

@@ -40,7 +40,7 @@ description: >-
 | 2 | **Capture Agent（实机采录官）** | `gameplay-promo-pipeline` + Playwright `canvas.captureStream(30)` | 零改游戏仓抓取真 `30fps` 无水印、无 GM、无黑边纯实机母带（同时供自产成片与外部达人二创） |
 | 3 | **Forge Agent（多模态创意工坊）** | `ua-creative-factory` + `vertex-media`（Google Flow Veo 3.1 / Vidu TTS） | 产出「4.5s 真人老梗钩子 + 12s 零抖动 30fps 真机 + 5 轨混音 + 结尾口播游戏名/入口」1080p 成片，强制过 `audit_cinema_video.py --require-brand` **100/100** + 1fps 接触表目检 |
 | 4 | **Channel & Matrix Agent（五平台与矩阵官）** | `channel-creator-publishing` + `release-runner/multi-platform-publisher.mjs` + GameOS `/creator-kit` & `/api/publishing/matrix` | 五平台 100 分精编文案入队（严禁假口令）、公开达人领料站上新、受托执行器 10 分钟静默保活 + 一键批准自动发片 + 15 游远端热配互导 |
-| 5 | **Growth Analyst Agent（经分裁决官）** | `publishing-attribution-loop` + GameOS `/api/publishing/portfolio` & `/api/publishing/ecosystem-audit` | 每日 09:00 无人值守 AI 发行晨报 + 48h 实时转化脉冲（主动搜一搜 & `anon->openid` 拼接）+ 15 游 100 分生态体检 + 防自噬 D1 护栏 |
+| 5 | **Growth Analyst Agent（GameOS 增长裁决官）** | `publishing-attribution-loop` + GameOS `/api/publishing/portfolio` & `/api/publishing/ecosystem-audit` | 每日 09:00 无人值守 AI 发行晨报 + 48h 实时转化脉冲（主动搜一搜 & `anon->openid` 拼接）+ 15 游 100 分生态体检 + 防自噬 D1 护栏 |
 | 6 | **Evolution Agent（生态进化官）** | `references/creative-gene-bank.json` + `references/five-platform-automation-pitfalls.md` | 依据真实播放/搜索/留存淘汰低效角度、繁殖赢家钩子变体，并持续把真机实证踩坑与方法论回流至 `$DEV_SKILL_ROOT` |
 
 ---

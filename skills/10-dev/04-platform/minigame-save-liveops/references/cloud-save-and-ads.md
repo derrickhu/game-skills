@@ -22,7 +22,7 @@ prewarm() → awaitStartupSync(建议 ≥6s)
 - 登录可与 splash 并行，但 **`awaitStartupSync` 必须在读档进场景之前**。
 - 启动超时 / 拉云失败 → `cacheOnly`：**禁止上行**。不要把 `defaultSave()` 空档推上去盖云端。
 - 若第一场景可能开新手：`cacheOnly` 时先 hold，权威档晚到再 hydrate。
-- 经分 `wx.request` 不要和 CDN 首批发图叠在同一窗口。
+- GameOS 埋点 `wx.request` 不要和 CDN 首批发图叠在同一窗口。
 
 ## 3. 空云档与冲突
 
@@ -66,7 +66,7 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
 
 ## 6. GM 四层真机封锁与标配能力标准（必带「一键清档」）
 
-只认微信开发者工具 `environment === 'devtools'` 或经分后台远程白名单（`GmAllowed = IsDevEnv || RemoteGmEnabled`，fail-closed）。**禁止**用 `__DEV__` / `NODE_ENV` / `GameGlobal.__dev`——真机预览、体验版打包后这些经常仍是 dev。
+只认微信开发者工具 `environment === 'devtools'` 或 GameOS 后台远程白名单（`GmAllowed = IsDevEnv || RemoteGmEnabled`，fail-closed）。**禁止**用 `__DEV__` / `NODE_ENV` / `GameGlobal.__dev`——真机预览、体验版打包后这些经常仍是 dev。
 
 ### 6.1 四层真机封锁（缺一不可）
 
@@ -97,7 +97,7 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
 2. **【强推荐】难度与关卡验收直达器**：支持按关号步进/一键跳转至任意关（含核心 Boss/机制节点快捷直达）并直接进战斗、全关卡解锁、当前关一键秒胜。
 3. **【强推荐】资源与系统联调**：发放测试货币/道具、工坊/养成一键升满、手动触发云存档同步校验与远程 GM 权限刷新。
 
-## 7. 经分
+## 7. GameOS 埋点
 
 `session_start` 必须在 `setAnalyticsUserId` 之后，否则 DAU 双计。
 
@@ -123,9 +123,9 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
 - **可靠主路径（登录换取 OpenID / UnionID）**：
   - **新游戏 / 无独立云存档后端**：统一接入独立发行仓 `publish_sdk` 的无状态高可靠云函数 `publish-auth`（`POST /publish-auth/v1/auth/login`，零 DB 依赖、零第三方依赖、独立 SCF 扩缩容）。
   - **已有独立 `*-api` 且托管微信 `session_key` 的游戏**（如 `code_2` 的 `biehuang-api` 需用 `session_key` 解密游戏圈）：继续由原 `*-api/login` 唯一调 `jscode2session` 并透传 `unionId`，**严禁客户端再额外调一次 `wx.login()` 冲失效旧 `session_key`**。
-  - **严禁把任何游戏的登录主路径挂到旁路系统 `game-analysis` 上**：经分高频发版、重启或 MySQL 抖动绝不能影响玩家登录。
+  - **严禁把任何游戏的登录主路径挂到旁路系统 GameOS（`game-analysis`）上**：GameOS 高频发版、重启或 MySQL 抖动绝不能影响玩家登录。
   - 安全底线：`AppSecret` 仅驻留云函数环境变量；`session_key` 绝不下发客户端、绝不落库（除非游戏圈解密必需于专用 `*_wxSessions`）、绝不打日志。
-- **纯旁路路径（`game-analysis` 通用游戏管理）**：
+- **纯旁路路径（GameOS `game-analysis` 通用游戏管理）**：
   - 客户端在主路径拿到 `open_id` / `union_id` 后，**异步非阻塞**调 `POST /game-analysis/api/client/v1/game-config`（超时或失败一律 fail-closed 隐藏远程 GM，绝不阻塞进游戏）。
   - 服务端同时支持 **UnionID 跨游戏全局 GM（`*`）** 与 **按游戏的单游戏 OpenID GM**（并支持 8 位防混淆玩家短码 `XXXX-XXXX` 自动反查；后台录入无需手填 `wx:` 前缀）。
   - 微信 `UnionID` 静默下发条件：① 同主体小游戏绑定同一微信开放平台；② 绑定同主体公众号，内部测试微信号关注一次该公众号即可（零授权弹窗）；抖音同开放平台主体非匿名登录直接返回 `unionid`。
@@ -139,7 +139,7 @@ wx.createRewardedVideoAd({ adUnitId, multiton: true })
    确保 Unity Console、微信开发者工具与真机 vConsole 搜 `[Identity]` 一秒可见。
 2. **合规设置页 ID 复制 + 版本号 5 连点 6 位认领码**：
    - 设置页展示中性「玩家 ID」并配 `setClipboardData` 一键复制（文案严禁出现 `GM / 测试 / 后门` 字样）。
-   - 底部版本号连续点击 5 次触发旁路 `POST /game-analysis/api/client/v1/identity/claim-code`，弹中性「账号诊断信息」窗展示 5 分钟一次性 6 位客服诊断编号、8 位短码、OpenID、UnionID 状态与「刷新状态」按钮；**必须由管理员在经分后台确认才授出 GM 权限（fail-closed）**。
+   - 底部版本号连续点击 5 次触发旁路 `POST /game-analysis/api/client/v1/identity/claim-code`，弹中性「账号诊断信息」窗展示 5 分钟一次性 6 位客服诊断编号、8 位短码、OpenID、UnionID 状态与「刷新状态」按钮；**必须由管理员在 GameOS 管理中心确认才授出 GM 权限（fail-closed）**。
    - 若微信真机命中旧缓存且 `UnionId` 为空，5 连点主动触发诊断时自动走主路径重登一次以绕过 7 天缓存立刻刷出最新 `UnionID`（普通玩家无额外登录开销）。
 3. **权限隔离**：真机 GM 入口看 `Gm.Allowed = IsDevEnv || RemoteEnabled`；广告兜底、游戏圈模拟等开发期 mock 仍**仅认 `IsDevEnv`**。
 

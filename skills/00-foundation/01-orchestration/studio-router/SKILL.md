@@ -27,7 +27,7 @@ description: >-
 | `ProjectSettings/ProjectVersion.txt` 存在（如 `code_2`, `code_3`, `mori-rosa`） | 团结 / Unity 2022.3 LTS | `unity-tuanjie` |
 | `package.json` 含 `pixi.js` / `vite`（如 `xiaochu2`, `jiancai-rosa`, `code_1`） | PixiJS + TS + Vite 小游戏 | `pixijs-ts-minigame` |
 | `project.godot` 存在 | Godot | 按需通过 `skill-author` 新建 |
-| `asset_manager` / `game-analysis` / `dev-skill` | 工具链 / 运营 / 元治理 | 直接进入对应业务域 Skill |
+| `asset_manager` / `game-analysis`（GameOS） / `dev-skill` | 工具链 / AI 原生平台与运营 / 元治理 | 直接进入对应业务域 Skill |
 
 ## 2. Tier-2：四域精准路由表
 
@@ -77,8 +77,8 @@ description: >-
 ### 20-ops（运营域）
 | 意图信号 | 加载 Skill |
 |---|---|
-| **顶级运营数据驱动版本迭代总控**（经分实测体检、5 维健康分卡、6 大反模式诊断、分层活服方案、ICE 排期与 Keep/Revert 闭环） | `liveops-data-iteration` |
-| 埋点字典设计、`game-analysis` 数据看板、留存/LTV/关卡漏斗诊断 | `game-telemetry-analytics` |
+| **顶级运营数据驱动版本迭代总控**（GameOS 实测体检、5 维健康分卡、6 大反模式诊断、分层活服方案、ICE 排期与 Keep/Revert 闭环） | `liveops-data-iteration` |
+| 埋点字典设计、GameOS（`game-analysis`）数据看板、留存/LTV/关卡漏斗诊断 | `game-telemetry-analytics` |
 | 签到/七日/赛季/通行证活动日历、远程热更配置 Schema 与校验 | `liveops-event-and-config` |
 | A/B 实验样本量与显著性检验、灰度放量、告警与热修回滚 | `liveops-ab-and-release` |
 | IAA 激励/插屏点位、eCPM 诊断、微信 180 天/畅玩权益、混变 IAP 定价 | `minigame-monetization-ops` |
@@ -89,7 +89,7 @@ description: >-
 | 意图信号 | 加载 Skill |
 |---|---|
 | 发行立项测算、吸量 CPI 测试、LTV/ROAS 回本周期与 Soft-Launch 门禁 | `publishing-gtm-economics` |
-| 四轨全渠道归因协议（广告/UTM/微信Scene/小红书B站口令码反向染色）、创意基因台账与经分 BI 回流复盘 | `publishing-attribution-loop` |
+| 四轨全渠道归因协议（广告/UTM/微信Scene/小红书B站口令码反向染色）、创意基因台账与 GameOS BI 回流复盘 | `publishing-attribution-loop` |
 | 买量短视频脚本、3 秒钩子/短剧反差、AI 批量出片、5 天素材衰减迭代 | `ua-creative-factory` |
 | 可玩广告 Playable Ads、MRAID/微信抖音试玩规范、Pixi 轻量化切片 | `playable-ad-pipeline` |
 | 腾讯广告/巨量/千川/TikTok/Meta 买量结构、48h 止损与 ROAS 复盘（草稿优先） | `ua-campaign-ops` |

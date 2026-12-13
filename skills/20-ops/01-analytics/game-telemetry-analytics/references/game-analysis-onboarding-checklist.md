@@ -1,7 +1,7 @@
-# 新游戏接入 `game-analysis` 经分与收入定时任务一站式清单（严禁拆两次！）
+# 新游戏接入 GameOS（`game-analysis`）数据看板与收入定时任务一站式清单（严禁拆两次！）
 
-> 血泪教训：以往接入经分时容易只配客户端上报和首页卡片，漏掉 `analytics-ingest` 白名单或 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON` 收入定时任务，导致游戏上线后看板无事件或首页收入榜/ROI 长期为 0，不得不二次返工。
-> **硬性规定：凡新游戏首次接入经分或更名改图标，必须一次走完下方 7 步闭环并完成线上 HTTP 200 验活！**
+> 血泪教训：以往接入 GameOS 埋点时容易只配客户端上报和首页卡片，漏掉 `analytics-ingest` 白名单或 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON` 收入定时任务，导致游戏上线后看板无事件或首页收入榜/ROI 长期为 0，不得不二次返工。
+> **硬性规定：凡新游戏首次接入 GameOS 或更名改图标，必须一次走完下方 7 步闭环并完成线上 HTTP 200 验活！**
 
 ---
 
@@ -41,7 +41,7 @@
    - 本地 `game-analysis/.env`（gitignored）中的 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON`；
    - 线上 CloudRun `game-analysis` 环境变量 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON`（抖音版同步写 `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON`）；
    - **CloudBase MCP `updateConfig` 避坑**：调用 `manageCloudRun(action="updateConfig", envParamsReplaceAll=false)` 更新环境变量时，**只传 `serverConfig: { EnvParams: ... }`，切勿顺带传入 `VpcConf`**（否则 `SubmitServerConfigChangeDiff` 会下发 `VpcConf` 变更项并触发内网 VPC 置空、连库超时回滚）；调用后立即确认返回 `itemsKeys: ["EnvParam"]` 且 `verifiedConfig.hasVpcConf == true`。
-3. 若游戏尚未在微信/抖音公众平台注册出 `AppID`/`AppSecret`，必须在交付报告顶部标红「`[待补收入凭据]`」，严禁声称「经分已完全接好」。
+3. 若游戏尚未在微信/抖音公众平台注册出 `AppID`/`AppSecret`，必须在交付报告顶部标红「`[待补收入凭据]`」，严禁声称「GameOS 已完全接好」。
 
 ### 6. 统一发行登录与平台导出配置对齐
 - 核对 `publish-auth` 云函数已具备该游戏的 `PUBLISH_WX_APPID_<KEY>` / `PUBLISH_WX_SECRET_<KEY>`（或 `PUBLISH_WX_GAMES_JSON`）；

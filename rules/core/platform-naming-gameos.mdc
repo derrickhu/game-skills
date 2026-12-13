@@ -1,0 +1,31 @@
+---
+description: 工作室 AI 原生研运发一体化平台统一命名为 GameOS；所有智能层 Skill/Rule/文档/报告与 UI 文案统一对齐，同时保留真实技术服务标识符不变
+alwaysApply: true
+---
+
+# 工作室 AI 原生平台统一命名规范（GameOS）
+
+工作室自研的 AI 原生游戏研运发一体化平台（集成全游数据看板与埋点归因、AI 语义接口、多端版本发版中心、五平台内容自动发行、15 游矩阵互导、成员/权限管理与管理端）在**所有智能层与业务沟通中统一正式命名为 `GameOS`**。
+
+## 1. 统一命名标准（强制执行）
+
+- **平台总称**：统一使用 **`GameOS`**（或 **`GameOS 平台`**），严禁再使用「经分站点」「经分平台」「经分 Web」「经分后台」「经分中台」「经分大盘」「数据分析后台」「运营后台」等零散旧称作为正式平台名。
+- **核心模块标准称呼**：
+  - 数据分析与埋点模块：**`GameOS 数据看板`** / **`GameOS 埋点`** / **`GameOS BI`** / **`GameOS AI 语义接口`**；
+  - 版本与审核管理模块：**`GameOS 版本中心`**（Web 端 + **`GameOS 移动管理端（幸运呱管理小程序）`**）；
+  - 多平台发行与矩阵模块：**`GameOS 发行中心`** / **`GameOS 矩阵中控台`**；
+  - 成员、远程 GM 与游戏配置模块：**`GameOS 管理中心`** / **`GameOS 远程授权`**。
+- **智能层全量对齐**：所有 Agent 角色设定、Skill 说明、Rule 红线、自动生成的晨报/复盘决策卡、脚本回执日志与前端交互文案均以 `GameOS` 为第一称呼；仅在 `meta.json.triggers` / `evals.json` 等路由检索字段中保留旧词（如「经分」）作向下兼容触发别名，避免旧习惯口令失配。
+
+## 2. 技术标识符保持原样（严禁破坏路径与部署）
+
+统一产品命名**不得**随意改写底层已上线的仓库名、服务名、路由或包名：
+
+| 维度 | 官方产品命名（对话 / Skill / 文档 / UI） | 底层技术标识符（代码 / 命令 / 路由保持原样） |
+|---|---|---|
+| 平台主服务与 Web 仓 | **GameOS**（GameOS 平台） | 仓库/CloudRun 服务 `game-analysis`，路径 `/game-analysis/api/...`，线上 `https://www.luckygua.cn/game-analysis` |
+| 移动端管理小程序 | **GameOS 移动管理端（幸运呱管理小程序）** | 仓库 `babySaver` |
+| 埋点接入与采集云函数 | **GameOS 埋点** | 统一包 `@gp/publish-sdk` / `com.gp.publish-sdk`，云函数 `analytics-ingest` |
+| 本机受托执行器 | **GameOS 本机执行器** | `launchd` 服务 `cn.luckygua.release-runner`（`game-analysis/scripts/release-runner/`） |
+
+在文档或 Skill 中需要同时点明产品名与底层路径时，采用 **`GameOS`（`game-analysis`）** 写法，确保心智统一且工程零漂移。

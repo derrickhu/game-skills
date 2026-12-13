@@ -43,7 +43,7 @@
 - **面板按需加载**：打开当下页再算 paths，壳先出，图到了再 `addChild`。
 - **长列表**：禁止每行 `Graphics` mask（真机 batch 崩）；烘焙 RenderTexture 或少 mask。
 - **单图必须有超时**：`wx.createImage` 会既不 onload 也不 onerror，`Promise.all` 会把 Loading 钉死。建议单图 8s 超时退白图。
-- **CDN 并发封顶约 4 路**：打满约 10 路会超时且不回调；经分 `wx.request` 不要和首批发图抢配额。
+- **CDN 并发封顶约 4 路**：打满约 10 路会超时且不回调；GameOS 埋点 `wx.request` 不要和首批发图抢配额。
 - **进大厅门槛**：只等 UI + 大厅底；战斗单位 / VFX / 战斗底图后台补。
 - **音频**：`resolveAudioSrc`；开发者工具 InnerAudio 禁止喂 `http://usr/...`，用 `wxfile://` 或 https。
 

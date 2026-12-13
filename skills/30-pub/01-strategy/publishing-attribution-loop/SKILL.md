@@ -2,19 +2,19 @@
 name: publishing-attribution-loop
 description: >-
   Establish and audit the end-to-end four-track game publishing attribution and
-  BI feedback loop connecting publish_sdk and game-analysis: deterministic ad
+  BI feedback loop connecting publish_sdk and GameOS (game-analysis): deterministic ad
   click_id/gdt_vid, standardized UTM/matrix/CPS tracking links, WeChat scene
   semantic classification, cross-platform gift-code reverse backfill
   (Xiaohongshu/Bilibili/KOL), creative-gene registries, all-channel Blended
   ROAS cost ledgers, and automated 48h/weekly publishing reviews. Use when
-  wiring channel attribution into game-analysis, attributing Xiaohongshu/Bilibili
+  wiring channel attribution into GameOS (game-analysis), attributing Xiaohongshu/Bilibili
   or Video Channels traffic, auditing Blended ROAS across channels, or building
   the creative-to-BI feedback flywheel.
 ---
 
-# 全渠道发行归因与经分回流闭环（Publishing Attribution Loop）
+# 全渠道发行归因与 GameOS 回流闭环（Publishing Attribution Loop）
 
-解决游戏发行最致命的断层——「**曝光发出去了，但经分系统看不清每个渠道、每个达人、每条创意钩子到底带来多少留存和真实收入**」。本技能以**四轨归因协议 + 创意基因台账 + 全渠道成本总账 + 经分反哺行动单**，把所有免费/合作/内容/买量渠道无缝回流到 `game-analysis`（经分系统），再把真实胜负结果反哺给 `ua-creative-factory`、`channel-creator-publishing` 与 `ua-campaign-ops`。
+解决游戏发行最致命的断层——「**曝光发出去了，但 GameOS 看不清每个渠道、每个达人、每条创意钩子到底带来多少留存和真实收入**」。本技能以**四轨归因协议 + 创意基因台账 + 全渠道成本总账 + GameOS 反哺行动单**，把所有免费/合作/内容/买量渠道无缝回流到 **GameOS**（服务 `game-analysis`），再把真实胜负结果反哺给 `ua-creative-factory`、`channel-creator-publishing` 与 `ua-campaign-ops`。
 
 ## 1. 适用边界
 
@@ -30,7 +30,7 @@ description: >-
                             publish_sdk 统一归因采集上报
                                            │
                                            ▼
-                  game-analysis 经分中台 (/api/publishing/*)
+                  GameOS 发行归因中台 (/api/publishing/*)
          ┌─────────────────┬───────────────────┬──────────────────┐
          ▼                 ▼                   ▼                  ▼
    7大渠道组 Cohort    创意基因排行         全渠道 Blended ROI   oCPX 转化回传
@@ -69,7 +69,7 @@ python3 "$PUB_ATTR/validate_attribution_pack.py" \
   --codes gift_code_attribution_map.json \
   --creatives creative_registry.json
 
-# 2. 拉取经分 /api/publishing/digest 自动生成 48h/周度全渠道复盘与 Draft-Only 行动单
+# 2. 拉取 GameOS /api/publishing/digest 自动生成 48h/周度全渠道复盘与 Draft-Only 行动单
 python3 "$PUB_ATTR/generate_pub_review.py" \
   --url "http://127.0.0.1:3001/api/publishing/digest?game_key=<game_key>&days=7" \
   --target-cpi 3.5 --target-d1 0.22 --target-roas 1.15
@@ -77,5 +77,5 @@ python3 "$PUB_ATTR/generate_pub_review.py" \
 
 ## 5. 关键参考与机器可读字典
 
-- 四轨归因协议、7 大渠道组定义、口令码 7 天反向染色规则与经分 API 契约：[references/four-track-attribution-spec.md](references/four-track-attribution-spec.md)
+- 四轨归因协议、7 大渠道组定义、口令码 7 天反向染色规则与 GameOS API 契约：[references/four-track-attribution-spec.md](references/four-track-attribution-spec.md)
 - 微信小游戏 `scene` 场景值语义映射标准表：`scripts/wechat_scene_map.json`

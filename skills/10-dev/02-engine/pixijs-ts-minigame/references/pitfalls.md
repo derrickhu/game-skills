@@ -36,7 +36,7 @@
 | 回主场景或开常驻页先闪占位方块/兜底框 | 主场景底图被离场即卸、高频固定弹窗底壳未进 `keepPaths` 被 LRU 淘汰 | 常规切场景用 `keepPaths` 保活当前主场景与高频常驻页底壳并闲时分帧预热；`onMemoryWarning` 仍允许强回收 |
 | 进新玩法场景卡转场很久（甚至超时） | 过场阻塞列表塞入全仓库/商店/小游戏非首屏图；`downloadFile` 无全局并发限制打穿微信 10 连接上限 | 过场只阻塞首屏立即可见图、次级资产后台落盘预热；底层 `downloadFile` 加全局并发信号量（≤6） |
 | 逛完新玩法后全局持续卡顿/频繁 GC | 新增场景大图漏加进 `isTransientLargeSceneAsset` 离场不卸 | 所有独立大场景前缀统一纳入离场卸载，并在 `onExit` 清理雪碧图切片缓存 |
-| Loading 卡 42% 无日志 | createImage 永不回调；CDN 打满并发 | 单图超时；全局并发 ≤6；经分放在首批发图后 |
+| Loading 卡 42% 无日志 | createImage 永不回调；CDN 打满并发 | 单图超时；全局并发 ≤6；GameOS 埋点放在首批发图后 |
 | 开发者工具 BGM 无声 | InnerAudio 喂 `http://usr` | `wxfile://` 或 https |
 | 列表滑动真机崩 | 每行 Graphics mask | 烘焙 RenderTexture |
 | 抖音走了微信登录 | 先检测 `wx` | 先 `tt` 再 `wx` |

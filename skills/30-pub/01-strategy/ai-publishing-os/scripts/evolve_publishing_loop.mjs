@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 工作室跨项目通用「AI 发行 48h 经分复盘与创意基因进化引擎」(ai-publishing-os / Analyst + Evolution Agent)
+ * 工作室跨项目通用「AI 发行 48h GameOS 复盘与创意基因进化引擎」(ai-publishing-os / Analyst + Evolution Agent)
  *
  * 适用工作室全部 15 款小游戏（零硬编码游戏名或个人路径）：
  * 1. 拉取 GameOS 实时数据（7 大渠道组、创意基因排行、口令码染色、oCPX 3 项门禁、首关与广告趋势、15 游矩阵 WAU 与互推漏斗）；

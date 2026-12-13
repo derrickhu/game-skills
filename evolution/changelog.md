@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.94 新增核心红线 `platform-naming-gameos.mdc`：全智能层统一规范工作室 AI 原生平台命名为 `GameOS`
+
+按工作室架构定位升级，将自研 AI 原生研运发一体化平台（数据看板与埋点归因、AI 语义接口、版本发版中心、五平台内容自动发行、15 游矩阵、成员/权限管理与管理端）在 `game-skills` 全智能层统一规范命名为 **`GameOS`**（底层技术服务/代码仓/路由标识保持 `game-analysis`、`/game-analysis/api/...`、`babySaver`、`analytics-ingest` 不变）：
+
+- **新增全局常驻红线 [`rules/core/platform-naming-gameos.mdc`](../rules/core/platform-naming-gameos.mdc)**：明确 `GameOS` 平台及各核心模块（GameOS 数据看板 / GameOS 埋点 / GameOS 版本中心 / GameOS 发行中心 / GameOS 管理中心 / GameOS 移动管理端）统一称呼规范，废止「经分站点/经分平台/经分 Web/经分后台」等零散旧称（仅在路由触发词与评测用例保留旧词向下兼容），同步提供产品名与底层技术标识对照表。
+- **全仓 Rules 与核心 Skills 对齐**：同步更新 `rules/dev/build-after-change.mdc`、`rules/dev/minigame-base-kit-mandatory.mdc`，以及 `studio-router`、`wechat-minigame-export`、`minigame-multiplatform-build`、`minigame-save-liveops`、`pixijs-ts-minigame`、`unity-tuanjie`、`game-qa-verification`、`game-release-readiness-gate`、`game-telemetry-analytics`、`liveops-data-iteration`、`ai-publishing-os`、`publishing-attribution-loop`、`channel-creator-publishing` 的文档、元数据摘要与脚本输出文案，并重编同步 Antigravity 与 Cursor 双端 Rules。
+
 ## 2026-12-13 — v2.1.93 发行域三大主力 Skill 晋升 `battle-tested`：沉淀五平台 AI 自动发片防坑手册、四阶免费获客杠杆、48h 实时搜一搜转化脉冲与公开达人领料站 SOP
 
 结合 `game-analysis` AI 发行中台 Phase 1–5 五平台全自动发片（微信视频号 / 抖音 / 快手 / 小红书 / B站）、15 游实时生态体检、48h 转化脉冲与 3,242 真实播放冷启复盘，将跨项目实战验证的顶级发行方法论正式沉淀回流至 `30-pub` 发行域：

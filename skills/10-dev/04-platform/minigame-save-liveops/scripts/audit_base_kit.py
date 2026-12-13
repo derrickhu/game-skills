@@ -3,7 +3,7 @@
 工作室小游戏基础能力底座统一包（com.gp.publish-sdk / @gp/publish-sdk）与八件套静态审计门禁（v2.0）
 零外部依赖（Python 3.9+），支持 Unity/Tuanjie 与 PixiJS/TS 工程：
   0a. 强制校验已通过 manifest.json / package.json 接入唯一统一包（com.gp.publish-sdk / @gp/publish-sdk）；
-  0b. 强制拦截业务代码内拷贝统一包文件或手写重复协议（登录/经分/GM/隐私门/剪贴板/主备域名）；
+  0b. 强制拦截业务代码内拷贝统一包文件或手写重复协议（登录/GameOS 埋点/GM/隐私门/剪贴板/主备域名）；
   1~8. 校验统一包与游戏薄适配层共同完成八件套接入闭环。
 
 用法:
@@ -179,7 +179,7 @@ def check_no_handrolled_base_kit(engine: str, code_corpus: dict[str, str]) -> tu
         }
         forbidden_patterns = [
             ("硬编码 CloudBase 域名(应引用 PublishSdkConfig)", r"tcloudbase\.com"),
-            ("手写经分上报路径(应走 PublishAnalyticsClient)", r"/analytics-ingest/track"),
+            ("手写 GameOS 埋点上报路径(应走 PublishAnalyticsClient)", r"/analytics-ingest/track"),
             ("手写 GameManage 配置路径(应走 GameManageClient)", r"/game-analysis/api/client/v1/game-config"),
             ("手写 GameManage 认领码路径(应走 GameManageClient)", r"/game-analysis/api/client/v1/identity/claim-code"),
             ("业务层直调微信隐私 API(应走 Gp.PublishSdk.WxPrivacyGate)", r"WX\.(RequirePrivacyAuthorize|GetPrivacySetting)\b"),
@@ -202,7 +202,7 @@ def check_no_handrolled_base_kit(engine: str, code_corpus: dict[str, str]) -> tu
             ("手写 publish-auth 登录路径(应走 @gp/publish-sdk)", r"/publish-auth/v1/auth/login"),
             ("手写 GameManage 配置路径(应走 @gp/publish-sdk)", r"/game-analysis/api/client/v1/game-config"),
             ("手写 GameManage 认领码路径(应走 @gp/publish-sdk)", r"/game-analysis/api/client/v1/identity/claim-code"),
-            ("手写经分上报路径(应走 @gp/publish-sdk)", r"/analytics-ingest/track"),
+            ("手写 GameOS 埋点上报路径(应走 @gp/publish-sdk)", r"/analytics-ingest/track"),
             ("业务层直调 wx.requirePrivacyAuthorize(应走 @gp/publish-sdk)", r"\bwx\.requirePrivacyAuthorize\b"),
             ("业务层直调 wx.setClipboardData(应走 @gp/publish-sdk)", r"\bwx\.setClipboardData\b"),
             ("业务层直调 wx.getAccountInfoSync(应走 @gp/publish-sdk resolveAppVersion)", r"\bwx\.getAccountInfoSync\b"),
@@ -317,10 +317,10 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
         ],
     )
 
-    # 3. 经分埋点与时序（业务层接入统一包 PublishAnalyticsClient）
+    # 3. GameOS 埋点与时序（业务层接入统一包 PublishAnalyticsClient）
     add_check(
         "analytics",
-        "3. 经分埋点 (统一包 PublishAnalyticsClient + SetUserId → session_start)",
+        "3. GameOS 埋点 (统一包 PublishAnalyticsClient + SetUserId → session_start)",
         [
             ("统一埋点接入", [r"PublishAnalyticsClient|PublishSdk\.Analytics|@gp/publish-sdk"]),
             ("身份绑定", [r"SetUserId", r"setAnalyticsUserId", r"setUserId"]),

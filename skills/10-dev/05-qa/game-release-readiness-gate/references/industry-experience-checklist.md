@@ -92,11 +92,11 @@
 
 ---
 
-## 维度七：埋点经分、活服热更与商业化就绪（LiveOps & Monetization · 4 项）
+## 维度七：GameOS 埋点、活服热更与商业化就绪（LiveOps & Monetization · 4 项）
 
 | 编号 | 验收项 | 级别 | 自动化校验方式 | 通过标准 |
 | :--- | :--- | :---: | :--- | :--- |
-| **L1** | 经分埋点与核心 5 漏斗完整 | `P0/P1` | `audit_base_kit.py` + 事件扫描 | 严守 `SetUserId → TrackSessionStart` 时序；覆盖启动、首关/新手、核心循环、激励广告、关键成长漏斗事件 |
+| **L1** | GameOS 埋点与核心 5 漏斗完整 | `P0/P1` | `audit_base_kit.py` + 事件扫描 | 严守 `SetUserId → TrackSessionStart` 时序；覆盖启动、首关/新手、核心循环、激励广告、关键成长漏斗事件 |
 | **L2** | 活服远程配置与容错兜底 | `P1` | 源码 + 接口验活 | 远程配置解析带安全默认值与向下兼容，断网/404 时平滑回退默认配置绝不白屏 |
 | **L3** | 激励视频与插屏广告安全门控 | `P0` | `audit_base_kit.py` | `isAdShowing` 互斥防连点、`isEnded === true` 验奖、播放静音、微信多广告位 `multiton: true`（抖音不传）、插屏冷启保护 |
 | **L4** | 启动即开微信转发与分享回流 | `P0` | `audit_base_kit.py` | 首帧开启 `ShowShareMenu` + `OnShareAppMessage` + `OnShareTimeline` + 随包合规分享图 |

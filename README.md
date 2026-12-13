@@ -21,7 +21,7 @@
 - **Skill 总数**：**57**（活跃 **56** / 归档 **1**）
 - **域分布**：基座 `00-foundation` (**8**) · 开发 `10-dev` (**30**) · 运营 `20-ops` (**7**) · 发行 `30-pub` (**11**) · 归档 `99-archive` (**1**)
 - **成熟度分布（活跃）**：`battle-tested` (**40**) · `validated` (**6**) · `seed` (**10**)
-- **分域红线 Rules**：**12** 条 | **知识关系边**：**255** 条
+- **分域红线 Rules**：**13** 条 | **知识关系边**：**255** 条
 
 ```text
 game-skills/
@@ -76,10 +76,10 @@ game-skills/
 │   │       └── systematic-debugging           [★] 四阶段系统化根因排错法：复现取证、归因追踪、单变量假设验证、纵深防御与踩坑回流
 │   ├── 20-ops/                # 运营域（埋点看板、活服活动、A/B 灰度、商业化与社区增长） (7)
 │   │   ├── 01-analytics/ (1)
-│   │   │   └── game-telemetry-analytics       [★] 标准化小游戏埋点事件字典（publish_sdk v0.4+）、game-analysis…
+│   │   │   └── game-telemetry-analytics       [★] 标准化小游戏埋点事件字典（publish_sdk v0.4+）、GameOS（game-a…
 │   │   ├── 02-liveops/ (3)
 │   │   │   ├── liveops-ab-and-release         [○] 线上 A/B 实验样本量估算、双比例显著性检验与小游戏四段式灰度放量/热修回滚 SOP
-│   │   │   ├── liveops-data-iteration         [●] 顶级游戏运营数据驱动版本迭代闭环：经分实测体检、5维漏斗与6大反模式诊断、分层活服处方、I…
+│   │   │   ├── liveops-data-iteration         [●] 顶级游戏运营数据驱动版本迭代闭环：GameOS 实测体检、5维漏斗与6大反模式诊断、分层活…
 │   │   │   └── liveops-event-and-config       [●] 小游戏活服活动日历、多风格商店皮肤屋与场景触发式限时活动设计，及远程热更配置 Schema…
 │   │   ├── 03-monetization/ (1)
 │   │   │   └── minigame-monetization-ops      [★] 小游戏主动决策式高质感 IAA 商业化 UX、广告点位漏斗与 eCPM 诊断、每日观影豪礼…

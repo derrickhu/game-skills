@@ -1,6 +1,6 @@
 # 微信小程序（原生 WXML/WXSS/JS）开发前防坑 & 上线前自测清单
 
-适用：所有原生微信小程序项目（如 `babySaver` 经分/游戏管理小程序及工具类小程序，`project.config.json` 中 `compileType === "miniprogram"`）。
+适用：所有原生微信小程序项目（如 `babySaver` GameOS 移动管理端/幸运呱管理小程序及工具类小程序，`project.config.json` 中 `compileType === "miniprogram"`）。
 
 ---
 

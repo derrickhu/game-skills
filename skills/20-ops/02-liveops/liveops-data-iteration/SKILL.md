@@ -2,7 +2,7 @@
 name: liveops-data-iteration
 description: >-
   Top-tier data-driven LiveOps & version-iteration operating system for minigames
-  and live games: pulls real telemetry from game-analysis, runs 5-axis health
+  and live games: pulls real telemetry from GameOS (game-analysis), runs 5-axis health
   scoring and 6 empirical anti-pattern checks (SDK double-load waste, zero-ad
   majority, whale eCPM collapse, bimodal newbie-churn vs stale-endgame, zero
   viral attribution, telemetry blindspots), maps segmented LiveOps prescriptions
@@ -17,11 +17,11 @@ description: >-
 
 # LiveOps Data Iteration（顶级游戏运营数据驱动版本迭代闭环）
 
-> 定位：**`20-ops` 运营域总控编排技能**（类比立项域的 `game-greenlight-selection` 与研发域的 `genre-benchmark-pipeline`）。将零散的「看报表、拍脑袋加活动、盲发版本」升级为可量化、可验证、可复用的 **「经分实测体检 → 五维反模式诊断 → 分层运营处方 → ICE 版本迭代卡片 → Keep/Tune/Revert 闭环」** 工业化运营操作系统。
+> 定位：**`20-ops` 运营域总控编排技能**（类比立项域的 `game-greenlight-selection` 与研发域的 `genre-benchmark-pipeline`）。将零散的「看报表、拍脑袋加活动、盲发版本」升级为可量化、可验证、可复用的 **「GameOS 实测体检 → 五维反模式诊断 → 分层运营处方 → ICE 版本迭代卡片 → Keep/Tune/Revert 闭环」** 工业化运营操作系统。
 
 ## 红线（必须先遵守）
 
-1. **零编造口径铁律（`no-fabricated-metrics.mdc`）**：所有 `[实测数据]` 必须来自可核验的 `game-analysis` MySQL / `/api/ai/v1/*` 或原始导出文件，强制写明**时间窗、平台/分群、样本量 `N`**（`N < 100` 标 `[低样本]`），与 `[行业基准]` / `[假设/模型推演]` 严格分栏。
+1. **零编造口径铁律（`no-fabricated-metrics.mdc`）**：所有 `[实测数据]` 必须来自可核验的 GameOS（`game-analysis`）MySQL / `/api/ai/v1/*` 或原始导出文件，强制写明**时间窗、平台/分群、样本量 `N`**（`N < 100` 标 `[低样本]`），与 `[行业基准]` / `[假设/模型推演]` 严格分栏。
 2. **先修雷达再做迭代**：存在 `dummy_app_version` / `missing_attribution` / `missing_duration` 等 P1 盲区时，**严禁**跳过数据治理直接大张旗鼓做 A/B 或版本留存宣称——必须把清零 P1 盲区排入第一波 P0。
 3. **活服安全与财务护栏（`liveops-config-safety.mdc` & `ua-budget-and-compliance-guardrail.mdc`）**：远程活动 JSON 必过 `validate_liveops_config.py` 并带 `killSwitch` 1 分钟回滚；无版号严禁任何 IAP；涉及买量放大一律 **Draft-Only**。
 4. **挑战保鲜底线**：新客降门槛绝不等于削弱中后期深度——成长后的终局玩家必须拥有持续升压的赛季词缀/反制挑战，严防出现「终局胜率 > 85% 无脑平推」。
@@ -30,7 +30,7 @@ description: >-
 
 ## 五阶段数据驱动迭代闭环（Data-to-Iteration OS）
 
-### Stage 1 · 经分雷达体检与确定性拉数（先验真，不瞎猜）
+### Stage 1 · GameOS 数据雷达体检与确定性拉数（先验真，不瞎猜）
 
 按以下固定顺序核查目标游戏真实生产数据（微信/抖音均须剔除 `devtools`）：
 

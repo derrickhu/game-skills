@@ -308,7 +308,7 @@ async function reportDouyinTrialToReleaseCenter({
 }) {
   const { endpoint, password } = readGaReleaseCenterConfig(repoDir);
   if (!password) {
-    console.log('  ℹ️  未配置经分版本中心访问密码，跳过自动上报测试码（可在 ~/.config/minigame-export/release-center.json 配置）');
+    console.log('  ℹ️  未配置 GameOS 版本中心访问密码，跳过自动上报测试码（可在 ~/.config/minigame-export/release-center.json 配置）');
     return;
   }
   let gitCommit = '';
@@ -358,22 +358,22 @@ async function reportDouyinTrialToReleaseCenter({
           res.on('end', () => {
             if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
               console.log(
-                `  📋 已自动同步抖音测试版 v${version}${qrDataUrl ? ' + 测试二维码' : ''} 到经分版本中心 & 幸运呱小程序（提审/发外网需人工确认）`,
+                `  📋 已自动同步抖音测试版 v${version}${qrDataUrl ? ' + 测试二维码' : ''} 到 GameOS 版本中心 & 幸运呱管理小程序（提审/发外网需人工确认）`,
               );
             } else {
-              console.log(`  ⚠️  经分版本中心上报返回 HTTP ${res.statusCode}: ${body.slice(0, 160)}`);
+              console.log(`  ⚠️  GameOS 版本中心上报返回 HTTP ${res.statusCode}: ${body.slice(0, 160)}`);
             }
             resolve();
           });
         },
       );
       req.on('error', (err) => {
-        console.log(`  ⚠️  经分版本中心上报失败（不影响抖音上传结果）: ${err.message}`);
+        console.log(`  ⚠️  GameOS 版本中心上报失败（不影响抖音上传结果）: ${err.message}`);
         resolve();
       });
       req.on('timeout', () => {
         req.destroy();
-        console.log('  ⚠️  经分版本中心上报超时（不影响抖音上传结果）');
+        console.log('  ⚠️  GameOS 版本中心上报超时（不影响抖音上传结果）');
         resolve();
       });
       req.write(payload);
@@ -716,7 +716,7 @@ async function handleDouyin(exportDir, args) {
   console.log(`  版本号:  v${targetVer}${args.channel ? ` [通道 ${args.channel}]` : ' [默认通道]'}`);
   console.log(`  备注:    ${desc}`);
   if (fs.existsSync(qrOut)) {
-    console.log(`  本地码:  ${qrOut}（已同步至经分 Web & 幸运呱小程序，无需手动保存转发）`);
+    console.log(`  本地码:  ${qrOut}（已同步至 GameOS Web & 幸运呱管理小程序，无需手动保存转发）`);
   }
   if (qrShortUrl) {
     console.log(`  测试链:  ${qrShortUrl}`);

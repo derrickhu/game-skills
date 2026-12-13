@@ -14,7 +14,7 @@
   "lifecycle": "active",
   "maturity": "battle-tested",
   "version": "1.2.0",
-  "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、48h 主动搜一搜实时转化脉冲、anon->openid 拼接、缺 scene 老包门禁与经分 BI 闭环复盘",
+  "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、48h 主动搜一搜实时转化脉冲、anon->openid 拼接、缺 scene 老包门禁与 GameOS BI 闭环复盘",
   "aliases": [
     "attribution-loop",
     "bi-publishing-loop"
@@ -28,6 +28,7 @@
     "创意基因",
     "scene场景值",
     "经分回流",
+    "GameOS回流",
     "blended roas",
     "转化回传",
     "publishing-attribution-loop"

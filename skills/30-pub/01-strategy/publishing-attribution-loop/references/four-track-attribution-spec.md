@@ -1,6 +1,6 @@
-# 四轨全渠道归因协议与经分 BI 回流规范（Four-Track Attribution Spec）
+# 四轨全渠道归因协议与 GameOS BI 回流规范（Four-Track Attribution Spec）
 
-本规范由 `publish_sdk`（客户端采集）、`game-analysis`（经分归因后端与看板）与 `30-pub` 发行 Skills 共同遵守，确保所有渠道（付费买量、平台官方池、视频号/达人内容、CPS 联运、工作室矩阵互推、社交分享、小红书/B站域外种草）**无死角归因、统一算总账、反哺下一轮创意与预算**。
+本规范由 `publish_sdk`（客户端采集）、**GameOS**（归因后端与看板，服务 `game-analysis`）与 `30-pub` 发行 Skills 共同遵守，确保所有渠道（付费买量、平台官方池、视频号/达人内容、CPS 联运、工作室矩阵互推、社交分享、小红书/B站域外种草）**无死角归因、统一算总账、反哺下一轮创意与预算**。
 
 ---
 
@@ -50,12 +50,12 @@ share_scene=<分享触发位>    # 如 revive_help / boss_brag / gacha_lucky
 1. 提前在 `game-analysis` 登记口令码映射（`POST /api/publishing/gift-codes`）：
    - 命名规范：`<平台前缀>_<批次/达人短码>`，4–32 位大写字母数字（如 `XHS01`、`BILI01`、`WXC_L01`、`DY_K05`）。
 2. 玩家在游戏内成功兑换该福利码时，客户端调用 `PublishSdk.Analytics.TrackAttributionCodeRedeem(code)` 上报 `redeem_attribution` 事件。
-3. 经分归因作业 `resolveUserAttribution` 检测到**注册 7 天内**的 `organic` / `wx_search` 用户触发了已登记的 `redeem_attribution`，自动将其 `user_attribution` 反向染色为该口令码对应的 `provider`、`channel_group`、`channel`、`campaign_id`、`creative_id`，并标为 `attribution_type = 'code_backfill'`, `match_type = 'code_backfill'`！
+3. GameOS 归因作业 `resolveUserAttribution` 检测到**注册 7 天内**的 `organic` / `wx_search` 用户触发了已登记的 `redeem_attribution`，自动将其 `user_attribution` 反向染色为该口令码对应的 `provider`、`channel_group`、`channel`、`campaign_id`、`creative_id`，并标为 `attribution_type = 'code_backfill'`, `match_type = 'code_backfill'`！
 4. **防串账保护**：已有确定性付费点击（`gdt_vid` / `click_id`）的用户**绝不被口令码覆盖**，防止买量用户输了攻略区礼包码导致付费归因丢失。
 
 ---
 
-## 三、`game-analysis` 经分回流 API 契约
+## 三、GameOS（`game-analysis`）发行回流 API 契约
 
 | 接口 | 方法 | 用途 |
 |---|---|---|
@@ -70,5 +70,5 @@ share_scene=<分享触发位>    # 如 revive_help / boss_brag / gacha_lucky
 
 `game-analysis/src/server/postbacks/tencent-ads.ts` 默认处于 `dry_run` 模式；仅在同时满足以下 3 条件后，方可经用户显式确认在环境配置 `TENCENT_ADS_LIVE_POSTBACK_GAMES` 开启某游戏生产回传：
 1. 客户端 `gdt_vid` / `click_id` 与 `openid` 覆盖率 `≥ 90%`；
-2. 经分 `postback_queue` 抽检 20 条 `dry_run` payload 幂等键、时间戳与转化事件名（`ACTIVATE_APP` / `COMPLETE_TUTORIAL` / `CUSTOM_FIRST_AD_SHOW` / `CUSTOM_D1_RETAINED`）100% 合法；
+2. GameOS `postback_queue` 抽检 20 条 `dry_run` payload 幂等键、时间戳与转化事件名（`ACTIVATE_APP` / `COMPLETE_TUTORIAL` / `CUSTOM_FIRST_AD_SHOW` / `CUSTOM_D1_RETAINED`）100% 合法；
 3. 产品首关通关率 `≥ 75%` 且广告曝光率 `≥ 85%`（避免把漏水产品的低质信号喂坏广告模型）。

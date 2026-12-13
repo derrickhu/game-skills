@@ -1003,7 +1003,7 @@ async function main() {
     sizes,
   });
 
-  // 体验版上传成功后，静默异步上报至经分统一版本管理台账（最佳努力，绝不阻断上传主流程）
+  // 体验版上传成功后，静默异步上报至 GameOS 统一版本管理台账（最佳努力，绝不阻断上传主流程）
   if (!args.preview && !args.open && projectType === 'miniGame') {
     await reportTrialUploadToReleaseCenter({
       appid,
@@ -1097,7 +1097,7 @@ async function reportTrialUploadToReleaseCenter({
         (res) => {
           res.resume();
           if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
-            console.log(`  📋 已自动同步体验版 v${version} 到经分版本管理中心`);
+            console.log(`  📋 已自动同步体验版 v${version} 到 GameOS 版本中心`);
           }
           resolve();
         },

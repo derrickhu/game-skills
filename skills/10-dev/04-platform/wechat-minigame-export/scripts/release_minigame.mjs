@@ -924,7 +924,7 @@ async function main() {
     );
     if (platforms.includes('dy')) {
       console.log(
-        '👉 抖音测试版与测试二维码已自动同步至「经分 Web / 幸运呱小程序 · 版本管理」；提审与发外网严格由负责人手动触发。',
+        '👉 抖音测试版与测试二维码已自动同步至「GameOS Web / 幸运呱管理小程序 · 版本管理」；提审与发外网严格由负责人手动触发。',
       );
     }
   } finally {

@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-13 14:22:01",
+  "generated_at": "2026-12-13 15:00:36",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
     "cursor_synced_skills": 56,
     "archived_skills": 1,
-    "global_rules": 12,
+    "global_rules": 13,
     "relation_edges": 255,
     "by_domain": {
       "00-foundation": 8,
@@ -127,7 +127,8 @@
       "rules/core/dev-skill-flywheel.mdc",
       "rules/core/game-docs-location.mdc",
       "rules/core/git-sync-after-change.mdc",
-      "rules/core/parallel-task-isolation.mdc"
+      "rules/core/parallel-task-isolation.mdc",
+      "rules/core/platform-naming-gameos.mdc"
     ],
     "dev": [
       "rules/dev/art-quality-over-package-size.mdc",
@@ -3054,14 +3055,16 @@
       "lifecycle": "active",
       "maturity": "battle-tested",
       "version": "1.2.1",
-      "summary": "标准化小游戏埋点事件字典（publish_sdk v0.4+）、game-analysis 永久 DWD 事实表与 AI 语义接口接入、自动数据质量巡检与留存/漏斗断崖诊断",
-      "description": "Design standardized minigame telemetry event taxonomies, connect with the studio's game-analysis dashboard, and run deterministic cohort retention, level-funnel drop-off, and churn root-cause diagnostics without fabricating metrics. Use when designing client tracking events, auditing D1/D7 retention, diagnosing tutorial or level cliff drops, or writing post-launch data reviews.",
+      "summary": "标准化小游戏埋点事件字典（publish_sdk v0.4+）、GameOS（game-analysis）永久 DWD 事实表与 AI 语义接口接入、自动数据质量巡检与留存/漏斗断崖诊断",
+      "description": "Design standardized minigame telemetry event taxonomies, connect with the studio's GameOS (game-analysis) dashboard, and run deterministic cohort retention, level-funnel drop-off, and churn root-cause diagnostics without fabricating metrics. Use when designing client tracking events, auditing D1/D7 retention, diagnosing tutorial or level cliff drops, or writing post-launch data reviews.",
       "aliases": [],
       "keywords": [
         "埋点",
         "数据埋点",
         "接入经分",
         "经分",
+        "GameOS",
+        "接入GameOS",
         "收入定时任务",
         "流量主收入",
         "留存分析",
@@ -3217,8 +3220,8 @@
       "lifecycle": "active",
       "maturity": "validated",
       "version": "1.0.0",
-      "summary": "顶级游戏运营数据驱动版本迭代闭环：经分实测体检、5维漏斗与6大反模式诊断、分层活服处方、ICE排期与Keep/Revert验证",
-      "description": "Top-tier data-driven LiveOps & version-iteration operating system for minigames and live games: pulls real telemetry from game-analysis, runs 5-axis health scoring and 6 empirical anti-pattern checks (SDK double-load waste, zero-ad majority, whale eCPM collapse, bimodal newbie-churn vs stale-endgame, zero viral attribution, telemetry blindspots), maps segmented LiveOps prescriptions (72h newbie hooks, 7-day goals, ad milestones, offline 2x, 14-day IAA battle pass, 20-player weekend brackets, dynamic endgame escalation, WeChat 180-day incentives & Play Pass), prioritizes ICE hypothesis cards, and closes the cohort Keep/Tune/Revert loop. Use when asked how top game operators use live data to drive version iteration, diagnose a live game's retention/LTV/ad health, design a comprehensive LiveOps upgrade plan, or establish weekly data-driven ops cadences.",
+      "summary": "顶级游戏运营数据驱动版本迭代闭环：GameOS 实测体检、5维漏斗与6大反模式诊断、分层活服处方、ICE排期与Keep/Revert验证",
+      "description": "Top-tier data-driven LiveOps & version-iteration operating system for minigames and live games: pulls real telemetry from GameOS (game-analysis), runs 5-axis health scoring and 6 empirical anti-pattern checks (SDK double-load waste, zero-ad majority, whale eCPM collapse, bimodal newbie-churn vs stale-endgame, zero viral attribution, telemetry blindspots), maps segmented LiveOps prescriptions (72h newbie hooks, 7-day goals, ad milestones, offline 2x, 14-day IAA battle pass, 20-player weekend brackets, dynamic endgame escalation, WeChat 180-day incentives & Play Pass), prioritizes ICE hypothesis cards, and closes the cohort Keep/Tune/Revert loop. Use when asked how top game operators use live data to drive version iteration, diagnose a live game's retention/LTV/ad health, design a comprehensive LiveOps upgrade plan, or establish weekly data-driven ops cadences.",
       "aliases": [],
       "keywords": [
         "数据驱动版本迭代",
@@ -3721,8 +3724,8 @@
       "lifecycle": "active",
       "maturity": "battle-tested",
       "version": "1.2.0",
-      "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、48h 主动搜一搜实时转化脉冲、anon->openid 拼接、缺 scene 老包门禁与经分 BI 闭环复盘",
-      "description": "Establish and audit the end-to-end four-track game publishing attribution and BI feedback loop connecting publish_sdk and game-analysis: deterministic ad click_id/gdt_vid, standardized UTM/matrix/CPS tracking links, WeChat scene semantic classification, cross-platform gift-code reverse backfill (Xiaohongshu/Bilibili/KOL), creative-gene registries, all-channel Blended ROAS cost ledgers, and automated 48h/weekly publishing reviews. Use when wiring channel attribution into game-analysis, attributing Xiaohongshu/Bilibili or Video Channels traffic, auditing Blended ROAS across channels, or building the creative-to-BI feedback flywheel.",
+      "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、48h 主动搜一搜实时转化脉冲、anon->openid 拼接、缺 scene 老包门禁与 GameOS BI 闭环复盘",
+      "description": "Establish and audit the end-to-end four-track game publishing attribution and BI feedback loop connecting publish_sdk and GameOS (game-analysis): deterministic ad click_id/gdt_vid, standardized UTM/matrix/CPS tracking links, WeChat scene semantic classification, cross-platform gift-code reverse backfill (Xiaohongshu/Bilibili/KOL), creative-gene registries, all-channel Blended ROAS cost ledgers, and automated 48h/weekly publishing reviews. Use when wiring channel attribution into GameOS (game-analysis), attributing Xiaohongshu/Bilibili or Video Channels traffic, auditing Blended ROAS across channels, or building the creative-to-BI feedback flywheel.",
       "aliases": [
         "attribution-loop",
         "bi-publishing-loop"
@@ -3736,6 +3739,7 @@
         "创意基因",
         "scene场景值",
         "经分回流",
+        "GameOS回流",
         "blended roas",
         "转化回传",
         "publishing-attribution-loop"

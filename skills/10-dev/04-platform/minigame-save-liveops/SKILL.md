@@ -8,9 +8,9 @@ description: >-
   completion flags, rewarded video ads, or CloudBase backends.
 ---
 
-# 小游戏通用基础底座：登录、存档、经分、远程 GM、隐私门与广告（Save & LiveOps Base Kit）
+# 小游戏通用基础底座：登录、存档、GameOS 埋点、远程 GM、隐私门与广告（Save & LiveOps Base Kit）
 
-**全工作室新游与重构默认必接底座（对齐常驻红线 `rules/dev/minigame-base-kit-mandatory.mdc`），且只能通过唯一统一包接入（Unity 接 UPM 包 `com.gp.publish-sdk`；PixiJS/TS 接 `@gp/publish-sdk`），严禁在游戏仓库手写或拷贝底座代码**，一次性收口高频漏接与线上事故：**统一登录与 `[Identity]` 日志、双槽本地与云存档、经分埋点与看板、旁路远程 GM/5 连点认领码、微信官方隐私门与防穿透原生按钮、激励视频重入/错位、分享未开与合规设置/启动页**。
+**全工作室新游与重构默认必接底座（对齐常驻红线 `rules/dev/minigame-base-kit-mandatory.mdc`），且只能通过唯一统一包接入（Unity 接 UPM 包 `com.gp.publish-sdk`；PixiJS/TS 接 `@gp/publish-sdk`），严禁在游戏仓库手写或拷贝底座代码**，一次性收口高频漏接与线上事故：**统一登录与 `[Identity]` 日志、双槽本地与云存档、GameOS 埋点与看板、旁路远程 GM/5 连点认领码、微信官方隐私门与防穿透原生按钮、激励视频重入/错位、分享未开与合规设置/启动页**。
 
 ## 0. 统一包唯一接入与一键体检门禁（交付必跑）
 
@@ -40,10 +40,10 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts
 - `wxSessions` 缺表只 warn，不拖死 login
 - 微信 ≥2 个激励位必须 `multiton: true`；抖音不要传
 - 首帧后立刻开转发；分享图随包
-- GM 只认 `devtools` 或经分远程授权（`IsDevEnv || RemoteEnabled`），按钮/入口/列表/残留局四层挡；广告兜底与游戏圈模拟仍仅看 `IsDevEnv`
+- GM 只认 `devtools` 或 GameOS 远程授权（`IsDevEnv || RemoteEnabled`），按钮/入口/列表/残留局四层挡；广告兜底与游戏圈模拟仍仅看 `IsDevEnv`
 - **GM 标配必带「本地双槽 + 远程云端全量一键清档」**：所有 GM 面板必须提供带二次确认的「一键清档」功能——校验权限后置 `_wiping` 竞态熔断锁、彻底清空本地主备双槽 + `SyncMeta` + 新手/首次迎新引导位、重建全新初始档、立即调用远端物理删档 `POST /save/wipe`（附 `forceOverwrite`/`forceWipe` 向后兼容兜底与离线重启防复活持久化标记）并重载回第 1 关新手态；严禁只清本地导致重进被旧云档复活，由 `audit_base_kit.py` 强制校验远端清档链路
-- **统一登录主/旁路隔离与 OpenID/UnionID 必接管线**：登录主路径走独立 `publish_sdk`（`publish-auth` 无状态云函数）或游戏自有 `*-api`（透传 `unionId`，不重复 `wx.login`），严禁挂到旁路 `game-analysis`；登录就绪必打 `[Identity]` 本地日志（含缓存命中）；设置页提供合规 ID 复制 + 版本号 5 连点 6 位认领码
-- **经分与收入定时任务一次接齐**：凡新游戏接入 `publish_sdk` 与 `game-analysis`，必须同步按 `game-telemetry-analytics` 的 7 步一站式清单配齐 `analytics-ingest` 白名单、正式图标、广告位口径与 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON` 每小时收入定时任务并部署验活，避免上线后再补接收入
+- **统一登录主/旁路隔离与 OpenID/UnionID 必接管线**：登录主路径走独立 `publish_sdk`（`publish-auth` 无状态云函数）或游戏自有 `*-api`（透传 `unionId`，不重复 `wx.login`），严禁挂到旁路 GameOS（`game-analysis`）；登录就绪必打 `[Identity]` 本地日志（含缓存命中）；设置页提供合规 ID 复制 + 版本号 5 连点 6 位认领码
+- **GameOS 埋点与收入定时任务一次接齐**：凡新游戏接入 `publish_sdk` 与 GameOS（`game-analysis`），必须同步按 `game-telemetry-analytics` 的 7 步一站式清单配齐 `analytics-ingest` 白名单、正式图标、广告位口径与 `WECHAT_PUBLISHER_GAME_MAPPINGS_JSON` / `DOUYIN_PUBLISHER_GAME_MAPPINGS_JSON` 每小时收入定时任务并部署验活，避免上线后再补接收入
 - `session_start` 在 `setAnalyticsUserId` 之后
 
 ## 3. CloudBase 与防刷
@@ -55,5 +55,5 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts
 ## 4. 激励视频摘要
 
 - `isAdShowing` 互斥；`isEnded === true` 才发奖；无填充友好提示；局内直点式广告钮（无弹窗遮罩）须在 `Ads.IsBusy` 期间即时冻结战斗防加载期城墙被拆毁。
-- **真机零演示片铁律（Fail-Closed）**：微信真机（`!IsDevEnv`）严禁因新增场景漏配 `adUnitId` 或 `CreateRewardedVideoAd` 抛异常而穿透到内置 2 秒演示片；`DefaultRewarded` 严禁留空，且必须用单测自动扫描全工程所有 `Ads.Show` 调用点强制 100% 映射真实 `adunit-*` 与经分业务组。
+- **真机零演示片铁律（Fail-Closed）**：微信真机（`!IsDevEnv`）严禁因新增场景漏配 `adUnitId` 或 `CreateRewardedVideoAd` 抛异常而穿透到内置 2 秒演示片；`DefaultRewarded` 严禁留空，且必须用单测自动扫描全工程所有 `Ads.Show` 调用点强制 100% 映射真实 `adunit-*` 与 GameOS 广告业务组。
 - 测试广告位上线前全部换成正式位。

@@ -61,7 +61,7 @@ def main() -> int:
     backfills = digest.get("code_backfills") or []
 
     lines: list[str] = [
-        f"# 全渠道发行经分复盘与行动单（`{game_key}` · `{from_date} ~ {to_date}`）`[实测数据]`",
+        f"# GameOS 全渠道发行复盘与行动单（`{game_key}` · `{from_date} ~ {to_date}`）`[实测数据]`",
         "",
         "## 一、大盘总览（Blended 综合账本）",
         "",
