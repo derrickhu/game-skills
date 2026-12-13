@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.96 升级 `ai-publishing-os` 至 v2.2.0：沉淀「跨批次防撞车错峰顺接」「曝光→进游 48h 基因赛马漏斗」与「高单产现金牛 30fps 影子采录点火 SOP」
+
+结合 `GameOS`（`game-analysis`）Phase 8 实战闭环（五平台总播放突破 `7,043` 带动当日实时新增较昨日同时段 `+23.7%`；APFS 影子克隆零改仓补齐百新 #2《一裙又一裙》与 #3《灵宠消消塔》真 30fps 实机母带与 100/100 样片；实测解决跨批次错峰槽位撞车与百条排队防饥饿排序；上线曝光→进游 48h 归因脉冲 & 6 大基因实时赛马榜及达人自助认领 1-Click 外联台）：
+
+- **`30-pub/01-strategy/ai-publishing-os`（v2.2.0，`battle-tested`）**：
+  - [`references/five-platform-automation-pitfalls.md`](../skills/30-pub/01-strategy/ai-publishing-os/references/five-platform-automation-pitfalls.md) 升级 §4 错峰调度标准：新增 `existingPlatformLatestSlotMs` 跨批次顺接防撞车机制（新批次自动接在已有错峰槽位与冷却窗之后）及「立即单优先 → `scheduled_at ASC`」队列防饥饿排序铁律；
+  - 更新 `SKILL.md` 与 `meta.json`，固化「曝光→进游 48h 基因赛马漏斗（`/api/publishing/exposure-funnel`）」与「高百新低曝光现金牛优先点火」闭环。
+
 ## 2026-12-13 — v2.1.95 升级 `ai-publishing-os`（v2.1.0）与 `ua-creative-factory`（v1.3.1）：沉淀「热游/经典玩法平替借势（H6）」与「4 层防重 × 跨游穿插 × 黄金时段智能错峰放量」架构
 
 结合 `GameOS`（`game-analysis`）Phase 7 实时数据复盘（五平台官号播放 1 小时内从 `3,242` 翻倍至 `6,656`，其中小红书由 `414` 跃升至 `3,516`，核心爆点为经典玩法/热游平替切口单条 `349–2,631` 播放，较普通产品硬广放大 `5–30` 倍；同时上线只读「智能错峰排期预演与发射台」支持 `2h/4h/6h` 与全工作室跨游戏穿插），将两项高杠杆发行能力回流沉淀至 `30-pub`：

@@ -64,6 +64,6 @@
 
 1. **Layer 1 · 4 层零重复防线（`evaluatePublishDuplicateGuard`）**：入队前逐条核验 ① 活跃任务池（`running`/`awaiting_scan`/`queued`）、② 近 30 天正式已发记录（非草稿 `succeeded`）、③ 平台线上实时作品库（`account.recent_posts`）与 ④ 同批内实时去重及精确标题判重；任一层命中即拦截跳过并输出具体原因。
 2. **Layer 2 · 同平台跨游戏轮询穿插（Round-Robin Interleaving）**：按平台分桶后按 `game_key` 轮询排布（`A → B → C → A`），支持「单游戏待审」与「全工作室跨游戏待审」双作用域，确保同平台绝不连续发布同一款游戏。
-3. **Layer 3 · 黄金时段间隔与凌晨自动禁发（`computeGoldenHourSlotMs`）**：各平台第 1 条（`slot 0`）立即发送，后续每条递增可配间隔（默认 `4h`，支持 `2h` 冲量 / `4h` 推荐 / `6h` 长尾）；凡落入 **`[00:30, 08:30)` CST** 凌晨低效窗口的任务，自动顺延至当日 **`09:00` CST** 再顺次递增。
-4. **Layer 4 · 服务端时间门禁 + 5 平台并发车道（`isQueuedJobReadyToClaim`）**：未到 `scheduled_at` 的错峰任务留在 `queued` 状态不占用执行器资源，到点自动放行；Mac 执行器按平台并行拉取（5 平台并发、单平台同账号严格串行防并发冲突），扫码/同步指令永远优先放行。
+3. **Layer 3 · 黄金时段间隔与跨批次防撞车顺接（`computeGoldenHourSlotMs` + `existingPlatformLatestSlotMs`）**：各平台先读取近期正式已发与当前排队中/运行中的最新槽位时间；若平台仍在冷却窗内或已有未来错峰队列（如游戏 A 已排至 `20:20` / `00:20`），新批次自动无缝顺接在最新槽位 `+4h` 之后绝不撞车连发；仅在平台已冷却完毕时第 1 条才立即发射；凡落入 **`[00:30, 08:30)` CST** 凌晨低效窗口自动顺延至当日 **`09:00` CST**。
+4. **Layer 4 · 服务端时间门禁 + 防饥饿优先队列 + 5 平台并发车道（`isQueuedJobReadyToClaim`）**：队列拉取严格按「立即单优先 → `scheduled_at ASC` 最早到期优先（`LIMIT 300`）」杜绝上百条远期错峰单饿死新立即单；未到点任务安坐 `queued`，到点由 Mac 执行器 5 平台并发车道自动释出，扫码/同步指令永远优先放行。
 5. **Layer 5 · 人工覆盖卫生红线（`resolveEffectiveScheduledAt`）**：负责人手动点击「立即发布 / 重试」时强制传入 `allow_staggered_schedule=false` 清空任何抽屉预填或历史残留的 `scheduled_at`，杜绝人工立即发布被错峰门禁误锁 2 小时。
