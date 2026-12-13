@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-13 17:20:45",
+  "generated_at": "2026-12-13 17:52:18",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -3630,8 +3630,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.2.0",
-      "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：4 阶免费扩量金字塔、跨批次防撞车智能错峰排期、曝光→进游 48h 基因赛马漏斗、达人自助认领 1-Click 外联台、Unity/Pixi 30fps 影子采录与 09:00 无人值守闭环",
+      "version": "2.3.0",
+      "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：5 大一级支柱 CPO 指挥舱、五平台真实会话倒计时与防假 Cookie 提前续期、达人公开总站与商务直联高佣闭环、跨批次防撞车错峰排期、曝光→进游 48h 基因赛马与 09:00 无人值守迭代",
       "description": "Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem (Scout -> Capture -> Forge -> 5-Platform Auto-Publish & Creator Kit -> Matrix -> Growth Analyst -> Evolution). Operates the five-platform AI publishing pipeline (WeChat Channels, Douyin, Kuaishou, Xiaohongshu, Bilibili), builds public Creator Kits with 30fps watermark-free gameplay masters for CPS/Xingtu scaling, manages cross-game UnionID matrix routing via GameOS, runs daily 09:00 unattended AI briefs & 48h conversion-pulse evolution (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the AI publishing ecosystem, building multi-platform video packs or Creator Kits, configuring cross-game matrix traffic loops, or running live publishing data & evolution reviews.",
       "aliases": [
         "publishing-os",
@@ -3664,7 +3664,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/01-strategy/ai-publishing-os",
-      "md_lines": 92,
+      "md_lines": 93,
       "scripts": [
         "build_dispatch_box.py",
         "evolve_publishing_loop.mjs",

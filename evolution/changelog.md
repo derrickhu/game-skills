@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.97 升级 `ai-publishing-os` 至 v2.3.0：沉淀「五平台真实会话倒计时与视频号假 Cookie 预警」「达人公开总站 × 商务直联 × 高佣调价雷达」与「5 大一级支柱 CPO 发行架构」
+
+结合 `GameOS`（`game-analysis`）Phase 9 架构体检与交互重构（线上实时 7,107 播带动当日新增同比 `+29.3%`、H6 玩法平替均播 750 达传统喜剧 26.8 倍；实测揪出微信视频号 Cookie 虚标 9600h 但服务端 2–14h 即踢出的核心坑，以及微信后台默认 30% 分佣与达人话术错位、公开领料站缺商务直联卡等真实转化断点），将三项关键发行工程标准沉淀至 `30-pub`：
+
+- **`30-pub/01-strategy/ai-publishing-os`（v2.3.0，`battle-tested`）**：
+  - [`references/five-platform-automation-pitfalls.md`](../skills/30-pub/01-strategy/ai-publishing-os/references/five-platform-automation-pitfalls.md) 新增 §5「五平台会话真实生命周期、假 Cookie 陷阱与主动提前续期架构」与「外部达人四步真闭环（防工具台空转）」规范；
+  - 更新 `SKILL.md` 与 `meta.json`，固化 GameOS 发行中心 5 大一级支柱（含「达人与 CPS 放量」一级化）、全站顶部实时会话雷达与高佣调价对照标准。
+
 ## 2026-12-13 — v2.1.96 升级 `ai-publishing-os` 至 v2.2.0：沉淀「跨批次防撞车错峰顺接」「曝光→进游 48h 基因赛马漏斗」与「高单产现金牛 30fps 影子采录点火 SOP」
 
 结合 `GameOS`（`game-analysis`）Phase 8 实战闭环（五平台总播放突破 `7,043` 带动当日实时新增较昨日同时段 `+23.7%`；APFS 影子克隆零改仓补齐百新 #2《一裙又一裙》与 #3《灵宠消消塔》真 30fps 实机母带与 100/100 样片；实测解决跨批次错峰槽位撞车与百条排队防饥饿排序；上线曝光→进游 48h 归因脉冲 & 6 大基因实时赛马榜及达人自助认领 1-Click 外联台）：
