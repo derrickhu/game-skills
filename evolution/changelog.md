@@ -1,5 +1,13 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.92 升级 `minigame-ui-ux` 至 v1.28.0：沉淀「禁程序椭圆文字框（去 AI 味红线）与信息裸排优先五级漏斗」
+
+结合《别捞水果》（`hot-pot` `v1.0.48`）全游专项治理实证（彻底清除新机制解锁页 `[🧊 不可交付订单]` `[⚠ 勿误入暂存碟]` 类程序绘制椭圆文字框、4 大玩法失败复活页双层程序套娃卡与程序灰椭圆次钮、过关连胜椭圆泡、局内暂停双圆角盒及扭蛋汇总椭圆芯片，改为菱星细线 + 裸排大图标/字色字号对比，或复用手绘羊皮条/石质按钮/红金丝带贴图，全态 WebGL 验收通透度显著提升），将「去 AI 椭圆框与文字精简裸排」固化为全工作室通用红线：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.28.0，`battle-tested`）**：
+  - 升级 [`references/integrated-panel-design-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/integrated-panel-design-standard.md) 新增**原则六「严禁程序椭圆文字框（Web Pill Chip），落实五级信息表达漏斗（L0 图形替代 → L1 裸排字号/字色/轻细线 → L2 美术资源图底托 → L3 世界观个性造型 → L4 实体轮廓只留给真按钮）」**，并将「查 AI 椭圆文字框」列为一票否决自检项；
+  - 同步更新 `SKILL.md` §2、`meta.json` 触发词与真源引用、`evals.json` 路由与断言用例。
+
 ## 2026-12-12 — 新增 `vidu-video-gen`（v1.0.0，seed）
 
 - 将本机 Vidu 视频、指定音色配音、音效与对口型脚本同步至 `10-dev/03-art-audio`，保留批量清单、积分估算、任务恢复和旧 Vertex 命令入口。`vertex-media` 仍是通用默认，Vidu 用于指定平台、长单镜、绑定音色和对口型。
