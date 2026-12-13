@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-13 15:00:36",
+  "generated_at": "2026-12-13 15:59:43",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -3630,8 +3630,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.0.0",
-      "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：4 阶免费扩量金字塔、五平台受托自动发片（视频号/抖音/快手/小红书/B站）、公开达人领料站、15 游远端矩阵与每日 09:00 无人值守进化闭环",
+      "version": "2.1.0",
+      "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：4 阶免费扩量金字塔、4 层防重智能错峰排期、热游玩法平替爆款基因、五平台受托自动发片、公开达人领料站与 09:00 无人值守闭环",
       "description": "Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem (Scout -> Capture -> Forge -> 5-Platform Auto-Publish & Creator Kit -> Matrix -> Growth Analyst -> Evolution). Operates the five-platform AI publishing pipeline (WeChat Channels, Douyin, Kuaishou, Xiaohongshu, Bilibili), builds public Creator Kits with 30fps watermark-free gameplay masters for CPS/Xingtu scaling, manages cross-game UnionID matrix routing via GameOS, runs daily 09:00 unattended AI briefs & 48h conversion-pulse evolution (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the AI publishing ecosystem, building multi-platform video packs or Creator Kits, configuring cross-game matrix traffic loops, or running live publishing data & evolution reviews.",
       "aliases": [
         "publishing-os",
@@ -3664,7 +3664,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/01-strategy/ai-publishing-os",
-      "md_lines": 91,
+      "md_lines": 92,
       "scripts": [
         "build_dispatch_box.py",
         "evolve_publishing_loop.mjs",
@@ -4041,7 +4041,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
       "description": "Run an industrialized AI-powered UA ad creative production pipeline for minigames: dissect winning competitor hooks (with game-research-ref), write 3-second hook / mini-drama / sub-gameplay contrast scripts and storyboards, batch-produce video and image variations via vertex-media and colab-gpu-studio (MiniMax-H3), and systematically replace creatives against 5-day ad fatigue. Use when creating UA ad scripts, video storyboards, ad creative matrices, or refreshing fatigued creatives.",
       "aliases": [],
@@ -4111,7 +4111,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-12"
+      "last_audited": "2026-12-13"
     },
     {
       "id": "channel-creator-publishing",

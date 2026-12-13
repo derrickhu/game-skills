@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T14:20:00+08:00",
+  "updated_at": "2026-12-13T16:00:00+08:00",
   "studio_brand": "幸运呱游戏社",
   "evolution_rules": {
     "min_installs_for_verdict": 15,
@@ -170,6 +170,35 @@
       ],
       "next_mutations": [
         "扩展至 blackrosa(墨字防线) / jiancai(扫荡菜场) / hotpot / huahua Top 5 流量池"
+      ]
+    },
+    {
+      "gene_id": "H6_COMPARATIVE_SUBSTITUTE",
+      "name": "热游/经典玩法平替借势（客观手感共鸣·不拉踩竞品）",
+      "galaxies": [
+        "strategy_td",
+        "casual_puzzle",
+        "narrative_dress"
+      ],
+      "hook_formula": "用经典/热游老玩家共同语言破冰（「爱玩智龙迷城的看过来」「玩腻方格三消/普通合成塔防的看过来」），客观对比「单指自由转珠 / 汉字炮弹 / 3分钟免下载轻量平替」核心手感，绝不拉踩或贬损任何竞品",
+      "best_platforms": [
+        "xiaohongshu",
+        "bilibili",
+        "wx_channels_video",
+        "douyin"
+      ],
+      "status": "winning_organic_hook",
+      "trials": 4,
+      "total_plays": 2980,
+      "total_installs": 0,
+      "avg_d1": null,
+      "avg_ltv_cny": null,
+      "proven_examples": [
+        "xiaohongshu: 经典IP/玩法对比切口实证 2,631 播放（7赞/5评/2藏/1转）与「爱玩智龙迷城的看过来」349 播放（3赞/2评/1藏），单日将小红书总播放从 414 拉升至 3,516（较常规功能硬广放大 5–30 倍，2026-12-13 实证）"
+      ],
+      "next_mutations": [
+        "3:4 杂志级 4 图实机图文卡（petTower 自由转珠 / songjiang 水墨汉字 / blackrosa 汉字炮弹 / hotpot 水果锅三消平替）",
+        "B 站 55–60s 16:9 横屏独立机制对比实录（配双将合体/10连击真实高光）"
       ]
     }
   ]

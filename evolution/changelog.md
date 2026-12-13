@@ -1,5 +1,15 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.95 升级 `ai-publishing-os`（v2.1.0）与 `ua-creative-factory`（v1.3.1）：沉淀「热游/经典玩法平替借势（H6）」与「4 层防重 × 跨游穿插 × 黄金时段智能错峰放量」架构
+
+结合 `GameOS`（`game-analysis`）Phase 7 实时数据复盘（五平台官号播放 1 小时内从 `3,242` 翻倍至 `6,656`，其中小红书由 `414` 跃升至 `3,516`，核心爆点为经典玩法/热游平替切口单条 `349–2,631` 播放，较普通产品硬广放大 `5–30` 倍；同时上线只读「智能错峰排期预演与发射台」支持 `2h/4h/6h` 与全工作室跨游戏穿插），将两项高杠杆发行能力回流沉淀至 `30-pub`：
+
+- **`30-pub/01-strategy/ai-publishing-os`（v2.1.0，`battle-tested`）**：
+  - [`references/creative-gene-bank.json`](../skills/30-pub/01-strategy/ai-publishing-os/references/creative-gene-bank.json) 新增赢家基因 **`H6_COMPARATIVE_SUBSTITUTE`（热游/经典玩法平替借势）**，记录 `349–2,631` 播放实证与「客观共鸣手感、绝不拉踩竞品」合规边界；
+  - [`references/five-platform-automation-pitfalls.md`](../skills/30-pub/01-strategy/ai-publishing-os/references/five-platform-automation-pitfalls.md) 新增 §4「一键智能错峰放量与 4 层零重复防线标准架构」，固化 4 层防重闸门、跨游轮询穿插、`[00:30, 08:30)` CST 凌晨禁发顺延、服务端时间门禁 + 5 平台并行车道、人工覆盖清零旧 `scheduled_at` 与发射前只读预演台规范。
+- **`30-pub/02-creative-ua/ua-creative-factory`（v1.3.1，`battle-tested`）**：
+  - [`references/hook-formulas-2026.md`](../skills/30-pub/02-creative-ua/ua-creative-factory/references/hook-formulas-2026.md) 扩充为 **7 大高转化创意钩子原型**，正式纳入第 7 原型 `comparative_substitute` 及零拉踩合规红线。
+
 ## 2026-12-13 — v2.1.94 新增核心红线 `platform-naming-gameos.mdc`：全智能层统一规范工作室 AI 原生平台命名为 `GameOS`
 
 按工作室架构定位升级，将自研 AI 原生研运发一体化平台（数据看板与埋点归因、AI 语义接口、版本发版中心、五平台内容自动发行、15 游矩阵、成员/权限管理与管理端）在 `game-skills` 全智能层统一规范命名为 **`GameOS`**（底层技术服务/代码仓/路由标识保持 `game-analysis`、`/game-analysis/api/...`、`babySaver`、`analytics-ingest` 不变）：

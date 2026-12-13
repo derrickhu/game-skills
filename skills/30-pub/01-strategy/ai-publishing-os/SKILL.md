@@ -11,7 +11,7 @@ description: >-
   traffic loops, or running live publishing data & evolution reviews.
 ---
 
-# AI 驱动游戏发行与多游矩阵获客操作系统（`ai-publishing-os` v2.0）
+# AI 驱动游戏发行与多游矩阵获客操作系统（`ai-publishing-os` v2.1）
 
 本 Skill 是工作室 `30-pub` 发行域的**顶层 AI Agent 发行总控（battle-tested）**，把「市场侦察 → 真 30fps 实机采录 → 真人老梗 v6 多模态出片 → 五平台 AI 自动发片与公开达人领料站 → 15 游矩阵互导 → 48h 实时转化脉冲与 09:00 无人值守晨报 → 跨游技能与基因自进化」闭环化运行。
 
@@ -55,11 +55,12 @@ description: >-
 ### Step 2 · 无水印实机采录 + Cinema Forge v6 成片 + 100/100 门禁
 1. 采录真 `30fps` 无水印纯实机母带（PixiJS 走 Playwright `canvas.captureStream(30)` 零改动抓取；Unity 走 `gameplay-promo-pipeline`），上传 CDN 同步挂载至公开达人领料站（`/creator-kit/:gameKey`）；
 2. 用 Google Flow（Veo 3.1-Lite 9:16）生成 4.5–5.5s 真人老梗钩子 + Vidu TTS 分拍口播 + 原生 BGM/SFX，经 `forge_cinema_video.py` 合成并强制过 `audit_cinema_video.py --require-brand` **100/100** 与 1fps 接触表目检；
-3. 按 5 平台原生语境生成 100 分精编文案入队 `pending_review`（严禁重复标题刷同一账号，严禁为未接兑换码 UI 的游戏编造假口令）。
+3. 按 5 平台原生语境生成 100 分精编文案入队 `pending_review`（优先覆盖已实证 5–30 倍放大的第 6 爆款角度「热游/经典玩法平替借势 `comparative_substitute`」与 `3:4` 小红书 4 图编辑卡 / `16:9` B 站 60s 开发实录；严禁重复标题刷同一账号，严禁为未接兑换码 UI 的游戏编造假口令）。
 
-### Step 3 · 五平台受托自动发片 + 挂链与首评转化补齐
+### Step 3 · 五平台受托自动发片 + 智能错峰排期预演与挂链补齐
 依托本机常驻执行器 `cn.luckygua.release-runner`（`multi-platform-publisher.mjs` + `wx-channels-publisher.mjs`）实现 5 平台（视频号 / 抖音 / 快手 / 小红书 / B站）独立持久化 Profile 保活与一键批准自动发布：
-- 详尽平台真机踩坑与校验协议见：[references/five-platform-automation-pitfalls.md](references/five-platform-automation-pitfalls.md)；
+- 批量放量统一走 **「智能错峰排期预演与发射台」**（`POST /api/publishing/channels/jobs/preview-stagger` 透明预演 `2h/4h/6h` 间隔与全工作室跨游戏穿插 → 4 层零重复防线 → 自动跳过 `00:30–08:30` CST 凌晨窗 → 确认后由服务端时间门禁驱动 5 平台并行车道到点自动释出）；
+- 详尽平台真机踩坑与错峰调度架构见：[references/five-platform-automation-pitfalls.md](references/five-platform-automation-pitfalls.md)；
 - 视频号务必优先打通小游戏挂载关联（消除 `unavailable_not_bo`），同时保证结尾口播 + 置顶首评双引导微信搜一搜。
 
 ### Step 4 · 达人/CPS 杠杆 + 15 游矩阵热配 + 09:00 无人值守闭环
