@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "updated_at": "2026-12-08T20:59:55.025+08:00",
+  "schema_version": 2,
+  "updated_at": "2026-12-13T14:20:00+08:00",
   "studio_brand": "幸运呱游戏社",
   "evolution_rules": {
     "min_installs_for_verdict": 15,
@@ -43,50 +43,57 @@
         "strategy_td",
         "casual_puzzle"
       ],
-      "hook_formula": "前 3 秒无黑屏直接满屏暴击/连环消除/Boss 融化 + 强打击音效 ASMR",
+      "hook_formula": "前 3 秒无黑屏直接满屏暴击/连环消除/Boss 融化 + 强打击音效 ASMR（或 4.5s 真人老梗钩子直切 3 秒满屏清场）",
       "best_platforms": [
         "wx_channels_video",
         "wechat_mp_detail",
-        "douyin"
+        "douyin",
+        "kuaishou"
       ],
-      "status": "fresh",
-      "trials": 1,
+      "status": "winning_organic_hook",
+      "trials": 6,
+      "total_plays": 1972,
       "total_installs": 0,
       "avg_d1": null,
       "avg_ltv_cny": null,
       "proven_examples": [
-        "biehuang: 全员三星满屏大招 22K 暴击 3 秒清场 (WXC02)"
+        "biehuang: 全员三星满屏大招 22K 暴击 3 秒清场 (WXC02)",
+        "blackrosa/songjiang: 视频号「3秒清空一整屏 强迫症看了真舒服」单条实测 362–381 播放、「差一字就翻车？豪赌合体技清场」359 播放（2026-12-13 实证）"
       ],
       "next_mutations": [
+        "视频号绑定小游戏扩展链接后复测点击进游率",
         "左右分屏「1星刮痧 vs 3星秒杀」强对比",
-        "开局纯音效无解说 12 秒极致割草"
+        "早市一扫清空 / 水果连捞 x6 轻度解压变体"
       ]
     },
     {
       "gene_id": "H3_DESK",
-      "name": "工位通勤单手摸鱼种草",
+      "name": "工位通勤与睡前单手摸鱼种草",
       "galaxies": [
         "strategy_td",
         "casual_puzzle",
         "narrative_dress"
       ],
-      "hook_formula": "精准切中「不用下载 / 微信点开 / 地铁 3 站一局 / 单手随时暂停」碎片解压场景",
+      "hook_formula": "精准切中「睡前刷两把 / 午休工位被老板抓包反差 / 不用下载微信点开」真实生活痛点场景",
       "best_platforms": [
         "xiaohongshu",
         "wx_channels_video",
+        "kuaishou",
         "wx_game_circle"
       ],
-      "status": "fresh",
-      "trials": 1,
+      "status": "winning_organic_hook",
+      "trials": 5,
+      "total_plays": 414,
       "total_installs": 0,
       "avg_d1": null,
       "avg_ltv_cny": null,
       "proven_examples": [
-        "biehuang: 打工人午休单手摸鱼神游 4 图笔记 (XHS03 / WXC03)"
+        "blackrosa: 小红书「睡前刷两把，强迫症彻底治好了」实测 55–80 播放，为纯功能硬广笔记（3–4 播放）的 15–20 倍（2026-12-13 实证）",
+        "biehuang v6: 工位摸鱼被老板抓包反差真香 / 睡前情侣抢手机 (Veo 3.1-Lite 真人钩子 + 30fps 真机)"
       ],
       "next_mutations": [
-        "真实地铁/工位场景第一视角痛点切入",
-        "「同事问我在玩什么」评论区互动体"
+        "小红书聚焦「睡前/通勤/摸鱼/强迫症」第一人称生活方式笔记",
+        "B 站改用 45–90s「独立开发听劝改版实录」替代 15s 买量剪辑"
       ]
     },
     {

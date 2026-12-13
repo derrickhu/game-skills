@@ -1,0 +1,57 @@
+# 五平台 AI 全自动发行执行与冷启破池实战防坑手册（2026 实证）
+
+本参考由工作室五平台（微信视频号 / 抖音 / 快手 / 小红书 / B站）真实发布、保活、数据回流与冷启播放实证沉淀而成，适用于 `ai-publishing-os` 与本机受托执行器（`release-runner`）全链路排障与策略调优。
+
+---
+
+## 一、底层会话与零绕过合规铁律
+
+1. **一账号一独立持久化 Chrome Profile（禁止设备指纹分裂）**：
+   - 发片、扫码绑定、10 分钟静默保活必须共用同一持久化 Profile 目录（`social-profiles/<platform>__<accountKey>`），杜绝「保活用临时设备、发片用持久设备」导致的 `s_v_web_id` / `buvid3` / `did` 指纹横跳与平台服务端踢下线。
+   - 仅在 `bind_login` 时清空旧 Cookie；`sync_account` 与 `publish_video` 严禁以旧 JSON 快照覆盖 Profile 内活态 Cookie。
+2. **零绕过真人确认异步队列**：
+   - 凡遇登录二维码、短信验证码、滑块/图形风控（如 B 站 `gaia-vgate`、抖音原设备扫码），严禁尝试自动化破解或静默跳过；立即截取紧凑聚焦高清图推送 `awaiting_scan` 队列等待负责人确认，确认后无缝续传。
+   - 超时仍停留在验证弹窗时必须 **Fail-Closed 抛错**，严禁误标发布成功。
+3. **跨平台去重防限流铁律**：
+   - 严禁向同一平台的同一账号连续上传标题完全相同或高度雷同的视频（抖音/B 站会直接判重压入 `< 10` 播放低权池）。
+   - 同一条 1080p 竖屏母片「一鱼五吃」时，必须按 5 平台原生语境重写标题、正文、话题与首评（并通过 `publishing-copy-lint` 100 分校验）。
+
+---
+
+## 二、五大平台真机实证防坑清单
+
+### 1. 微信视频号（`wx_channels` · 当前冷启自然曝光第一大池）
+- **实证特征**：新号自然冷启最慷慨（单条保底 `250–380` 播放），是零成本曝光第一主力；但若**未挂出小游戏扩展链接**且**初始互动为 0**，曝光极难穿透到游戏内与二阶流量池（`500 -> 3,000 -> 10,000`）。
+- **核心防坑**：
+  - `mount=unavailable_not_bo` 表示当前视频号后台尚未与目标小游戏建立「小游戏推广/CPS 挂链或同主体关联」，视频虽能发出但无左下角直达卡；必须优先在视频号助手/微信小游戏推广后台打通挂载关联，同时在视频结尾口播 + 置顶首评补足「微信搜一搜《游戏名》」双保险。
+  - 短标题严格 `6–16` 字且过滤平台禁用标点；严禁为未做游戏内口令兑换 UI 的游戏编造假口令码。
+
+### 2. 抖音创作者（`douyin`）
+- **假在线顽疾**：`creator.douyin.com/creator-micro/content/upload` 在掉线时会原地渲染「我是创作者 / 扫码登录」且服务端返回 `status_code=8`，绝不能仅凭 URL + `ttwid` 匿名 Cookie 判在线；必须以同源鉴权 API + 登录 DOM 互斥真值双校验。
+- **发布后验真**：严禁把左侧导航栏常驻文字「内容管理」或页底常驻免责文案「如作品还在上传中」误判为上传/发布成功；必须回查 `/janus/douyin/creator/pc/work_list` 确认新 `aweme_id` 真实入库。
+- **冷启避坑**：切忌在单日对同一款游戏用重复标题连发测试片，优先间隔错峰发布差异化 3 秒老梗钩子，并靠 0 分钟自动首评引导互动与搜索。
+
+### 3. 快手创作者（`kuaishou`）
+- **鉴权接口必须 `POST {}`**（致命实证坑）：
+  - `GET https://cp.kuaishou.com/rest/pc/authority/account/current` 恒返回 `{"result":10001,"message":"网络不畅，稍等一下刷新试试"}`；
+  - `GET/POST /rest/cp/creator/pc/authority/account/current` 返回 `502`；
+  - 只有 **`POST https://cp.kuaishou.com/rest/pc/authority/account/current`**（`Content-Type: application/json`, body `{}`）才返回真实登录态 `{"result":1,"data":{"userName":...,"userId":...,"logined":true}}`。
+- **二维码抓取防误判**：快手已登录首页含有一张 `112×112` 无 `alt`/无 `class` 的 `data:image/png` 粉色空态插图；截取二维码时必须校验 `alt`/`class` 包含 `qr|scan`（官方登录二维码位于 `passport.kuaishou.com`，带 `alt="qrcode"`），严禁误抓主页插图。
+- **新号首传新手引导蒙层**：首次上传视频进入编辑页时，快手会弹出 `<div id="react-joyride-portal">`（`.react-joyride__overlay` / `.react-joyride__spotlight`）拦截全部鼠标点击；填写文案前与点击发布前必须自动关闭或清理 `#react-joyride-portal`。
+- **真实数据采集接口**：昵称/头像/粉丝取 `/rest/cp/creator/pc/home/userInfo`（`data.coreUserInfo`）与 `/rest/cp/creator/pc/home/infoV2`；作品列表取 `/rest/cp/works/v2/video/pc/photo/list`（含 `workId`、`title`、`publishCoverUrl`）。
+
+### 4. 小红书创作号（`xiaohongshu`）
+- **发布按钮穿透**：底部红色发布胶囊位于闭合 Shadow DOM（`<xhs-publish-btn>`）内，按几何锚点精准点击；标题严格硬截断 `<= 20` 字。
+- **自动首评强约束**：访问笔记详情必须从笔记管理接口回查官方 `xsec_token` + `xsec_source` 拼装完整详情 URL，禁止裸拼 `/explore/<noteId>`。
+- **冷启实证**：小红书用户对「睡前刷两把 / 通勤摸鱼 / 强迫症解压」生活方式切口天然买账（实测播放为纯产品功能硬广的 **15–20 倍**），封面与首行文案必须说人话、讲场景。
+
+### 5. B 站 UP 主（`bilibili`）
+- **风控与 Cookie**：持久化 Profile 必须按 `(name, domain, path)` 去重 `SESSDATA`，杜绝多份过期 Cookie 串扰；遇 `api.bilibili.com/x/gaia-vgate` 短信/人机风控时，定位最小面积叶子按钮（禁点外层 `.base-verify-body` 容器）并推送聚焦截图给负责人输入验证码。
+- **内容调性实证**：15 秒快节奏买量片在 B 站冷启播放极低（`< 5`），B 站破池需要 **45–90 秒「独立开发实录 / 听劝改版前后对比 / 机制拆解」** 中视频 + 评论区真实答疑互动。
+
+---
+
+## 三、零假口令与搜索入口一致红线
+
+1. **严禁为未接入游戏内口令兑换 UI 的游戏编造假福利码**：口令码是域外反向归因利器，但玩家进游找不到兑换口会立刻流失并给差评。未接兑换 UI 的游戏 `gift_code` 必须为空，统一走「结尾口播正式游戏名 + 微信搜一搜主动检索（`scene 1005/1006/1042/1053/1106`）」归因。
+2. **三端一致**：视频结尾 3 秒配音、尾帧原生 CTA 胶囊、首评置顶文案中的游戏正式名称必须 100% 一致（例如修正历史别名漂移，确保搜索直达首位）。

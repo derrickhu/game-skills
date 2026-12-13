@@ -1,5 +1,18 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.93 发行域三大主力 Skill 晋升 `battle-tested`：沉淀五平台 AI 自动发片防坑手册、四阶免费获客杠杆、48h 实时搜一搜转化脉冲与公开达人领料站 SOP
+
+结合 `game-analysis` AI 发行中台 Phase 1–5 五平台全自动发片（微信视频号 / 抖音 / 快手 / 小红书 / B站）、15 游实时生态体检、48h 转化脉冲与 3,242 真实播放冷启复盘，将跨项目实战验证的顶级发行方法论正式沉淀回流至 `30-pub` 发行域：
+
+- **`30-pub/01-strategy/ai-publishing-os`（v2.0.0，`validated -> battle-tested`）**：
+  - 重写 `SKILL.md` 为五平台 AI 发行总控 v2.0，确立「L1 官号五平台赛马 → L2 公开达人领料站 × CPS 百倍放大 → L3 跨游远端矩阵 + 社交裂变 + ASO → L4 oCPX 三门禁付费放量」四阶渐进式免费获客杠杆金字塔；
+  - 新增 [`references/five-platform-automation-pitfalls.md`](../skills/30-pub/01-strategy/ai-publishing-os/references/five-platform-automation-pitfalls.md)：完整沉淀五大平台真机实证防坑（含快手 `POST /rest/pc/authority/account/current` 鉴权、`qr|scan` 二维码防误抓、`#react-joyride-portal` 首传新手蒙层清理；视频号 `unavailable_not_bo` 挂载诊断；抖音原地假在线与 `work_list` 入库验真；小红书闭影发布胶囊与 `xsec_token` 首评；B 站 `gaia-vgate` 风控与 45–90s 开发日志调性；严格零假口令纪律）；
+  - 更新 [`references/creative-gene-bank.json`](../skills/30-pub/01-strategy/ai-publishing-os/references/creative-gene-bank.json)（v2），回流视频号 362–381 播放清屏爽感、小红书 55–80 播放睡前解压（硬广的 15–20 倍）与 v6 真人老梗钩子实证记录。
+- **`30-pub/01-strategy/publishing-attribution-loop`（v1.2.0，`validated -> battle-tested`）**：
+  - 新增 48h 实时转化脉冲（微信/抖音主动搜一搜 `scene 1005/1006/1042/1053/1106` 领先风向标）、`anon_id -> openid` 确定性归因拼接及「缺 `launch_scene` 占比 `> 30%` 优先发新版止血」排查门禁。
+- **`30-pub/03-channel-aso/channel-creator-publishing`（v1.2.0，`validated -> battle-tested`）**：
+  - 固化「公开自取达人领料站（`/creator-kit/:gameKey`）+ 真 30fps 无水印纯实机母带」工业化达人放量基建，以及五平台冷启破池差异化铁律（禁重复标题刷抖音/B 站压权重）。
+
 ## 2026-12-13 — v2.1.92 升级 `minigame-ui-ux` 至 v1.28.0：沉淀「禁程序椭圆文字框（去 AI 味红线）与信息裸排优先五级漏斗」
 
 结合《别捞水果》（`hot-pot` `v1.0.48`）全游专项治理实证（彻底清除新机制解锁页 `[🧊 不可交付订单]` `[⚠ 勿误入暂存碟]` 类程序绘制椭圆文字框、4 大玩法失败复活页双层程序套娃卡与程序灰椭圆次钮、过关连胜椭圆泡、局内暂停双圆角盒及扭蛋汇总椭圆芯片，改为菱星细线 + 裸排大图标/字色字号对比，或复用手绘羊皮条/石质按钮/红金丝带贴图，全态 WebGL 验收通透度显著提升），将「去 AI 椭圆框与文字精简裸排」固化为全工作室通用红线：

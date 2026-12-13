@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-13 12:38:21",
+  "generated_at": "2026-12-13 14:22:01",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -16,8 +16,8 @@
       "99-archive": 1
     },
     "by_maturity": {
-      "battle-tested": 37,
-      "validated": 9,
+      "battle-tested": 40,
+      "validated": 6,
       "seed": 10
     }
   },
@@ -3626,10 +3626,10 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.0.0",
-      "summary": "AI Agent 驱动的游戏发行与多游矩阵获客生态系统总控：6 大发行 Agent 协同、每日 15 分钟人类直发箱、15 游矩阵中控台与 48h 创意基因自进化飞轮",
-      "description": "Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem (Scout -> Capture -> Forge -> Channel & Matrix -> Growth Analyst -> Evolution). Builds daily ready-to-post human Dispatch Boxes (15 min/day human cadence), manages cross-game UnionID matrix routing via GameOS, runs 48h autonomous creative-gene evolution & Boss Decision Cards (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the AI publishing ecosystem, building daily/weekly multi-platform dispatch packs, configuring cross-game matrix traffic loops, or running 48h publishing evolution reviews.",
+      "maturity": "battle-tested",
+      "version": "2.0.0",
+      "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：4 阶免费扩量金字塔、五平台受托自动发片（视频号/抖音/快手/小红书/B站）、公开达人领料站、15 游远端矩阵与每日 09:00 无人值守进化闭环",
+      "description": "Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem (Scout -> Capture -> Forge -> 5-Platform Auto-Publish & Creator Kit -> Matrix -> Growth Analyst -> Evolution). Operates the five-platform AI publishing pipeline (WeChat Channels, Douyin, Kuaishou, Xiaohongshu, Bilibili), builds public Creator Kits with 30fps watermark-free gameplay masters for CPS/Xingtu scaling, manages cross-game UnionID matrix routing via GameOS, runs daily 09:00 unattended AI briefs & 48h conversion-pulse evolution (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the AI publishing ecosystem, building multi-platform video packs or Creator Kits, configuring cross-game matrix traffic loops, or running live publishing data & evolution reviews.",
       "aliases": [
         "publishing-os",
         "ai-publishing-ecosystem",
@@ -3654,19 +3654,21 @@
       "platforms": [
         "wechat",
         "douyin",
+        "kuaishou",
         "xiaohongshu",
         "bilibili",
         "taptap"
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/01-strategy/ai-publishing-os",
-      "md_lines": 98,
+      "md_lines": 91,
       "scripts": [
         "build_dispatch_box.py",
         "evolve_publishing_loop.mjs",
         "publish_review_hub.mjs"
       ],
       "references": [
+        "five-platform-automation-pitfalls.md",
         "human-ai-raci-playbook.md"
       ],
       "relations": {
@@ -3701,7 +3703,7 @@
           "checked_at": "2026-12-08"
         }
       ],
-      "last_audited": "2026-12-08"
+      "last_audited": "2026-12-13"
     },
     {
       "id": "publishing-attribution-loop",
@@ -3717,9 +3719,9 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.0.0",
-      "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、创意基因台账、全渠道成本总账与经分BI闭环复盘",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、48h 主动搜一搜实时转化脉冲、anon->openid 拼接、缺 scene 老包门禁与经分 BI 闭环复盘",
       "description": "Establish and audit the end-to-end four-track game publishing attribution and BI feedback loop connecting publish_sdk and game-analysis: deterministic ad click_id/gdt_vid, standardized UTM/matrix/CPS tracking links, WeChat scene semantic classification, cross-platform gift-code reverse backfill (Xiaohongshu/Bilibili/KOL), creative-gene registries, all-channel Blended ROAS cost ledgers, and automated 48h/weekly publishing reviews. Use when wiring channel attribution into game-analysis, attributing Xiaohongshu/Bilibili or Video Channels traffic, auditing Blended ROAS across channels, or building the creative-to-BI feedback flywheel.",
       "aliases": [
         "attribution-loop",
@@ -3751,7 +3753,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/01-strategy/publishing-attribution-loop",
-      "md_lines": 77,
+      "md_lines": 81,
       "scripts": [
         "generate_pub_review.py",
         "validate_attribution_pack.py",
@@ -3788,7 +3790,7 @@
           "checked_at": "2026-12-06"
         }
       ],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-13"
     },
     {
       "id": "publishing-gtm-economics",
@@ -4119,9 +4121,9 @@
       ],
       "kind": "studio_workflow",
       "lifecycle": "active",
-      "maturity": "validated",
-      "version": "1.1.0",
-      "summary": "全渠道曝光与合作发行：微信视频号挂链加热金循环、CPS联运/换量、工作室矩阵互推、小红书/B站口令码种草、抖音发行人计划及出海多端分发",
+      "maturity": "battle-tested",
+      "version": "1.2.0",
+      "summary": "全渠道曝光与合作发行：公开达人领料站+30fps无水印母带、微信视频号挂链与CPS分销、五平台冷启破池差异化打法、矩阵互推、抖音发行人计划及出海多端分发",
       "description": "Execute multi-channel game distribution and creator/KOL publishing across Douyin Game Creator Program x Xingtu (CPM/CPA/CPS task design, anti-saturation topic picking, AI-generated differentiated creator script packs), WeChat 180-day incentives and Video Channels, TapTap/Kuaishou/Huawei channels, and overseas Web/Steam portals (Poki, CrazyGames). Use when launching creator campaigns, configuring Douyin 发行人计划 tasks, or planning multi-channel publishing strategy.",
       "aliases": [],
       "keywords": [
@@ -4161,7 +4163,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/03-channel-aso/channel-creator-publishing",
-      "md_lines": 45,
+      "md_lines": 52,
       "scripts": [
         "build_tracking_links.py"
       ],
@@ -4196,7 +4198,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-13"
     },
     {
       "id": "gameplay-promo-pipeline",

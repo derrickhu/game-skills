@@ -51,7 +51,11 @@ description: >-
       - 小红书/B站/达人口播由 `gen_creator_brief_pack.py` 分配唯一口令码 `gift_code_attribution_map.json`
 - [ ] Step 3: 上线/外发前运行 `scripts/validate_attribution_pack.py` 静态校验链接参数、口令码去重、渠道组枚举与创意基因完整性（0 错误放行）
 - [ ] Step 4: 将 `creative_registry.json` 与 `gift_code_attribution_map.json` 导入 `game-analysis`（`/api/publishing/creatives` 与 `/api/publishing/gift-codes`），并在有支出时同步录入 `channel_cost_ledger`（`/api/publishing/costs`）
-- [ ] Step 5: 进量后每 48h / 每周运行 `scripts/generate_pub_review.py` 拉取 `/api/publishing/digest`，输出分渠道、分创意基因、分口令码的真实留存/LTV/ROAS 复盘单，按结论回流给素材工厂、渠道投放或研发调优
+- [ ] Step 5: 进量后启用 **48 小时实时转化脉冲**与周度复盘：
+      - **实时领先指标（微信/抖音主动搜一搜）**：单独拆出 `scene 1005/1006/1042/1053/1106` 作为短视频种草的即时转化风向标，不等 D+1 结算即可在 2–6 小时内判断爆款发片是否撬动真实搜索进游；
+      - **`anon_id -> openid` 归因拼接**：客户端在静默登录拿到 `openid` 前上报的匿名归因记录必须与后续 `openid` 行为事件确定性关联，避免归因掉链；
+      - **缺 `launch_scene` 老包排查门禁**：若全盘 `unknown_missing_scene` 占比 `> 30%`，严禁误判“内容没转化”，必须优先推动接入新版 `publish_sdk` 的线上包发外网补齐观测盲区；
+      - 每 48h / 每周运行 `scripts/generate_pub_review.py` 或 GameOS `/api/publishing/portfolio`，按真实留存、百新变现（`rev_per_100_new_cny`）与 oCPX 三门禁（`click_id >= 90%` · 首关通关 `>= 75%` · 广告曝光率 `>= 85%`）反哺素材工厂、渠道投放或研发止血
 ```
 
 ## 4. 确定性工具脚本

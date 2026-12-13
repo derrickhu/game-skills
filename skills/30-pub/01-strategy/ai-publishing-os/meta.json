@@ -11,9 +11,9 @@
   ],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "validated",
-  "version": "1.0.0",
-  "summary": "AI Agent 驱动的游戏发行与多游矩阵获客生态系统总控：6 大发行 Agent 协同、每日 15 分钟人类直发箱、15 游矩阵中控台与 48h 创意基因自进化飞轮",
+  "maturity": "battle-tested",
+  "version": "2.0.0",
+  "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：4 阶免费扩量金字塔、五平台受托自动发片（视频号/抖音/快手/小红书/B站）、公开达人领料站、15 游远端矩阵与每日 09:00 无人值守进化闭环",
   "aliases": [
     "publishing-os",
     "ai-publishing-ecosystem",
@@ -38,6 +38,7 @@
   "platforms": [
     "wechat",
     "douyin",
+    "kuaishou",
     "xiaohongshu",
     "bilibili",
     "taptap"
@@ -75,6 +76,6 @@
       "checked_at": "2026-12-08"
     }
   ],
-  "last_audited": "2026-12-08",
+  "last_audited": "2026-12-13",
   "owner": "dk-studio"
 }

@@ -12,9 +12,9 @@
   ],
   "kind": "studio_workflow",
   "lifecycle": "active",
-  "maturity": "validated",
-  "version": "1.0.0",
-  "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、创意基因台账、全渠道成本总账与经分BI闭环复盘",
+  "maturity": "battle-tested",
+  "version": "1.2.0",
+  "summary": "四轨全渠道归因协议（广告/UTM/微信Scene/口令码反向染色）、48h 主动搜一搜实时转化脉冲、anon->openid 拼接、缺 scene 老包门禁与经分 BI 闭环复盘",
   "aliases": [
     "attribution-loop",
     "bi-publishing-loop"
@@ -72,6 +72,6 @@
       "checked_at": "2026-12-06"
     }
   ],
-  "last_audited": "2026-12-06",
+  "last_audited": "2026-12-13",
   "owner": "dk-studio"
 }

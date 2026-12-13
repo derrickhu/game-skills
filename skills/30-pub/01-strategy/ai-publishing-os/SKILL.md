@@ -2,97 +2,90 @@
 name: ai-publishing-os
 description: >-
   Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem
-  (Scout -> Capture -> Forge -> Channel & Matrix -> Growth Analyst -> Evolution). Builds daily
-  ready-to-post human Dispatch Boxes (15 min/day human cadence), manages cross-game UnionID matrix
-  routing via GameOS, runs 48h autonomous creative-gene evolution & Boss Decision Cards (Draft-Only),
-  and scales winning acquisition loops across all studio games. Use when launching or operating the
-  AI publishing ecosystem, building daily/weekly multi-platform dispatch packs, configuring cross-game
-  matrix traffic loops, or running 48h publishing evolution reviews.
+  (Scout -> Capture -> Forge -> 5-Platform Auto-Publish & Creator Kit -> Matrix -> Growth Analyst -> Evolution).
+  Operates the five-platform AI publishing pipeline (WeChat Channels, Douyin, Kuaishou, Xiaohongshu, Bilibili),
+  builds public Creator Kits with 30fps watermark-free gameplay masters for CPS/Xingtu scaling, manages cross-game
+  UnionID matrix routing via GameOS, runs daily 09:00 unattended AI briefs & 48h conversion-pulse evolution
+  (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the
+  AI publishing ecosystem, building multi-platform video packs or Creator Kits, configuring cross-game matrix
+  traffic loops, or running live publishing data & evolution reviews.
 ---
 
-# AI 驱动游戏发行与多游矩阵获客操作系统（`ai-publishing-os`）
+# AI 驱动游戏发行与多游矩阵获客操作系统（`ai-publishing-os` v2.0）
 
-本 Skill 是工作室 `30-pub` 发行域的**顶层 AI Agent 生态总控**，负责把「市场侦察 → 实机采录 → 多模态创意生产 → 全渠道直发箱与 15 游矩阵调度 → GameOS 48h 裁决 → 基因库跨游进化」串成**可持续沉淀、越跑越强的获客生态**。
+本 Skill 是工作室 `30-pub` 发行域的**顶层 AI Agent 发行总控（battle-tested）**，把「市场侦察 → 真 30fps 实机采录 → 真人老梗 v6 多模态出片 → 五平台 AI 自动发片与公开达人领料站 → 15 游矩阵互导 → 48h 实时转化脉冲与 09:00 无人值守晨报 → 跨游技能与基因自进化」闭环化运行。
 
-> **铁律**：AI 承担 **85%–90%** 的重活（侦察、录屏、剪片、配图文、装归因、出直发箱、调矩阵草案、48h 算账进化）；人只做 **10%–15%** 的高杠杆动作（真实账号 15 分钟发直发箱、外部合作确认、每周 30 分钟拍板与所有花钱动作 `Draft-Only` 审批），**严禁黑产群控自动登录发号或越权动预算**。
+> **核心原则**：AI 承担 **90%** 的工业化重活（采录、成片、100/100 质检、五平台精编文案、CDN 托管、本机受托自动上传与数据回流、09:00 晨报与 15 游生态体检）；负责人只做 **10%** 的高杠杆动作（一次扫码授权、审核一键批准、外部达人/平台挂载拍板、所有付费预算 `Draft-Only` 确认）。**严禁绕过平台安全验证或越权动预算。**
 
 ---
 
-## 一、6 大专职发行 Agent 协同编排
+## 一、顶级免费获客「四阶渐进式杠杆金字塔」
 
-| 序号 | Agent 角色 | 复用下游 Skill / 脚本 | 核心产出 |
+只靠 1 个工作室官号单打独斗无法突破冷启天花板；顶级小游戏发行必须按四阶杠杆逐层放大：
+
+| 阶层 | 核心杠杆 | 目标量级 | 达标判据（真数据闸门） |
+| :--- | :--- | :--- | :--- |
+| **L1 官号五平台赛马** | 视频号 + 抖音 + 快手 + 小红书 + B站一源五吃，用 v6 真人老梗钩子 + 30fps 真机母带低成本测出高完播/高搜索赢家脚本 | 日曝光 `2,000–10,000` | 单条视频号突破 `500+` 播放、小红书突破 `100+` 播放，48h 微信主动搜一搜（`scene 1005/1006/1106`）显著抬升 |
+| **L2 外部达人 × CPS 百倍放大** | 把 L1 跑赢的脚本、无水印 30fps 实机母带与样片沉淀至公开领料站（`/creator-kit/:gameKey`），撬动微信 CPS（30%–50% 分成）与抖音发行人计划招募 `50–100` 位中小游戏达人批量分发 | 日曝光 `30,000–300,000+` | `sv_video_authors >= 20`、CPS 有效出单达人持续复产、非官号搜一搜/直达新增占比超过官号 |
+| **L3 矩阵内循环 + 社交裂变 + ASO** | 已发正式服的全矩阵游戏开启远端热配互推（高流量轻度游向高百新变现现金牛导流）+ 局内战败求助 5:4 分享卡 + 微信搜一搜关键词/五图优化 | 0 现金复利增长 `20%–40%` | 跨游矩阵点击→激活打通（`clicks > 0`）、老包缺 `launch_scene` 比例压至 `< 15%`、社交裂变进游率大幅跃升 |
+| **L4 oCPX 三门禁付费放量** | 仅对同时通过「`click_id` 覆盖 `>= 90%` · 首关通关率 `>= 75%` · 广告曝光率 `>= 85%`」的赢家产品，生成 `Draft-Only` 小预算测试草案 | 规模化可控 ROI 放量 | 14 天百新变现稳定高于目标 CPI，且 D1 防自噬护栏为绿 |
+
+---
+
+## 二、6 大专职发行 Agent 协同编排
+
+| 序号 | Agent 角色 | 复用下游 Skill / 底座 | 核心产出 |
 |---|---|---|---|
-| 1 | **Scout Agent（爆款侦察官）** | `game-research-ref` + Web 巡检 + 游戏圈/热评 | 每周 5–8 个同品类高完播 3 秒钩子与热词，写入 `creative-gene-bank.json` |
-| 2 | **Capture Agent（实机采录官）** | `gameplay-promo-pipeline` | 锁 30fps 无杂讯高光实机母带（反杀/割草/出金/Boss/失败反转） |
-| 3 | **Forge Agent（多模态创意工坊）** | `ua-creative-factory` + `vertex-media` + `colab-gpu-studio` | 一源多出：9:16 短视频、小红书 3:4 精排图集、5:4 分享卡、5 人设达人防查重切片包 |
-| 4 | **Channel & Matrix Agent（渠道与矩阵官）** | `channel-creator-publishing` + `scripts/build_dispatch_box.py` + GameOS `/api/publishing/matrix` | 生成标准化「今日 15 分钟直发箱」（含文案/口令/UTM）+ 调度 15 游共享 `UnionID` 跨游互推 |
-| 5 | **Growth Analyst Agent（经分裁决官）** | `publishing-attribution-loop` + `scripts/evolve_publishing_loop.mjs` + GameOS `/api/publishing/digest` | 每 48h 自动输出 1 页《老板作战决策卡》（赢家/衰减/漏水/矩阵/oCPX 3 门禁，严守 Draft-Only） |
-| 6 | **Evolution Agent（生态进化官）** | `references/creative-gene-bank.json` + GameOS `/api/publishing/decision-cards` | 淘汰连续低效基因，繁殖 `winning` 钩子变体，并把跑通的模板沉淀至 `game-skills` 供全矩阵新游 Day 1 复用 |
+| 1 | **Scout Agent（爆款侦察官）** | `game-research-ref` + 游戏圈/热评 + 48h 转化脉冲 | 锁定高完播老梗钩子与平台原生语境（视频号爽感 / 小红书睡前场景 / B站开发日志），写入 `creative-gene-bank.json` |
+| 2 | **Capture Agent（实机采录官）** | `gameplay-promo-pipeline` + Playwright `canvas.captureStream(30)` | 零改游戏仓抓取真 `30fps` 无水印、无 GM、无黑边纯实机母带（同时供自产成片与外部达人二创） |
+| 3 | **Forge Agent（多模态创意工坊）** | `ua-creative-factory` + `vertex-media`（Google Flow Veo 3.1 / Vidu TTS） | 产出「4.5s 真人老梗钩子 + 12s 零抖动 30fps 真机 + 5 轨混音 + 结尾口播游戏名/入口」1080p 成片，强制过 `audit_cinema_video.py --require-brand` **100/100** + 1fps 接触表目检 |
+| 4 | **Channel & Matrix Agent（五平台与矩阵官）** | `channel-creator-publishing` + `release-runner/multi-platform-publisher.mjs` + GameOS `/creator-kit` & `/api/publishing/matrix` | 五平台 100 分精编文案入队（严禁假口令）、公开达人领料站上新、受托执行器 10 分钟静默保活 + 一键批准自动发片 + 15 游远端热配互导 |
+| 5 | **Growth Analyst Agent（经分裁决官）** | `publishing-attribution-loop` + GameOS `/api/publishing/portfolio` & `/api/publishing/ecosystem-audit` | 每日 09:00 无人值守 AI 发行晨报 + 48h 实时转化脉冲（主动搜一搜 & `anon->openid` 拼接）+ 15 游 100 分生态体检 + 防自噬 D1 护栏 |
+| 6 | **Evolution Agent（生态进化官）** | `references/creative-gene-bank.json` + `references/five-platform-automation-pitfalls.md` | 依据真实播放/搜索/留存淘汰低效角度、繁殖赢家钩子变体，并持续把真机实证踩坑与方法论回流至 `$DEV_SKILL_ROOT` |
 
 ---
 
-## 二、标准执行流程（单游戏接入到生态滚雪球）
+## 三、标准执行流程（从冷启到规模化扩量）
 
-### Step 1 · 游戏声明式接入（`<project>/publishing-os.json`）
-新游戏只需在根目录放置 1 份轻量 `publishing-os.json`（定义 `game_key`、`display_name`、`galaxy`、`brand_account`、`cadence`、`media_sources`、`gift_codes`、`matrix_sources`），即可 100% 接入整套生态，零代码硬编码。
+### Step 1 · 游戏生态体检与归因止血（先查底盘再放量）
+先拉取 GameOS `/api/publishing/ecosystem-audit` 与 `/api/publishing/portfolio?days=14`：
+- 核查 **缺 `launch_scene` 占比**（老版 SDK 若导致 `> 30%` 自然量归因失明，先推新版发外网补齐观测）；
+- 核查 **14 天百新变现（`rev_per_100_new_cny`）与 oCPX 三门禁**，锁定「🔥主力放大」现金牛与「漏水待修」产品（首关通关 `< 75%` 或广告曝光率 `< 85%` 严禁盲目买量）。
 
-### Step 2 · 一键生成「今日 15 分钟直发箱」（给人类接口人零摩擦执行）
+### Step 2 · 无水印实机采录 + Cinema Forge v6 成片 + 100/100 门禁
+1. 采录真 `30fps` 无水印纯实机母带（PixiJS 走 Playwright `canvas.captureStream(30)` 零改动抓取；Unity 走 `gameplay-promo-pipeline`），上传 CDN 同步挂载至公开达人领料站（`/creator-kit/:gameKey`）；
+2. 用 Google Flow（Veo 3.1-Lite 9:16）生成 4.5–5.5s 真人老梗钩子 + Vidu TTS 分拍口播 + 原生 BGM/SFX，经 `forge_cinema_video.py` 合成并强制过 `audit_cinema_video.py --require-brand` **100/100** 与 1fps 接触表目检；
+3. 按 5 平台原生语境生成 100 分精编文案入队 `pending_review`（严禁重复标题刷同一账号，严禁为未接兑换码 UI 的游戏编造假口令）。
+
+### Step 3 · 五平台受托自动发片 + 挂链与首评转化补齐
+依托本机常驻执行器 `cn.luckygua.release-runner`（`multi-platform-publisher.mjs` + `wx-channels-publisher.mjs`）实现 5 平台（视频号 / 抖音 / 快手 / 小红书 / B站）独立持久化 Profile 保活与一键批准自动发布：
+- 详尽平台真机踩坑与校验协议见：[references/five-platform-automation-pitfalls.md](references/five-platform-automation-pitfalls.md)；
+- 视频号务必优先打通小游戏挂载关联（消除 `unavailable_not_bo`），同时保证结尾口播 + 置顶首评双引导微信搜一搜。
+
+### Step 4 · 达人/CPS 杠杆 + 15 游矩阵热配 + 09:00 无人值守闭环
+- 跑出高完播/高搜索赢家脚本后，立即把 `/creator-kit/:gameKey` 公开领料页与微信 CPS / 抖音发行人任务推给外部达人放大；
+- 在 GameOS 维护 15 游远端 `cross_promo` 规则（并确保已接入矩阵的新版本及时发外网，避免规则挂空 `clicks = 0`）；
+- 每日 09:00 自动产出 AI 发行晨报与 Boss 决策卡，48h 按真实数据 Keep / Pivot / Kill 并将实证经验回流技能仓。
+
+### 兼容命令行脚本（单游戏离线直发箱 / 在线审阅大厅 / 进化脚本）
 ```bash
-python3 "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/build_dispatch_box.py" \
-  --project <游戏工程路径> \
-  [--date YYYY-MM-DD] \
-  [--cadence light_15min|boost_30min]
+PUB_OS="$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts"
+
+# 1. 生成单日离线直发箱（适合外包/达人手工协作场景）
+python3 "$PUB_OS/build_dispatch_box.py" --project <游戏工程路径> [--cadence light_15min|boost_30min]
+
+# 2. 发布 CloudBase COS 高清审阅大厅并同步入队待审
+node "$PUB_OS/publish_review_hub.mjs" --spec <review_hub_spec.json> --out-urls <review_urls.json> --enqueue-channels
+
+# 3. 48h 创意基因复盘与进化
+node "$PUB_OS/evolve_publishing_loop.mjs" --project <游戏工程路径> --game <game_key> --days 7 --push-gameos --update-gene-bank
 ```
-产出目录：`<project>/store/dispatch_box/YYYY-MM-DD/`
-- `00_今日15分钟执行卡片.md`：按平台列好「传哪个文件 + 3 选 1 标题 + 正文 + 话题 + 置顶口令评论 + 勾选框」；
-- `01_微信视频号/`、`02_小红书/`、`03_B站/`、`04_微信游戏圈与商店/`、`05_达人与换量私信包/`：成品音视频与 `post_copy.txt` 均就地备齐；
-- `dispatch_manifest.json`：机器可读分发台账（供归因校验与 GameOS 同步）。
-
-### Step 2b · 发布 CloudBase COS 高清在线审阅大厅（Boss 手机/浏览器秒看直链）
-每次产出一批新素材（过 `audit_cinema_video.py` 100/100 门禁后），**必须**执行在线审阅发布并把 HTTPS 直链同步写入 GameOS `promo_creatives.preview_url`；附加 `--enqueue-channels` 即可自动推入 GameOS「🚀 视频号自动发行」待审核队列（严禁越权自动发片，默认 `pending_review`）：
-```bash
-node "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/publish_review_hub.mjs" \
-  --spec <project>/store/phase2_launch_kit/manifests/review_hub_spec.json \
-  --out-urls <project>/store/phase2_launch_kit/review_urls.json \
-  --enqueue-channels
-```
-自动完成：上传 1080p MP4 / 封面 / 小红书图集 / 商店素材至 CloudBase COS CDN → 校验 HTTP 200 → 发布免登录全屏审阅大厅（`https://726f-rosa-env-d7grf78r5dbd37323-1414200063.tcb.qcloud.la/publishing/review/<game_key>/index.html`）→ 自动写入 GameOS「🚀 视频号自动发行」待审核发片单。
-
-### Step 2c · 微信视频号 AI 原生全流程自动发片闭环（审核即发）
-依托工作室本机常驻执行器 `cn.luckygua.release-runner`（`game-analysis/scripts/release-runner/wx-channels-publisher.mjs`）+ GameOS `/publishing`「🚀 视频号自动发行」工作台实现**老板仅需审阅点一次通过，后续全自动发布与数据回流**：
-1. **一次性零密码扫码绑定**：老板在 GameOS 页内点「🔗 扫码绑定微信视频号」，Runner 实时截取 `channels.weixin.qq.com` 官方二维码弹窗展示，手机微信扫码后会话持久化落盘（`~/.config/luckygua-release-runner/wx-channels-sessions/`）并每 10 分钟静默保活 + 自动拉回粉丝/播放/点赞/评论数据；
-2. **三模式审核拍板**：老板看片微调短标题/文案/#话题/挂载小游戏后，选「📝 仅传草稿箱（首跑验通推荐） / 🚀 立即自动发表 / 🕒 定时发表」点一键通过；
-3. **自动上传 + 强验真回执**：Runner 自动从 COS 拉取 1080p 成片 → 穿透视频号微前端上传并等待真实转码完成 → 填正文/#话题/短标题 → 尝试挂载小游戏扩展链接 → 提交并回查 `post/list` 截全屏回执图回传 GameOS（若遇微信安全确认二维码，绝不绕过，实时回传扫码确认）。
-
-### Step 3 · 15 游矩阵中控台调度（GameOS `/publishing` →「15 游矩阵中控台」）
-按 3 大题材星系（`strategy_td` 策略塔防割草 / `casual_puzzle` 轻度休闲消除 / `narrative_dress` 治愈装扮剧情）在 GameOS 可视化配置 `source_game_key → target_game_key` 远程互推规则：
-- 客户端通过 `GET /api/client/v1/game-config` 自动拉取 `cross_promo` 列表（无需重新发版即可开关、换推新游或调权重）；
-- 跳转自动携带 `?utm_source=studio_matrix&utm_medium=<slot>&utm_campaign=<campaign>&utm_content=<creative_id>&from_game=<source>` 与专属口令码（如 `MAT01`）。
-
-### Step 4 · 每 48 小时运行自主复盘与基因进化循环（推荐 `/schedule` 托管）
-```bash
-node "$DEV_SKILL_ROOT/skills/30-pub/01-strategy/ai-publishing-os/scripts/evolve_publishing_loop.mjs" \
-  --project <游戏工程路径> \
-  --game <game_key> \
-  --days 7 \
-  [--push-gameos] \
-  [--update-gene-bank]
-```
-自动完成：
-1. 拉取 GameOS 实时 7 大渠道组总账、创意基因排行、口令码反向染色、15 游矩阵 WAU 与点击→激活漏斗、oCPX 三项放量门禁；
-2. 依据确定性规则对基因打分（`winning` / `fresh` / `fatiguing` / `retired`），可选更新跨游共享 `references/creative-gene-bank.json`；
-3. 生成 1 页《老板 48h 作战决策卡》（`<project>/docs/pub_reviews/YYYY-MM-DD-decision-card.md` + `latest-decision-card.md`）；
-4. 传 `--push-gameos` 时同步写入线上 `GameOS` `publishing_decision_cards`，负责人在 Web/小程序一键点 **「批准执行 / 暂缓」**。
 
 ---
 
-## 三、参考资料与人机边界手册
+## 四、参考资料与强制红线
 
-- 工作室共享创意基因库：[references/creative-gene-bank.json](references/creative-gene-bank.json)
-- 详细人机 RACI 权责表与每日/每周时间表：[references/human-ai-raci-playbook.md](references/human-ai-raci-playbook.md)
-
-## 四、强制红线
-
-1. **零编造数据**：所有新增、留存、eCPM、LTV、ROAS 结论必须来自 GameOS 实测库或官方回执，样本不足明示「样本不足」。
-2. **Draft-Only 资金与外发红线**：AI 严禁自动登录视频号/小红书/B 站群控发帖，严禁自动开启付费买量、改预算或打开线上 oCPX 生产回传。
-3. **不拿漏水产品猛灌付费流量**：若首关通关率 `< 75%` 或广告曝光率 `< 85%`，优先开出研发止血工单，保持免费/矩阵低成本验真。
+- **五平台 AI 自动发片与冷启破池实证防坑手册**：[references/five-platform-automation-pitfalls.md](references/five-platform-automation-pitfalls.md)
+- **工作室共享创意基因库**：[references/creative-gene-bank.json](references/creative-gene-bank.json)
+- **人机 RACI 权责表与节奏模板**：[references/human-ai-raci-playbook.md](references/human-ai-raci-playbook.md)
+- **红线**：① 零编造指标；② 所有花钱/提审/发外网动作严格人工确认（`Draft-Only`）；③ 零绕过平台登录/风控验证码；④ 严禁编造假口令码；⑤ 不给未过 oCPX 三门禁的漏水产品盲灌付费流量。
