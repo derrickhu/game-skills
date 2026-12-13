@@ -1,5 +1,11 @@
 # Skill 研发体系演进日志
 
+## 2026-12-13 — v2.1.98 升级 `pixijs-ts-minigame` 至 v1.2.2：沉淀微信分包冷启动竞态与 `TextureCache` 永久拉黑防坑
+
+结合《别捞水果》（`hot-pot` `v1.0.60`）真机发版后「星光果徽图标全游消失、本地与同分包其他图均正常」的根因定位与修复（`GameClubWelfareOverlay` 构造函数在 `loadGachaAssetsSubpackage()` 前抢载分包图标触发 `onerror` 并被 `TextureCache.failed` 整局永久拉黑）：
+
+- **`10-dev/02-engine/pixijs-ts-minigame`（v1.2.2）**：在 [`references/pitfalls.md`](../skills/10-dev/02-engine/pixijs-ts-minigame/references/pitfalls.md) 的「加载 / 资源 / 显存」表顶补充该微信真机冷启动分包竞态防坑条目（`TextureCache.load` 自动按路径前缀 `ensureSubpackageForAssetPath` + 并发 `inflight` 去重 + 短冷却替代永久失败黑名单）。
+
 ## 2026-12-13 — v2.1.97 升级 `ai-publishing-os` 至 v2.3.0：沉淀「五平台真实会话倒计时与视频号假 Cookie 预警」「达人公开总站 × 商务直联 × 高佣调价雷达」与「5 大一级支柱 CPO 发行架构」
 
 结合 `GameOS`（`game-analysis`）Phase 9 架构体检与交互重构（线上实时 7,107 播带动当日新增同比 `+29.3%`、H6 玩法平替均播 750 达传统喜剧 26.8 倍；实测揪出微信视频号 Cookie 虚标 9600h 但服务端 2–14h 即踢出的核心坑，以及微信后台默认 30% 分佣与达人话术错位、公开领料站缺商务直联卡等真实转化断点），将三项关键发行工程标准沉淀至 `30-pub`：

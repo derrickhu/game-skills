@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-13 17:52:18",
+  "generated_at": "2026-12-13 23:27:33",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -1411,7 +1411,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "summary": "PixiJS + TS + Vite 架构解耦、微信/鸿蒙真机运行时、性能缓存防坑、新手指引与 Vitest 验证",
       "description": "Develop, refactor, test, and build PixiJS + TypeScript + Vite minigame projects (such as xiaochu2, game2D_huahua, code_1, caizhu-rosa, jiancai-rosa, srpg-rosa). Use when writing PixiJS scenes/UI/battle code, WeChat/HarmonyOS runtime fixes, tutorial overlays, module decoupling, TypeScript types, or Vite/Vitest builds.",
       "aliases": [],
@@ -1473,7 +1473,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-13"
     },
     {
       "id": "portrait-minigame-standard",

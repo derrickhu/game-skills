@@ -33,6 +33,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 发版后真机某分包图标全游消失（本地浏览器与同分包其他图均正常） | 某弹层/子组件 `constructor` 在 `wx.loadSubpackage` 完成前抢先调 `TextureCache.load('subpackages/...')`，触发 `onerror` 后被 `TextureCache.failed` 整局永久拉黑 | 1) 任何加载 `subpackages/<dir>/...` 的 `preload` 必须先 `await loadGameSubpackage`；2) `TextureCache.load()` 自动按路径前缀 `ensureSubpackageForAssetPath` + 并发 `inflight` 去重，且用短冷却（如 3s）替代整局永久 `failed` 黑名单 |
 | 回主场景或开常驻页先闪占位方块/兜底框 | 主场景底图被离场即卸、高频固定弹窗底壳未进 `keepPaths` 被 LRU 淘汰 | 常规切场景用 `keepPaths` 保活当前主场景与高频常驻页底壳并闲时分帧预热；`onMemoryWarning` 仍允许强回收 |
 | 进新玩法场景卡转场很久（甚至超时） | 过场阻塞列表塞入全仓库/商店/小游戏非首屏图；`downloadFile` 无全局并发限制打穿微信 10 连接上限 | 过场只阻塞首屏立即可见图、次级资产后台落盘预热；底层 `downloadFile` 加全局并发信号量（≤6） |
 | 逛完新玩法后全局持续卡顿/频繁 GC | 新增场景大图漏加进 `isTransientLargeSceneAsset` 离场不卸 | 所有独立大场景前缀统一纳入离场卸载，并在 `onExit` 清理雪碧图切片缓存 |
