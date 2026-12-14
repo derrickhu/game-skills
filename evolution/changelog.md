@@ -1,5 +1,17 @@
 # Skill 研发体系演进日志
 
+## 2026-12-14 — v2.1.102 升级 `minigame-ui-ux`（v1.30.0）：沉淀「Unity uGUI 双字重商业圆体 × 零重影 12 向圆周同色系字效 × 图文按钮光学居中标准」
+
+结合《一裙又一裙》（`game2D_cat` `v1.0.45`）微信 iOS 真机字体发糊重影根治与全游戏 11 页 Unity MCP 实机验收实证（`21/21` EditMode 单测通过、微信体验版上线验证）：
+
+- **`10-dev/02-engine/minigame-ui-ux`（v1.30.0，`battle-tested`）**：
+  - 在 [`references/handcrafted-ui-and-display-typography.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/handcrafted-ui-and-display-typography.md) 新增 §3.5「Unity uGUI 零重影 12 向圆周字效与双字重商业排版规范」并更新 `SKILL.md` §3、验收清单、`meta.json` 触发词及 `evals.json`：
+    1. **禁 `Outline + Shadow` 叠挂 10 倍重影，浅底深字零描边**（根治高分屏文字发糊头号原因）；
+    2. **双字重开源圆体套件（Heavy × Medium）**：SIL OFL `ResourceHanRoundedCN-Heavy`（标题/CTA/HUD 数字）× `Medium`（副标题/正文/说明），全仓 YAML/源码自动扫描零缺字裁剪并同步刷新 `.ttf.meta` `fontNames`；
+    3. **单组件零 GC 12 向圆周描边 + 立体底沿 + 纵向高光渐变（`CrispCandyText` 范式）**，并固化绿/青/粉/金/棕五色釉面按钮的同色系深描边色板；
+    4. **图文按钮整体光学居中**：按真实 `preferredWidth` 联合居中 `[3D图标 + gap + 文案]`，统一替换扁平白三角为 3D 视频播放徽章；
+    5. **全屏结算遮罩 `alpha = 1.0` 防透底脏影**与展示卡座+独立数量胶囊规范。
+
 ## 2026-12-14 — v2.1.101 升级 `gameplay-feel-juice`（v1.6.0）：沉淀跨项目通用「场景原生微交互、克制留白与货币飞入 HUD 闭环原则」
 
 提炼多玩法融合休闲项目的交互细节迭代实证，确立面向全品类可复用的六条顶层操作反馈设计原则（剥离单品耦合，统一沉淀至 `gameplay-feel-juice`）：
