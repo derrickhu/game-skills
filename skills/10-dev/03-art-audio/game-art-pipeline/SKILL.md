@@ -40,7 +40,7 @@ description: >-
 - [references/map-layered-pipeline.md](references/map-layered-pipeline.md) — 可玩分层地图合同
 - [references/iso-deco-room-art.md](references/iso-deco-room-art.md) — 等距房壳与家具
 - [references/diorama-3d-25d-craft.md](references/diorama-3d-25d-craft.md) — 3D+2.5D 微缩沙盘混合工艺（青瓷江水/岛屿入水投影/保纹理受击闪/圆角进度条防折痕）
-- [references/overseas-casual-tactile-art-standard.md](references/overseas-casual-tactile-art-standard.md) — 海外头部休闲商业美术与 3D 盲盒手办质感标准（60-30-10 日间微缩定调与双方案先比稿、无黑边软质 PVC、Blender `Sheen=0` 高饱和去白雾重烘、3D 手办 Shader 五材质 `tex.a` 解耦/`paleBoost` 防发白/`pow(col,1.42)` 自色相深影去黄裙灰绿/暖桃瓷肌 SSS、三层真实落地投影与 WebGL 零 `MeshCollider` Quad 避坑）
+- [references/overseas-casual-tactile-art-standard.md](references/overseas-casual-tactile-art-standard.md) — 海外头部休闲游戏美术顶层设计原则与资产生成指南（先立视觉北极星与双方案概念比稿、60-30-10 日间通透美学、真实材质与统一光源、去白雾与自色相高级暗部色彩观、三层实体落地感、实景拼板可读性验收及跨项目 3D/2.5D 工程参数速查）
 
 抠图选型见 `remove-background` 的 `model-selection` 参考页。
 

@@ -1,5 +1,12 @@
 # Skill 研发体系演进日志
 
+## 2026-12-14 — v2.1.100 抽离升维 `game-art-pipeline`（v1.8.1）与 `minigame-ui-ux`（v1.29.1）：提炼跨品类通用「海外头部休闲美术顶层设计原则与资产生成指南」
+
+去除单品细节绑定，将海外一线休闲视觉实践升维为面向全品类新立项与资产生产的通用设计原则与思考框架：
+
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.8.1）**：重构 [`references/overseas-casual-tactile-art-standard.md`](../skills/10-dev/03-art-audio/game-art-pipeline/references/overseas-casual-tactile-art-standard.md)，确立开局「双方案概念比稿 → 一页纸视觉北极星 → 大环境到控件顺序串联」思考路径、五大通用美术设计原则（60-30-10 日间通透秩序、真实材质反差与统一光源、高纯度去白雾与自色相暗部色彩观、三层实体落地感、实景拼板可读性验收）及 6 条 AI 资产生成自查清单，将具体引擎/Blender/Shader 落地参数收拢至通用速查附录。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.29.1）**：升维 [`references/handcrafted-ui-and-display-typography.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/handcrafted-ui-and-display-typography.md) §3.4 与 §4 为跨品类通用的「中文字形与数字粗度气质统一原则」与「情感活景视窗 × 实体装裱棋盘 × 冷暖对撞高对比交互控件」三段式局内 UI 架构原则。
+
 ## 2026-12-14 — v2.1.99 升级 `game-art-pipeline`（v1.8.0）与 `minigame-ui-ux`（v1.29.0）：沉淀「海外头部休闲游戏商业美术、3D 盲盒手办防发白色彩科学与三段式活景舞台 UI 标准」
 
 结合《一裙又一裙》（`game2D_cat` `v1.0.40 → v1.0.42`）对标海外头部商业休闲游戏（*Tail Team* / *Royal Match* / *Buses Away* / PopMart 盲盒美学）的彻底视觉重塑实证（从冷紫平面风推翻升级为「阳光蜜桃奶油 × 晴空薄荷精品屋」，连续完成双方案概念比稿定调、22 款 2.5D 棋盘裙装去白雾高饱和重烘、底部道具升级青瓷奶油 3D 陶瓷圆台+深梅子白字胶囊、实时 3D 角色五材质解耦与自色相深影 Shader 防发白、三层真实落地投影，全量通过 21/21 EditMode 单测、Unity MCP 多穿搭实拍与微信体验版 `v1.0.42` 验收）：
