@@ -1,5 +1,21 @@
 # Skill 研发体系演进日志
 
+## 2026-12-14 — v2.1.99 升级 `game-art-pipeline`（v1.8.0）与 `minigame-ui-ux`（v1.29.0）：沉淀「海外头部休闲游戏商业美术、3D 盲盒手办防发白色彩科学与三段式活景舞台 UI 标准」
+
+结合《一裙又一裙》（`game2D_cat` `v1.0.40 → v1.0.42`）对标海外头部商业休闲游戏（*Tail Team* / *Royal Match* / *Buses Away* / PopMart 盲盒美学）的彻底视觉重塑实证（从冷紫平面风推翻升级为「阳光蜜桃奶油 × 晴空薄荷精品屋」，连续完成双方案概念比稿定调、22 款 2.5D 棋盘裙装去白雾高饱和重烘、底部道具升级青瓷奶油 3D 陶瓷圆台+深梅子白字胶囊、实时 3D 角色五材质解耦与自色相深影 Shader 防发白、三层真实落地投影，全量通过 21/21 EditMode 单测、Unity MCP 多穿搭实拍与微信体验版 `v1.0.42` 验收）：
+
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.8.0，`battle-tested`）**：
+  - 新增 [`references/overseas-casual-tactile-art-standard.md`](../skills/10-dev/03-art-audio/game-art-pipeline/references/overseas-casual-tactile-art-standard.md) 并登记于 `SKILL.md`，系统沉淀 5 大跨项目方法论：
+    1. **商业休闲 60-30-10 日间微缩美学与大改先出双方案完整概念稿定调**（去冷紫暗沉、去 2D 贴纸粗黑/白边、等比 `FitCover` 零拉伸）；
+    2. **Blender 2.5D 棋子防发白高饱和烘焙配方**：清零 `Sheen Weight = 0.0`、`Ambient 0.34–0.38`、`Warm Key 3.0–3.2`、高跨度糖果色板、原模保留内嵌 RGB 贴图防遮罩黑块、强制在真实棋盘底色上生成全览 QA 图目检；
+    3. **实时 3D 盲盒手办 Shader 防发白与自色相色彩科学**：借助 `_SurfaceWeights + tex.a` 逐像素解耦头发（解除平涂 + 天使环缎光）、面部/颈臂瓷肌（独立暖桃次表面阴影禁冷灰）、亮漆皮鞋、纯白领口豁免与有色布料；用 `paleBoost` 给浅色面料定向防漂白，用自色相深影 `pow(baseCol, 1.42)` 与三通道等比例褶皱压深彻底根治「黄裙暗部偏灰绿」；取消全局纯白 `_RoomFill` 改用单侧窗光补边 + 背光天鹅绒收边；
+    4. **三层真实落地投影规范与 WebGL 防崩溃红线**：双瓣鞋底 Contact AO（`alpha 0.82–0.86`）+ 顺主光斜射 Cast Shadow（`alpha 0.45–0.52`）+ 伴生摆件独立贴地影（弹跳时 `y = baseY - bounce` 反向钉地）；严禁 `CreatePrimitive(Quad)` 避免 WebGL 裁切 3D Physics 报 `MeshCollider` 缺失；
+    5. **三档色阶穿搭实机连验门禁**（浅黄 + 中青 + 深红 + 局内顶部小舞台同验）。
+  - 同步更新 `meta.json` 触发词与 `evals.json` 路由回归用例。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.29.0，`battle-tested`）**：
+  - 在 [`references/handcrafted-ui-and-display-typography.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/handcrafted-ui-and-display-typography.md) 新增 §3.4「Unity uGUI 零缺字混合圆体子集打包法（`~135 KB`）」与 §4「海外头部休闲『活景顶部舞台（20%–24% 且切局内保活 3D 角色不卡帧）× 立体木框 9-Slice 棋盘 × 底部冷暖对撞 3D 陶瓷圆台道具座 + 深色高对比白字胶囊（`≥9:1`，PIL `alpha_composite` 防破损）』局内三段式排版标准」；
+  - 同步更新 `SKILL.md` §3、`meta.json` 实证真源与触发词、`evals.json` 路由回归用例。
+
 ## 2026-12-13 — v2.1.98 升级 `pixijs-ts-minigame` 至 v1.2.2：沉淀微信分包冷启动竞态与 `TextureCache` 永久拉黑防坑
 
 结合《别捞水果》（`hot-pot` `v1.0.60`）真机发版后「星光果徽图标全游消失、本地与同分包其他图均正常」的根因定位与修复（`GameClubWelfareOverlay` 构造函数在 `loadGachaAssetsSubpackage()` 前抢载分包图标触发 `onerror` 并被 `TextureCache.failed` 整局永久拉黑）：
