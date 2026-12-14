@@ -24,7 +24,7 @@
 - **分域红线 Rules**：**13** 条 | **知识关系边**：**255** 条
 
 ```text
-wt-game-skills-principles/
+gs_wt_diegetic_juice/
 ├── rules/                                  # [L0] 分域全局红线（core / dev / ops / pub）
 ├── skills/
 │   ├── 00-foundation/         # 基座域（元治理、总路由与共享上下文） (8)
@@ -46,7 +46,7 @@ wt-game-skills-principles/
 │   │   │   ├── game-prototype-floors          [●] 单问题白盒快速原型验证与 F1-F6 六层游戏品质底线（运行包 Done Gate）
 │   │   │   └── game-research-ref              [★] 海内外热门游戏榜单调研、asset_manager 高清参考视频采集与竞品玩法拆解
 │   │   ├── 02-engine/ (6)
-│   │   │   ├── gameplay-feel-juice            [★] 跨引擎打击感、全操作强感知战力正反馈闭环、秘境/副本全链路四态仪式与防吞点防秒退标准、精准…
+│   │   │   ├── gameplay-feel-juice            [★] 跨引擎手感、场景原生微交互与材质反馈规范、货币飞入 HUD 与顶栏 +N 闭环、全操作强感…
 │   │   │   ├── minigame-ui-ux                 [★] 竖屏安全区、胶囊避让、海外休闲三段式局内UI设计原则（情感活景视窗×实体装裱棋盘×冷暖对撞…
 │   │   │   ├── paperdoll-2d-ik-rig            [★] 2D 纸娃娃换装骨骼与整图多部件分件骨骼标准：2-Bone IK / Foot-Lock …
 │   │   │   ├── pixijs-ts-minigame             [★] PixiJS + TS + Vite 架构解耦、微信/鸿蒙真机运行时、性能缓存防坑、新手指…

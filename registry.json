@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-14 18:03:12",
+  "generated_at": "2026-12-14 18:48:30",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -1108,11 +1108,16 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.5.0",
-      "summary": "跨引擎打击感、全操作强感知战力正反馈闭环、秘境/副本全链路四态仪式与防吞点防秒退标准、精准锁敌连贯受击、清晰 Q 萌爆裂伤害字、五幕抽卡与零卡顿连升",
-      "description": "Add and tune game feel (juice) across engines: hit-stop, trauma-based screen shake, attack/hit anticipation and follow-through, squash-and-stretch, eased tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap upgrade loops, industry-top 5-act gacha summon ceremonies (fake-out reversal, 3D card flip, full-screen SSR/UR spotlight), and audio-visual sync. Use when combat, clicking, upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy, cheap, or unresponsive.",
+      "version": "1.6.0",
+      "summary": "跨引擎手感、场景原生微交互与材质反馈规范、货币飞入 HUD 与顶栏 +N 闭环、全操作强感知战力正反馈、秘境四态仪式、精准锁敌连贯受击、五幕抽卡与零卡顿连升",
+      "description": "Add and tune game feel (juice) across engines: diegetic object-first micro-interactions, material-matched feedback & foley, bidirectional target anticipation, 3-beat lane-safe serve transitions, currency-to-HUD flight with top +N popups, hit-stop, trauma-based screen shake, squash-and-stretch, eased tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap upgrade loops, industry-top 5-act gacha summon ceremonies, and audio-visual sync. Use when combat, clicking, scooping, sorting, cafe/tray serving, upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy, cluttered, cheap, or visually mismatched.",
       "aliases": [],
       "keywords": [
+        "场景微交互",
+        "操作反馈细节",
+        "金币飞入",
+        "水波涟漪",
+        "退入场演出",
         "打击感",
         "手感",
         "顿帧",
@@ -1141,10 +1146,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/gameplay-feel-juice",
-      "md_lines": 57,
+      "md_lines": 70,
       "scripts": [],
       "references": [
         "action-power-feedback-standard.md",
+        "diegetic-micro-interaction-standard.md",
         "dungeon-ceremony-and-anti-instant-exit.md",
         "gacha-summon-ceremony-standard.md"
       ],
@@ -1161,7 +1167,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-08"
+      "last_audited": "2026-12-14"
     },
     {
       "id": "minigame-ui-ux",

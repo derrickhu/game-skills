@@ -1,13 +1,15 @@
 ---
 name: gameplay-feel-juice
 description: >-
-  Add and tune game feel (juice) across engines: hit-stop, trauma-based screen
-  shake, attack/hit anticipation and follow-through, squash-and-stretch, eased
+  Add and tune game feel (juice) across engines: diegetic object-first
+  micro-interactions, material-matched feedback & foley, bidirectional target
+  anticipation, 3-beat lane-safe serve transitions, currency-to-HUD flight with
+  top +N popups, hit-stop, trauma-based screen shake, squash-and-stretch, eased
   tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap
-  upgrade loops, industry-top 5-act gacha summon ceremonies (fake-out reversal,
-  3D card flip, full-screen SSR/UR spotlight), and audio-visual sync. Use when
-  combat, clicking, upgrading, gacha reveals, merging, or matching feels flat,
-  stiff, laggy, cheap, or unresponsive.
+  upgrade loops, industry-top 5-act gacha summon ceremonies, and audio-visual
+  sync. Use when combat, clicking, scooping, sorting, cafe/tray serving,
+  upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy,
+  cluttered, cheap, or visually mismatched.
 ---
 
 # 跨引擎手感、抽卡演出与打击感调优（Game Feel & Juice）
@@ -19,7 +21,8 @@ description: >-
 > - 批量短音效生成与 EBU R128 母带校准，见 [`game-sfx-gen`](../../03-art-audio/game-sfx-gen/SKILL.md)；
 > - **抽卡五幕召唤仪式、高速养成零卡顿连升与战斗飘字四边数学夹紧完整规范**，必读 [`references/gacha-summon-ceremony-standard.md`](references/gacha-summon-ceremony-standard.md)；
 > - **全操作强感知战力反馈闭环标准**（操作前 0 误差 `预计战力 +Δ` 预演 → 全殿堂最顶层 0ms 里程表滚字战力飙升横幅 → 对象原地属性浮标与升调连击 SFX → 可感知边际收益底线），必读 [`references/action-power-feedback-standard.md`](references/action-power-feedback-standard.md)；
-> - **秘境/副本全链路四态仪式、差异化实景与防吞点/防秒退标准**（`DungeonIntro ≥ 1.15s` + 0 帧瞬切实景 + 多段锁血防高战秒退 + `DungeonResult` 大结算与一键连冲 + 零周期重建大厅），必读 [`references/dungeon-ceremony-and-anti-instant-exit.md`](references/dungeon-ceremony-and-anti-instant-exit.md)。
+> - **秘境/副本全链路四态仪式、差异化实景与防吞点/防秒退标准**（`DungeonIntro ≥ 1.15s` + 0 帧瞬切实景 + 多段锁血防高战秒退 + `DungeonResult` 大结算与一键连冲 + 零周期重建大厅），必读 [`references/dungeon-ceremony-and-anti-instant-exit.md`](references/dungeon-ceremony-and-anti-instant-exit.md)；
+> - **场景原生微交互、克制留白与货币飞入 HUD 标准**（物体本体优先禁万能爆炸/爆汁贴图跨玩法乱糊、材质-反馈强映射、起手 0ms 双向目标呼应、三拍同列零穿插退入场、去大团静态彩带挡盘、局内货币飞入顶栏 + 原地 `+N` 闭环），必读 [`references/diegetic-micro-interaction-standard.md`](references/diegetic-micro-interaction-standard.md)。
 
 ## 1. 反馈五要素与小游戏基准参数
 
@@ -55,3 +58,13 @@ description: >-
 - **大厅零吞点**：秘境/副本大厅严禁走 `0.5~1.0s` 周期 `ClearChildren` 全量重建，须原地轻量刷新票数与倒计时；备战窗支持自由选层、3 词缀胶囊与图标化掉落预览。
 - **四态防秒退闭环**：`DungeonIntro (≥1.15s 锁倒计时 + 0 帧瞬切专属实景 + 清理主线残余飘字)` → `Fighting (每条副本独立实景与差异化机制，矿洞/木桩类必设多段锁血爆裂阀防满战 0.15s 蒸发)` → `DungeonResult (战后结算大弹窗 + 战利品图标 + 一键挑战下一层，通过 HoldDungeonResultForUi 与无头仿真解耦)`。
 - **战中双栏零重影**：进副本隐藏主线关卡牌，切专属 2 行顶栏，为首领/决斗副本完整保留 10 管 Boss 血条与专属护盾条（详见 [`references/dungeon-ceremony-and-anti-instant-exit.md`](references/dungeon-ceremony-and-anti-instant-exit.md)）。
+
+## 6. 场景原生微交互、克制留白与货币飞入 HUD 原则
+
+休闲、益智、合成、经营及多玩法融合项目打磨操作细节时，**严禁偷懒用同一套爆炸星芒/染色溅射/大团静态彩带贴图跨场景硬糊**，必须遵循以下 5 条跨项目顶层原则（完整对照表与 6 问自检见 [`references/diegetic-micro-interaction-standard.md`](references/diegetic-micro-interaction-standard.md)）：
+
+1. **材质决定反馈，物体本体优先**：液面操作给纯白清透涟漪与无色水珠（绝不让捞整果爆彩汁）；瓷盘落位给承重微沉、斜向釉面扫光与水果 Q 弹（绝不在白瓷上炸火药星芒）；干木桌/木槽/卡牌给下沉回弹、翻牌弹醒、叠压传力与摇头拒绝（绝不放水波纹）；仅真实切割/破碎才给分半切飞、碎冰与木屑。
+2. **起手 0ms 双向目标呼应**：点选或起飞目标物瞬间，远端对应订单盘/目标槽内的图标立即同步放大闪亮呼应，并用 `WeakMap` 管好单节点微动画重置，防连点缩放漂移。
+3. **节点完成三拍演出与同列零穿插**：按「原地轻晃喜悦（`0.24–0.32s`）→ 同列纵向安全退场（绝不横滑压盖相邻盘）→ 新目标落座并闪亮引视」三拍编排，严禁只靠生硬黄圈「完成」瞬切。
+4. **克制留白去廉价贴纸团**：中小节点完成禁止贴一大坨静态彩带贴纸挡住主体或数字，改用边角手绘小印章（如翡翠对勾）+ 稀松独立外飘微光星点；亮/暖底水花贴图一律去色相做高透珍珠白泡沫。
+5. **局内货币飞入 HUD + 顶栏原地 `+N`**：局内实时获得金币等资源时，**用「实体图标弧线飞入顶部货币栏 → 到达瞬间音效+弹动+紧贴货币栏弹出 `+N` 浮雕加数」取代长段文字横幅与 Toast**。
