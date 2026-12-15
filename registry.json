@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-15 08:49:26",
+  "generated_at": "2026-12-15 22:07:52",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -1811,8 +1811,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.9.0",
-      "summary": "端到端美术管线 + 海外头部休闲美术顶层设计原则与资产生成指南（视觉北极星/60-30-10通透美学/材质统一光源/去白雾与自色相暗部/实体落地感/实景拼板验收）、3D/2.5D微缩沙盘工艺、画面质感统一与冷暖分层、日间视觉舒适度定量门禁与精灵表QC",
+      "version": "1.10.0",
+      "summary": "端到端美术管线 + 海外头部休闲美术顶层设计原则与资产生成指南、2.5D真透视立体棋盘与单应映射/GI光照烘焙/纯高斯落地投影工艺、3D/2.5D微缩沙盘工艺、画面质感统一与冷暖分层、日间视觉舒适度定量门禁与精灵表QC",
       "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
       "keywords": [
@@ -1861,7 +1861,14 @@
         "实景拼板验收",
         "软胶立体轮廓",
         "极值保护提纯",
-        "3D道具统一棚拍"
+        "3D道具统一棚拍",
+        "2.5D透视棋盘",
+        "单应映射",
+        "Homography",
+        "GI光照烘焙",
+        "纯高斯投影",
+        "透明容器防穿帮",
+        "原型1比1复刻"
       ],
       "engines": [
         "any"
@@ -1871,7 +1878,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-art-pipeline",
-      "md_lines": 100,
+      "md_lines": 101,
       "scripts": [
         "crop_trim.py",
         "split_grid.py"
@@ -1881,6 +1888,7 @@
         "iso-deco-room-art.md",
         "map-layered-pipeline.md",
         "overseas-casual-tactile-art-standard.md",
+        "perspective-25d-board-and-pieces.md",
         "prompt-hard-rules.md",
         "sprite-sheet-qc.md",
         "visual-hierarchy-and-color-layering.md"
