@@ -15,9 +15,12 @@ game-skills（原 dev-skill）v2.0 统一治理与自迭代 CLI（零外部依�
   route           两级分层路由器（支持 --domain / --project 工程指纹）
   test-routing    基于全部活跃 skill 的 evals.json 做触发路由回归测试
   new             从模板创建新 skill 骨架（<domain>/<layer>/<skill-id>）
-  sync            按角色 Profile 自动软链同步（默认 Antigravity + Cursor，含 Rules）
+  sync            按角色 Profile 自动软链同步（默认 Antigravity + Cursor，含 Rules/MCP/Hooks）
   check-sync      快速只读检测目标 IDE（默认 Antigravity + Cursor）是否存在未同步差异
   sync-readme     根据 registry.json 自动刷新 README.md 技能地图区块
+  tools           列出全部活跃 Skill 内置工具脚本清单（供 AI 按接口直接发现和调用）
+  setup-tools     体检并可选自动安装工作室开发工具链与 MCP（cloudbase/tcb/unity-mcp/python/ffmpeg）
+  bootstrap       一键初始化：体检/安装工具链 + 同步 Cursor & Antigravity（Skills/Rules/MCP/Hooks）
   eval-plan       生成含分域 KPI 的 With-Skill vs Baseline A/B 盲测评测卡
   capture         将实战踩坑或运营/发行突破一键登记到 evolution/backlog.json
   radar           检查 evolution/industry-radar.json 业界前沿标杆巡检状态
@@ -31,6 +34,8 @@ import json
 import os
 import re
 import shutil
+import socket
+import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -1118,6 +1123,130 @@ def render_antigravity_hooks_json() -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
+def build_cursor_mcp_servers(active_sync: list[dict[str, Any]]) -> dict[str, Any]:
+    """按当前 Profile 生成 Cursor 托管 MCP 服务器配置（动态探测本机 node 与 cloudbase-mcp）。"""
+    active_ids = {s["dir_name"] for s in active_sync}
+    servers: dict[str, Any] = {}
+
+    if "unity-tuanjie" in active_ids:
+        servers["unityMCP"] = {
+            "url": "http://127.0.0.1:8080/mcp",
+            "type": "http",
+        }
+
+    if "minigame-save-liveops" in active_ids:
+        found = _find_node_and_cloudbase_mcp()
+        if found:
+            node_bin, cli_path = found
+            node_dir = str(Path(node_bin).parent)
+            servers["cloudbase"] = {
+                "command": node_bin,
+                "args": [cli_path],
+                "env": {
+                    "INTEGRATION_IDE": "cursor",
+                    "PATH": f"{node_dir}:/usr/bin:/bin:/usr/sbin:/sbin",
+                },
+            }
+
+    return servers
+
+
+def merge_cursor_mcp_json(
+    mcp_path: Path, active_sync: list[dict[str, Any]]
+) -> tuple[str | None, list[str], bool]:
+    """合并托管 MCP 到 ~/.cursor/mcp.json，保留用户自定义 MCP 项不丢失。"""
+    managed = build_cursor_mcp_servers(active_sync)
+    if not managed:
+        return None, [], False
+
+    existing_raw = mcp_path.read_text(encoding="utf-8") if mcp_path.exists() else ""
+    existing_data: dict[str, Any] = {}
+    if existing_raw.strip():
+        try:
+            parsed = json.loads(existing_raw)
+            if isinstance(parsed, dict):
+                existing_data = parsed
+        except Exception:
+            existing_data = {}
+
+    merged = dict(existing_data)
+    servers = dict(merged.get("mcpServers") or {}) if isinstance(merged.get("mcpServers"), dict) else {}
+    for name, cfg in managed.items():
+        servers[name] = cfg
+    merged["mcpServers"] = servers
+    rendered = json.dumps(merged, ensure_ascii=False, indent=2) + "\n"
+    changed = (not mcp_path.exists()) or (existing_raw != rendered)
+    return rendered, sorted(managed.keys()), changed
+
+
+def sync_cursor_mcp_json(
+    cursor_dir: Path, active_sync: list[dict[str, Any]], apply: bool
+) -> None:
+    mcp_path = cursor_dir / "mcp.json"
+    rendered, names, changed = merge_cursor_mcp_json(mcp_path, active_sync)
+    if rendered is None:
+        return
+    if not changed:
+        print(f"  [MCP OK] mcp.json 已最新 ({', '.join(names)})")
+        return
+    action = "UPDATE" if mcp_path.exists() else "CREATE"
+    print(f"  [MCP {action}] 合并写入 {mcp_path} ({', '.join(names)})")
+    if apply:
+        mcp_path.parent.mkdir(parents=True, exist_ok=True)
+        mcp_path.write_text(rendered, encoding="utf-8")
+
+
+def merge_cursor_hooks_json(hooks_path: Path) -> tuple[str, bool]:
+    """按 Cursor Hooks v1 规范合并 sessionStart 自动同步钩子，保留其他用户 hooks。"""
+    hook_script = (ROOT / "scripts" / "cursor_sync_hook.py").resolve()
+    desired_entry = {
+        "command": f'python3 "{hook_script}"',
+        "timeout": 10,
+    }
+
+    existing_raw = hooks_path.read_text(encoding="utf-8") if hooks_path.exists() else ""
+    existing_data: dict[str, Any] = {}
+    if existing_raw.strip():
+        try:
+            parsed = json.loads(existing_raw)
+            if isinstance(parsed, dict):
+                existing_data = parsed
+        except Exception:
+            existing_data = {}
+
+    merged = dict(existing_data)
+    merged["version"] = 1
+    hooks_map = dict(merged.get("hooks") or {}) if isinstance(merged.get("hooks"), dict) else {}
+    raw_list = hooks_map.get("sessionStart")
+    session_hooks: list[Any] = list(raw_list) if isinstance(raw_list, list) else []
+
+    filtered: list[Any] = []
+    for item in session_hooks:
+        if isinstance(item, dict) and "cursor_sync_hook.py" in str(item.get("command", "")):
+            continue
+        filtered.append(item)
+    filtered.append(desired_entry)
+    hooks_map["sessionStart"] = filtered
+    merged["hooks"] = hooks_map
+
+    rendered = json.dumps(merged, ensure_ascii=False, indent=2) + "\n"
+    changed = (not hooks_path.exists()) or (existing_raw != rendered)
+    return rendered, changed
+
+
+def sync_cursor_hooks_json(cursor_dir: Path, apply: bool) -> None:
+    hooks_path = cursor_dir / "hooks.json"
+    rendered, changed = merge_cursor_hooks_json(hooks_path)
+    if not changed:
+        print("  [HOOKS OK] hooks.json 已最新 (sessionStart -> cursor_sync_hook.py)")
+        return
+    action = "UPDATE" if hooks_path.exists() else "CREATE"
+    print(f"  [HOOKS {action}] 合并写入 {hooks_path} (sessionStart -> cursor_sync_hook.py)")
+    if apply:
+        hooks_path.parent.mkdir(parents=True, exist_ok=True)
+        hooks_path.write_text(rendered, encoding="utf-8")
+
+
 def build_antigravity_manifest_text(manifest_path: Path) -> str:
     default_manifest = {
         "name": "game-skills",
@@ -1366,6 +1495,18 @@ def collect_sync_drift(
                 changes, fps = _collect_symlink_drift(
                     cdir, active_sync, profile, include_rules=include_rules, check_rules=True
                 )
+                mcp_path = cdir / "mcp.json"
+                mcp_rendered, _, mcp_changed = merge_cursor_mcp_json(mcp_path, active_sync)
+                if mcp_rendered is not None and mcp_changed:
+                    act = "UPDATE" if mcp_path.exists() else "CREATE"
+                    changes.append(f"mcp:{act} mcp.json")
+                    fps.append(f"mcp:{hashlib.sha256(mcp_rendered.encode('utf-8')).hexdigest()[:8]}")
+                hooks_path = cdir / "hooks.json"
+                hooks_rendered, hooks_changed = merge_cursor_hooks_json(hooks_path)
+                if hooks_changed:
+                    act = "UPDATE" if hooks_path.exists() else "CREATE"
+                    changes.append(f"hooks:{act} hooks.json")
+                    fps.append(f"hooks:{hashlib.sha256(hooks_rendered.encode('utf-8')).hexdigest()[:8]}")
                 if changes:
                     per_target["cursor"] = changes
                     all_fingerprints.extend(f"cursor:{fp}" for fp in fps)
@@ -1498,6 +1639,8 @@ def apply_sync(
     target: str = "default",
     apply: bool = False,
     include_rules: bool = True,
+    include_mcp: bool = True,
+    include_hooks: bool = True,
     cursor_dir: str = "~/.cursor",
     claude_dir: str = "~/.claude",
     antigravity_plugin_dir: str = "~/.gemini/config/plugins/game-skills",
@@ -1517,15 +1660,20 @@ def apply_sync(
 
     for t in targets:
         if t == "cursor":
+            cdir = Path(cursor_dir).expanduser().resolve()
             sync_symlink_target(
                 "cursor",
-                Path(cursor_dir).expanduser().resolve(),
+                cdir,
                 active_sync,
                 deselected,
                 profile,
                 apply,
                 include_rules,
             )
+            if include_mcp:
+                sync_cursor_mcp_json(cdir, active_sync, apply)
+            if include_hooks:
+                sync_cursor_hooks_json(cdir, apply)
         elif t == "claude":
             sync_symlink_target(
                 "claude",
@@ -1562,6 +1710,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
         target=args.target,
         apply=args.apply,
         include_rules=args.include_rules,
+        include_mcp=getattr(args, "include_mcp", True),
+        include_hooks=getattr(args, "include_hooks", True),
         cursor_dir=args.cursor_dir,
         claude_dir=args.claude_dir,
         antigravity_plugin_dir=args.antigravity_plugin_dir,
@@ -1873,6 +2023,396 @@ def cmd_capture(args: argparse.Namespace) -> int:
     return 0
 
 
+def _extract_script_summary(script_path: Path) -> str:
+    """从脚本头部 docstring 或注释提取一句话用途说明。"""
+    try:
+        lines = script_path.read_text(encoding="utf-8", errors="ignore").splitlines()[:45]
+    except Exception:
+        return ""
+    text = "\n".join(lines)
+    if script_path.suffix == ".py":
+        m = re.search(r'(?:"""|\'\'\')\s*(.+?)(?:\n\s*\n|"""|\'\'\')', text, flags=re.S)
+        if m:
+            first = " ".join(part.strip() for part in m.group(1).splitlines() if part.strip())
+            if first:
+                return first[:140]
+    if script_path.suffix in (".mjs", ".js", ".ts"):
+        m = re.search(r"/\*\*(.*?)\*/", text, flags=re.S)
+        if m:
+            cleaned = [re.sub(r"^\s*\*\s?", "", ln).strip() for ln in m.group(1).splitlines()]
+            first = " ".join(c for c in cleaned if c and not c.startswith("@"))
+            if first:
+                return first[:140]
+    for ln in lines:
+        s = ln.strip()
+        if not s or s.startswith("#!") or s.startswith("from __future__"):
+            continue
+        if s.startswith("#"):
+            c = s.lstrip("#").strip()
+            if c:
+                return c[:140]
+        if s.startswith("//"):
+            c = s.lstrip("/").strip()
+            if c:
+                return c[:140]
+    return ""
+
+
+def _script_runner(script_path: Path) -> str:
+    ext = script_path.suffix.lower()
+    if ext == ".py":
+        return "python3"
+    if ext in (".mjs", ".js"):
+        return "node"
+    if ext == ".sh":
+        return "bash"
+    return ""
+
+
+def collect_studio_tools(
+    domain: str | None = None, skill_id: str | None = None
+) -> list[dict[str, Any]]:
+    """收集仓库治理脚本与全部活跃 Skill 内置工具脚本清单（供 AI 按标准接口发现调用）。"""
+    items: list[dict[str, Any]] = []
+    domain_norm = None
+    if domain:
+        d = domain.strip().lower()
+        domain_map = {
+            "foundation": "00-foundation",
+            "00-foundation": "00-foundation",
+            "dev": "10-dev",
+            "10-dev": "10-dev",
+            "ops": "20-ops",
+            "20-ops": "20-ops",
+            "pub": "30-pub",
+            "30-pub": "30-pub",
+        }
+        domain_norm = domain_map.get(d, d)
+
+    if (not domain_norm or domain_norm == "00-foundation") and (not skill_id or skill_id == "skillctl"):
+        for sp in sorted((ROOT / "scripts").glob("*.py")):
+            rel = str(sp.relative_to(ROOT))
+            items.append(
+                {
+                    "domain": "00-foundation",
+                    "skill": "skillctl",
+                    "name": sp.name,
+                    "runner": "python3",
+                    "rel_path": rel,
+                    "invoke": f'python3 "$DEV_SKILL_ROOT/{rel}"',
+                    "abs_path": str(sp.resolve()),
+                    "summary": _extract_script_summary(sp),
+                }
+            )
+
+    for s in discover_skills():
+        meta = s["meta"] or {}
+        if meta.get("lifecycle") != "active":
+            continue
+        dom = s["domain_dir"]
+        sid = s["dir_name"]
+        if domain_norm and dom != domain_norm:
+            continue
+        if skill_id and sid != skill_id:
+            continue
+        scripts_dir = s["path"] / "scripts"
+        if not scripts_dir.is_dir():
+            continue
+        for sp in sorted(scripts_dir.rglob("*")):
+            if not sp.is_file() or "__pycache__" in sp.parts:
+                continue
+            runner = _script_runner(sp)
+            if not runner:
+                continue
+            rel = str(sp.relative_to(ROOT))
+            items.append(
+                {
+                    "domain": dom,
+                    "skill": sid,
+                    "name": sp.name,
+                    "runner": runner,
+                    "rel_path": rel,
+                    "invoke": f'{runner} "$DEV_SKILL_ROOT/{rel}"',
+                    "abs_path": str(sp.resolve()),
+                    "summary": _extract_script_summary(sp),
+                }
+            )
+    return items
+
+
+def cmd_tools(args: argparse.Namespace) -> int:
+    items = collect_studio_tools(domain=args.domain, skill_id=args.skill)
+    if args.json:
+        payload = {
+            "repo_root": str(ROOT),
+            "dev_skill_root": os.environ.get("DEV_SKILL_ROOT", str(ROOT)),
+            "total": len(items),
+            "tools": items,
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"game-skills 内置工具接口清单（共 {len(items)} 个，根目录: {ROOT}）")
+    by_skill: dict[str, list[dict[str, Any]]] = {}
+    for it in items:
+        by_skill.setdefault(f"{it['domain']}/{it['skill']}", []).append(it)
+    for key in sorted(by_skill.keys()):
+        print(f"\n[{key}]")
+        for it in by_skill[key]:
+            desc = f" — {it['summary']}" if it["summary"] else ""
+            print(f"  - {it['invoke']}{desc}")
+    return 0
+
+
+def _check_tcp(host: str, port: int, timeout: float = 1.0) -> bool:
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.settimeout(timeout)
+    try:
+        sock.connect((host, port))
+        return True
+    except OSError:
+        return False
+    finally:
+        sock.close()
+
+
+def _check_python_module(py_bin: str, mod: str) -> bool:
+    try:
+        res = subprocess.run(
+            [py_bin, "-c", f"import {mod}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+        return res.returncode == 0
+    except Exception:
+        return False
+
+
+def _detect_python_for_module(mod: str) -> str | None:
+    candidates: list[str] = []
+    for p in (sys.executable, shutil.which("python3"), "/usr/bin/python3", "/opt/homebrew/bin/python3"):
+        if p and Path(p).is_file() and p not in candidates:
+            candidates.append(p)
+    for py in candidates:
+        if _check_python_module(py, mod):
+            return py
+    return None
+
+
+def _run_install_cmd(cmd: list[str]) -> tuple[bool, str]:
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
+        ok = res.returncode == 0
+        detail = (res.stdout or res.stderr or "").strip().splitlines()
+        msg = detail[-1] if detail else f"exit={res.returncode}"
+        return ok, msg
+    except Exception as exc:
+        return False, str(exc)
+
+
+def run_setup_tools(
+    *,
+    install: bool = False,
+    projects: list[str] | None = None,
+    scan_dir: str | None = None,
+    as_json: bool = False,
+) -> dict[str, Any]:
+    """体检工作室全部开发工具链与 MCP，必要时自动安装缺失依赖并为 Unity 工程接入 unity-mcp。"""
+    checks: list[dict[str, Any]] = []
+    npm_bin = shutil.which("npm")
+
+    def add(name: str, category: str, status: str, detail: str, hint: str = "") -> None:
+        checks.append(
+            {
+                "name": name,
+                "category": category,
+                "status": status,
+                "detail": detail,
+                "hint": hint,
+            }
+        )
+
+    # 1. 基础 CLI
+    for cli, required, hint in (
+        ("python3", True, "请安装 Python 3.9+"),
+        ("node", True, "请安装 Node.js >= 18（推荐 nvm v20 LTS）"),
+        ("npm", True, "随 Node.js 一并安装"),
+        ("git", True, "请安装 Git"),
+        ("ffmpeg", False, "macOS: brew install ffmpeg（音效压缩与视频抽帧所需）"),
+        ("uv", False, "可选 Python 工具管理器: curl -LsSf https://astral.sh/uv/install.sh | sh"),
+    ):
+        found = shutil.which(cli)
+        if found:
+            add(cli, "cli", "ok", found)
+        else:
+            add(cli, "cli", "missing" if required else "warn", "未找到", hint)
+
+    # 2. CloudBase MCP（cursor / antigravity 必需 MCP）
+    cb_mcp = _find_node_and_cloudbase_mcp()
+    if cb_mcp:
+        add("cloudbase-mcp", "mcp", "ok", cb_mcp[1])
+    elif install and npm_bin:
+        ok, msg = _run_install_cmd([npm_bin, "install", "-g", "@cloudbase/cloudbase-mcp"])
+        cb_mcp = _find_node_and_cloudbase_mcp()
+        if ok and cb_mcp:
+            add("cloudbase-mcp", "mcp", "installed", cb_mcp[1])
+        else:
+            add("cloudbase-mcp", "mcp", "missing", f"自动安装失败: {msg}", "npm install -g @cloudbase/cloudbase-mcp")
+    else:
+        add("cloudbase-mcp", "mcp", "missing", "未安装 @cloudbase/cloudbase-mcp", "npm install -g @cloudbase/cloudbase-mcp")
+
+    # 3. CloudBase CLI (tcb) 与抖音小游戏 CLI (tmg)
+    tcb_bin = shutil.which("tcb")
+    if tcb_bin:
+        add("tcb", "platform-cli", "ok", tcb_bin)
+    elif install and npm_bin:
+        ok, msg = _run_install_cmd([npm_bin, "install", "-g", "@cloudbase/cli"])
+        tcb_bin = shutil.which("tcb")
+        if ok and tcb_bin:
+            add("tcb", "platform-cli", "installed", tcb_bin)
+        else:
+            add("tcb", "platform-cli", "warn", f"自动安装失败: {msg}", "npm install -g @cloudbase/cli")
+    else:
+        add("tcb", "platform-cli", "warn", "未安装 @cloudbase/cli (tcb)", "npm install -g @cloudbase/cli")
+
+    tmg_bin = shutil.which("tmg")
+    add(
+        "tmg",
+        "platform-cli",
+        "ok" if tmg_bin else "warn",
+        tmg_bin or "未安装抖音小游戏 CLI (tmg)",
+        "" if tmg_bin else "npm install -g tt-minigame-ide-cli（仅发抖音体验版时需要）",
+    )
+
+    # 4. Python 视觉/抠图依赖（兼容 Homebrew python3 与 macOS /usr/bin/python3）
+    for mod, hint in (
+        ("PIL", "pip3 install Pillow"),
+        ("rembg", "pip3 install rembg onnxruntime Pillow（抠图管线使用）"),
+    ):
+        py_ok = _detect_python_for_module(mod)
+        add(f"python:{mod}", "python-lib", "ok" if py_ok else "warn", py_ok or "未检测到", "" if py_ok else hint)
+
+    # 5. Unity MCP 服务监听与目标工程 manifest.json 接入
+    unity_mcp_online = _check_tcp("127.0.0.1", 8080)
+    add(
+        "unityMCP-server",
+        "mcp",
+        "ok" if unity_mcp_online else "info",
+        "http://127.0.0.1:8080/mcp 在线" if unity_mcp_online else "http://127.0.0.1:8080/mcp 未监听（打开团结/Unity 后点 Window > MCP for Unity > Start Server）",
+    )
+
+    setup_unity_script = ROOT / "skills" / "10-dev" / "02-engine" / "unity-tuanjie" / "scripts" / "setup_unity_mcp.py"
+    if (projects or scan_dir) and setup_unity_script.is_file():
+        cmd = [sys.executable, str(setup_unity_script)]
+        for p in projects or []:
+            cmd.extend(["--project", p])
+        if scan_dir:
+            cmd.extend(["--scan-dir", scan_dir])
+        cmd.append("--apply" if install else "--dry-run")
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+        out_lines = [ln.strip() for ln in (res.stdout or "").splitlines() if ln.strip()]
+        summary = out_lines[-1] if out_lines else f"exit={res.returncode}"
+        add(
+            "unity-mcp-packages",
+            "unity",
+            "ok" if res.returncode == 0 else "warn",
+            summary,
+            "" if res.returncode == 0 else "检查工程 Packages/manifest.json",
+        )
+
+    # 6. 环境变量、本地工作室服务与凭据目录
+    env_root = os.environ.get("DEV_SKILL_ROOT", "")
+    add(
+        "env:DEV_SKILL_ROOT",
+        "env",
+        "ok" if env_root and Path(env_root).expanduser().resolve() == ROOT.resolve() else "warn",
+        env_root or "未设置",
+        "" if env_root else f'建议写入 ~/.zshrc: export DEV_SKILL_ROOT="{ROOT}"',
+    )
+
+    asset_mgr_up = _check_tcp("127.0.0.1", 5050)
+    add(
+        "asset_manager",
+        "service",
+        "ok" if asset_mgr_up else "info",
+        "http://127.0.0.1:5050 在线" if asset_mgr_up else "http://127.0.0.1:5050 未监听（仅参考视频采集时需要）",
+    )
+
+    for label, path, hint in (
+        ("config:vertex", Path.home() / ".config" / "vertex" / "config.json", "生图/视频/配音走 Vertex 时需配置"),
+        ("config:dk-skills", Path.home() / ".config" / "dk-skills", "存放 ElevenLabs/Vidu 等独立密钥"),
+        ("app:Tuanjie", Path("/Applications/Tuanjie"), "团结引擎（仅 Unity 小游戏构建需要）"),
+        ("app:WeChatDevTools", Path("/Applications/wechatwebdevtools.app"), "微信开发者工具（仅上传微信体验版需要）"),
+    ):
+        exists = path.exists()
+        add(label, "local", "ok" if exists else "info", str(path) if exists else "未检测到", "" if exists else hint)
+
+    missing_required = [c for c in checks if c["status"] == "missing"]
+    result = {
+        "repo_root": str(ROOT),
+        "install_mode": install,
+        "ready": len(missing_required) == 0,
+        "missing_required": len(missing_required),
+        "checks": checks,
+    }
+
+    if as_json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"工作室工具链与 MCP 体检（根目录: {ROOT} | 自动安装: {'开启' if install else '关闭'}）")
+        for c in checks:
+            tag = {"ok": "OK  ", "installed": "INST", "info": "INFO", "warn": "WARN", "missing": "MISS"}.get(c["status"], c["status"])
+            hint_part = f" | 建议: {c['hint']}" if c["hint"] else ""
+            print(f"  [{tag}] {c['name']:<20} ({c['category']}) -> {c['detail']}{hint_part}")
+        print(f"结论: {'READY（核心依赖齐备）' if result['ready'] else f'缺少 {len(missing_required)} 项核心依赖，可加 --install 自动补齐'}")
+    return result
+
+
+def cmd_setup_tools(args: argparse.Namespace) -> int:
+    res = run_setup_tools(
+        install=args.install,
+        projects=args.project,
+        scan_dir=args.scan_dir,
+        as_json=args.json,
+    )
+    if args.sync:
+        apply_sync(
+            profile=args.profile,
+            target=args.target,
+            apply=True,
+            include_rules=True,
+            include_mcp=True,
+            include_hooks=True,
+            cursor_dir=args.cursor_dir,
+            claude_dir=args.claude_dir,
+            antigravity_plugin_dir=args.antigravity_plugin_dir,
+        )
+    return 0 if res["ready"] else 1
+
+
+def cmd_bootstrap(args: argparse.Namespace) -> int:
+    res = run_setup_tools(
+        install=args.install,
+        projects=args.project,
+        scan_dir=args.scan_dir,
+        as_json=False,
+    )
+    apply_sync(
+        profile=args.profile,
+        target=args.target,
+        apply=True,
+        include_rules=True,
+        include_mcp=True,
+        include_hooks=True,
+        cursor_dir=args.cursor_dir,
+        claude_dir=args.claude_dir,
+        antigravity_plugin_dir=args.antigravity_plugin_dir,
+    )
+    return 0 if res["ready"] else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="game-skills v2.0 全域（开发/运营/发行）技能库治理工具")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1912,6 +2452,8 @@ def main() -> int:
     )
     p_sync.add_argument("--include-rules", action="store_true", default=True, help="同时同步匹配域的 rules（默认开启）")
     p_sync.add_argument("--no-rules", dest="include_rules", action="store_false", help="仅同步 skills，跳过 rules")
+    p_sync.add_argument("--no-mcp", dest="include_mcp", action="store_false", default=True, help="跳过 Cursor mcp.json 自动合并")
+    p_sync.add_argument("--no-hooks", dest="include_hooks", action="store_false", default=True, help="跳过 Cursor hooks.json 自动同步钩子")
     p_sync.add_argument("--cursor-dir", default="~/.cursor", help="Cursor 配置目录")
     p_sync.add_argument("--claude-dir", default="~/.claude", help="Claude Code 配置目录")
     p_sync.add_argument(
@@ -1963,6 +2505,28 @@ def main() -> int:
     p_doc = sub.add_parser("doctor", help="全量体检 + 重建索引 + 路由测试 + 雷达状态 + 生成报告")
     p_doc.add_argument("--sync", action="store_true", help="体检通过后一键同步 README 并自动软链挂载至 Antigravity 与 Cursor")
 
+    p_tools = sub.add_parser("tools", help="列出 game-skills 全部活跃内置工具脚本清单（供 AI 按标准接口调用）")
+    p_tools.add_argument("--domain", help="按域过滤: foundation / dev / ops / pub")
+    p_tools.add_argument("--skill", help="按 skill id 精确过滤")
+    p_tools.add_argument("--json", action="store_true", help="输出机器可读 JSON")
+
+    for sub_name, sub_help in (
+        ("setup-tools", "体检并可选自动安装工作室开发工具链与 MCP（cloudbase/tcb/unity-mcp/python/ffmpeg）"),
+        ("bootstrap", "一键初始化：体检/安装工具链 + 同步 Cursor & Antigravity（Skills/Rules/MCP/Hooks）"),
+    ):
+        p_st = sub.add_parser(sub_name, help=sub_help)
+        p_st.add_argument("--install", action="store_true", help="自动安装缺失的 npm MCP/CLI 并为目标 Unity 工程写入 unity-mcp")
+        p_st.add_argument("--project", action="append", default=[], help="指定单个团结/Unity 工程目录检查/接入 unity-mcp（可多次传入）")
+        p_st.add_argument("--scan-dir", help="扫描该父目录下全部团结/Unity 工程检查/接入 unity-mcp")
+        p_st.add_argument("--target", choices=("default", "cursor", "antigravity", "claude", "all"), default="default")
+        p_st.add_argument("--profile", choices=("full", "core", "dev-unity", "dev-pixi", "ops", "pub", "producer", "unity", "pixi"), default="full")
+        p_st.add_argument("--cursor-dir", default="~/.cursor")
+        p_st.add_argument("--claude-dir", default="~/.claude")
+        p_st.add_argument("--antigravity-plugin-dir", default="~/.gemini/config/plugins/game-skills")
+        if sub_name == "setup-tools":
+            p_st.add_argument("--sync", action="store_true", help="体检/安装后同时执行 IDE 同步挂载")
+            p_st.add_argument("--json", action="store_true", help="输出机器可读 JSON")
+
     args = ap.parse_args()
     if args.cmd == "lint":
         errors, warnings, skills = run_lint()
@@ -2003,6 +2567,12 @@ def main() -> int:
         return cmd_capture(args)
     if args.cmd == "doctor":
         return cmd_doctor(args)
+    if args.cmd == "tools":
+        return cmd_tools(args)
+    if args.cmd == "setup-tools":
+        return cmd_setup_tools(args)
+    if args.cmd == "bootstrap":
+        return cmd_bootstrap(args)
     return 1
 
 
