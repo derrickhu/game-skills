@@ -1,5 +1,23 @@
 # Skill 研发体系演进日志
 
+## 2026-12-15 — v2.1.103 跨领域回流 4 项通用原则：`gameplay-feel-juice`（v1.7.0）、`game-vfx-pipeline`（v1.4.0）、`game-art-pipeline`（v1.9.0）、`wechat-minigame-export`（v1.6.5）
+
+提炼多轮商业休闲体验升级与实机审校的跨项目通用设计原则与工程红线（剥离单品绑定，统一沉淀至既有 Skill 对应参考文档）：
+
+- **`10-dev/02-engine/gameplay-feel-juice`（v1.7.0，`battle-tested`）**：
+  - 扩充 [`references/diegetic-micro-interaction-standard.md`](../skills/10-dev/02-engine/gameplay-feel-juice/references/diegetic-micro-interaction-standard.md)（新增铁律七、铁律八与 8 问自检）及 `SKILL.md` §6：
+    1. **成组消除三联多巴胺闭环**：主体纯正主色（低饱和深黑/象牙白映射香槟金）双通能量柱 + 微幅震屏 → 实体 3D 星/勋章错峰贝塞尔飞入顶栏进度点真实世界坐标 → 顶栏弹跳与主角/萌宠欢呼联动；
+    2. **场景化状态告警与极简棋盘 + 活体主场景微交互**：低步数/危急态用容器 9-Slice 内沿柔和红光脉冲取代挡屏警告文本，开局说明条首击即消；主场景主角/萌宠铺设按钮下方隐形点击热区，触发专属互动动作与爱心星芒；
+    3. **切屏转场「气质同源」原则（实机反面教训）**：严禁将竞品冷蓝/高饱和街机几何波浪格硬套入暖调治愈/精品屋题材（显廉价且氛围割裂）；暖调休闲/装扮/经营类优先采用**单层柔光暖香槟/奶油丝绒幕（`CanvasGroup` `≤ 0.45s`）+ 柔和丝缎扫光 + 1 枚轻摆主题 3D 徽章**，同空间子页优先走零幕布平滑推镜。
+- **`10-dev/03-art-audio/game-vfx-pipeline`（v1.4.0，`battle-tested`）**：
+  - 扩充 [`references/vfx-prompt-and-shader-bible.md`](../skills/10-dev/03-art-audio/game-vfx-pipeline/references/vfx-prompt-and-shader-bible.md) §2.1 & §3.4 及 `SKILL.md` §2：
+    1. **纯白单色运行时染色 VFX 零灰边提取法**：黑底纯白光学母图扣除 `0.055` JPEG 噪底后将有效像素 RGB 强制锁定为纯白 `(1,1,1)`，运行时按任意主题色 `Image.color` 染色在中/高明度底板实测 `0.00%` 灰黑外边；
+    2. **WebGL / 微信小游戏 UI Additive 永不裁剪标准**：`.shader` 与 `.mat` 同置 `Resources/Shaders/` 与 `Resources/Materials/` 并通过 `Resources.Load<Material>` 缓存加载，配「底层 `AlphaBlend` 锁纯色 + 顶层 `Additive` 给白热光芯」双通渲染。
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.9.0，`battle-tested`）**：
+  - 扩充 [`references/overseas-casual-tactile-art-standard.md`](../skills/10-dev/03-art-audio/game-art-pipeline/references/overseas-casual-tactile-art-standard.md) 原则 5.4 与附录 4：沉淀高密度 2.5D/3D 棋盘物件「极值保护色彩提纯（豁免纯白与深黑）× `3.5–4.5px @ 512px` 同色系深色柔韧外轮廓 × 协调冷色投影」幂等批量抛光原则，以及功能道具与核心棋子同棚拍 3D 统一标准。
+- **`10-dev/04-platform/wechat-minigame-export`（v1.6.5，`battle-tested`）**：
+  - 在 `SKILL.md` §6 增补两条实证避坑：① DevTools 旧项目窗口在 `rsync --delete` 后导致 `/v2/upload` 卡死 3 分钟，先调 `/v2/close?project=...` 释放句柄即可 ~12s 秒传；② 自研字体项目须在 `MiniGameConfig.asset` 与导出脚本双处锁死 `PreloadWXFont = false`，杜绝模拟器 `"不支持获取系统字体"` 报错。
+
 ## 2026-12-14 — v2.1.102 升级 `minigame-ui-ux`（v1.30.0）：沉淀「Unity uGUI 双字重商业圆体 × 零重影 12 向圆周同色系字效 × 图文按钮光学居中标准」
 
 结合《一裙又一裙》（`game2D_cat` `v1.0.45`）微信 iOS 真机字体发糊重影根治与全游戏 11 页 Unity MCP 实机验收实证（`21/21` EditMode 单测通过、微信体验版上线验证）：

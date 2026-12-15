@@ -52,6 +52,24 @@ rgb_final = unpremul * (1.0 - hi * 0.5) + clean * (hi * 0.5)
 
 ---
 
+## 2.1 纯白单色运行时染色 VFX 零黑边提取法（跨色系高复用首选）
+
+当一款游戏有数十种棋子颜色、多色服装或多种技能主题色，需要在运行时通过 `Image.color` / `Sprite.tint` 复用同一套光学特效（光柱、八角星芒、彗星拖尾、Q 版云环）时，**不要为每种颜色各生成一套母图**，直接走「纯黑底 `#000000` + 纯白单色光效母图 → 强制纯白 RGB 光学提取」：
+
+```python
+# 1. 扣除更高 JPEG 暗底噪底（纯白单色光晕对 0.04~0.055 的 JPEG 暗块极其敏感）
+clean = np.clip((rgb - 0.055) / (1.0 - 0.055), 0.0, 1.0)
+cmax  = np.max(clean, axis=2)
+# 2. 光学通透曲线（光柱/星芒 gamma=0.76, boost=1.26；云环 gamma=0.72, boost=1.32）
+alpha = np.where(cmax < 0.015, 0.0, np.clip((cmax ** gamma) * boost, 0.0, 1.0))
+# 3. 核心：输出 RGB 强制锁定为纯白 (1.0, 1.0, 1.0)，绝不保留灰暗边像素！
+rgb_out = np.ones_like(rgb)
+```
+
+- **实证效果**：由于外沿半透明像素的 RGB 是绝对纯白而非暗灰，在法式正蓝、浅紫蓝或暖奶油等任意中/高明度底板上叠加 `Image.color` 染色，都能达到 **0.00% 外围灰黑杂边**，同时大幅节省图集与包体。
+
+---
+
 ## 3. Unity uGUI / PixiJS 亮底双通渲染配方
 
 ### 3.1 Unity uGUI 双通节点（零额外 Shader 依赖即可出大片感）
@@ -68,6 +86,14 @@ rgb_final = unpremul * (1.0 - hi * 0.5) + clean * (hi * 0.5)
 - 主弹体：`Sprite` + `blendMode = 'normal'`（读取反预乘透明 PNG）；
 - 发光罩与残影：`Sprite` + `blendMode = 'add'` + `alpha = 0.35–0.50`；
 - 禁止大量动态 `BlurFilter`（移动端 WebGL 掉帧元凶），统一用预先烘焙在手绘 PNG 内的软光边缘代替实时模糊滤镜。
+
+### 3.4 Unity WebGL / 微信小游戏 UI Additive 着色器永不裁剪标准
+- **高频坑点**：在 Editor 里用 `Shader.Find("Custom/UiAdditive")` 能跑通，导出微信小游戏 / WebGL 后 Shader 被 Unity 自动裁剪，导致所有高光特效退化为纯白方块或粉红块。
+- **零失败落地标准**：
+  1. 编写独立轻量 uGUI 叠加着色器（`Blend SrcAlpha One`、`ZWrite Off`、`Cull Off`，支持 `_Intensity` 亮度系数与 `UNITY_UI_CLIP_RECT` 遮罩裁切），放入 `Assets/<Game>/Resources/Shaders/UiAdditiveGlow.shader`；
+  2. 在 `Assets/<Game>/Resources/Materials/UiAdditiveGlow.mat` 创建引用该着色器的 `.mat` 资产；
+  3. 运行时统一通过 `Resources.Load<Material>("Materials/UiAdditiveGlow")` 单例缓存加载——只要 `.mat` 位于 `Resources/` 下，Unity 构建管线会自动将其与依赖 Shader 打进所有 WebGL / 微信小游戏包，零配置遗漏风险；
+  4. **亮/中明度棋盘双通组合**：底层用 `UI/Default`（`AlphaBlend`）渲染 `alpha 0.85–0.90` 锁定纯正饱和主题色，顶层叠 1 层缩放 `1.14–1.25×`、挂 `UiAdditiveGlow.mat`、染色为 `Color.Lerp(themeColor, Color.white, 0.50f)` 的白热高光芯（对深黑/象牙白等低饱和主体自动映射香槟暖金 `#FFD852`）。
 
 ---
 

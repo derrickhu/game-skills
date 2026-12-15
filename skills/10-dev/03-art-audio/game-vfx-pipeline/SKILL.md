@@ -102,13 +102,14 @@ description: >-
 核心算法三步（详见脚本）：
 1. **暗部噪底清除**：`clean = clip((rgb - 0.036) / (1 - 0.036), 0, 1)`，彻底消除 JPEG 暗部 1–9 灰斑；
 2. **光学通道透明**：`cmax = max(R, G, B)`，`alpha = clip(cmax^gamma * solid_boost, 0, 1)`（实体冰晶/箭矢/石柱用 `gamma=0.72, boost=1.32`；纯火焰/电光用 `gamma=0.80, boost=1.20`）；
-3. **边缘安全反预乘（消灭黑边灵魂）**：`unpremul = clip(clean / max(cmax, 0.16), 0, 1)`，高光区（`cmax > 0.65`）与原色混合保留炽白核，避免亮底叠出黑灰色脏圈。
+3. **边缘安全反预乘（消灭黑边灵魂）**：`unpremul = clip(clean / max(cmax, 0.16), 0, 1)`，高光区（`cmax > 0.65`）与原色混合保留炽白核，避免亮底叠出黑灰色脏圈；
+4. **纯白单色运行时染色 VFX 零灰边变体**：若一套光学特效（光柱/星芒/拖尾/云环）需按棋子/服装主题色在运行时通过 `Image.color` 复用染色，母图画纯黑底纯白单色光效，扣除 `0.055` JPEG 噪底后**将所有有效像素输出 RGB 强制锁定为纯白 `(1, 1, 1)`**，在任意中/高明度底板上实测 **0.00% 灰黑杂边**。
 
 ### Step 3：亮底双通渲染与 Uber 着色器架构
 
 在明亮日光地面（如青玉广场、金瓦殿堂、雪原）上，特效必须按 **双通道叠加**：
 - **核心可读层（Core Layer）**：`Standard AlphaBlend`（UI Default）渲染反预乘 PNG，保证火焰朱红、翡翠绿、冰晶青在亮地上 100% 浓烈鲜明；
-- **光晕流光层（Glow/Wake Layer）**：在同位置叠 1 层缩放 `1.18–1.28×`、Alpha `0.28–0.50` 的 `Additive`（或流光噪点 `FxUber.shader`），赋予商业大作的呼吸发光感与运动拖尾残影；
+- **光晕流光层（Glow/Wake Layer）**：在同位置叠 1 层缩放 `1.18–1.28×`、Alpha `0.28–0.50` 的 `Additive`（或流光噪点 `FxUber.shader`），赋予商业大作的呼吸发光感与运动拖尾残影；**Unity WebGL / 微信小游戏 UI Additive 着色器与 `.mat` 必须置于 `Resources/Shaders/` 与 `Resources/Materials/` 下通过 `Resources.Load<Material>(...)` 加载，杜绝打包裁剪丢失 Shader 变白块/粉块**；
 - **体积动态补强**：配合 `fx_noise_tile.png`（必须设为 `TextureWrapMode.Repeat`）UV 流动溶解 Shader（`PetTowerFxUber` / PixiJS 对应 Filter）及 4×4 翻页爆裂序列帧，让静态手绘星芒产生真实翻涌流动感。
 
 ### Step 4：5 层打击编排与流畅可读攻速参数

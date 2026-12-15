@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-14 22:19:16",
+  "generated_at": "2026-12-15 08:49:26",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -1108,8 +1108,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.6.0",
-      "summary": "跨引擎手感、场景原生微交互与材质反馈规范、货币飞入 HUD 与顶栏 +N 闭环、全操作强感知战力正反馈、秘境四态仪式、精准锁敌连贯受击、五幕抽卡与零卡顿连升",
+      "version": "1.7.0",
+      "summary": "跨引擎手感、场景原生微交互与材质反馈、成组消除同色光柱飞星闭环、场景化低步数告警与活体主场景互动、气质同源柔光转场、货币飞入 HUD 与顶栏 +N 闭环、全操作强感知战力正反馈、秘境四态仪式与五幕抽卡",
       "description": "Add and tune game feel (juice) across engines: diegetic object-first micro-interactions, material-matched feedback & foley, bidirectional target anticipation, 3-beat lane-safe serve transitions, currency-to-HUD flight with top +N popups, hit-stop, trauma-based screen shake, squash-and-stretch, eased tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap upgrade loops, industry-top 5-act gacha summon ceremonies, and audio-visual sync. Use when combat, clicking, scooping, sorting, cafe/tray serving, upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy, cluttered, cheap, or visually mismatched.",
       "aliases": [],
       "keywords": [
@@ -1136,7 +1136,13 @@
         "长按升级",
         "秘境仪式",
         "副本防秒退",
-        "结算弹窗"
+        "结算弹窗",
+        "切屏转场",
+        "柔光幕转场",
+        "低步数告警",
+        "成列消除光柱",
+        "飞星收集",
+        "主场景互动"
       ],
       "engines": [
         "any"
@@ -1146,7 +1152,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/gameplay-feel-juice",
-      "md_lines": 70,
+      "md_lines": 73,
       "scripts": [],
       "references": [
         "action-power-feedback-standard.md",
@@ -1167,7 +1173,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-14"
+      "last_audited": "2026-12-15"
     },
     {
       "id": "minigame-ui-ux",
@@ -1805,7 +1811,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.8.1",
+      "version": "1.9.0",
       "summary": "端到端美术管线 + 海外头部休闲美术顶层设计原则与资产生成指南（视觉北极星/60-30-10通透美学/材质统一光源/去白雾与自色相暗部/实体落地感/实景拼板验收）、3D/2.5D微缩沙盘工艺、画面质感统一与冷暖分层、日间视觉舒适度定量门禁与精灵表QC",
       "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
@@ -1852,7 +1858,10 @@
         "防发白",
         "自色相阴影",
         "落地投影",
-        "实景拼板验收"
+        "实景拼板验收",
+        "软胶立体轮廓",
+        "极值保护提纯",
+        "3D道具统一棚拍"
       ],
       "engines": [
         "any"
@@ -1893,7 +1902,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-14"
+      "last_audited": "2026-12-15"
     },
     {
       "id": "game-sfx-gen",
@@ -1965,8 +1974,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
-      "summary": "业界顶级 2D 战斗/技能特效管线：黑底光学提取、亮底双通渲染、左锚定 0% 割裂全阵天穹护壁、血条加血涌升、全身 Shader 材质融合（通体灼烧/破防裂纹/眩晕醉晃/战意轮廓）与手绘光学体积层",
+      "version": "1.4.0",
+      "summary": "业界顶级 2D 战斗/休闲光学特效管线：黑底光学提取、纯白单色运行时染色零灰边提取、WebGL 永不裁剪 UI Additive 资源化双通渲染、左锚定 0% 割裂全阵天穹护壁、血条加血涌升与全身 Shader 材质融合",
       "description": "Industry-top 2D game VFX production, shader compositing, and battle choreography pipeline for Unity/Tuanjie and PixiJS minigames. Covers pure #000000 black-canvas 2x2 painterly VFX sheet generation, zero-halo optical luminance-alpha un-premultiply extraction, bright-arena dual-pass AlphaBlend + AdditiveGlow rendering, 5-layer attack/skill choreography, readable combat pacing, and WebGL shader retention. Use when designing or upgrading normal attack VFX, skill ultimates, slashes, projectiles, starburst impacts, ground seals, or fixing washed-out/plastic/muddy procedural VFX on bright battle arenas.",
       "aliases": [],
       "keywords": [
@@ -1994,7 +2003,11 @@
         "立体护盾",
         "结界特效",
         "光环特效",
-        "菲涅尔"
+        "菲涅尔",
+        "单色染色特效",
+        "UI Additive",
+        "WebGL Shader裁剪",
+        "同色光柱"
       ],
       "engines": [
         "unity-tuanjie",
@@ -2005,7 +2018,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-vfx-pipeline",
-      "md_lines": 137,
+      "md_lines": 138,
       "scripts": [
         "extract_black_vfx.py"
       ],
@@ -2049,7 +2062,7 @@
           "checked_at": "2026-12-05"
         }
       ],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-15"
     },
     {
       "id": "remove-background",
@@ -2614,7 +2627,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.6.4",
+      "version": "1.6.5",
       "summary": "跨项目零硬编码微信+抖音双端统一自动发版与移动端免扫码提审流水线（release_minigame.mjs / upload_minigame.mjs / ensure_ttsdk.mjs + 腾讯官方 @weadmin/minigame-helper 全矩阵一次登录 Keychain 持久化零扫码直提审核与 LaunchAgent 常驻保活）",
       "description": "Export Tuanjie/Unity WeChat minigames via a shadow project without closing the open GUI editor, upload CDN packages, and automatically upload versions to WeChat MP via DevTools HTTP v2 (zero private-key, works for all games). Use when the user says 导出微信, 打微信包, 微信小游戏导出, 上传微信版本, 自动上传体验版, or asks to run WxMiniGame.Export for code_2/code_3/other Tuanjie projects. Never kill or quit the GUI editor.",
       "aliases": [],
@@ -2653,7 +2666,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 150,
+      "md_lines": 152,
       "scripts": [
         "ensure_ttsdk.mjs",
         "release_minigame.mjs",
@@ -2691,7 +2704,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-12"
+      "last_audited": "2026-12-15"
     },
     {
       "id": "game-perf-memory",

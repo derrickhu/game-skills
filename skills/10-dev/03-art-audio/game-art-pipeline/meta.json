@@ -10,7 +10,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "summary": "端到端美术管线 + 海外头部休闲美术顶层设计原则与资产生成指南（视觉北极星/60-30-10通透美学/材质统一光源/去白雾与自色相暗部/实体落地感/实景拼板验收）、3D/2.5D微缩沙盘工艺、画面质感统一与冷暖分层、日间视觉舒适度定量门禁与精灵表QC",
   "keywords": [
     "美术管线",
@@ -55,7 +55,10 @@
     "防发白",
     "自色相阴影",
     "落地投影",
-    "实景拼板验收"
+    "实景拼板验收",
+    "软胶立体轮廓",
+    "极值保护提纯",
+    "3D道具统一棚拍"
   ],
   "engines": [
     "any"
@@ -79,6 +82,6 @@
       "art-quality-over-package-size.mdc"
     ]
   },
-  "last_audited": "2026-12-14",
+  "last_audited": "2026-12-15",
   "owner": "dk-studio"
 }
