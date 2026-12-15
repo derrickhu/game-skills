@@ -86,9 +86,12 @@ python3 ~/.cursor/skills/colab-gpu-studio/scripts/studio_2d.py \
 1. **严禁跳过单角色真机验证就全量批量铺开**：
    - 任何新 AI 动效方案（LivePortrait、SimplePlane 网格形变、See-Through 拆件绑骨）必须先做 **1 个代表角色 → 实机/编辑器真实运行验收**，确认用户认可质感后再批量扩展。
    - **已验证反模式**：在风格化 2D 乙女/二次元立绘上，用 LivePortrait 局部贴头图集叠加或用 SimplePlane 强行驱动躯干摇晃，即使单帧静态截图无接缝，**实机运行动态质感仍容易僵硬/违和**，远不如原画高清立绘或真·多部件骨骼绑定。
-2. **纸娃娃换装前置约束**：不同姿势、不同手臂遮挡、不同光影批次的既有整图立绘**无法直接硬切混搭**；要做换装，要么只叠独立配饰层（头饰/耳饰/光环），要么基于**锁定姿态的统一素体**重新出分层衣物。
-3. **Colab 显存与环境铁律**：
+2. **固定视角休闲棋盘/小物件严禁盲上 Hunyuan3D 3D 建模**：
+   - `Hunyuan3D-2 + Blender` 仅适用于**必须 360°/32 向多角度转向（如载具/炮塔）或真 3D 物理碰撞**的资产；
+   - 对固定 28° 俯视角的休闲棋盘、消除棋子、盲盒手办、柜台吉祥物，AI 3D 自动烘焙贴图在微距下易发灰发泥、丢失皮克斯级高光与软胶质感，最终几乎必然推倒重做——此类项目一律直接走 `game-art-pipeline` 技能的**纯 2D 电影级预渲染 + 2.5D 单应透视 + 恒定 PPU 动作关键帧**规范（`perspective-25d-board-and-pieces`），无需启动 Colab 3D。
+3. **纸娃娃换装前置约束**：不同姿势、不同手臂遮挡、不同光影批次的既有整图立绘**无法直接硬切混搭**；要做换装，要么只叠独立配饰层（头饰/耳饰/光环），要么基于**锁定姿态的统一素体**重新出分层衣物。
+4. **Colab 显存与环境铁律**：
    - Colab 宿主已升级 Python 3.13，开源模型一律用 `uv venv --python 3.12 / 3.10` 隔离，并强制设置 `MPLBACKEND=Agg`。
    - **T4（`sm_75`）不支持 `bf16` Flash/MemEfficient SDPA**，跑 `See-Through` 会退化为 19.84GB Math 注意力 OOM，必须走 Notebook 内置的 `fp16` SDPA 包装器或优先抢 L4 24GB。
    - **40G A100 跑 MiniMax-H3** 必须用 `Qwen3-VL 4-bit GPU + Transformer INT8 CPU block_level (use_stream=False)` 且限制 `reference_image_short_edge=1024`，严禁开 `use_stream=True` 导致 pin_memory 撑爆 83.5G RAM。
-4. **持续演进闭环**：每次新验证一个 Colab 模型或踩到新坑，将可复用修复回写到本技能 `notebooks/`、`scripts/` 与 `references/`，并用 `skillctl.py capture` / `doctor` 纳管演进。
+5. **持续演进闭环**：每次新验证一个 Colab 模型或踩到新坑，将可复用修复回写到本技能 `notebooks/`、`scripts/` 与 `references/`，并用 `skillctl.py capture` / `doctor` 纳管演进。

@@ -1,5 +1,17 @@
 # Skill 研发体系演进日志
 
+## 2026-12-16 — v2.1.106 升级 `game-art-pipeline`（v1.11.0）与 `colab-gpu-studio`（v1.3.1）：沉淀固定视角 2D 预渲染 vs AI 3D 建模选型硬边界、恒定 PPU 棋子动作关键帧与主角 10 帧无缝过渡工艺
+
+基于《彩珠五连》（`caizhu-rosa`）从 Colab Hunyuan3D + Blender 建模推倒全面切换回「高精 2D 皮克斯预渲染 + 2.5D 单应透视 + 分层角色动作」并在微信小游戏实测 60fps / 0 Jank / 14.5MB 整包完胜的完整实证，回流跨项目选型与动画标准：
+
+- **`10-dev/03-art-audio/game-art-pipeline`（v1.11.0，`battle-tested`）**：
+  - 扩充 [`references/perspective-25d-board-and-pieces.md`](../skills/10-dev/03-art-audio/game-art-pipeline/references/perspective-25d-board-and-pieces.md) §一（选型判断树）、§二 Step 6（纯 2D 分层角色动画工艺）及 §三（暗底动作质检门禁）：
+    1. **2D 预渲染+2.5D vs AI 3D 建模（Hunyuan3D）第一闸门**：固定 28° 俯视角休闲棋盘/小物件严禁盲上 Hunyuan3D（微距贴图易发灰发泥丢高光且扩皮重做成本高），直接用 2D 电影级预渲染 + 2.5D 单应透视 + 三瓣纯高斯软影完胜；仅 360°/32 向转向或真 3D 物理碰撞才走 3D 管线；
+    2. **棋盘小棋子「恒定 PPU 扩边动作帧 + 角色性格波浪」**：7 角色仅各补 1 张同源高潮动作帧（`224×224` 扩边画布对齐 `192×192` 待机格 + 锚点数学换算锁死底边像素，展翅/举手向外舒展零头身缩水），配合 `waveIndex * 28ms` 左右波浪接力与 `front ↔ action` 快切，仅增 ~300 KB 即达商业大作手感；
+    3. **舞台 C 位主角「10 帧无缝过渡序列带 + 离地阴影分离 + 连消续播守卫」**：基于双参考对批量生成 6 张物理过渡帧（蓄力→蹬地起身→起跳→空中左右挥爪摆尾→落地缓冲）+ 2 张零位移待机微表情（眨眼/歪头），画质远胜 720p 视频压缩帧且 0 外部视频账单，运行时帧间插值并锁死台面高斯阴影随离地高度缩放，杜绝硬切跳帧与影子浮空。
+- **`10-dev/03-art-audio/colab-gpu-studio`（v1.3.1，`battle-tested`）**：
+  - 在 `SKILL.md` §4 实战血泪红线新增第 2 条，明确禁止对固定视角休闲棋盘/小物件盲目启动 Colab Hunyuan3D 3D 建模，交叉指向 `game-art-pipeline` 的 2.5D 透视工艺规范。
+
 ## 2026-12-15 — v2.1.105 升级 `minigame-save-liveops`（v1.8.0）与双引擎防回档门禁：沉淀老玩家「一朝回档至 1 级」四层防回档铁律与静态检视脚本
 
 基于《扫荡菜场》（`jiancai-rosa`）线上 10 名安卓微信老玩家清缓存后突发回档至 1 级的全链路法医级复盘（精确还原 `cacheOnly` 超时生成内存 1 级空档 → 进场注册 `onHide` → 迟到拉云调 `wx.restartMiniProgram()` → 安卓微信重启触发 `onHide` 将内存旧空档反写覆盖高进度云档且保留 `remoteUpdatedAt` → 服务端仅验时间戳放行原地覆写），沉淀全工作室跨引擎防回档铁律与自动检视门禁：

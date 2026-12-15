@@ -41,7 +41,7 @@ description: >-
 - [references/iso-deco-room-art.md](references/iso-deco-room-art.md) — 等距房壳与家具
 - [references/diorama-3d-25d-craft.md](references/diorama-3d-25d-craft.md) — 3D+2.5D 微缩沙盘混合工艺（青瓷江水/岛屿入水投影/保纹理受击闪/圆角进度条防折痕）
 - [references/overseas-casual-tactile-art-standard.md](references/overseas-casual-tactile-art-standard.md) — 海外头部休闲游戏美术顶层设计原则与资产生成指南（先立视觉北极星与双方案概念比稿、60-30-10 日间通透美学、真实材质与统一光源、去白雾与自色相高级暗部色彩观、三层实体落地感、实景拼板可读性验收及跨项目 3D/2.5D 工程参数速查）
-- [references/perspective-25d-board-and-pieces.md](references/perspective-25d-board-and-pieces.md) — 2.5D 真透视立体棋盘与接地棋子工艺（原型去物留空盘 → 2× 超采样单应投影 + 真实 GI 光照图乘算烘焙 → 运行时 3×3 正逆单应映射/近大远小/Y-Sorting → 28° 俯拍 3/4 棋子底线对齐 × 三瓣纯高斯接触影 → 玻璃预告管纯中段拉伸防穿帮与同材质家族系统键补齐）
+- [references/perspective-25d-board-and-pieces.md](references/perspective-25d-board-and-pieces.md) — 固定视角 2D 预渲染+2.5D 透视 vs AI 3D 建模（Hunyuan3D）选型判断树、2.5D 真透视立体棋盘与单应映射/GI 光照图乘算烘焙、28° 俯拍 3/4 棋子底线对齐 × 三瓣纯高斯接触影、恒定 PPU 扩边棋子动作帧波浪、主角 10 帧无缝过渡序列带与玻璃容器防穿帮标准
 
 抠图选型见 `remove-background` 的 `model-selection` 参考页。
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-15 22:49:23",
+  "generated_at": "2026-12-16 00:23:24",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -1672,7 +1672,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "summary": "基于 Google Colab GPU（A100/L4/T4）部署远程开源音画视频（MiniMax-H3）、2D 美术拆层/抠图/微动效（See-Through/BiRefNet/LivePortrait/Qwen-Image-Layered）及 AI 3D 资产生成（Hunyuan3D-2 + Blender 5.2 载具拆轮与人形自动绑骨 8 向图集管线）工作站",
       "description": "Deploy and operate remote open-source GPU AI workstations on Google Colab (A100/L4/T4) for game video generation (MiniMax-H3 ref2va/fl2va audio+video), 2D art decomposition/matting/motion (See-Through PSD layering, BiRefNet matting, LivePortrait micro-motion, Qwen-Image-Layered), and AI 3D asset generation (Hunyuan3D-2 / 2mini + local Blender 5.2 FBX & 32-dir comic turntable). Use when deploying or calling Colab GPU models, troubleshooting Colab OOM/Python 3.13/T4 SDPA/transformers 5.x issues, running MiniMax-H3 video batches, generating 3D GLB/FBX game vehicles or props from 2D art, decomposing sprites into PSD layers, or extending Colab pipelines.",
       "aliases": [],
@@ -1706,7 +1706,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/colab-gpu-studio",
-      "md_lines": 94,
+      "md_lines": 97,
       "scripts": [
         "bake_humanoid_8dir_atlas.py",
         "h3_video.py",
@@ -1738,7 +1738,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-16"
     },
     {
       "id": "game-anim-pipeline",
@@ -1811,8 +1811,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.10.0",
-      "summary": "端到端美术管线 + 海外头部休闲美术顶层设计原则与资产生成指南、2.5D真透视立体棋盘与单应映射/GI光照烘焙/纯高斯落地投影工艺、3D/2.5D微缩沙盘工艺、画面质感统一与冷暖分层、日间视觉舒适度定量门禁与精灵表QC",
+      "version": "1.11.0",
+      "summary": "端到端美术管线 + 固定视角2D预渲染+2.5D透视vs AI 3D建模选型判断、2.5D真透视立体棋盘单应映射/GI光照烘焙/纯高斯投影、恒定PPU棋子动作帧与主角10帧无缝过渡序列带、海外头部休闲美术顶层设计原则与精灵表QC",
       "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
       "keywords": [
@@ -1868,7 +1868,11 @@
         "GI光照烘焙",
         "纯高斯投影",
         "透明容器防穿帮",
-        "原型1比1复刻"
+        "原型1比1复刻",
+        "2D与3D选型",
+        "固定视角预渲染",
+        "恒定PPU动作帧",
+        "主角过渡序列帧"
       ],
       "engines": [
         "any"
@@ -1910,7 +1914,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-15"
+      "last_audited": "2026-12-16"
     },
     {
       "id": "game-sfx-gen",
