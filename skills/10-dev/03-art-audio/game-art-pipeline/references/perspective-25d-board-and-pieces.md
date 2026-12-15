@@ -44,6 +44,7 @@
 
 - **正投影 `project(u, v)`**：输入连续格子坐标 `[0..N]` 返回屏幕坐标，精确驱动落子中心、BFS 跳跃路径、连线光效。
 - **逆投影 `screenToCell(x, y)`**：对玩家点击坐标做逆矩阵运算，梯形边角点击命中精度达 **±0.05px**。
+- **⚠️ 烘焙盘必设显式梯形 `hitArea`（防空位点击穿透铁律）**：将棋盘烘焙进背景图并清空 `BoardView` 内部底板与格子精灵后，PixiJS v7 容器在空格上将没有任何可命中几何体（点棋子能选中，点空格完全无响应！）。**必须**显式设置 `this.hitArea = new PIXI.Polygon([tl, tr, br, bl])`（向外适当扩边 `~12–14px`）并在底层 `Graphics` 补绘 `alpha = 0.0001` 的同梯形多边形双保险，切换回正交主题时同步重置为矩形 `hitArea`。
 - **近大远小纵深缩放 `cellMetrics(row, col)`**：按当前行透视格宽与均宽比值 `scale = cellW / avgCellW`（典型值后排 `0.91×` → 前排 `1.07×`）缩放棋子容器，并在跨行跳格动画中实时插值。
 - **前后遮挡 `Y-Sorting`**：棋子层开启排序（PixiJS `sortableChildren = true`，Unity 调整 `SiblingIndex` / `sortingOrder`），按 `zIndex = row * 20 + col` 排列，使前排棋子头顶自然微压后排格子边沿。
 - **真梯形格反馈**：选中高亮、错误红闪、消除发光底板全部调用 `cellQuad(row, col)` 绘制真实梯形多边形，绝不叠放僵硬正矩形。
