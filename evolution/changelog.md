@@ -1,5 +1,19 @@
 # Skill 研发体系演进日志
 
+## 2026-12-15 — v2.1.105 升级 `minigame-save-liveops`（v1.8.0）与双引擎防回档门禁：沉淀老玩家「一朝回档至 1 级」四层防回档铁律与静态检视脚本
+
+基于《扫荡菜场》（`jiancai-rosa`）线上 10 名安卓微信老玩家清缓存后突发回档至 1 级的全链路法医级复盘（精确还原 `cacheOnly` 超时生成内存 1 级空档 → 进场注册 `onHide` → 迟到拉云调 `wx.restartMiniProgram()` → 安卓微信重启触发 `onHide` 将内存旧空档反写覆盖高进度云档且保留 `remoteUpdatedAt` → 服务端仅验时间戳放行原地覆写），沉淀全工作室跨引擎防回档铁律与自动检视门禁：
+
+- **`10-dev/04-platform/minigame-save-liveops`（v1.8.0，`battle-tested`）**：
+  - 在 [`references/cloud-save-and-ads.md`](../skills/10-dev/04-platform/minigame-save-liveops/references/cloud-save-and-ads.md) 新增 §3.1「老玩家『一朝回档至 1 级』四层防回档铁律」并同步 `SKILL.md`、`meta.json` 与 `evals.json`：
+    1. **Layer 1 · 重启冻结锁与先重载再重启**：云档导入触发 `restartMiniProgram()` 前必先置 `cloudReloading` 冻结锁、冻结云上行与写盘、`reloadFromDiskWithoutDirty()` 立即刷新内存档、同步刷盘主档与 `cloud_meta` 再重启，`onHide`/`onMemoryWarning`/`beforeunload` 首行拦截；
+    2. **Layer 2 · `cacheOnly` 空档零写盘、零误补 `tutorialStep=99` 与写盘原子序**：`cacheOnly` 空档仅驻内存不落盘标脏，主档写盘失败严禁单独推进 `cloud_meta`；
+    3. **Layer 3 · 客户端 + 服务端双端「单调进度防回退熔断」**：客户端启动合并与上行前校验单调进度防回退；服务端 `POST /save/push` 对非 GM 清档的进度回退统一拒写并返回 **`409 STALE_UPDATE + reason: 'PROGRESS_REGRESSION'`**（兼容已发版旧客户端直接自愈拉回云档）；
+    4. **Layer 4 · 服务端覆写前历史快照表（`*_playerData_history`）**：里程碑升级、GM 清档/强制覆写前及每 6 小时自动异步落盘历史快照，杜绝单文档原地 `update` 零留痕。
+  - 升级 [`scripts/audit_base_kit.py`](../skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py)：新增 P0 静态检视项 **`2b. anti_rollback_guard`**，自动扫描任意工程的 `restartMiniProgram` 重启冻结锁、客户端进度防回退/合并、以及 `cloudfunctions/*-api` 服务端 `PROGRESS_REGRESSION` 熔断与 `*_playerData_history` 历史快照覆盖情况。
+- **`10-dev/02-engine/pixijs-ts-minigame` & `10-dev/05-qa/game-qa-verification`**：
+  - 同步补充 `pixijs-ts-minigame/references/pitfalls.md`、[`self-check-pixi.md`](../skills/10-dev/05-qa/game-qa-verification/references/self-check-pixi.md) 与 [`self-check-unity.md`](../skills/10-dev/05-qa/game-qa-verification/references/self-check-unity.md) 的防回档自检条目及 `restartMiniProgram` 静态扫雷命令。
+
 ## 2026-12-15 — v2.1.104 升级 `game-art-pipeline`（v1.10.0）：沉淀「2.5D 真透视立体棋盘 × 单应映射 × 纯高斯接地投影 1:1 复刻原型图」通用工艺
 
 基于休闲棋盘游戏 1:1 复刻电影级俯拍概念原型的实机迭代与 2× 局部放大验收实证，提炼适用于全品类 `N×N` 网格棋盘（消除/五连/合成/排序/战棋）的跨引擎通用方法论：

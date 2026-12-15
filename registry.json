@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-15 22:07:52",
+  "generated_at": "2026-12-15 22:49:23",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
@@ -2436,8 +2436,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.7.4",
-      "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ GM标配多端防复活全量清档（单调递增 wipeEpoch 墓碑 + 409 WIPED_BY_OTHER_CLIENT 拦截旧终端回写）+ 11项严格静态审计脚本",
+      "version": "1.8.0",
+      "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ 四层防回档铁律（restartMiniProgram×onHide冻结锁 + cacheOnly零污染 + 双端单调进度防回退熔断 + 服务端历史快照表）+ GM标配多端防复活全量清档 + 严格静态审计脚本",
       "description": "Implement resilient minigame persistence, versioned save migration, CloudBase cloud sync, rewarded ad guards (WeChat multiton), share-menu boot, GM-only-on-devtools, and leaderboard integration across WeChat, Douyin, and TapTap. Use when designing save schemas, fixing lost progress, tutorial completion flags, rewarded video ads, or CloudBase backends.",
       "aliases": [],
       "keywords": [
@@ -2479,7 +2479,14 @@
         "RequirePrivacyAuthorize",
         "WXUserInfoButton",
         "头像授权",
-        "CreateUserInfoButton"
+        "CreateUserInfoButton",
+        "回档",
+        "回档到1级",
+        "防回档",
+        "PROGRESS_REGRESSION",
+        "restartMiniProgram",
+        "历史快照",
+        "playerData_history"
       ],
       "engines": [
         "any"
@@ -2491,7 +2498,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-save-liveops",
-      "md_lines": 59,
+      "md_lines": 60,
       "scripts": [
         "audit_base_kit.py"
       ],
@@ -2513,7 +2520,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-11"
+      "last_audited": "2026-12-15"
     },
     {
       "id": "taptap-minigame-adapt",

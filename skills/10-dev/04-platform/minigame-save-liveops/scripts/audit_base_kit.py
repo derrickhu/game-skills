@@ -239,6 +239,84 @@ def check_primary_domain(game_code: dict[str, str], sdk_code: dict[str, str]) ->
     return True, f"主域名 *.service.tcloudbase.com 由统一包承载且兜底隔离正常 ({', '.join(service_hits[:2])})"
 
 
+def check_anti_rollback_guard(
+    root: Path,
+    game_code: dict[str, str],
+    sdk_code: dict[str, str],
+) -> tuple[bool, list[str], list[str]]:
+    """检视客户端重启竞态冻结、进度防回退与云函数历史快照/防降级熔断（防老玩家回档至 1 级）。"""
+    combined = {**sdk_code, **game_code}
+    found: list[str] = []
+    missing: list[str] = []
+
+    # 1. 若客户端调用 restartMiniProgram，必须配套重启冻结锁（防止安卓微信重启触发 onHide 把旧内存空档反写覆盖云端）
+    restart_hits = match_any(combined, [r"\brestartMiniProgram\b|\bRestartMiniProgram\b"])
+    if restart_hits:
+        freeze_hits = match_any(
+            combined,
+            [r"cloudReloading|freezeForReload|freezeWritesForReload|_frozenForReload|isFrozenForReload"],
+        )
+        if freeze_hits:
+            found.append(f"重启冻结锁({freeze_hits[0]})")
+        else:
+            missing.append(
+                f"调用 restartMiniProgram({restart_hits[0]}) 但缺少重启冻结锁(cloudReloading/freezeForReload)，安卓微信重启触发 onHide 会将旧内存空档反写覆盖云端"
+            )
+
+    # 2. 客户端须具备单调进度防回退 / 高进度优先合并保护（严禁仅凭时间戳覆盖高进度存档）
+    prog_hits = match_any(
+        combined,
+        [
+            r"detectSaveRegression|detectProgressRegression|PROGRESS_REGRESSION",
+            r"MergeCloudSave|SoftMergeFromCloud|CompareProgress|progressScore|isBetterProgress",
+        ],
+    )
+    if prog_hits:
+        found.append(f"客户端进度防回退({prog_hits[0]})")
+    else:
+        missing.append("客户端缺少单调进度防回退或高进度优先合并(detectSaveRegression/MergeCloudSave)")
+
+    # 3. 若仓库内含云函数 cloudfunctions/*-api，须同时校验服务端防进度回退熔断与覆写前历史快照表
+    cf_dir = root / "cloudfunctions"
+    cf_sources: dict[str, str] = {}
+    if cf_dir.is_dir():
+        for p in sorted(cf_dir.rglob("*")):
+            if not p.is_file() or p.suffix.lower() not in {".js", ".mjs", ".ts"}:
+                continue
+            if "node_modules" in p.parts:
+                continue
+            try:
+                cf_sources[str(p)] = strip_comments(p.read_text(encoding="utf-8", errors="ignore"))
+            except OSError:
+                continue
+
+    save_push_cf = match_any(cf_sources, [r"handlePush|/save/push"])
+    if save_push_cf:
+        srv_reg = match_any(
+            cf_sources,
+            [r"PROGRESS_REGRESSION|detectProgressRegression|detectSaveRegression|progressRegression"],
+        )
+        if srv_reg:
+            found.append(f"服务端防回退熔断({srv_reg[0]})")
+        else:
+            missing.append(
+                f"云函数 {save_push_cf[0]} 缺少服务端单调进度防回退熔断(PROGRESS_REGRESSION -> 409 STALE_UPDATE)"
+            )
+
+        srv_hist = match_any(
+            cf_sources,
+            [r"playerData_history|maybeWriteSnapshot|lastSnapshotAt|save_history|backupSnapshot"],
+        )
+        if srv_hist:
+            found.append(f"服务端历史快照({srv_hist[0]})")
+        else:
+            missing.append(
+                f"云函数 {save_push_cf[0]} 缺少覆写前历史快照集合(*_playerData_history)，单文档原地 update 一旦被覆盖无法原样恢复"
+            )
+
+    return len(missing) == 0, found, missing
+
+
 def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
     engine, base_dir, dirs = detect_project(root, forced_engine)
     game_raw = collect_sources(dirs, engine, include_comments=True)
@@ -316,6 +394,17 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
             ("切后台冲刷", [r"FlushNow", r"flushNow", r"OnHide", r"onHide"]),
         ],
     )
+
+    # 2b. 云存档四层防回档与重启竞态检视（防老玩家清缓存后回档至 1 级）
+    rb_ok, rb_found, rb_missing = check_anti_rollback_guard(root, game_code, sdk_code)
+    checks.append({
+        "id": "anti_rollback_guard",
+        "title": "2b. 云存档防回档检视 (重启冻结锁 + 双端单调进度防回退 + 服务端历史快照)",
+        "severity": "P0",
+        "passed": rb_ok,
+        "evidence": ", ".join(rb_found) if rb_found else "-",
+        "missing": rb_missing,
+    })
 
     # 3. GameOS 埋点与时序（业务层接入统一包 PublishAnalyticsClient）
     add_check(

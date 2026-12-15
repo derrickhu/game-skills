@@ -35,7 +35,8 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts
 
 细节与竞态处理见 [references/cloud-save-and-ads.md](references/cloud-save-and-ads.md)：
 
-- 启动序：`prewarm → awaitStartupSync(≥6s) → load`；`cacheOnly` 禁上行
+- 启动序：`prewarm → awaitStartupSync(≥6s) → load`；`cacheOnly` 禁上行且空档禁写盘标脏、禁给空档误补 `tutorialStep=99`
+- **防老玩家回档至 1 级四层铁律（必检，见 §3.1）**：① 云档触发 `restartMiniProgram()` 前必先置 `cloudReloading` 冻结锁、重载内存档并冻结写盘与上行，阻断安卓微信重启触发 `onHide` 把内存旧空档反写覆写云端；② 主存档写盘失败绝不单独推进 `cloud_meta`；③ 客户端+服务端双端校验单调进度防回退（服务端拒写并复用 `409 STALE_UPDATE + reason:'PROGRESS_REGRESSION'` 让线上旧端也能自愈）；④ 服务端维护 `*_playerData_history` 里程碑/清档前/6h 滚动历史快照（由 `audit_base_kit.py` §2b 自动静态检视）
 - 空云档保留本地标脏，不按权威清空致双端分叉
 - `wxSessions` 缺表只 warn，不拖死 login
 - 微信 ≥2 个激励位必须 `multiton: true`；抖音不要传
@@ -49,7 +50,7 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts
 ## 3. CloudBase 与防刷
 
 - 敏感发奖、排行榜写入、防刷校验放服务端，不信任客户端直接传最终分数或货币增量。
-- 云端冲突按 `updatedAt` / 更高主线进度合并；空档绝不主动覆写非空云档。
+- 云端冲突按 `updatedAt` + **单调高进度优先**合并；空档或异常进度回退绝不覆写高进度云档（非显式 GM 清档一律 `409 STALE_UPDATE / PROGRESS_REGRESSION` 熔断，并在覆写前落 `*_playerData_history` 快照）。
 - 账号级布尔（如 `tutorialCompleted`）只增不减；新手完成态细则见 `pixijs-ts-minigame` 的 `tutorial-architecture` 参考页。
 
 ## 4. 激励视频摘要

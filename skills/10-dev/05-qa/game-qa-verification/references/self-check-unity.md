@@ -33,7 +33,7 @@
 ## 四、微信小游戏平台与发布核对
 
 - [ ] **包名认证四处对齐**（如涉及改包名）：`ProjectSettings.asset` 中 `companyName`、`productName`、`expectedBundleIdentifier` 及 `applicationIdentifier` 各平台覆盖项全部同步。
-- [ ] **通用基础能力底座统一包唯一接入体检通过**：确认 `Packages/manifest.json` 已依赖统一包 `com.gp.publish-sdk` 且业务目录零拷贝/零手写重复协议，执行 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict` 确认 **11/11 全绿（0 P0 缺项/违规）**。
+- [ ] **通用基础能力底座统一包唯一接入体检通过（含 §2b 云存档防回档检视）**：确认 `Packages/manifest.json` 已依赖统一包 `com.gp.publish-sdk` 且业务目录零拷贝/零手写重复协议；云存档具备双端单调进度防回退（服务端 `/save/push` 拒绝非 GM 进度倒退并返回 `409 STALE_UPDATE` + 覆写前落 `*_playerData_history` 历史快照）与重启/`OnHide` 冻结锁；执行 `python3 "$DEV_SKILL_ROOT/skills/10-dev/04-platform/minigame-save-liveops/scripts/audit_base_kit.py" <工程路径> --strict` 确认全绿（0 P0 缺项/违规）。
 - [ ] **微信前置项与合法域名**：`activeSubplatform: 1`、`com.unity.ugui` 完整、运行时调用 `WX.InitSDK`、`symbols` 在 `packOptions.ignore`；`BaseUrl` 首选 `*.service.tcloudbase.com`（`*.ap-shanghai.app.tcloudbase.com` 仅作 `status==0` 兜底），微信 API 走条件编译直调无反射泛型；启动揭封面即调 `WX.RequirePrivacyAuthorize` 且全模块共享 `PrivacyAgreed`，设置页打开即自动预铺 `WXUserInfoButton`（含防穿透监听），`GetGameClubData` 显式传 `subKey = ""`；体验版**关开发调试**真机验证隐私弹窗 / 头像授权 / 游戏圈领奖 / OpenID / 远程 GM。
 - [ ] **CDN 与音频**：新增/更新 `ArtCdn` / 远端资源已核对上传脚本（`--dry-run`）；新音频符合响度基线且切后台恢复正常。
 - [ ] **上传前 4 层真机等价导出自测门禁 + 抖音必接底座十件套（绝不把坏包或带调试白框的包传上体验版）**：

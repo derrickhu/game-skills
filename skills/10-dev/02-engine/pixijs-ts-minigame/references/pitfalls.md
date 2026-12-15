@@ -23,6 +23,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 安卓微信老玩家清缓存后「一朝回档至 1 级」且无新手引导 | `cacheOnly` 下把 1 级空档写盘留内存；迟到拉云调 `restartMiniProgram()` 直接 `return` 未冻结写盘与 `onHide`（安卓重启触发 `onHide` 把旧内存 1 级档盖回云端）；服务端只比时间戳不检进度且无历史快照 | 四层防回档：① 重启前必置 `cloudReloading` 冻结锁、先重载内存档并冻结写盘与上行，阻断 `onHide` 反写；② `cacheOnly` 空档禁写盘标脏、禁误补 `tutorialStep=99`；③ 客户端+服务端双端校验单调进度防回退（服务端拒写并复用 `409 STALE_UPDATE` 带回旧档）；④ 服务端维护 `*_playerData_history` 滚动/里程碑快照 |
 | 清缓存又重走新手 | 完成态只写本地 step | 账号级 `tutorialCompleted` |
 | 真机/模拟器进度分叉 | 空云档按权威清空本地 | 空档保留本地并标脏上行 |
 | 多个激励位播同一个 | 未传 `multiton: true` | 微信 ≥2 位必须 multiton；抖音不要传 |

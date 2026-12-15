@@ -30,7 +30,32 @@ prewarm() → awaitStartupSync(建议 ≥6s)
 - 账号已 `tutorialCompleted` 时更要留本地、标脏待上行。
 - push 带 `updatedAt` + `baseRemoteUpdatedAt`；服务端拒旧缓存回写（409 STALE_UPDATE）→ 下行覆盖。空档 STALE 也不要用空档覆盖本地。
 - 账号级布尔（新手完成、付费解锁）**只增不减**，不要只埋在 JSON 大档里。
-- **onHide**：`SaveManager.flush()` + `CloudSyncManager.flushNow('hide')`。
+- **onHide**：`SaveManager.flush()` + `CloudSyncManager.flushNow('hide')`（必须受「云档恢复重启冻结锁」保护，见 §3.1）。
+
+### 3.1 【重大事故复盘】老玩家「一朝回档至 1 级」四层防回档铁律（`jiancai-rosa` 实证，全游戏必检）
+
+> **线上实证事故（2026-12，安卓微信 10 名老玩家复现）**：满级/22 级连续活跃老玩家被安卓微信系统清理本地存储后重进游戏，一瞬间回档至 1 级初始档（`level=1, houseLevel=0`，却因账号级 `tutorialCompleted=true` 被打上 `tutorialStep=99` 而不触发新手引导），且 1 级空档永久覆盖了云端 22 级存档。
+
+**根因链路（5 步闭环，缺一环都不会爆，但旧架构四处同时漏防）**：
+1. 安卓微信清理本地 storage → 冷启 `awaitStartupSync()` 超时进入 `cacheOnly`；`SaveManager.load()` 读不到本地档，在内存中生成 1 级空档并直接 `flush()` 写盘标脏（`updatedAt = now`）。
+2. 加载完进入主场景，注册 `Platform.onHide(() => { SaveManager.flush(); CloudSyncManager.flushNow('hide'); })`。
+3. 0.8s 后迟到的 `pullSave()` 终于拉回云端 22 级存档 → `importCloudSnapshot()` 写本地 22 级档并将 `cloud_meta.remoteUpdatedAt` 设为云端旧时间 `T_old` → 回调 `handleCloudSaveReload()` 调 `wx.restartMiniProgram()` **直接 `return`，未先刷新内存中仍为 1 级的 `SaveManager.data`！**
+4. 安卓微信执行 `wx.restartMiniProgram()` 时会触发 `wx.onHide()`：`SaveManager.flush()` 把**内存残留的 1 级空档**反写覆盖掉刚落盘的 22 级本地档，同时将 `updatedAt` 刷成最新时间且**保留了刚写入的 `remoteUpdatedAt = T_old`**；紧接着 `CloudSyncManager.flushNow('hide')` 等待启动 Promise 结束（权威态已切回 `confirmedRemote`），立刻携合法 `updatedAt > T_old` 与 `baseRemoteUpdatedAt === T_old` 把 1 级空档推上云端！
+5. 服务端 `POST /save/push` 仅校验时间戳未校验进度单调性，且单文档原地 `update` 零历史备份，直接永久抹除 22 级云档。
+
+**四层强制防回档铁律（客户端 + 服务端缺一不可，由 `audit_base_kit.py` §2b 自动静态检视）**：
+1. **【Layer 1 · 重启冻结锁与先重载再重启】**：
+   - 云档导入需要调用 `restartMiniProgram()`（或整场景重载）时，**必须按严格顺序执行**：① 置全局 `cloudReloading = true` → ② 调 `CloudSyncManager.freezeForReload()` 阻断上行并清防抖队列 → ③ 调 `SaveManager.reloadFromDiskWithoutDirty()` 立刻将内存活档替换为刚落盘的云档（绝不留旧空档在内存）→ ④ 同步刷盘主档与 `cloud_meta` → ⑤ 调 `PersistService.freezeWritesForReload()` 锁死后续写盘 → ⑥ 再调 `restartMiniProgram()`。
+   - `onHide`、`onMemoryWarning`、`pagehide`、`beforeunload` 首行必须校验 `if (cloudReloading) return;`；仅当宿主不支持重启返回 `false` 时才解冻并走内存热刷。
+2. **【Layer 2 · `cacheOnly` 空档零写盘、零误补新手完成态】**：
+   - 启动同步超时进入 `cacheOnly` 且本地无有效存档时，`SaveManager.load()` 仅在内存提供临时初始态，**严禁调用 `flush()` 写盘或推进 `cloud_meta.updatedAt`**，也严禁给空白 1 级档补写 `tutorialStep = 99`（避免废掉下次启动 `!localTutorialDone` 的拉云兜底）。
+   - `Platform.setStorageSync / setStorageAsync` 必须返回成功布尔并打 `console.warn`，严禁静默 `catch {}` 吞掉安卓 10MB 配额满等写盘失败；批量刷盘时主存档必须先写，若主存档写盘失败**严禁单独推进 `cloud_meta`**（防 `remoteUpdatedAt` 与主档错配）。
+3. **【Layer 3 · 客户端 + 服务端双端「单调进度防回退熔断」】**：
+   - 抽取纯函数进度判定器（客户端与服务端逻辑一致），校验正常玩法下**只增不减**的硬指标：主角/厨艺/关卡等级、主城/房屋阶数、养成/家具总级及单项等级、已解锁图鉴/菜谱/坐骑数量、新手礼包领取标记等。
+   - **客户端**：启动合并时若本地相对云端发生进度回退，**无视 `updatedAt` 强制拉云覆盖**；上行前若相对已知高进度云基准发生非 GM 回退，直接拦截上行并拉云自愈；`importCloudSnapshot` 成功后清空启动前积压的 `_syncPending`。
+   - **服务端 `POST /save/push`**：除 `updatedAt` 与 `baseRemoteUpdatedAt` 外，对任意非显式 GM 清档（`!force && !resetTutorial`）的写请求执行 `detectProgressRegression(existing.payload, mergedPayload)`。一旦命中进度回退，**拒绝覆写并统一返回 `HTTP 409` + `code: 'STALE_UPDATE'` + `data: { reason: 'PROGRESS_REGRESSION', remote }`**——复用 `STALE_UPDATE` 码可保证**已发版的线上旧客户端也能零升级立即自愈拉回云档**！
+4. **【Layer 4 · 服务端覆写前历史快照表（`*_playerData_history`）】**：
+   - 严禁只做单文档原地 `update` 零留痕。服务端建 `ADMINONLY` 快照集合 `${SCOPED_GAME_KEY}_playerData_history`，在**每次等级/房屋里程碑提升、GM 清档/强制覆写前、以及活跃有进度账号每 6 小时**自动异步落一份旧档快照（失败 `try/catch` 只 `warn` 绝不阻塞玩家保存），确保任何极端事故都能秒级原样回滚，绝不再依赖埋点手工拼档。
 
 ## 4. 激励视频
 
