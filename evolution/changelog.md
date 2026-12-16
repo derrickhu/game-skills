@@ -1,5 +1,15 @@
 # Skill 研发体系演进日志
 
+## 2026-12-17 — v2.1.107 新增工作室硬规则 `no-procedural-ui-drawing.mdc` 并升级 `minigame-ui-ux`（v1.31.0）：严禁代码/程序手画 UI 控件（渐进式加载工艺手册）
+
+基于《灵宠消消塔 2》（`xiaochu2`）实机对标 T0 概念稿暴露的「程序绘制扁平属性进度条 / 黑底星级椭圆胶囊 / 细窄旧横幅 / 内卡压住卷轴边幅 / 主角未站于圆盘正中心」根因复盘，将其升级为全工作室永久强制红线 + 渐进式加载实施手册：
+
+- **新增全局硬规则 [`rules/dev/no-procedural-ui-drawing.mdc`](../rules/dev/no-procedural-ui-drawing.mdc)**（`alwaysApply: true`）：
+  - 全工作室严禁以代码/程序几何（`UiSprites.Pill` / `RoundedPanel` / `drawRoundedRect` / 纯色矩形）绘制任何可见血条、进度条、英雄名牌、顶部横幅、按钮、星级底托或装饰边框；仅允许透明点击热区、全屏暗场遮罩与柔和光晕/接地影使用程序几何；
+  - 保持全局规则精炼，要求所有 UI 施工前**渐进式按需加载** `minigame-ui-ux/references/zero-procedural-ui-art-standard.md`。
+- **`10-dev/02-engine/minigame-ui-ux`（v1.31.0，`battle-tested`）**：
+  - 新增 [`references/zero-procedural-ui-art-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/zero-procedural-ui-art-standard.md)：固化全量真美术贴图替代清单、9-Slice 卷轴/外框 `innerPad >= railPx + 24px` 净留白分层数学公式、圆形石台/莲台脚底居中站位法则及交付前 5 项一票否决自检单。
+
 ## 2026-12-16 — v2.1.106 升级 `game-art-pipeline`（v1.11.0）与 `colab-gpu-studio`（v1.3.1）：沉淀固定视角 2D 预渲染 vs AI 3D 建模选型硬边界、恒定 PPU 棋子动作关键帧与主角 10 帧无缝过渡工艺
 
 基于《彩珠五连》（`caizhu-rosa`）从 Colab Hunyuan3D + Blender 建模推倒全面切换回「高精 2D 皮克斯预渲染 + 2.5D 单应透视 + 分层角色动作」并在微信小游戏实测 60fps / 0 Jank / 14.5MB 整包完胜的完整实证，回流跨项目选型与动画标准：
