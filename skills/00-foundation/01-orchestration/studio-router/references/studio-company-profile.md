@@ -36,7 +36,7 @@
 | 花花妙屋 | `huahua` | `game2D_huahua` | `gh_13c6f1f6036f` | `wx67b4d58810df8bba` | `ttdcecaa51428b884502` | `ks684828619946232724` |
 | 别捞水果 | `hotpot` | `hot-pot` | `gh_497e747c4409` | `wxe56f9e1228fd4b5b` | — | — |
 | 无尽纹章 | `wujin_wenzhang` | `srpg-rosa` | `gh_2dbb1bc76a7f` | `wx66bc130bc0543621` | `tt0dfa7b479384039202` | — |
-| 彩珠五连 | `caizhu` | `caizhu-rosa` | `gh_4c5d655f67e8` | `wx19255301c4f7232e` | — | — |
+| 彩珠五连 | `caizhu` | `caizhu-rosa` | `gh_4c5d655f67e8` | `wx19255301c4f7232e` | `tte87b9ec6760d1aa402` | — |
 | 扫荡菜场 | `jiancai` | `jiancai-rosa` | `gh_189b815a6a19` | `wx41ac821080ff87f9` | `tt6fa7191af1dbdcc202` | — |
 | 村口大战外星人 | `cunkou` | `code_3` | `gh_8452aecadf17` | `wx4afec790790030e8` | `tt5b402dfdc53db6ff07` | — |
 | 墨字防线 | `blackrosa` | `black-rosa` | `gh_dcdfbd1c2f69` | `wxad27f529c95e582c` | — | — |
