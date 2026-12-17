@@ -24,7 +24,7 @@
 - **分域红线 Rules**：**14** 条 | **知识关系边**：**255** 条
 
 ```text
-game-skills/
+.wt-game-skills-loading/
 ├── rules/                                  # [L0] 分域全局红线（core / dev / ops / pub）
 ├── skills/
 │   ├── 00-foundation/         # 基座域（元治理、总路由与共享上下文） (8)

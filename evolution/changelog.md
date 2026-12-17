@@ -1,5 +1,10 @@
 # Skill 研发体系演进日志
 
+## 2026-12-17 — v2.1.108 升级 `minigame-ui-ux`（v1.32.0）：启动 Loading 页按游戏画风定制体系（`theme: "custom"`）
+
+- 升级 [`skills/10-dev/02-engine/minigame-ui-ux/scripts/compose_loading_cover.py`](../skills/10-dev/02-engine/minigame-ui-ux/scripts/compose_loading_cover.py)（100% 向下兼容 `jade_gold`/`gold`/`modern`，保留官方 T/CADPA 1—2021 `≥ 110px` 徽章底线）并扩充 [`references/loading-screen-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/loading-screen-standard.md) §1.3：支持 `theme: "custom"`、`customAssets`（`plate: "gradient"|path|"none"`、`slot`/`fill`/`head` 专属手绘进度条、`divider: "dots"|"none"|path`）、`bottomGradient` 场景取色暖透柔雾底衬、`fonts` 按游戏气质选用开源字体（如 `ZCOOLKuaiLe.ttf` + `LXGWWenKai-Medium.ttf` 替代死板宋体）、`style` 字效与 `outputs.jpegQuality/jpegSubsampling` 主包控体。
+- 基于《别捞水果》（`hot-pot`）全链路实证：以手绘水彩卡皮巴拉海滨果坊主视觉 + 蜂蜜木槽/果昔渐变填充/轻晃小草莓 + 暖可可柔雾 + 快乐体/文楷忠告替换旧版通用暗青玉金启动屏，主包封面由 563KB 降至 446KB（省 117KB），并在 9:16 / 19.5:9 / 21:9 三屏安全区预览与 PixiJS 无头浏览器实机四视口复核全部像素级对齐。
+
 ## 2026-12-17 — v2.1.107 新增工作室硬规则 `no-procedural-ui-drawing.mdc` 并升级 `minigame-ui-ux`（v1.31.0）：严禁代码/程序手画 UI 控件（渐进式加载工艺手册）
 
 基于《灵宠消消塔 2》（`xiaochu2`）实机对标 T0 概念稿暴露的「程序绘制扁平属性进度条 / 黑底星级椭圆胶囊 / 细窄旧横幅 / 内卡压住卷轴边幅 / 主角未站于圆盘正中心」根因复盘，将其升级为全工作室永久强制红线 + 渐进式加载实施手册：

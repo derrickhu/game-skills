@@ -46,6 +46,19 @@
 | `ipNotice` | *(整行透传)* | 仅 IP 授权 | 未来联动/正版 IP 作品填写（如 `正版授权：xxx 版权所有`），无外部 IP 留空自动隐藏 |
 | *(自动读取)* | `vX.Y.Z` | **必显** | 微信封面自动读取 `ProjectSettings.asset` / `package.json` 印刻 `vX.Y.Z`；Unity 运行时底图不印静态版本号，由统一包 `AppVersionInfo.Display` 动态叠印在同一居中底部坐标（体验/开发版自动带 `(体验版)` 环境标） |
 
+### 1.3 拒绝「千游一面」：按游戏画风定制进度条、底部氛围衬与忠告字体（`theme: "custom"`，v2.1）
+
+固定套件（`jade_gold` / `gold` / `modern`）与宋体仅作为**合规下限与冷启动默认**，严禁把暗青墨底板 + 仙侠玉金金属条 + 古板宋体硬套在治愈绘本、卡通休闲、甜品/水果/萌宠等轻快画风游戏上导致视觉割裂。`compose_loading_cover.py` 已全面支持 **`theme: "custom"`** 按游戏气质深度定制，同时仍保证三屏安全区、CADPA 国标徽章（`≥ 110px`）与 48 字忠告 100% 合规：
+
+1. **底部氛围衬（`customAssets.plate: "gradient"` + `bottomGradient`）**：
+   - 严禁给阳光明亮的休闲游戏底部盖一块死黑/深青墨块；改用从场景自然取色的**暖透柔雾渐变**（如海滨木桌取暖焦糖可可 `rgb: [72, 42, 22], maxAlpha: 0.78, power: 1.48`，搭配轻暗角 `style.vignetteOpacity: 0.06`），保留木板/沙滩/草地纹理透出，同时确保底部浅奶油白忠告字达到高对比可读。
+2. **游戏专属手绘进度条三件套（`customAssets.slot` / `fill` / `head`）**：
+   - 槽框（`slot`）、填充条（`fill`）与前端萌物/徽章（`head`）均应呼应核心题材（如水果果坊用蜂蜜木纹圆角槽 + 鲜果渐层果昔填充 + 轻晃小草莓，通过 `barLayout.slotOffsetX/Y` 与 `style.headScale` 逐像素对齐内槽，运行时以 `PIXI.Graphics` 圆角胶囊遮罩或 Unity `RectMask2D` 展开，零拉伸变形；前端挂件用柔和上下起伏 + 轻微左右摆动替代呆板星芒闪烁）。
+3. **健康游戏忠告与状态文字字体适配（`fonts` + `style` + `customAssets.divider`）**：
+   - 按游戏世界观选用开源商用字体（SIL OFL）替代千篇一律的宋体：治愈绘本/萌宠休闲推荐 `ZCOOLKuaiLe.ttf`（站酷快乐体）作《健康游戏忠告》标题与状态字 + `LXGWWenKai-Medium.ttf`（霞鹜文楷中黑）作 48 字正文与资质行，并以 `customAssets.divider: "dots"` 暖金圆点替代武侠/仙侠菱形金属饰线（所有自定义字体落盘前必须校验 48 字忠告 + 著作权人字符 0 缺字）。
+4. **主包体积可控（`outputs.jpegQuality` / `outputs.jpegSubsampling`）**：
+   - 手绘水彩主视觉在 `quality=92, subsampling=0` 下单图易超 700KB，微信 4MB 主包项目可在 `outputs` 中配置 `"jpegQuality": 86, "jpegSubsampling": 2`（视觉无损、单图降至 ~440KB，比旧底图更省主包空间）。
+
 ---
 
 ## 2. 多比例全面屏 `noBorder` 零裁切与双封面无缝对齐规范

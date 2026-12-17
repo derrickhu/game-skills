@@ -54,7 +54,7 @@ description: >-
 ## 4. 业界顶尖启动 Loading 界面与团队可复用套件（立项研发期必做）
 
 - 所有进入外壳/Sprint 1/线上重构阶段的小游戏必须按 [references/loading-screen-standard.md](references/loading-screen-standard.md)（v2.0 标杆标准）落地启动 Loading 屏，**严禁手写代码绘制粗糙适龄方块或生硬半透黑底盒**。
-- **直接复用本技能套件 `assets/loading/`**（内置中国音数协 **T/CADPA 1—2021 官方原版矢量 `cadpa_{8,12,16}.svg`** 光栅化生成的标准徽章：黑框+实色绿/蓝/黄底白字 `8+/12+/16+` 与白字 `CADPA` + 底部白底黑字「适龄提示」，**严禁自绘反色/非标标识**；以及雕塑进度条槽、光泽填充与流光星芒、无缝大气暗场底板、忠告菱纹饰线），通过项目 `loading-cover.json` + `scripts/compose_loading_cover.py` 一键合成 `1080×1920` 统一底图（脚本强制 CADPA 宽度 `≥ 110px`，严格满足国标 `≥ 屏幕短边 1/10`）、同步微信 `game.js` 精确槽位坐标，并输出 `9:16 / 19.5:9 / 21:9` 三屏安全区验收图。
+- **直接复用本技能套件 `assets/loading/` 并按游戏气质适配（拒绝千游一面）**：固定复用中国音数协 **T/CADPA 1—2021 官方原版矢量 `cadpa_{8,12,16}.svg`** 光栅化生成的标准徽章（脚本强制 CADPA 宽度 `≥ 110px`，严格满足国标 `≥ 屏幕短边 1/10`，**严禁自绘反色/非标标识**）；进度条槽、填充、前端挂件、底部柔雾渐变及忠告字体则须按游戏画风适配——深色/仙侠/写实类可直接用 `jade_gold` / `gold` / `modern` 套件，治愈绘本/卡通休闲类须走 `theme: "custom"` 搭配专属手绘进度条（`customAssets`）、场景取色暖透柔雾（`bottomGradient`）与匹配气质的开源字体（`fonts`，如站酷快乐体 + 霞鹜文楷，并支持 `outputs.jpegQuality/jpegSubsampling` 控主包体积），经 `scripts/compose_loading_cover.py` 一键合成 `1080×1920` 底图、对齐 `game.js` 槽位并输出 `9:16 / 19.5:9 / 21:9` 三屏安全区验收图。
 - **合规资质「有多少加多少，无则自动隐藏，严禁伪造」**：必含 48 字《健康游戏忠告》、著作权人与动态版本号 `vX.Y.Z`；按真实持证情况完整呈现软著登记号、软著版本、证书号、小程序/ICP 备案号、版号信息与 IP 正版授权声明；并预留 `SetProgressForInspect` 自动化定帧验收口。
 - 如需新增主题套件（如科幻/暗黑），统一在 `scripts/render_loading_kit.py` 扩展矢量模板并重新生成入库，供全工作室项目复用。
 

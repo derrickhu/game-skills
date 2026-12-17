@@ -94,7 +94,64 @@ THEME_ASSETS: dict[str, dict[str, Any]] = {
         "text_color_hex": "#EDF3FA",
         "night_rgb": (10, 15, 24),
     },
+    "custom": {
+        "plate": "gradient",
+        "slot": "bar_slot_gold.png",
+        "fill": "bar_fill_gold.png",
+        "head": "bar_head_glow.png",
+        "divider": "dots",
+        "title_color": (255, 242, 188, 255),
+        "advice_color": (255, 249, 236, 246),
+        "meta_primary": (250, 240, 222, 230),
+        "meta_secondary": (236, 224, 204, 208),
+        "ver_color": (246, 236, 216, 205),
+        "bar_fill_hex": "#FF9A52",
+        "text_color_hex": "#FFF9EB",
+        "night_rgb": (74, 44, 24),
+    },
 }
+
+
+def build_soft_bottom_gradient(
+    width: int,
+    height: int,
+    rgb: tuple[int, int, int],
+    max_alpha: float = 0.72,
+    power: float = 1.65,
+) -> Image.Image:
+    """生成丝滑自然的底部色彩柔雾渐层（适配各游戏暖木/晴海/粉彩氛围，告别死黑底块）。"""
+    grad = Image.new("RGBA", (width, height), rgb + (0,))
+    alpha_band = Image.new("L", (1, height), 0)
+    px = alpha_band.load()
+    for y in range(height):
+        t = y / max(1, height - 1)
+        a = round(255.0 * max_alpha * (t ** power))
+        px[0, y] = max(0, min(255, a))
+    grad.putalpha(alpha_band.resize((width, height), Image.Resampling.BILINEAR))
+    return grad
+
+
+def resolve_rgba_tuple(val: Any, default: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    if isinstance(val, (list, tuple)) and len(val) in (3, 4):
+        nums = [max(0, min(255, int(v))) for v in val]
+        return (nums[0], nums[1], nums[2], nums[3] if len(nums) == 4 else 255)
+    return default
+
+
+def resolve_rgb_tuple(val: Any, default: tuple[int, int, int]) -> tuple[int, int, int]:
+    if isinstance(val, (list, tuple)) and len(val) >= 3:
+        return (max(0, min(255, int(val[0]))), max(0, min(255, int(val[1]))), max(0, min(255, int(val[2]))))
+    return default
+
+
+def resolve_asset_image(base_dir: Path, custom_val: str | None, fallback_kit_name: str) -> tuple[Image.Image, Path]:
+    if custom_val:
+        cp = resolve_path(base_dir, custom_val)
+        if cp and cp.exists():
+            return Image.open(cp).convert("RGBA"), cp
+        raise FileNotFoundError(f"未找到自定义 Loading 素材: {cp}")
+    kp = KIT_DIR / fallback_kit_name
+    return load_kit_asset(fallback_kit_name), kp
 
 CADPA_MAP = {
     "8+": "cadpa_8.png",
@@ -156,14 +213,30 @@ def draw_centered_text(
     fill: tuple[int, int, int, int],
     shadow: tuple[int, int, int, int] | None = (0, 0, 0, 155),
     shadow_offset: tuple[int, int] = (0, 2),
+    stroke_width: int = 0,
+    stroke_fill: tuple[int, int, int, int] | None = None,
 ) -> None:
-    b = draw.textbbox((0, 0), text, font=font)
+    b = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
     tw, th = b[2] - b[0], b[3] - b[1]
     x = cx - tw / 2 - b[0]
     y = cy - th / 2 - b[1]
     if shadow is not None:
-        draw.text((x + shadow_offset[0], y + shadow_offset[1]), text, font=font, fill=shadow)
-    draw.text((x, y), text, font=font, fill=fill)
+        draw.text(
+            (x + shadow_offset[0], y + shadow_offset[1]),
+            text,
+            font=font,
+            fill=shadow,
+            stroke_width=stroke_width,
+            stroke_fill=shadow if stroke_width > 0 else None,
+        )
+    draw.text(
+        (x, y),
+        text,
+        font=font,
+        fill=fill,
+        stroke_width=stroke_width,
+        stroke_fill=stroke_fill if stroke_width > 0 else None,
+    )
 
 
 def build_compliance_lines(
@@ -362,8 +435,18 @@ def patch_wechat_game_js(game_js: Path, bar_cfg: dict[str, Any]) -> None:
     print(f"  [OK] 已对齐修补 {game_js}（bar={bar_w}x{bar_h} @ bottom={bar_bottom}, text @ bottom={text_bottom}）")
 
 
-def render_preview_audit(cover: Image.Image, bar_cfg: dict[str, Any], theme_cfg: dict[str, Any], out_path: Path) -> None:
+def render_preview_audit(
+    cover: Image.Image,
+    bar_cfg: dict[str, Any],
+    theme_cfg: dict[str, Any],
+    out_path: Path,
+    fill_img_src: Image.Image | None = None,
+    head_img_src: Image.Image | None = None,
+    status_font_path: Path | None = None,
+    style_cfg: dict[str, Any] | None = None,
+) -> None:
     """生成 3 联多屏模拟验收图：9:16 标准屏 + 19.5:9 iPhone 全面屏 + 21:9 极长屏（带模拟 68% 进度条与安全框）。"""
+    style_cfg = style_cfg or {}
     sim = cover.copy().convert("RGBA")
     bar_w_px = round(bar_cfg["barW"] * SCALE)
     bar_h_px = round(bar_cfg["barH"] * SCALE)
@@ -371,30 +454,48 @@ def render_preview_audit(cover: Image.Image, bar_cfg: dict[str, Any], theme_cfg:
     text_bottom_px = round(bar_cfg["textBottom"] * SCALE)
     text_h_px = round(bar_cfg.get("textH", 22) * SCALE)
 
-    fill_img = load_kit_asset(theme_cfg["fill"]).resize((bar_w_px, bar_h_px), Image.Resampling.LANCZOS)
-    head_img = load_kit_asset(theme_cfg["head"])
+    fill_base = fill_img_src if fill_img_src is not None else load_kit_asset(theme_cfg["fill"])
+    head_img = head_img_src if head_img_src is not None else load_kit_asset(theme_cfg["head"])
+    fill_img = fill_base.resize((bar_w_px, bar_h_px), Image.Resampling.LANCZOS)
     pct = 0.68
     fw = round(bar_w_px * pct)
     bx = (W - bar_w_px) // 2
     by = H - bar_bottom_px - bar_h_px
-    sim.alpha_composite(fill_img.crop((0, 0, fw, bar_h_px)), (bx, by))
-    hs = round(bar_h_px * 3.1)
+    # 圆角胶囊遮罩展开，与运行时 PIXI.Graphics 遮罩逐像素一致
+    pill_mask = Image.new("L", (bar_w_px, bar_h_px), 0)
+    ImageDraw.Draw(pill_mask).rounded_rectangle([0, 0, max(bar_h_px, fw) - 1, bar_h_px - 1], radius=bar_h_px // 2, fill=255)
+    masked_fill = fill_img.copy()
+    orig_a = masked_fill.getchannel("A")
+    combined_a = Image.composite(orig_a, Image.new("L", (bar_w_px, bar_h_px), 0), pill_mask)
+    masked_fill.putalpha(combined_a)
+    sim.alpha_composite(masked_fill, (bx, by))
+
+    head_scale = float(style_cfg.get("headScale", 3.1))
+    hs = round(bar_h_px * head_scale)
     head_rs = head_img.resize((hs, hs), Image.Resampling.LANCZOS)
     sim.alpha_composite(head_rs, (bx + fw - hs // 2, by + bar_h_px // 2 - hs // 2))
 
     draw = ImageDraw.Draw(sim)
+    status_size = int(style_cfg.get("statusSize", 24))
     f_status = load_font(
-        [Path("/System/Library/Fonts/Hiragino Sans GB.ttc"), Path("/System/Library/Fonts/STHeiti Medium.ttc"), Path("/System/Library/Fonts/Supplemental/Songti.ttc")],
-        24,
+        [status_font_path, Path("/System/Library/Fonts/Hiragino Sans GB.ttc"), Path("/System/Library/Fonts/STHeiti Medium.ttc"), Path("/System/Library/Fonts/Supplemental/Songti.ttc")],
+        status_size,
         index=0,
     )
+    status_color = resolve_rgba_tuple(style_cfg.get("statusColor"), (248, 240, 222, 248))
+    status_shadow = resolve_rgba_tuple(style_cfg.get("shadowColor"), (0, 0, 0, 155))
+    status_stroke_w = int(style_cfg.get("statusStrokeWidth", 0))
+    status_stroke_col = resolve_rgba_tuple(style_cfg.get("statusStrokeColor"), (64, 34, 16, 235))
     draw_centered_text(
         draw,
-        "正在连接云端存档... 68%",
+        "正在备齐鲜果... 68%",
         f_status,
         W / 2,
         H - text_bottom_px - text_h_px / 2,
-        (248, 240, 222, 248),
+        status_color,
+        shadow=status_shadow,
+        stroke_width=status_stroke_w,
+        stroke_fill=status_stroke_col if status_stroke_w > 0 else None,
     )
 
     # 3 个设备裁切视图：9:16 (1080), 19.5:9 (886), 21:9 (822)
@@ -441,7 +542,18 @@ def compose_from_config(
     theme_name = str(cfg.get("theme") or "gold")
     if theme_name not in THEME_ASSETS:
         raise ValueError(f"未知 theme: {theme_name}，可选: {sorted(THEME_ASSETS)}")
-    theme = THEME_ASSETS[theme_name]
+    theme = dict(THEME_ASSETS[theme_name])
+    custom_assets = cfg.get("customAssets") or {}
+    style_cfg = cfg.get("style") or {}
+    bg_grad_cfg = cfg.get("bottomGradient") or {}
+
+    title_color = resolve_rgba_tuple(style_cfg.get("titleColor"), theme["title_color"])
+    advice_color = resolve_rgba_tuple(style_cfg.get("adviceColor"), theme["advice_color"])
+    meta_primary_color = resolve_rgba_tuple(style_cfg.get("metaPrimary"), theme["meta_primary"])
+    meta_secondary_color = resolve_rgba_tuple(style_cfg.get("metaSecondary"), theme["meta_secondary"])
+    ver_color = resolve_rgba_tuple(style_cfg.get("verColor"), theme["ver_color"])
+    shadow_color = resolve_rgba_tuple(style_cfg.get("shadowColor"), (0, 0, 0, 155))
+    night_rgb = resolve_rgb_tuple(style_cfg.get("vignetteRgb"), theme["night_rgb"])
 
     age_rating = str(cfg.get("ageRating") or "8+").strip()
     if age_rating not in CADPA_MAP:
@@ -455,19 +567,32 @@ def compose_from_config(
     # 1. 铺满 1080x1920 主视觉 KV
     canvas = cover_fit_rgba(kv_path, W, H)
 
-    # 2. 叠加团队可复用底部大气暗场渐变底板 PNG（零硬边方框！）
-    plate = load_kit_asset(theme["plate"])
-    if plate.width != W:
-        plate = plate.resize((W, round(plate.height * W / plate.width)), Image.Resampling.LANCZOS)
-    canvas.alpha_composite(plate, (0, H - plate.height))
+    # 2. 底部柔雾承托底板（支持项目自定义柔暖渐变 bottomGradient / 自定义 PNG / 套件底板 / none）
+    plate_spec = custom_assets.get("plate") if "plate" in custom_assets else theme["plate"]
+    if plate_spec in (None, "", "none"):
+        pass
+    elif plate_spec == "gradient":
+        g_rgb = resolve_rgb_tuple(bg_grad_cfg.get("rgb"), night_rgb)
+        g_h = int(bg_grad_cfg.get("height", 620))
+        g_max_a = float(bg_grad_cfg.get("maxAlpha", 0.72))
+        g_pow = float(bg_grad_cfg.get("power", 1.55))
+        grad_img = build_soft_bottom_gradient(W, g_h, g_rgb, max_alpha=g_max_a, power=g_pow)
+        canvas.alpha_composite(grad_img, (0, H - g_h))
+    else:
+        plate, _ = resolve_asset_image(base_dir, custom_assets.get("plate"), theme["plate"])
+        if plate.width != W:
+            plate = plate.resize((W, round(plate.height * W / plate.width)), Image.Resampling.LANCZOS)
+        canvas.alpha_composite(plate, (0, H - plate.height))
 
-    # 轻微四周暗角增强中心聚焦（柔和高斯暗角，非矩形框）
-    vig = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(vig).ellipse((-W * 0.20, -H * 0.06, W * 1.20, H * 1.00), fill=255)
-    vig = vig.filter(ImageFilter.GaussianBlur(88))
-    vig_layer = Image.new("RGBA", (W, H), theme["night_rgb"] + (255,))
-    vig_layer.putalpha(vig.point(lambda v: round((255 - v) * 0.22)))
-    canvas.alpha_composite(vig_layer)
+    # 轻微四周柔光暗角（默认 0.22，晴朗休闲游戏可通过 style.vignetteOpacity 调轻至 0.05~0.08 或 0）
+    vig_opacity = float(style_cfg.get("vignetteOpacity", 0.22))
+    if vig_opacity > 0.001:
+        vig = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(vig).ellipse((-W * 0.20, -H * 0.06, W * 1.20, H * 1.00), fill=255)
+        vig = vig.filter(ImageFilter.GaussianBlur(88))
+        vig_layer = Image.new("RGBA", (W, H), night_rgb + (255,))
+        vig_layer.putalpha(vig.point(lambda v: round((255 - v) * vig_opacity)))
+        canvas.alpha_composite(vig_layer)
 
     # 3. 合成游戏主标题 Logo（柔光背衬 + 立体阴影 + 高清透明 Logo）
     if logo_path and logo_path.exists():
@@ -511,31 +636,38 @@ def compose_from_config(
     badge = badge_src.resize((badge_w, badge_h), Image.Resampling.LANCZOS)
     canvas.alpha_composite(badge, (badge_left, badge_top))
 
-    # 5. 字体准备（优先项目字体，回退系统高品质字体）
+    # 5. 字体准备（优先项目专属字体，按游戏气质自由适配圆体/楷体/手绘体，告别一套宋体走天下）
     fonts_cfg = cfg.get("fonts") or {}
     title_font_p = resolve_path(base_dir, fonts_cfg.get("titleFont"))
     body_font_p = resolve_path(base_dir, fonts_cfg.get("bodyFont"))
     meta_font_p = resolve_path(base_dir, fonts_cfg.get("metaFont"))
+    status_font_p = resolve_path(base_dir, fonts_cfg.get("statusFont")) or title_font_p
+
+    title_size = int(style_cfg.get("adviceTitleSize", 33))
+    body_size = int(style_cfg.get("adviceBodySize", 23))
+    meta_primary_size = int(style_cfg.get("metaPrimarySize", 19))
+    meta_secondary_size = int(style_cfg.get("metaSecondarySize", 18))
+    ver_size = int(style_cfg.get("verSize", 19))
 
     f_advice_title = load_font(
         [title_font_p, Path("/System/Library/Fonts/Supplemental/Songti.ttc"), Path("/System/Library/Fonts/Hiragino Sans GB.ttc")],
-        33,
-        index=1,
+        title_size,
+        index=int(fonts_cfg.get("titleFontIndex", 1 if not title_font_p else 0)),
     )
     f_advice_body = load_font(
         [body_font_p, Path("/System/Library/Fonts/Supplemental/Songti.ttc"), Path("/System/Library/Fonts/Hiragino Sans GB.ttc")],
-        23,
-        index=1,
+        body_size,
+        index=int(fonts_cfg.get("bodyFontIndex", 1 if not body_font_p else 0)),
     )
     f_meta_primary = load_font(
         [meta_font_p, Path("/System/Library/Fonts/Hiragino Sans GB.ttc"), Path("/System/Library/Fonts/STHeiti Medium.ttc"), Path("/System/Library/Fonts/Supplemental/Songti.ttc")],
-        19,
-        index=0,
+        meta_primary_size,
+        index=int(fonts_cfg.get("metaFontIndex", 0)),
     )
     f_meta_secondary = load_font(
         [meta_font_p, Path("/System/Library/Fonts/Hiragino Sans GB.ttc"), Path("/System/Library/Fonts/STHeiti Medium.ttc"), Path("/System/Library/Fonts/Supplemental/Songti.ttc")],
-        18,
-        index=0,
+        meta_secondary_size,
+        index=int(fonts_cfg.get("metaFontIndex", 0)),
     )
 
     # 6. 自底向上计算合规排版区，自动兼容 1~4 行资质扩展（「有多少加多少」）
@@ -595,42 +727,87 @@ def compose_from_config(
         "versionCenterFromBottomPx": H - version_cy,
     }
 
-    # 7. 贴入团队可复用雕塑进度条槽 PNG（内窗 600x18 精确对齐 400x12 × 1.5）
-    slot_img = load_kit_asset(theme["slot"])
-    if bar_w_design != 400:
+    # 7. 贴入进度条槽 PNG（支持项目定制槽框 customAssets.slot + slotWidthPx/slotHeightPx/slotOffsetX/slotOffsetY 精准对齐）
+    slot_img, _ = resolve_asset_image(base_dir, custom_assets.get("slot"), theme["slot"])
+    slot_w_override = bar_cfg.get("slotWidthPx")
+    slot_h_override = bar_cfg.get("slotHeightPx")
+    slot_dx = int(bar_cfg.get("slotOffsetX", 0))
+    slot_dy = int(bar_cfg.get("slotOffsetY", 0))
+    if slot_w_override and slot_h_override:
+        slot_img = slot_img.resize((int(slot_w_override), int(slot_h_override)), Image.Resampling.LANCZOS)
+    elif slot_w_override:
+        sw = int(slot_w_override)
+        sh = round(slot_img.height * sw / slot_img.width)
+        slot_img = slot_img.resize((sw, sh), Image.Resampling.LANCZOS)
+    elif bar_w_design != 400 and not custom_assets.get("slot"):
         sx = (bar_w_design * SCALE) / 600.0
         slot_img = slot_img.resize((round(slot_img.width * sx), slot_img.height), Image.Resampling.LANCZOS)
-    canvas.alpha_composite(slot_img, ((W - slot_img.width) // 2, bar_cy - slot_img.height // 2))
+    canvas.alpha_composite(slot_img, ((W - slot_img.width) // 2 + slot_dx, bar_cy - slot_img.height // 2 + slot_dy))
 
-    # 8. 贴入团队可复用《健康游戏忠告》菱纹饰线 PNG + 金字标题 + 48 字忠告
-    div_img = load_kit_asset(theme["divider"])
-    canvas.alpha_composite(div_img, ((W - div_img.width) // 2, advice_title_cy - div_img.height // 2))
+    # 8. 《健康游戏忠告》标题装饰（支持 customAssets.divider="dots"/"none"/自定义PNG/默认套件）+ 48 字忠告
+    div_spec = custom_assets.get("divider") if "divider" in custom_assets else theme["divider"]
     draw = ImageDraw.Draw(canvas)
-    draw_centered_text(draw, HEALTH_TITLE, f_advice_title, W / 2, advice_title_cy, theme["title_color"])
-    draw_centered_text(draw, HEALTH_LINES[0], f_advice_body, W / 2, advice_line1_cy, theme["advice_color"])
-    draw_centered_text(draw, HEALTH_LINES[1], f_advice_body, W / 2, advice_line2_cy, theme["advice_color"])
+    title_stroke_w = int(style_cfg.get("titleStrokeWidth", 0))
+    title_stroke_col = resolve_rgba_tuple(style_cfg.get("titleStrokeColor"), (68, 36, 16, 230))
+    if div_spec == "dots":
+        tw_title = text_width(draw, HEALTH_TITLE, f_advice_title)
+        dot_color = resolve_rgba_tuple(style_cfg.get("dividerDotColor"), title_color)
+        for sign in (-1, 1):
+            dx1 = W / 2 + sign * (tw_title / 2 + 24)
+            dx2 = W / 2 + sign * (tw_title / 2 + 44)
+            draw.ellipse([dx1 - 4.5, advice_title_cy - 4.5, dx1 + 4.5, advice_title_cy + 4.5], fill=dot_color)
+            draw.ellipse([dx2 - 2.5, advice_title_cy - 2.5, dx2 + 2.5, advice_title_cy + 2.5], fill=(dot_color[0], dot_color[1], dot_color[2], 185))
+    elif div_spec not in (None, "", "none"):
+        div_img, _ = resolve_asset_image(base_dir, custom_assets.get("divider"), theme["divider"])
+        canvas.alpha_composite(div_img, ((W - div_img.width) // 2, advice_title_cy - div_img.height // 2))
+        draw = ImageDraw.Draw(canvas)
+
+    draw_centered_text(
+        draw,
+        HEALTH_TITLE,
+        f_advice_title,
+        W / 2,
+        advice_title_cy,
+        title_color,
+        shadow=shadow_color,
+        stroke_width=title_stroke_w,
+        stroke_fill=title_stroke_col if title_stroke_w > 0 else None,
+    )
+    draw_centered_text(draw, HEALTH_LINES[0], f_advice_body, W / 2, advice_line1_cy, advice_color, shadow=shadow_color)
+    draw_centered_text(draw, HEALTH_LINES[1], f_advice_body, W / 2, advice_line2_cy, advice_color, shadow=shadow_color)
 
     # 9. 绘制动态合规资质行（按实有资质自动编排）
     for idx, (line_text, font, is_primary) in enumerate(comp_lines):
         cy_line = meta_top_cy + idx * meta_step
-        col = theme["meta_primary"] if is_primary else theme["meta_secondary"]
-        draw_centered_text(draw, line_text, font, W / 2, cy_line, col, shadow=(0, 0, 0, 145), shadow_offset=(0, 1))
+        col = meta_primary_color if is_primary else meta_secondary_color
+        draw_centered_text(draw, line_text, font, W / 2, cy_line, col, shadow=shadow_color, shadow_offset=(0, 1))
 
     outputs = cfg.get("outputs") or {}
-    # 10. 输出 Unity 运行时纯净底图（不含静态版本号，运行时由 AppVersionInfo.Display 动态叠放，零重复！）
+    jpeg_quality = int(outputs.get("jpegQuality", 92))
+    jpeg_subsampling = int(outputs.get("jpegSubsampling", 0))
+    # 10. 输出运行时纯净底图（不含静态版本号，运行时由动态版本组件叠放，零重复！）
     unity_cover = resolve_path(base_dir, outputs.get("unityCover"))
     if unity_cover:
         unity_cover.parent.mkdir(parents=True, exist_ok=True)
-        canvas.convert("RGB").save(unity_cover, format="JPEG", quality=92, subsampling=0, optimize=True)
+        canvas.convert("RGB").save(
+            unity_cover,
+            format="JPEG",
+            quality=jpeg_quality,
+            subsampling=jpeg_subsampling,
+            optimize=True,
+        )
         print(f"  [OK] Unity 运行时统一封面 -> {unity_cover} ({W}x{H}, {unity_cover.stat().st_size // 1024}KB)")
 
-    # 同步团队可复用进度条填充与流光星芒 PNG 到工程，供 Unity/Pixi 运行时零手绘直接复用
-    for key, asset_key in (("unityBarFill", "fill"), ("unityBarHead", "head")):
+    # 同步进度条填充与流光/萌物前端 PNG 到工程（优先 customAssets，回退团队套件）
+    fill_img_resolved, fill_src_path = resolve_asset_image(base_dir, custom_assets.get("fill"), theme["fill"])
+    head_img_resolved, head_src_path = resolve_asset_image(base_dir, custom_assets.get("head"), theme["head"])
+    for key, src_p in (("unityBarFill", fill_src_path), ("unityBarHead", head_src_path)):
         dst = resolve_path(base_dir, outputs.get(key))
         if dst:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(KIT_DIR / theme[asset_key], dst)
-            print(f"  [OK] 复用套件素材 {theme[asset_key]} -> {dst}")
+            if src_p.resolve() != dst.resolve():
+                shutil.copyfile(src_p, dst)
+            print(f"  [OK] 同步进度条素材 {src_p.name} -> {dst}")
 
     # 11. 输出微信小游戏启动封面（在完全同一底图底部安全区印刻动态真实版本号 vX.Y.Z）
     ver = (override_version or "").strip().lstrip("vV")
@@ -643,15 +820,21 @@ def compose_from_config(
     wx_draw = ImageDraw.Draw(wx_canvas)
     f_ver = load_font(
         [meta_font_p, Path("/System/Library/Fonts/Hiragino Sans GB.ttc"), Path("/System/Library/Fonts/Helvetica.ttc")],
-        19,
+        ver_size,
         index=0,
     )
-    draw_centered_text(wx_draw, ver_label, f_ver, W / 2, version_cy, theme["ver_color"], shadow=(0, 0, 0, 165), shadow_offset=(0, 1))
+    draw_centered_text(wx_draw, ver_label, f_ver, W / 2, version_cy, ver_color, shadow=shadow_color, shadow_offset=(0, 1))
 
     wechat_cover = resolve_path(base_dir, outputs.get("wechatCover"))
     if wechat_cover:
         wechat_cover.parent.mkdir(parents=True, exist_ok=True)
-        wx_canvas.convert("RGB").save(wechat_cover, format="JPEG", quality=92, subsampling=0, optimize=True)
+        wx_canvas.convert("RGB").save(
+            wechat_cover,
+            format="JPEG",
+            quality=jpeg_quality,
+            subsampling=jpeg_subsampling,
+            optimize=True,
+        )
         print(f"  [OK] 微信启动封面 -> {wechat_cover} ({W}x{H}, {wechat_cover.stat().st_size // 1024}KB, 版本 {ver_label})")
 
     # 12. 对齐修补微信 game.js loadingPageConfig
@@ -663,7 +846,16 @@ def compose_from_config(
     # 13. 可选生成多屏安全区验收图
     audit_path = preview_out or resolve_path(base_dir, outputs.get("previewAudit"))
     if audit_path:
-        render_preview_audit(wx_canvas, resolved_bar, theme, audit_path)
+        render_preview_audit(
+            wx_canvas,
+            resolved_bar,
+            theme,
+            audit_path,
+            fill_img_src=fill_img_resolved,
+            head_img_src=head_img_resolved,
+            status_font_path=status_font_p,
+            style_cfg=style_cfg,
+        )
 
     return {
         "version": ver_label,

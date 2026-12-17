@@ -11,7 +11,7 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "summary": "竖屏安全区、胶囊避让、双字重商业圆体与零重影12向圆周同色系字效（CrispCandyText/光学居中）、海外休闲三段式局内UI设计原则、高定9-Slice雕金珐琅胶囊、一体化低噪手绘面板与禁AI程序椭圆文字框、黄金5级大字阶、同心圆角进度条、纯平面哑光手绘2D UI、2048高清TMP SDF、一线主城与旗舰多榜",
   "keywords": [
     "安全区",
@@ -99,7 +99,10 @@
     "12向圆周描边",
     "同色系描边",
     "光学居中",
-    "CrispCandyText"
+    "CrispCandyText",
+    "定制启动页",
+    "进度条适配",
+    "忠告字体适配"
   ],
   "engines": [
     "any"
@@ -134,6 +137,8 @@
       "hot-pot/src/gameobjects/DailyActivityOverlay.ts",
       "hot-pot/src/gameobjects/BowlMechanicIntroOverlay.ts",
       "hot-pot/src/utils/storybookResultKits.ts",
+      "hot-pot/loading-cover.json",
+      "hot-pot/src/gameobjects/LoadingOverlay.ts",
       "game2D_cat/Assets/DressSort/Scripts/Screens/GameHud.cs",
       "game2D_cat/Assets/DressSort/Scripts/View/HeroStageSingleton.cs",
       "game2D_cat/Assets/DressSort/Scripts/View/CrispCandyText.cs",
