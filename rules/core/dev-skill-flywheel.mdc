@@ -7,9 +7,17 @@ alwaysApply: true
 
 团队跨项目**开发（`10-dev`）· 运营（`20-ops`）· 发行（`30-pub`）**经验统一沉淀于本机 `game-skills` 仓库（下文以 `$DEV_SKILL_ROOT` 指代，严禁在规则与通用 Skill 中硬编码个人用户名绝对路径）。所有游戏项目遵循「**先查下限 → 探索上限 → 实证回流**」双向演化闭环。
 
-## 1. 新项目启动 / 迭代开工前（防坑闸门：先查下限，再探上限）
+## 1. 新项目启动 / 迭代开工前（防坑闸门：先查状态与下限，再探上限）
 
-1. **共享上下文对齐**：开工或出运营/发行方案前，优先核对 `<工程>/docs/00-game-context.md`（由 `game-product-context` 维护），确保研发、运营与发行对齐同一套卖点、人群、商业模式与合规状态。
+1. **游戏真实生命周期状态先查铁律（Stage-First Gate，必查）**：
+   - 开工、评审上线标准、或提出功能/运营方案前，**必须先确认该游戏当前真实的上线与过审状态**，双真源互验：
+     - **线上实时真源**：**GameOS**（`game-analysis` 版本中心过审/外网版本状态，及 `/game-analysis/api/ai/v1/studio-summary`、`/game-analysis/api/ai/v1/game-facts` 实时线上活跃状态）；
+     - **工程同步真源**：`<工程>/docs/00-game-context.md`（由 `game-product-context` 维护的 `lifecycle_stage`、过审状态与卖点/商业模式）。
+   - **严格按真实阶段约束需求范围，严禁越阶段拍脑袋**：
+     - **`concept` / `prototype`（立项/原型）**：只验证核心玩法钩子与 `game-prototype-floors`，严禁提前铺陈外围系统；
+     - **`pre_launch` / `in_review`（筹备上线 / 备案或过审中，尚未正式上线）**：严格对标 `producer-v1-launch-scope-standard.md` 聚焦 **v1.0 首版各维度上线达标**（新手指引 FTUE 全链无断层、55/80/15 内容跑道、6 大经济闭环红线、基础运维工具如可输入热配兑换码/邮件箱/广告位拆分与无填充兜底、8 维上线门禁 0 P0），**严禁向未上线游戏推销或开发「流失老玩家回归召回、D30 流失挽留、多赛季跨服」等上线后功能**；
+     - **`soft_launch`（过审软测 / 小流量验证）**：以 GameOS 真实 5 漏斗、D1/D7 留存、eCPM 与 CPI 数据驱动止血与调优；
+     - **`live_scaling`（正式放量 / 存量长线期）**：基于 GameOS 真实存量与流失队列数据，再推进周期轮换活动、社交裂变与流失回流运营。
 2. **分域查下限**：
    - **研发侧**：按工程指纹识别引擎（`package.json` 含 `pixi.js` → `pixijs-ts-minigame`；`ProjectSettings/ProjectVersion.txt` 存在 → `unity-tuanjie`），**必须查阅**对应引擎 `references/pitfalls.md` 与 `game-perf-memory`。
    - **运营侧**：涉及埋点、留存/关卡诊断、热更活动或商业化调优，先查 `20-ops/` 对应 Skill 与 `rules/ops/` 红线。
