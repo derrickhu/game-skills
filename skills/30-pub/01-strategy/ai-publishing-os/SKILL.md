@@ -11,11 +11,11 @@ description: >-
   traffic loops, or running live publishing data & evolution reviews.
 ---
 
-# AI 驱动游戏发行与多游矩阵获客操作系统（`ai-publishing-os` v2.2）
+# AI 驱动游戏发行与多游矩阵获客操作系统（`ai-publishing-os` v2.4）
 
-本 Skill 是工作室 `30-pub` 发行域的**顶层 AI Agent 发行总控（battle-tested）**，把「市场侦察 → 真 30fps 实机采录 → 真人老梗 v6 多模态出片 → 五平台 AI 自动发片与公开达人领料站 → 15 游矩阵互导 → 48h 实时转化脉冲与 09:00 无人值守晨报 → 跨游技能与基因自进化」闭环化运行。
+本 Skill 是工作室 `30-pub` 发行域的**顶层 AI Agent 发行总控（battle-tested）**，把「**实时热梗与业界最新爆款侦察** → **游戏最新版本真 30fps 实机采录** → **自迭代演化工艺工坊（不断叠高制作上限 + 淘汰老工艺）** → **五平台 AI 全自动错峰发片与身份失效首屏自愈** → **15 游矩阵互导** → **站外定时推送汇报 + 48h 数据裁决** → **工艺账本与技能仓自进化**」闭环化运行。
 
-> **核心原则**：AI 承担 **90%** 的工业化重活（采录、成片、100/100 质检、五平台精编文案、CDN 托管、本机受托自动上传与数据回流、09:00 晨报与 15 游生态体检）；负责人只做 **10%** 的高杠杆动作（一次扫码授权、审核一键批准、外部达人/平台挂载拍板、所有付费预算 `Draft-Only` 确认）。**严禁绕过平台安全验证或越权动预算。**
+> **AI 原生人机分工原则**：官号自然流运营（侦察、最新版采录、成片、100/100 质检、五平台精编文案、黄金时段自动错峰发片、站外定时推送汇报、高潜可买量候选单提炼）由 **AI 全托管自动运行**；站点核心只向老板展示**纯净核心数据**与**全站首屏身份失效弹窗**（仅真正掉线或卡验证时弹窗，刷完码后端自动恢复后续队列；临期不打扰）。**付费买量预算/启停、微信/抖音商店提审发外网继续坚守人工确认红线，严禁绕过平台安全验证或越权动预算。**
 
 ---
 
@@ -52,10 +52,10 @@ description: >-
 - 核查 **缺 `launch_scene` 占比**（老版 SDK 若导致 `> 30%` 自然量归因失明，先推新版发外网补齐观测）；
 - 核查 **14 天百新变现（`rev_per_100_new_cny`）与 oCPX 三门禁**，锁定「🔥主力放大」现金牛与「漏水待修」产品（首关通关 `< 75%` 或广告曝光率 `< 85%` 严禁盲目买量）。
 
-### Step 2 · 无水印实机采录 + Cinema Forge v6 成片 + 100/100 门禁
-1. 采录真 `30fps` 无水印纯实机母带（PixiJS 走 Playwright `canvas.captureStream(30)` 零改动抓取；Unity 走 `gameplay-promo-pipeline`），上传 CDN 同步挂载至公开达人领料站（`/creator-kit/:gameKey`）；
-2. 用 Google Flow（Veo 3.1-Lite 9:16）生成 4.5–5.5s 真人老梗钩子 + Vidu TTS 分拍口播 + 原生 BGM/SFX，经 `forge_cinema_video.py` 合成并强制过 `audit_cinema_video.py --require-brand` **100/100** 与 1fps 接触表目检；
-3. 按 5 平台原生语境生成 100 分精编文案入队 `pending_review`（优先覆盖已实证 5–30 倍放大的第 6 爆款角度「热游/经典玩法平替借势 `comparative_substitute`」与 `3:4` 小红书 4 图编辑卡 / `16:9` B 站 60s 开发实录；严禁重复标题刷同一账号，严禁为未接兑换码 UI 的游戏编造假口令）。
+### Step 2 · 最新版本实机采录 × 实时热梗业界侦察 × 自演化出片（100/100 门禁）
+1. **最新版本实机校验（严禁老版本录屏）**：先跑 `ua-creative-factory/scripts/check_creative_freshness.py` 比对目标游戏最新版本号与近期视觉/玩法 Git 提交；凡游戏有更新，先按最新构建重录真 `30fps` 无水印纯实机母带并写 `.capture_meta.json`、同步刷新公开达人领料站（`/creator-kit/:gameKey`）；
+2. **先搜当日热梗与业界最新爆款素材**：动笔前必须用 `search_web` + `game-research-ref` 检索当周短视频热梗与同品类近 14 天跑量 Top 素材，落盘《本轮热梗与业界对标侦察单》并从 `ua-creative-factory/references/craft-evolution-ledger.json` 挑选 ≥ 1 项 `frontier_experiments` 前沿技法，严禁触碰 `retired_techniques` 淘汰工艺；
+3. 合成 1080p 成片并强制过 `audit_cinema_video.py --require-brand` **100/100** + 1fps 接触表目检，按五平台养号红线（抖音新号严格 1 条/天晚 19:00、快手 ≥6h、小红书零站外词 1 条/天、视频号 1–2 条/天、B 站 2 天 1 条）经 100/100 文案门禁与标题全量查重后**直接自动错峰排期发片**。
 
 ### Step 3 · 五平台受托自动发片 + 智能错峰排期预演与挂链补齐
 依托本机常驻执行器 `cn.luckygua.release-runner`（`multi-platform-publisher.mjs` + `wx-channels-publisher.mjs`）实现 5 平台（视频号 / 抖音 / 快手 / 小红书 / B站）独立持久化 Profile 保活与一键批准自动发布：

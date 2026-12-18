@@ -1,0 +1,20 @@
+---
+description: 视频素材制作三铁律：必用游戏最新版本实机、必先搜当日热梗与业界最新爆款素材、必持续抬升制作上限并淘汰老工艺（自迭代演化）
+alwaysApply: true
+---
+
+# 视频内容自迭代演化铁律（Latest Build × Live Trend Radar × Craft Escalation）
+
+工作室所有官号短视频、达人样片与买量视频严禁“按老经验套模板、用旧版本录屏吃老本”。每次新产视频前必须强制过以下三道门禁（详尽流程与工艺世代账本按需加载 `ua-creative-factory/references/craft-self-evolution-protocol.md`）：
+
+1. **最新版本实机铁律（Latest-Build-Only Footage）**：
+   - 开拍前必须核对目标游戏工程的最新版本号与近期美术/UI/核心玩法 Git 提交（可运行 `ua-creative-factory/scripts/check_creative_freshness.py`）；
+   - 凡游戏有可见美术、UI、角色或玩法改版，**严禁复用旧版本实机母带**，必须先按最新可运行版本重新采录真 30fps 无水印实机并同步更新 `.capture_meta.json`。
+2. **先看业界与热梗再动笔（Live Trend & Industry Radar First）**：
+   - 严禁凭脑内固定旧套路直接写分镜！每次做新片前必须先实时检索（`search_web` / `game-research-ref`）：
+     1. 当下短视频平台最新热梗、评论区高互动情绪句式与生活反差话题；
+     2. 同品类业界近 14 天跑量 Top 视频素材的前 3 秒开场结构、剪辑运镜与音频设计。
+   - 先落盘简明侦察单（记录借鉴点与差异化），再写脚本与分镜。
+3. **持续突破工艺上限 + 实证淘汰旧工艺（Self-Evolving Craft Loop）**：
+   - 每批次新片须查阅 `ua-creative-factory/references/craft-evolution-ledger.json`：严禁触碰 `retired_techniques` 已淘汰工艺，且至少选取 **1 项 `frontier_experiments` 前沿技法**实测拉高制作天花板；
+   - 上线 48h/7d 拿到 GameOS 真实播放/互动/搜一搜转化后，胜出新工艺晋升为新基线、低效旧方式标记 `retired` 永久淘汰，并写回 `$DEV_SKILL_ROOT` 完成跨项目自进化。

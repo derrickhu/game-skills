@@ -12,8 +12,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "2.3.0",
-  "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：5 大一级支柱 CPO 指挥舱、五平台真实会话倒计时与防假 Cookie 提前续期、达人公开总站与商务直联高佣闭环、跨批次防撞车错峰排期、曝光→进游 48h 基因赛马与 09:00 无人值守迭代",
+  "version": "2.4.0",
+  "summary": "AI 原生全托管五平台游戏发行与自迭代内容操作系统：最新版本实机强门禁、先搜热梗与业界爆款再拍片、工艺世代自演化与老套路淘汰、全站身份失效首弹自愈、纯净数据看板与站外定时推送汇报",
   "aliases": [
     "publishing-os",
     "ai-publishing-ecosystem",
@@ -62,7 +62,8 @@
     "truth_sources": [],
     "rules": [
       "no-fabricated-metrics.mdc",
-      "ua-budget-and-compliance-guardrail.mdc"
+      "ua-budget-and-compliance-guardrail.mdc",
+      "video-craft-freshness-and-evolution.mdc"
     ]
   },
   "shared_context_reads": [
@@ -76,6 +77,6 @@
       "checked_at": "2026-12-08"
     }
   ],
-  "last_audited": "2026-12-13",
+  "last_audited": "2026-12-19",
   "owner": "dk-studio"
 }

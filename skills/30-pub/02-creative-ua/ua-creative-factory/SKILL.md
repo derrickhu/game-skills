@@ -19,18 +19,19 @@ description: >-
 - **做什么**：爆款竞品素材拆解（联动 `game-research-ref`）、3 秒前钩子/短剧冲突/副玩法反差/失败诱导脚本编写、镜头级分镜与 AI 生图/生视频 Prompt 矩阵、素材 5 天疲劳监测与模块化重组迭代。
 - **不做什么**：不直接操作广告后台建计划/调出价（交由 `ua-campaign-ops`），不打包交互式 HTML 可玩广告（交由 `playable-ad-pipeline`）。
 
-## 2. 核心工作流（模块化 3×3 测试矩阵）
+## 2. 核心工作流（最新版本 × 实时热梗业界侦察 × 模块化自演化矩阵）
 
 ```
-- [ ] Step 1: 读取 `<工程>/docs/00-game-context.md`，锁定核心爽点、受众痛点、禁用词与前 3 分钟实机对齐底线（严禁严重货不对板与未授权 IP）
-- [ ] Step 2: 结合 `game-research-ref` 拆解品类近 14 天跑量 Top 素材的「前 3 秒视觉钩子 + 情绪反转点 + CTA」
-- [ ] Step 3: 参照 `references/hook-formulas-2026.md` 设计 **3 种角度 × 3 个前 3 秒钩子变体**（共 9 条结构化分镜脚本，每条 15–25 秒，竖屏 9:16 优先）
-- [ ] Step 4: 按资产类型批量工业化生产并自动打 `creative_id` 基因标签：
-      - 角色/关键帧底图 + TTS 情绪口播/BGM → `vertex-media`；音画剧情前 3 秒钩子 → `colab-gpu-studio`（MiniMax-H3）
-      - 真 30fps 实机中段素材 → `gameplay-promo-pipeline`
-      - 运行 `scripts/batch_remix_ua_videos.py` 自动裂变 3×3 竖屏 9:16 买量视频并产出 `creative_registry.json/csv`（直接导入 `game-analysis /api/publishing/creatives`）
-      - 达人/KOC 合作运行 `scripts/gen_creator_brief_pack.py` 一键产出 5 人设防查重脚本包与唯一口令码表 `gift_code_attribution_map.json`
-- [ ] Step 5: 上线后经 `publishing-attribution-loop` 按 48h/5 天追踪创意基因排行榜（CTR、3 秒完播、D1 留存与估算 LTV）：保留赢家主体，高频只替换「前 3 秒钩子 + BGM + 首帧封面」低成本续命
+- [ ] Gate 0A (最新版本实机强门禁): 运行 `scripts/check_creative_freshness.py --project <工程> --footage <纯实机.mp4>` 核对游戏最新版本号与近期视觉/玩法提交；凡游戏有更新严禁复用老版本录屏，必先按最新构建经 `gameplay-promo-pipeline` 重新采录真 30fps 无水印实机并 `--write-capture-meta`
+- [ ] Gate 0B (实时热梗 × 业界最新素材先看再拍): 严禁靠固定经验吃老本！每次动笔前先用 `search_web` + `game-research-ref` 实时搜索当周短视频热梗/高共鸣情绪句式 + 同赛道近 14 天跑量 Top 爆款视频（拆前 3 秒结构/运镜/音效），落盘 7 天内有效的《本轮热梗与业界对标侦察单》
+- [ ] Step 1: 读取 `<工程>/docs/00-game-context.md` 与 `references/craft-evolution-ledger.json`，锁定最新版本核心卖点与禁用词，确保零触碰 `retired_techniques` 已淘汰老工艺，且本批至少实测 1 项 `frontier_experiments` 前沿技法抬升上限
+- [ ] Step 2: 参照 `references/hook-formulas-2026.md` 与侦察单设计 **3 种角度 × 3 个前 3 秒钩子变体**（竖屏 9:16，15–25 秒）
+- [ ] Step 3: 工业化生产并打 `creative_id` + 工艺试验标签：
+      - 5s 自然光真人电影感钩子 → `vidu-video-gen`（Vidu Q3-Turbo 1080p，2fps 肉眼验脸验手，强制 `fx="clean"`）或 `vertex-media` / `colab-gpu-studio`
+      - 最新版本真 30fps 实机中段素材 → `gameplay-promo-pipeline`
+      - 合成与 8 维 100/100 门禁 → `scripts/forge_cinema_video.py` + `scripts/audit_cinema_video.py --require-brand` + `scripts/check_creative_freshness.py --cinema-spec <spec.json>`
+      - 轻测裂变与达人包 → `scripts/batch_remix_ua_videos.py`、`scripts/gen_creator_brief_pack.py`
+- [ ] Step 4 (48h 自迭代演化闭环): 上线 48h/7d 经 `publishing-attribution-loop` 拉取 GameOS 真实播放/互动/搜一搜与转化数据，按 `references/craft-self-evolution-protocol.md` 执行 Keep/Promote/Retire：胜出前沿技法晋升 `active_standards`，连续低效老套路永久移入 `retired_techniques`，写回 `craft-evolution-ledger.json` 与 `$DEV_SKILL_ROOT`
 ```
 
 ## 3. 确定性批量出片、电影级 Cinema Forge v3.2 与达人脚本工具
@@ -48,7 +49,12 @@ description: >-
 ```bash
 UA_SCRIPTS="$DEV_SKILL_ROOT/skills/30-pub/02-creative-ua/ua-creative-factory/scripts"
 
-# 1. Cinema Forge v3.1 电影级 1080p 竖屏短视频母带工坊（自动产出成片 + 封面 + 1fps 故事板 + .cinema_meta.json）
+# 0. 制片前最新版本实机鲜度 + 热梗业界侦察 + 淘汰老工艺门禁（未过返回非 0）
+python3 "$UA_SCRIPTS/check_creative_freshness.py" --project <游戏工程路径> --footage <pure_30fps.mp4> --trend-brief <侦察单.md> --require-trend
+# （每次按最新构建重录 30fps 纯实机后立刻写入版本指纹）
+python3 "$UA_SCRIPTS/check_creative_freshness.py" --write-capture-meta --project <游戏工程路径> --footage <pure_30fps.mp4>
+
+# 1. Cinema Forge v3.2 电影级 1080p 竖屏短视频母带工坊（自动产出成片 + 封面 + 1fps 故事板 + .cinema_meta.json）
 /usr/bin/python3 "$UA_SCRIPTS/forge_cinema_video.py" <cinema_spec.json>
 
 # 2. 8 维自动化品质与品牌口播门禁（含口播游戏名/入口校验与零截断校验，未达标返回非 0）
@@ -63,5 +69,7 @@ python3 "$UA_SCRIPTS/gen_creator_brief_pack.py" <creator_plan.json> --out-dir <o
 
 ## 4. 关键参考与合规红线
 
-- 2026 小游戏 6 大高 CTR 钩子公式与 18 秒节奏分镜模板：[references/hook-formulas-2026.md](references/hook-formulas-2026.md)
-- **合规硬红线**（`rules/pub/ua-budget-and-compliance-guardrail.mdc`）：严禁虚假现金提现承诺、擦边画面、盗用他游实机/IP 素材；若使用副玩法钩子吸量，必须同步反馈 `10-dev/01-design` 在前 3 分钟内提供真实对应关卡。
+- **视频内容自迭代演化协议（最新版实机 × 实时热梗与业界对标 × 工艺升级与淘汰闭环）**：[references/craft-self-evolution-protocol.md](references/craft-self-evolution-protocol.md)
+- **工作室工艺世代演化账本（现役标准 / G4 前沿试验田 / 永久淘汰黑名单）**：[references/craft-evolution-ledger.json](references/craft-evolution-ledger.json)
+- 2026 小游戏 7 大高 CTR 钩子公式与 18 秒节奏分镜模板：[references/hook-formulas-2026.md](references/hook-formulas-2026.md)
+- **合规硬红线**（`rules/pub/ua-budget-and-compliance-guardrail.mdc` & `rules/pub/video-craft-freshness-and-evolution.mdc`）：严禁虚假现金提现承诺、擦边画面、盗用他游实机/IP 素材、沿用游戏旧版本录屏；若使用副玩法钩子吸量，必须同步反馈 `10-dev/01-design` 在前 3 分钟内提供真实对应关卡。

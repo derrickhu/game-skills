@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "current_generation": "G3.2",
+  "updated_at": "2026-12-19T00:45:00+08:00",
+  "owner": "dk-studio",
+  "policy": {
+    "require_latest_game_build": true,
+    "require_live_trend_and_competitor_scout_before_script": true,
+    "min_frontier_experiments_per_batch": 1,
+    "promotion_rule": "48h/7d 真实数据跑赢同平台当前基线 >= 1.5x（或 3 秒完播/互动率显著抬升）即可晋升为 active_standards，并同步淘汰被超越的旧工艺",
+    "retirement_rule": "连续 2 批低于同平台基线 50%、或出现明确画质/合规/体验硬伤的工艺，立即移入 retired_techniques 永久禁用"
+  },
+  "active_standards": [
+    {
+      "id": "G3_LATEST_BUILD_30FPS",
+      "name": "最新版本真 30fps 无水印实机母带",
+      "category": "capture",
+      "promoted_at": "2026-12-19",
+      "spec": "每次制片前校验游戏工程最新版本与视觉/玩法提交；若有更新必重录真 30fps 无水印无 GM 纯实机并写入 .capture_meta.json"
+    },
+    {
+      "id": "G3_NATURAL_LIVE_HOOK_5S",
+      "name": "Vidu Q3-Turbo 1080p 自然光写实真人 5 秒钩子（2fps 肉眼验脸验手）",
+      "category": "hook",
+      "promoted_at": "2026-12-18",
+      "spec": "自然光影、自然人眼（零彩光反光）、自然五指、手机屏微偏避镜头、零画面文字；合成前必须抽 2fps 接触表人工验帧；使用 fx=clean 防 24fps 变速失步"
+    },
+    {
+      "id": "G3_BEAT_LOCKED_5TRACK_AUDIO",
+      "name": "4 段分拍锁帧口播 + 游戏原生 BGM 闪避 + 踩点原生 SFX + -14 LUFS 母带",
+      "category": "audio",
+      "promoted_at": "2026-12-13",
+      "spec": "口播拆 3-4 短句去静音精确落点（零重叠、尾余量>=0.3s），明确念出游戏全名与通用搜索入口（微信搜一搜），BGM 侧链闪避 -10dB，叠加实机真实打击/收获音效"
+    },
+    {
+      "id": "G3_TRANSLUCENT_NATIVE_BAR",
+      "name": "尾帧动态实机 + 通透底部原生搜一搜浮条（native_bar）",
+      "category": "cta",
+      "promoted_at": "2026-12-13",
+      "spec": "最后 3.6-4.0 秒保持高动态实机继续播放，仅在底部安全区浮出游戏真实 Icon + 搜索指引条（end_motion_mad >= 1.0）"
+    },
+    {
+      "id": "G3_DUAL_100_GATES",
+      "name": "8 维 Cinema Audit 100/100 + 五平台 Copy Lint 100/100 + 零历史重名",
+      "category": "qa",
+      "promoted_at": "2026-12-18",
+      "spec": "audit_cinema_video.py --require-brand 必过 100/100；五平台文案必过 lintPublishingCopy 100/S；小红书绝对零站外引流词且首评留空；无兑换码游戏 gift_code 必为空"
+    }
+  ],
+  "frontier_experiments": [
+    {
+      "id": "G4_LIVE_HOT_MEME_DUAL_VOICE",
+      "name": "当周实时热梗 × 双人快剪对话配音",
+      "category": "hook_audio",
+      "status": "experimental",
+      "hypothesis": "用当周刚火的真实生活/职场热梗 + 双人一捧一逗分角色配音替代单人旁白，预计可将快手/抖音评论率与转发率抬升 2x+",
+      "success_metric": "快手 >= 3,500 播或抖音冷启破 500 播，且互动率 >= 1.0%"
+    },
+    {
+      "id": "G4_FIRST_PERSON_HAND_TRANSITION",
+      "name": "第一人称实拍手滑屏无缝转场切入最新版本满屏高光",
+      "category": "camera_edit",
+      "status": "experimental",
+      "hypothesis": "前 2 秒真实生活场景手持滑屏直切满屏清场/合体大招，降低广告感、拉升小红书与抖音前 3 秒完播",
+      "success_metric": "抖音/小红书单条突破 500 播且完播体感优于传统短剧"
+    },
+    {
+      "id": "G4_SPLIT_SCREEN_FAIL_VS_PRO",
+      "name": "前 3 秒上下/左右分屏「手残翻车 vs 满分连消」强视觉对比",
+      "category": "hook_visual",
+      "status": "experimental",
+      "hypothesis": "零剧情铺垫直给玩法胜负反差，专克信息流前 1.5 秒快划，直接测试纯玩法向买量上限",
+      "success_metric": "视频号 >= 500 播或快手 >= 2,500 播，可直推付费买量复测 CTR"
+    },
+    {
+      "id": "G4_ASMR_SFX_LEAD_IN",
+      "name": "前 0.5 秒超高质感物理 ASMR 音效抢先抓耳（领先口播 0.2s）",
+      "category": "audio",
+      "status": "experimental",
+      "hypothesis": "掀布脆响/瓷珠碰撞/连消爆发/抽卡天雷音效抢先 0.2s 触发多巴胺停顿，提高无意识刷屏停留率",
+      "success_metric": "同题材对比组平均播放提升 >= 30%"
+    },
+    {
+      "id": "G4_PARALLEL_AB_HOOK_RACE",
+      "name": "同最新版实机母带 × 双差异化热梗前 5 秒平行赛马",
+      "category": "methodology",
+      "status": "experimental",
+      "hypothesis": "固定中后段最新版高光实机，只花 65 积分多测 1 组全新业界热梗前 5 秒，48h 拿真实赛马数据直接淘汰输家",
+      "success_metric": "单轮必分胜负并形成明确 Keep/Retire 写回"
+    }
+  ],
+  "retired_techniques": [
+    {
+      "id": "G0_STATIC_SLIDESHOW",
+      "name": "静态游戏截图 + zoompan 晃动伪装实机",
+      "retired_at": "2026-12-06",
+      "reason": "一眼廉价 PPT 感，前 3 秒划走率极高，audit_cinema_video hookMAD/midMAD 直接拦截"
+    },
+    {
+      "id": "G1_FLAT_2D_AI_CARTOON_HOOK",
+      "name": "廉价扁平 2D AI 卡通开场短剧",
+      "retired_at": "2026-12-10",
+      "reason": "视觉廉价易与低质换皮广告混淆，远不如写实电影感真人/0秒高燃纯实机"
+    },
+    {
+      "id": "G1_MONOTONE_LONG_VO",
+      "name": "整条 10 秒以上平板长句口播 + 结尾 3 秒死寂",
+      "retired_at": "2026-12-12",
+      "reason": "声画节奏脱节、尾端漏播或静音尴尬，永久改用 3-4 段分拍锁帧口播"
+    },
+    {
+      "id": "G1_NEON_GLOW_EYES_PROMPT",
+      "name": "Vidu/Veo 提示词写“手机屏幕彩光照亮人脸与眼皮”",
+      "retired_at": "2026-12-16",
+      "reason": "实测极易在人物眼皮产生畸形红金光斑穿帮，永久要求自然光与自然人眼"
+    },
+    {
+      "id": "G1_ZOOM_IN_ON_24FPS_VIDU",
+      "name": "对 24fps Vidu 视频直接套用 fx=zoom_in",
+      "retired_at": "2026-12-16",
+      "reason": "zoompan=d=1 在 30fps 输出时把 24fps 提速 25%（5s 变 3.73s）导致口播错拍；Vidu 钩子一律强制 fx=clean"
+    },
+    {
+      "id": "G2_DEV_PITY_AND_DARK_CTA",
+      "name": "“独立小团队/AI死磕/求试玩”卖惨文案 + 全屏黑罩死板尾帧",
+      "retired_at": "2026-12-13",
+      "reason": "被低质买量用烂且触发小红书/视频号降权；统一改为玩家视角爽感 + 透明动态 native_bar"
+    },
+    {
+      "id": "G2_STALE_BUILD_FOOTAGE",
+      "name": "游戏改版升级后继续沿用老版本实机录屏做新片",
+      "retired_at": "2026-12-19",
+      "reason": "老版本画面无法展示最新美术/特效/关卡升级，造成货不对板与质感天花板停滞；现强制每次先过最新版实机鲜度门禁"
+    }
+  ],
+  "evolution_history": [
+    {
+      "date": "2026-12-13",
+      "from_gen": "G2.0",
+      "to_gen": "G3.0",
+      "summary": "淘汰静态尾帧与卖惨文案，确立 Cinema Forge v3.1 + native_bar + 小红书零站外引流词与经典平替借势（实测 5-30x 放大）"
+    },
+    {
+      "date": "2026-12-18",
+      "from_gen": "G3.0",
+      "to_gen": "G3.2",
+      "summary": "实证快手 3,030 播「老板抓包反差」与 2,963 播「对象抢手机」双基因；淘汰彩光眼皮与 24fps zoom_in 穿帮；确立 Vidu 1080p 自然光钩子 + 2fps 验帧 + 1.45x 脆爽合并实机"
+    },
+    {
+      "date": "2026-12-19",
+      "from_gen": "G3.2",
+      "to_gen": "G3.2-AutoEvolve",
+      "summary": "确立全工作室内容制作自迭代演化机制：强制每次制片前校验游戏最新版本实机、先搜当日实时热梗与业界最新跑量素材、每批至少实测 1 项 G4 前沿技法并按 48h 实数晋升/淘汰写回本账本"
+    }
+  ]
+}

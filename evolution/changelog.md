@@ -1,5 +1,16 @@
 # Skill 研发体系演进日志
 
+## 2026-12-19 — v2.1.109 新增全局硬规则 `video-craft-freshness-and-evolution.mdc`，升级 `ua-creative-factory`（v1.4.0）与 `ai-publishing-os`（v2.4.0）：建立「最新版本实机 × 实时热梗与业界爆款前置侦察 × 工艺世代自迭代演化」闭环
+
+基于全司官号全面转入 AI 原生全托管后的实盘经验与品质升级要求，将“禁止凭老经验做旧版录屏视频、必须每次先看最新游戏版本与业界最新素材、持续叠加新工艺并淘汰老套路”固化为跨项目永久标准与确定性门禁：
+
+- **新增全局硬规则 [`rules/pub/video-craft-freshness-and-evolution.mdc`](../rules/pub/video-craft-freshness-and-evolution.mdc)**（`alwaysApply: true`）：强制三道前置铁律——最新版本实机、先搜热梗与业界最新爆款再写脚本、每批至少实测 1 项前沿工艺并实证淘汰老方式。
+- **`30-pub/02-creative-ua/ua-creative-factory`（v1.4.0，`battle-tested`）**：
+  - 新增 [`references/craft-self-evolution-protocol.md`](../skills/30-pub/02-creative-ua/ua-creative-factory/references/craft-self-evolution-protocol.md) 与机读工艺世代账本 [`references/craft-evolution-ledger.json`](../skills/30-pub/02-creative-ua/ua-creative-factory/references/craft-evolution-ledger.json)（三态管理 `active_standards` 现役基线 / `frontier_experiments` G4 前沿试验田 / `retired_techniques` 永久淘汰黑名单）；
+  - 新增确定性前置门禁脚本 [`scripts/check_creative_freshness.py`](../skills/30-pub/02-creative-ua/ua-creative-factory/scripts/check_creative_freshness.py)：自动比对游戏工程最新版本号/视觉提交与录屏 `.capture_meta.json`（过期即 Fail-Closed 拦截）、校验 7 天内热梗与业界对标侦察单及 G4 突破目标、并静态拦截 `cinema_spec.json` 中的淘汰老工艺。
+- **`30-pub/01-strategy/ai-publishing-os`（v2.4.0，`battle-tested`）**：
+  - 升级为 AI 原生全托管模式（官号自动错峰发片 + 全站身份失效首屏弹窗与刷后自动恢复 + 临期零打扰 + 站外定时推送汇报），将最新版实机与热梗业界侦察前置写入 Step 2 强制流水线。
+
 ## 2026-12-17 — v2.1.108 升级 `minigame-ui-ux`（v1.32.0）：启动 Loading 页按游戏画风定制体系（`theme: "custom"`）
 
 - 升级 [`skills/10-dev/02-engine/minigame-ui-ux/scripts/compose_loading_cover.py`](../skills/10-dev/02-engine/minigame-ui-ux/scripts/compose_loading_cover.py)（100% 向下兼容 `jade_gold`/`gold`/`modern`，保留官方 T/CADPA 1—2021 `≥ 110px` 徽章底线）并扩充 [`references/loading-screen-standard.md`](../skills/10-dev/02-engine/minigame-ui-ux/references/loading-screen-standard.md) §1.3：支持 `theme: "custom"`、`customAssets`（`plate: "gradient"|path|"none"`、`slot`/`fill`/`head` 专属手绘进度条、`divider: "dots"|"none"|path`）、`bottomGradient` 场景取色暖透柔雾底衬、`fonts` 按游戏气质选用开源字体（如 `ZCOOLKuaiLe.ttf` + `LXGWWenKai-Medium.ttf` 替代死板宋体）、`style` 字效与 `outputs.jpegQuality/jpegSubsampling` 主包控体。

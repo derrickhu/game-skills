@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-17 15:38:55",
+  "generated_at": "2026-12-19 00:44:11",
   "stats": {
     "total_skills": 57,
     "active_skills": 56,
     "cursor_synced_skills": 56,
     "archived_skills": 1,
-    "global_rules": 14,
+    "global_rules": 15,
     "relation_edges": 255,
     "by_domain": {
       "00-foundation": 8,
@@ -143,7 +143,8 @@
       "rules/ops/no-fabricated-metrics.mdc"
     ],
     "pub": [
-      "rules/pub/ua-budget-and-compliance-guardrail.mdc"
+      "rules/pub/ua-budget-and-compliance-guardrail.mdc",
+      "rules/pub/video-craft-freshness-and-evolution.mdc"
     ]
   },
   "skills": [
@@ -3702,8 +3703,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.3.0",
-      "summary": "AI Agent 驱动的五平台全自动游戏发行与 15 游矩阵获客操作系统：5 大一级支柱 CPO 指挥舱、五平台真实会话倒计时与防假 Cookie 提前续期、达人公开总站与商务直联高佣闭环、跨批次防撞车错峰排期、曝光→进游 48h 基因赛马与 09:00 无人值守迭代",
+      "version": "2.4.0",
+      "summary": "AI 原生全托管五平台游戏发行与自迭代内容操作系统：最新版本实机强门禁、先搜热梗与业界爆款再拍片、工艺世代自演化与老套路淘汰、全站身份失效首弹自愈、纯净数据看板与站外定时推送汇报",
       "description": "Orchestrate the studio's AI-Agent-Driven Game Publishing & 15-Game Matrix Acquisition Ecosystem (Scout -> Capture -> Forge -> 5-Platform Auto-Publish & Creator Kit -> Matrix -> Growth Analyst -> Evolution). Operates the five-platform AI publishing pipeline (WeChat Channels, Douyin, Kuaishou, Xiaohongshu, Bilibili), builds public Creator Kits with 30fps watermark-free gameplay masters for CPS/Xingtu scaling, manages cross-game UnionID matrix routing via GameOS, runs daily 09:00 unattended AI briefs & 48h conversion-pulse evolution (Draft-Only), and scales winning acquisition loops across all studio games. Use when launching or operating the AI publishing ecosystem, building multi-platform video packs or Creator Kits, configuring cross-game matrix traffic loops, or running live publishing data & evolution reviews.",
       "aliases": [
         "publishing-os",
@@ -3764,7 +3765,8 @@
         "truth_sources": [],
         "rules": [
           "no-fabricated-metrics.mdc",
-          "ua-budget-and-compliance-guardrail.mdc"
+          "ua-budget-and-compliance-guardrail.mdc",
+          "video-craft-freshness-and-evolution.mdc"
         ]
       },
       "shared_context_reads": [
@@ -3778,7 +3780,7 @@
           "checked_at": "2026-12-08"
         }
       ],
-      "last_audited": "2026-12-13"
+      "last_audited": "2026-12-19"
     },
     {
       "id": "publishing-attribution-loop",
@@ -4113,8 +4115,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.1",
-      "summary": "AI 买量创意工厂：爆款拆解、3 秒钩子/短剧/副玩法反差 3x3 分镜脚本、联动 Vertex/Colab 批量出片与 5 天衰减迭代",
+      "version": "1.4.0",
+      "summary": "AI 视频与买量创意自演化工厂：每次强制核验游戏最新版本实机、先搜实时热梗与业界最新爆款对标、持续试跑 G4 前沿技法并按 48h 实数晋升标准/永久淘汰老工艺",
       "description": "Run an industrialized AI-powered UA ad creative production pipeline for minigames: dissect winning competitor hooks (with game-research-ref), write 3-second hook / mini-drama / sub-gameplay contrast scripts and storyboards, batch-produce video and image variations via vertex-media and colab-gpu-studio (MiniMax-H3), and systematically replace creatives against 5-day ad fatigue. Use when creating UA ad scripts, video storyboards, ad creative matrices, or refreshing fatigued creatives.",
       "aliases": [],
       "keywords": [
@@ -4128,7 +4130,10 @@
         "创意工厂",
         "ad-creative",
         "信息流素材",
-        "ua-creative-factory"
+        "ua-creative-factory",
+        "热梗侦察",
+        "工艺自演化",
+        "最新版本实机"
       ],
       "engines": [
         "any"
@@ -4142,14 +4147,16 @@
       ],
       "cursor_sync": true,
       "path": "skills/30-pub/02-creative-ua/ua-creative-factory",
-      "md_lines": 67,
+      "md_lines": 75,
       "scripts": [
         "audit_cinema_video.py",
         "batch_remix_ua_videos.py",
+        "check_creative_freshness.py",
         "forge_cinema_video.py",
         "gen_creator_brief_pack.py"
       ],
       "references": [
+        "craft-self-evolution-protocol.md",
         "hook-formulas-2026.md"
       ],
       "relations": {
@@ -4169,6 +4176,7 @@
         "truth_sources": [],
         "rules": [
           "ua-budget-and-compliance-guardrail.mdc",
+          "video-craft-freshness-and-evolution.mdc",
           "vertex-image-proxy.mdc"
         ]
       },
@@ -4183,7 +4191,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-13"
+      "last_audited": "2026-12-19"
     },
     {
       "id": "channel-creator-publishing",
