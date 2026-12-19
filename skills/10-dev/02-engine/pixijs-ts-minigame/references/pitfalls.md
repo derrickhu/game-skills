@@ -14,6 +14,7 @@
 
 | 现象 | 错 | 对 |
 |---|---|---|
+| 按住滑出后松手仍跳页 | 在三个松手回调共用的逻辑里用 `event.type` 判断点中。Pixi 7 的 `pointerupoutside` 分派可能复用 `pointerup` 事件对象 | 仅对松手确认型按钮，在 `pointerup` 监听里显式提交同一 pointerId，`pointerupoutside` 和 `pointercancel` 只复位。压缩子节点，外层热区保持不动。真指针按住、移到空白再松手，断言页面不变、回调 0 次，原位重按回调 1 次。按下即生效的操作单独测 |
 | 有触摸日志但全点不到 | 只靠 adapter fakeParent | 覆盖 `mapPositionToPoint`，rect=0 用逻辑屏 |
 | 看得见点不动 | 父节点 `eventMode='none'` 想穿透 | 用 `passive` |
 | 翻页连跳 / 托管弹回 | 裸 `pointertap` | 280ms 锁；关键钮用 `pointerdown` |

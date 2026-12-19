@@ -1,16 +1,16 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-19 23:41:03",
+  "generated_at": "2026-12-20 00:00:08",
   "stats": {
-    "total_skills": 57,
-    "active_skills": 56,
-    "cursor_synced_skills": 56,
+    "total_skills": 58,
+    "active_skills": 57,
+    "cursor_synced_skills": 57,
     "archived_skills": 1,
     "global_rules": 15,
-    "relation_edges": 255,
+    "relation_edges": 267,
     "by_domain": {
       "00-foundation": 8,
-      "10-dev": 30,
+      "10-dev": 31,
       "20-ops": 7,
       "30-pub": 11,
       "99-archive": 1
@@ -18,7 +18,7 @@
     "by_maturity": {
       "battle-tested": 40,
       "validated": 6,
-      "seed": 10
+      "seed": 11
     }
   },
   "domains": {
@@ -55,6 +55,7 @@
       "03-art-audio": [
         "colab-gpu-studio",
         "game-anim-pipeline",
+        "game-art-direction",
         "game-art-pipeline",
         "game-sfx-gen",
         "game-vfx-pipeline",
@@ -573,7 +574,7 @@
       "kind": "meta",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.0.0",
+      "version": "2.1.1",
       "summary": "研/运/发四域两级总路由器（自动识别业务域、工程指纹与任务意图，兼容旧名 gamedev-router）",
       "description": "Two-tier master router across the four-domain dev-skill v2.0 Studio Skill OS (00-foundation, 10-dev, 20-ops, 30-pub). Detects business domain, project engine fingerprint, and task intent, then loads only the minimal matching skills in priority order. Use when starting a cross-cutting game dev, liveops, or publishing task, switching projects, or when unsure which skill in dev-skill to apply.",
       "aliases": [
@@ -599,7 +600,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/01-orchestration/studio-router",
-      "md_lines": 111,
+      "md_lines": 113,
       "scripts": [],
       "references": [
         "studio-company-profile.md"
@@ -609,7 +610,8 @@
           "game-product-context",
           "plan-and-review",
           "skill-author",
-          "skill-evolver"
+          "skill-evolver",
+          "game-art-direction"
         ]
       },
       "grounding": {
@@ -627,7 +629,7 @@
           "checked_at": "2026-12-04"
         }
       ],
-      "last_audited": "2026-12-04"
+      "last_audited": "2026-12-18"
     },
     {
       "id": "skill-author",
@@ -695,7 +697,7 @@
       "kind": "meta",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "summary": "Skill 体系双轮演化：研运发踩坑回流、漂移审计、分域 KPI 盲测、三阶成熟度晋升与业界雷达巡检",
       "description": "Audit, benchmark, and evolve the dev-skill v2.0 library through a deterministic keep-or-revert loop: capture Dev/Ops/Publishing postmortem lessons into backlog, detect config/path drift, run trigger routing evals and domain-KPI A/B eval plans, track industry benchmark radar, and manage maturity promotions (seed -> validated -> battle-tested) or retirements. Use when reviewing skill health, benchmarking against industry leaders, turning real project wins into skills, or pruning outdated skills.",
       "aliases": [],
@@ -720,7 +722,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/00-foundation/02-governance/skill-evolver",
-      "md_lines": 57,
+      "md_lines": 64,
       "scripts": [],
       "references": [],
       "relations": {
@@ -729,7 +731,8 @@
         ],
         "related": [
           "studio-router",
-          "systematic-debugging"
+          "systematic-debugging",
+          "game-art-direction"
         ]
       },
       "grounding": {
@@ -741,7 +744,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-01"
+      "last_audited": "2026-12-17"
     },
     {
       "id": "game-balance-economy",
@@ -1110,11 +1113,13 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.7.0",
-      "summary": "跨引擎手感、场景原生微交互与材质反馈、成组消除同色光柱飞星闭环、场景化低步数告警与活体主场景互动、气质同源柔光转场、货币飞入 HUD 与顶栏 +N 闭环、全操作强感知战力正反馈、秘境四态仪式与五幕抽卡",
+      "version": "1.8.4",
+      "summary": "跨引擎手感、场景原生微交互与材质反馈、整理完成留场与消除飞星反馈、场景化低步数告警与活体主场景互动、气质同源柔光转场、货币飞入 HUD 与顶栏 +N 闭环、全操作强感知战力正反馈、秘境四态仪式与五幕抽卡",
       "description": "Add and tune game feel (juice) across engines: diegetic object-first micro-interactions, material-matched feedback & foley, bidirectional target anticipation, 3-beat lane-safe serve transitions, currency-to-HUD flight with top +N popups, hit-stop, trauma-based screen shake, squash-and-stretch, eased tweens, all-4-edges clamped floating damage numbers, zero-hitch rapid-tap upgrade loops, industry-top 5-act gacha summon ceremonies, and audio-visual sync. Use when combat, clicking, scooping, sorting, cafe/tray serving, upgrading, gacha reveals, merging, or matching feels flat, stiff, laggy, cluttered, cheap, or visually mismatched.",
       "aliases": [],
       "keywords": [
+        "待机轻摆",
+        "连收反馈",
         "场景微交互",
         "操作反馈细节",
         "金币飞入",
@@ -1154,10 +1159,11 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/gameplay-feel-juice",
-      "md_lines": 73,
+      "md_lines": 77,
       "scripts": [],
       "references": [
         "action-power-feedback-standard.md",
+        "collection-feedback.md",
         "diegetic-micro-interaction-standard.md",
         "dungeon-ceremony-and-anti-instant-exit.md",
         "gacha-summon-ceremony-standard.md"
@@ -1175,7 +1181,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-15"
+      "last_audited": "2026-12-17"
     },
     {
       "id": "minigame-ui-ux",
@@ -1190,8 +1196,8 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.32.0",
-      "summary": "竖屏安全区、胶囊避让、双字重商业圆体与零重影12向圆周同色系字效（CrispCandyText/光学居中）、海外休闲三段式局内UI设计原则、高定9-Slice雕金珐琅胶囊、一体化低噪手绘面板与禁AI程序椭圆文字框、黄金5级大字阶、同心圆角进度条、纯平面哑光手绘2D UI、2048高清TMP SDF、一线主城与旗舰多榜",
+      "version": "1.33.1",
+      "summary": "小游戏界面组件、竖屏安全区、胶囊避让、中文与数字、点击热区、状态、进度条、切片及双引擎实现。启动页统一信息，题字、进度与画风按游戏定制",
       "description": "Design, polish, and implement mobile minigame HUD, menus, and layouts across Unity uGUI and PixiJS: portrait safe areas, WeChat/Douyin capsule button avoidance, Width-First scaling, touch targets, visual hierarchy, 9-slice progress bars, Unity TMP Chinese SDF font baking, UI case analysis method, and event-driven HUD updates. Use when building or fixing game UI panels, HUD scaling, text alignment/overlap, ugly frames, TMP missing glyphs/pink shaders, or learning from reference game UIs.",
       "aliases": [],
       "keywords": [
@@ -1297,7 +1303,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/02-engine/minigame-ui-ux",
-      "md_lines": 71,
+      "md_lines": 54,
       "scripts": [
         "bake_pill_9slice.py",
         "compose_loading_cover.py",
@@ -1311,6 +1317,7 @@
         "flagship-home-lobby-standard.md",
         "flagship-leaderboard-hall-standard.md",
         "handcrafted-ui-and-display-typography.md",
+        "historical-layout-examples.md",
         "integrated-panel-design-standard.md",
         "loading-screen-standard.md",
         "luxury-9slice-pill-standard.md",
@@ -1328,7 +1335,8 @@
         "related": [
           "unity-tuanjie",
           "pixijs-ts-minigame",
-          "taptap-minigame-adapt"
+          "taptap-minigame-adapt",
+          "game-art-direction"
         ]
       },
       "grounding": {
@@ -1360,7 +1368,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-17"
+      "last_audited": "2026-12-18"
     },
     {
       "id": "paperdoll-2d-ik-rig",
@@ -1510,7 +1518,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-13"
+      "last_audited": "2026-12-16"
     },
     {
       "id": "portrait-minigame-standard",
@@ -1682,7 +1690,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.3.1",
+      "version": "1.5.1",
       "summary": "基于 Google Colab GPU（A100/L4/T4）部署远程开源音画视频（MiniMax-H3）、2D 美术拆层/抠图/微动效（See-Through/BiRefNet/LivePortrait/Qwen-Image-Layered）及 AI 3D 资产生成（Hunyuan3D-2 + Blender 5.2 载具拆轮与人形自动绑骨 8 向图集管线）工作站",
       "description": "Deploy and operate remote open-source GPU AI workstations on Google Colab (A100/L4/T4) for game video generation (MiniMax-H3 ref2va/fl2va audio+video), 2D art decomposition/matting/motion (See-Through PSD layering, BiRefNet matting, LivePortrait micro-motion, Qwen-Image-Layered), and AI 3D asset generation (Hunyuan3D-2 / 2mini + local Blender 5.2 FBX & 32-dir comic turntable). Use when deploying or calling Colab GPU models, troubleshooting Colab OOM/Python 3.13/T4 SDPA/transformers 5.x issues, running MiniMax-H3 video batches, generating 3D GLB/FBX game vehicles or props from 2D art, decomposing sprites into PSD layers, or extending Colab pipelines.",
       "aliases": [],
@@ -1706,7 +1714,10 @@
         "音画同出",
         "拆件绑骨",
         "unirig",
-        "远端gpu"
+        "远端gpu",
+        "袖口",
+        "手指断开",
+        "纸娃娃"
       ],
       "engines": [
         "any"
@@ -1810,6 +1821,162 @@
       "last_audited": "2026-12-01"
     },
     {
+      "id": "game-art-direction",
+      "domain": "10-dev",
+      "layer": "03-art-audio",
+      "category": "art-audio",
+      "roles": [
+        "artist",
+        "designer",
+        "qa"
+      ],
+      "kind": "capability_uplift",
+      "lifecycle": "active",
+      "maturity": "seed",
+      "version": "0.1.0",
+      "summary": "游戏美术指导与独立评审。用项目样板、同任务整屏对照、实际尺寸与反例引导选型和局部修正",
+      "description": "Direct game art and critique whole screens. Use for 游戏主美、美术定调、画风不统一、 UI 不好看、参考图对标、整屏方案、批量换图前的首件判断、视觉评审与跨页面一致性。 Carries project taste across revisions. Excludes pure asset conversion, engine fixes, performance QA and marketing creatives.",
+      "aliases": [],
+      "keywords": [
+        "美术指导",
+        "游戏界面设计",
+        "游戏UI设计",
+        "按钮和图标",
+        "质感不好",
+        "美术风格",
+        "整屏",
+        "配色",
+        "太亮",
+        "太灰",
+        "整体风格",
+        "整体颜色",
+        "视觉层级",
+        "艺术风格",
+        "风格不符",
+        "看着乱",
+        "主美",
+        "美术方向",
+        "美术定调",
+        "审美",
+        "美术评审",
+        "视觉评审",
+        "风格不统一",
+        "画风不统一",
+        "画风漂移",
+        "设计样板",
+        "视觉样板",
+        "不够好看",
+        "不好看",
+        "不和谐",
+        "看着好乱",
+        "太鲜艳",
+        "没质感",
+        "有点丑",
+        "不协调",
+        "对标商业游戏",
+        "画面太乱",
+        "UI比稿",
+        "art direction",
+        "art director",
+        "visual critique",
+        "style bible",
+        "美术设计",
+        "画风",
+        "美术对标",
+        "视觉风格",
+        "视觉方向",
+        "太艳",
+        "没有质感",
+        "游戏UI评审",
+        "UI设计评审",
+        "游戏美术方案",
+        "参考图对标",
+        "主视觉",
+        "游戏原画",
+        "立体感",
+        "灰灰的",
+        "发灰发暗",
+        "没有之前好看",
+        "材质感",
+        "图标质感",
+        "按钮质感",
+        "颜色不搭",
+        "画面发灰",
+        "游戏UI分析",
+        "视觉质感"
+      ],
+      "engines": [
+        "any"
+      ],
+      "platforms": [
+        "any"
+      ],
+      "cursor_sync": true,
+      "path": "skills/10-dev/03-art-audio/game-art-direction",
+      "md_lines": 45,
+      "scripts": [
+        "review_board.py"
+      ],
+      "references": [
+        "direction.md",
+        "evidence.md",
+        "review.md"
+      ],
+      "relations": {
+        "related": [
+          "game-product-context",
+          "game-research-ref",
+          "minigame-ui-ux",
+          "game-art-pipeline",
+          "gameplay-feel-juice"
+        ],
+        "verify_with": [
+          "game-qa-verification",
+          "game-tdd-test-agent"
+        ]
+      },
+      "grounding": {
+        "truth_sources": [
+          "项目当前截图与用户明确反馈",
+          "已确认样板与版本记录"
+        ],
+        "rules": [
+          "game-docs-location.mdc"
+        ]
+      },
+      "shared_context_reads": [
+        "docs/00-game-context.md"
+      ],
+      "benchmark_sources": [
+        {
+          "name": "Art Director",
+          "url": "https://github.com/NewenergyEric/art-director-skill",
+          "checked_at": "2026-12-17"
+        },
+        {
+          "name": "Game UX/UI Design",
+          "url": "https://github.com/SillyToolValley/game-ux-ui-skill",
+          "checked_at": "2026-12-17"
+        },
+        {
+          "name": "Game UI Design Workflow",
+          "url": "https://github.com/guiguiyan930-source/game-ui-design-workflow",
+          "checked_at": "2026-12-17"
+        },
+        {
+          "name": "Creating Casual Art at Hyper-Casual Speed",
+          "url": "https://media.gdcvault.com/GDC%2B2022/Speaker%2BSlides/CreatingCasualArt_Krebs_Aline.pdf",
+          "checked_at": "2026-12-17"
+        },
+        {
+          "name": "GameAnalytics UI hierarchy",
+          "url": "https://www.gameanalytics.com/blog/how-to-make-your-game-ui-shine-and-increase-conversions",
+          "checked_at": "2026-12-17"
+        }
+      ],
+      "last_audited": "2026-12-17"
+    },
+    {
       "id": "game-art-pipeline",
       "domain": "10-dev",
       "layer": "03-art-audio",
@@ -1821,12 +1988,18 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.11.0",
-      "summary": "端到端美术管线 + 固定视角2D预渲染+2.5D透视vs AI 3D建模选型判断、2.5D真透视立体棋盘单应映射/GI光照烘焙/纯高斯投影、恒定PPU棋子动作帧与主角10帧无缝过渡序列带、海外头部休闲美术顶层设计原则与精灵表QC",
-      "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, unify art style and cool-ground vs warm-foreground color layering, generate images with Vertex AI (vertex-media), split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
+      "version": "1.12.1",
+      "summary": "游戏资产生产、出图和透明边缘处理，精灵表与动画帧、固定视角和透视棋盘、地图及离屏渲染，按项目样板复核合成效果",
+      "description": "End-to-end game art asset pipeline and 2D/2.5D visual polish methodology: design prompts, match project references, choose figure-ground color layering, generate images using the host policy, split grids, remove backgrounds, crop/trim, and deliver final assets. Use when the user asks to generate game art, character sprites, item icons, UI assets, map/prop sheets, iso deco art, fix muddy/flat game visuals or ground-foreground contrast, or batch image asset production for games.",
       "aliases": [],
       "keywords": [
         "美术管线",
+        "生图",
+        "出图",
+        "改图",
+        "立绘",
+        "插画",
+        "内置生图",
         "宫格",
         "切图",
         "split_grid",
@@ -1892,7 +2065,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-art-pipeline",
-      "md_lines": 101,
+      "md_lines": 107,
       "scripts": [
         "crop_trim.py",
         "split_grid.py"
@@ -1911,6 +2084,9 @@
         "depends_on": [
           "vertex-media",
           "remove-background"
+        ],
+        "related": [
+          "game-art-direction"
         ]
       },
       "grounding": {
@@ -1924,7 +2100,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-16"
+      "last_audited": "2026-12-18"
     },
     {
       "id": "game-sfx-gen",
@@ -1938,7 +2114,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "summary": "ElevenLabs 批量生成游戏短音效 + 三层混合物理建模短音效管线 + 确定性 EBU R128/True-Peak/Crest 音频母带 master_audio.py + 微信防断音规范",
       "description": "Generate short game sound effects (clicks, hits, pickups, skill casts) via ElevenLabs, then compress them to minigame-ready mp3. Use for those short SFX only. Background music and voiceover go to vertex-media (Lyria and Gemini TTS), not Suno.",
       "aliases": [],
@@ -1960,7 +2136,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/game-sfx-gen",
-      "md_lines": 187,
+      "md_lines": 188,
       "scripts": [
         "gen_sfx.py",
         "master_audio.py"
@@ -1982,7 +2158,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-18"
     },
     {
       "id": "game-vfx-pipeline",
@@ -2098,7 +2274,7 @@
       "kind": "capability_uplift",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "summary": "rembg 零白边透明抠图红线：默认统一使用 BiRefNet (birefnet-general + CPU + alpha 杂尘清理)，禁用 CoreML / 色键 / flood-fill 入库",
       "description": "Remove image backgrounds to create crisp, halo-free transparent PNGs using rembg with BiRefNet (birefnet-general default) on CPU. Supports single and batch processing with alpha-dust cleanup. Use when the user needs background removal, image cutout, transparent PNG generation, matting, or rembg usage for game assets.",
       "aliases": [],
@@ -2122,8 +2298,9 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/remove-background",
-      "md_lines": 50,
+      "md_lines": 51,
       "scripts": [
+        "check_lower_edge.py",
         "rembg_batch.py",
         "rembg_single.py"
       ],
@@ -2142,7 +2319,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-16"
     },
     {
       "id": "vertex-media",
@@ -2158,16 +2335,14 @@
       "lifecycle": "active",
       "maturity": "battle-tested",
       "version": "1.2.0",
-      "summary": "通过 Vertex AI（主通道）生成图片、BGM、视频与 TTS 配音，额度耗尽/403 时自动降级 Google Flow（Veo 3.1/Nano Banana 3）与免费 edge-tts",
-      "description": "Generate images, music, video, and speech on Vertex AI for every project. Use when a project needs 生图, 出图, 插画, 图标, 立绘, 音乐, BGM, 配乐, 视频, 动画镜头, 配音, 旁白, TTS, or voiceover. Prefer this over Cursor GenerateImage, Suno, and ad-hoc Gemini API keys. Choose the model from the decision table. Short game sound effects (clicks, hits, pickups) stay on game-sfx-gen.",
+      "summary": "Vertex 生成音乐、视频与配音，Codex 和 Antigravity 内置生图额度耗尽后按需补图，兼容 Google Flow 与 edge-tts",
+      "description": "Use Vertex AI for music, video, speech, and eligible image requests. Use when a project needs 生图, 出图, 插画, 图标, 立绘, 音乐, BGM, 配乐, 视频, 动画镜头, 配音, 旁白, TTS, or voiceover. Codex and Antigravity use built-in image generation first. Use Vertex for remaining images only after confirmed quota exhaustion or when explicitly requested. Short game sound effects (clicks, hits, pickups) stay on game-sfx-gen.",
       "aliases": [],
       "keywords": [
         "vertex",
         "google flow",
         "flow",
-        "生图",
-        "出图",
-        "立绘",
+        "生图额度耗尽",
         "bgm",
         "配乐",
         "lyria",
@@ -2189,7 +2364,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/03-art-audio/vertex-media",
-      "md_lines": 149,
+      "md_lines": 152,
       "scripts": [
         "flow_fallback.mjs",
         "generate.py",
@@ -2218,7 +2393,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-12"
+      "last_audited": "2026-12-18"
     },
     {
       "id": "vidu-video-gen",
@@ -2312,9 +2487,9 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.0",
-      "summary": "首包/分包/ArtCdn、多发行渠道单一共享 CDN 铁律（One Game = One CDN Script）与构建前 CDN dry-run、零白闪异步加载标准",
-      "description": "Manage minigame initial package size, subpackages, Unity ArtCdn AssetBundles, incremental CDN uploads, and pre-build CDN dry-run checks without sacrificing art quality. Use when configuring subpackages, splitting first-package vs CDN assets, uploading StreamingAssets, or fixing 80051 size limit errors.",
+      "version": "1.5.0",
+      "summary": "美术替换后旧资源检视、首包与分包、共享 CDN 同步、预取和构建前后验证",
+      "description": "Manage minigame initial package size, subpackages, Unity ArtCdn AssetBundles, incremental CDN uploads, and pre-build CDN dry-run checks without sacrificing art quality. Use when configuring subpackages, splitting first-package vs CDN assets, auditing retired art after replacements or major visual refactors, uploading StreamingAssets, or fixing 80051 size limit errors.",
       "aliases": [],
       "keywords": [
         "cdn",
@@ -2328,7 +2503,14 @@
         "dry-run",
         "hooks",
         "preflight",
-        "manifest"
+        "manifest",
+        "旧资源检视",
+        "美术替换",
+        "替换美术",
+        "美术重构",
+        "废弃资源",
+        "旧立绘",
+        "旧图集"
       ],
       "engines": [
         "any"
@@ -2340,9 +2522,12 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/minigame-cdn-subpkg",
-      "md_lines": 65,
-      "scripts": [],
+      "md_lines": 70,
+      "scripts": [
+        "check_retired_assets.py"
+      ],
       "references": [
+        "art-retirement.md",
         "preflight-and-hooks.md"
       ],
       "relations": {
@@ -2361,7 +2546,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-10"
+      "last_audited": "2026-12-18"
     },
     {
       "id": "minigame-multiplatform-build",
@@ -2450,9 +2635,9 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "summary": "小游戏通用基础能力底座八件套——强制唯一统一包接入（com.gp.publish-sdk / @gp/publish-sdk，禁拷贝禁手写）+ 四层防回档铁律（restartMiniProgram×onHide冻结锁 + cacheOnly零污染 + 双端单调进度防回退熔断 + 服务端历史快照表）+ GM标配多端防复活全量清档 + 严格静态审计脚本",
-      "description": "Implement resilient minigame persistence, versioned save migration, CloudBase cloud sync, rewarded ad guards (WeChat multiton), share-menu boot, GM-only-on-devtools, and leaderboard integration across WeChat, Douyin, and TapTap. Use when designing save schemas, fixing lost progress, tutorial completion flags, rewarded video ads, or CloudBase backends.",
+      "description": "Implement resilient minigame persistence, versioned save migration, CloudBase cloud sync, rewarded ad guards (WeChat multiton), share-menu boot, GM access via devtools or remote allowlists, and leaderboard integration across WeChat, Douyin, and TapTap. Use when designing save schemas, fixing lost progress, tutorial completion flags, rewarded video ads, or CloudBase backends.",
       "aliases": [],
       "keywords": [
         "存档",
@@ -2534,7 +2719,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-15"
+      "last_audited": "2026-12-19"
     },
     {
       "id": "taptap-minigame-adapt",
@@ -2695,7 +2880,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/04-platform/wechat-minigame-export",
-      "md_lines": 160,
+      "md_lines": 168,
       "scripts": [
         "ensure_ttsdk.mjs",
         "release_minigame.mjs",
@@ -2704,7 +2889,9 @@
         "upload_wx.mjs",
         "verify_minigame_export.mjs",
         "wx_git_sync.mjs",
-        "wx_git_sync.test.mjs"
+        "wx_git_sync.test.mjs",
+        "wx_release_receipt.mjs",
+        "wx_release_receipt.test.mjs"
       ],
       "references": [
         "parameterized-export.md",
@@ -2805,7 +2992,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.4.0",
+      "version": "1.4.4",
       "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、Feature 视觉 Before/After 验收契约、官方编译器/模拟器验证、构建编译、单测与 CDN 核对闭环",
       "description": "Enforce verification-before-completion after any game code, asset, or config change: run project builds, TypeScript typecheck, Vitest/Unity tests, headless compile checks, and minigame simulator/log inspection, never claiming success without fresh command output. Use before reporting any game implementation task as complete.",
       "aliases": [],
@@ -2831,8 +3018,9 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-qa-verification",
-      "md_lines": 47,
+      "md_lines": 49,
       "scripts": [
+        "verify_embedded_ttf.py",
         "verify_wx_miniprogram.mjs"
       ],
       "references": [
@@ -2858,7 +3046,7 @@
       },
       "shared_context_reads": [],
       "benchmark_sources": [],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-19"
     },
     {
       "id": "game-release-readiness-gate",
@@ -2873,7 +3061,7 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "summary": "业界顶级 8 维全量游戏上线完整性体检门禁（基础底座/音频BGM与SFX声学/美术画质/4层UI审美/玩法手感/工程性能/活服埋点/微信包与CDN），全绿签发品质绿灯标识（docs/release-greenlight.json）并激活后续迭代默认自动导出微信+CDN+体验版发版流",
       "description": "Industry-top 8-pillar full-game release readiness and completeness gate before uploading a WeChat MiniGame Trial build (Base Kit & Compliance, Audio BGM/SFX acoustics & WeChat lifecycle, Art/Font/Animation craft, 4-layer UI & Aesthetic TDD audit, Gameplay/FTUE/Juice, Engineering/GC/Tests, Telemetry/LiveOps, and WeChat package/CDN HTTP 200). Runs deterministic audits via audit_release_readiness.py, blocks upload on any P0 defect, and when all P0 gates are GREEN automatically triggers wechat-minigame-export/scripts/upload_wx.mjs and generates a 1-page Owner Trial Handoff Card so the producer only validates subjective fun and polish on the live WeChat Trial build. Use when asked for a comprehensive game completeness checklist, pre-release experience audit, audio/BGM/art/base-kit full check, or gated auto-publish to WeChat Trial.",
       "aliases": [],
@@ -2895,7 +3083,9 @@
         "品质绿灯",
         "绿灯标识",
         "release-greenlight",
-        "自动发版"
+        "自动发版",
+        "完整性体检",
+        "完整性体检清单"
       ],
       "engines": [
         "unity-tuanjie",
@@ -2959,7 +3149,7 @@
           "checked_at": "2026-12-05"
         }
       ],
-      "last_audited": "2026-12-05"
+      "last_audited": "2026-12-17"
     },
     {
       "id": "game-tdd-test-agent",
@@ -2973,8 +3163,8 @@
       "kind": "studio_workflow",
       "lifecycle": "active",
       "maturity": "battle-tested",
-      "version": "2.7.0",
-      "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线 + 跨项目 Before/After 视觉验收拼版与测试交接契约",
+      "version": "2.7.1",
+      "summary": "游戏自动化与实测。复核几何、字形、触控、画面遮挡、骨骼分件、动态交互和实际截图，区分工程问题与项目风格判断",
       "description": "Industry-top 4-layer TDD-driven autonomous game testing -> root-cause ledger -> aesthetic & player-UX optimization -> single Before/After closure report pipeline for Unity/Tuanjie projects. Covers L1 geometry/font/9-slice/LRU/safe-area gates, L2 semantic focal-art occlusion, real-screenshot pixel WCAG contrast, art-bible palette/stage contrast, orphan line/punctuation wrap, tall-screen dead-space & debug-UI leak checks, L3 live combat/gacha action & 0.35s motion-vitality delta, and L4 6-dimension player-perspective UX critic & constructive polish proposals. Use when building a self-closing Test Agent loop, auditing UI/UX aesthetics and playability, fixing naked-eye visual or combat UX defects via TDD, or onboarding com.studio.test-harness into any Unity game.",
       "aliases": [],
       "keywords": [
@@ -3007,7 +3197,7 @@
       ],
       "cursor_sync": true,
       "path": "skills/10-dev/05-qa/game-tdd-test-agent",
-      "md_lines": 93,
+      "md_lines": 97,
       "scripts": [
         "compose_qa_diff.py",
         "install_test_harness.py"
@@ -3024,7 +3214,8 @@
           "game-qa-verification",
           "minigame-ui-ux",
           "portrait-minigame-standard",
-          "systematic-debugging"
+          "systematic-debugging",
+          "game-art-direction"
         ],
         "verify_with": [
           "game-qa-verification"
@@ -3060,7 +3251,7 @@
           "checked_at": "2026-12-05"
         }
       ],
-      "last_audited": "2026-12-06"
+      "last_audited": "2026-12-17"
     },
     {
       "id": "systematic-debugging",
@@ -4880,6 +5071,11 @@
       "to": "skill-evolver"
     },
     {
+      "from": "studio-router",
+      "type": "related",
+      "to": "game-art-direction"
+    },
+    {
       "from": "skill-author",
       "type": "depends_on",
       "to": "studio-router"
@@ -4903,6 +5099,11 @@
       "from": "skill-evolver",
       "type": "related",
       "to": "systematic-debugging"
+    },
+    {
+      "from": "skill-evolver",
+      "type": "related",
+      "to": "game-art-direction"
     },
     {
       "from": "game-balance-economy",
@@ -4998,6 +5199,11 @@
       "from": "minigame-ui-ux",
       "type": "related",
       "to": "taptap-minigame-adapt"
+    },
+    {
+      "from": "minigame-ui-ux",
+      "type": "related",
+      "to": "game-art-direction"
     },
     {
       "from": "paperdoll-2d-ik-rig",
@@ -5115,6 +5321,41 @@
       "to": "colab-gpu-studio"
     },
     {
+      "from": "game-art-direction",
+      "type": "related",
+      "to": "game-product-context"
+    },
+    {
+      "from": "game-art-direction",
+      "type": "related",
+      "to": "game-research-ref"
+    },
+    {
+      "from": "game-art-direction",
+      "type": "related",
+      "to": "minigame-ui-ux"
+    },
+    {
+      "from": "game-art-direction",
+      "type": "related",
+      "to": "game-art-pipeline"
+    },
+    {
+      "from": "game-art-direction",
+      "type": "related",
+      "to": "gameplay-feel-juice"
+    },
+    {
+      "from": "game-art-direction",
+      "type": "verify_with",
+      "to": "game-qa-verification"
+    },
+    {
+      "from": "game-art-direction",
+      "type": "verify_with",
+      "to": "game-tdd-test-agent"
+    },
+    {
       "from": "game-art-pipeline",
       "type": "depends_on",
       "to": "vertex-media"
@@ -5123,6 +5364,11 @@
       "from": "game-art-pipeline",
       "type": "depends_on",
       "to": "remove-background"
+    },
+    {
+      "from": "game-art-pipeline",
+      "type": "related",
+      "to": "game-art-direction"
     },
     {
       "from": "game-sfx-gen",
@@ -5418,6 +5664,11 @@
       "from": "game-tdd-test-agent",
       "type": "related",
       "to": "systematic-debugging"
+    },
+    {
+      "from": "game-tdd-test-agent",
+      "type": "related",
+      "to": "game-art-direction"
     },
     {
       "from": "game-tdd-test-agent",

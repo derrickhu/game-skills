@@ -10,7 +10,7 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.4.0",
+  "version": "1.4.4",
   "summary": "分引擎（Pixi/Unity/微信小程序）开发前防坑与交付前自测门禁、Feature 视觉 Before/After 验收契约、官方编译器/模拟器验证、构建编译、单测与 CDN 核对闭环",
   "keywords": [
     "交付自检",
@@ -49,6 +49,6 @@
       "feature-visual-qa-gate.mdc"
     ]
   },
-  "last_audited": "2026-12-06",
+  "last_audited": "2026-12-19",
   "owner": "dk-studio"
 }

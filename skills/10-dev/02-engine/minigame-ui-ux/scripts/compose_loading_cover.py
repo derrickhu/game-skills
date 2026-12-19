@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-工作室统一小游戏启动 Loading 封面合成器（行业顶尖标准 v2.0）
-核心原则：
-  1. 零代码硬绘丑陋矩形：官方 T/CADPA 1—2021 适龄标（绿8+ / 蓝12+ / 黄16+）、雕塑感进度条槽框、
-     底部自然大气暗场底板、健康游戏忠告菱纹饰线全部复用本 Skill 的 assets/loading/*.png 套件；
+小游戏启动封面合成器
+  1. 共用官方 CADPA 适龄标识与信息校验。主画、题字、字体、进度和衬底按项目设计。
+     theme=custom 支持项目专属资源，预设及未指定主题时的 gold 仅供兼容。
   2. 资质信息「有多少加多少，没有不加，严禁伪造」：支持著作权人、软著登记号、软著版本、证书号、
      小程序/ICP备案号、出版服务单位、ISBN 出版物号、审批文号、IP 正版授权声明；
   3. 1080×1920（720×1280 × 1.5）单一真相源：同时输出 Unity 运行时底图（不含静态版本号）与
@@ -867,7 +866,7 @@ def compose_from_config(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="工作室统一小游戏启动 Loading 封面合成器（复用官方 CADPA / 槽框 / 暗场底板套件）")
+    ap = argparse.ArgumentParser(description="游戏启动页合成器（统一信息，按项目选用主画、题字、字体与进度资源，支持 theme=custom）")
     ap.add_argument("--config", required=True, help="游戏专属 loading-cover.json 配置文件路径")
     ap.add_argument("--base-dir", default="", help="覆盖配置内相对路径的基准目录（如影子工程目录）")
     ap.add_argument("--version", default="", help="显式覆盖封面底部版本号（默认自动读取 versionSource）")

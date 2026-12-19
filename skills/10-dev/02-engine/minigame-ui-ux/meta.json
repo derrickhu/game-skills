@@ -11,8 +11,8 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.32.0",
-  "summary": "竖屏安全区、胶囊避让、双字重商业圆体与零重影12向圆周同色系字效（CrispCandyText/光学居中）、海外休闲三段式局内UI设计原则、高定9-Slice雕金珐琅胶囊、一体化低噪手绘面板与禁AI程序椭圆文字框、黄金5级大字阶、同心圆角进度条、纯平面哑光手绘2D UI、2048高清TMP SDF、一线主城与旗舰多榜",
+  "version": "1.33.1",
+  "summary": "小游戏界面组件、竖屏安全区、胶囊避让、中文与数字、点击热区、状态、进度条、切片及双引擎实现。启动页统一信息，题字、进度与画风按游戏定制",
   "keywords": [
     "安全区",
     "胶囊按钮",
@@ -119,7 +119,8 @@
     "related": [
       "unity-tuanjie",
       "pixijs-ts-minigame",
-      "taptap-minigame-adapt"
+      "taptap-minigame-adapt",
+      "game-art-direction"
     ]
   },
   "grounding": {
@@ -149,6 +150,6 @@
       "rules/dev/no-procedural-ui-drawing.mdc"
     ]
   },
-  "last_audited": "2026-12-17",
+  "last_audited": "2026-12-18",
   "owner": "dk-studio"
 }

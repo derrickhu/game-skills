@@ -144,7 +144,8 @@ API 的 `duration_seconds` 下限是 0.5s，但 UI 点击这类需要 0.15~0.2s�
 
 - **短音效必须留在包内**，不要走 CDN。它们要求按下即响，且一旦 CDN 清单漏登记就会整局静音。只有 BGM 值得走 CDN。
 - 生成后核对实际字节数、前导静音（目标 `0.0ms`）与峰值响度（目标 `-0.5 ~ -3.5 dB`，警惕模型偶尔吐出 `-40dB` 级别的近哑音废条，需用脚本自动审计并重制）。
-- 微信小游戏用 mp3 最稳；运行期必须监听 `WX.OnAudioInterruptionBegin` / `OnAudioInterruptionEnd` 与 `OnHide` / `OnShow`，并在首次触摸解锁 WebAudio，防止来电或切后台后永久断音。
+- 微信原生播放器可用 MP3。团结或 Unity 导入的短音效须连同引擎解码结果一起验收。源文件首部无静音仍可能在导入后多出空白。详见[引擎内起音与动作对齐](references/aaa-hybrid-short-sfx-pipeline.md#5-引擎内起音与动作对齐)。
+- 运行期必须监听 `WX.OnAudioInterruptionBegin` / `OnAudioInterruptionEnd` 与 `OnHide` / `OnShow`，并在首次触摸解锁 WebAudio，防止来电或切后台后永久断音。
 - **三层音轨响度与 Unity 分级压缩参考**（`mori-rosa` 58 轨 & `code_4` 20 轨实测基准）：
   - **BGM（Lyria）**：按精确 BPM 小节做 `1.5~2.4s` 交叉淡化无缝循环 + 两遍 EBU R128 归一化至 **`-16.4 LUFS`（True Peak `-1.5 dBTP`）**；Unity 导入用 `Stereo + CompressedInMemory + Vorbis q=0.38 + 32000Hz`；捷报/Boss/弹窗自动触发 BGM 闪避（Ducking）。
   - **环境底噪（ElevenLabs `--loop`）**：归一化至 **`-20.5 LUFS`**；Unity 导入用 `Mono + CompressedInMemory + 22050Hz`；弹窗打开压低底噪。

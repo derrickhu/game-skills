@@ -1,16 +1,19 @@
 ---
 name: vertex-media
 description: >-
-  Generate images, music, video, and speech on Vertex AI for every project.
+  Use Vertex AI for music, video, speech, and eligible image requests.
   Use when a project needs 生图, 出图, 插画, 图标, 立绘, 音乐, BGM, 配乐, 视频,
-  动画镜头, 配音, 旁白, TTS, or voiceover. Prefer this over Cursor GenerateImage,
-  Suno, and ad-hoc Gemini API keys. Choose the model from the decision table.
+  动画镜头, 配音, 旁白, TTS, or voiceover. Codex and Antigravity use built-in image
+  generation first. Use Vertex for remaining images only after confirmed
+  quota exhaustion or when explicitly requested.
   Short game sound effects (clicks, hits, pickups) stay on game-sfx-gen.
 ---
 
 # Vertex 媒体生成
 
-所有项目要生图、生音乐、生成视频、生成配音时，优先用本技能。按任务选模型，不要一律用同一个。
+先按[工作室生图规则](../../../rules/dev/vertex-image-proxy.mdc)判断是否需要本技能。Codex 和 Antigravity 的图片任务优先使用内置生图模型。内置额度明确耗尽后，才按需用 Vertex 补齐剩余图片。走内置工具时跳过下方目录检查和生成命令。
+
+其他宿主的图片任务和各端音乐、视频、配音沿用下方流程。
 
 短游戏音效（点击、打击、拾取、技能瞬发）不是这四类。那类仍用 `game-sfx-gen` 的 ElevenLabs。
 
@@ -37,7 +40,7 @@ python3 ~/.cursor/skills/vertex-media/scripts/generate.py speech \
 
 参考图用 `--image`。图生图、Lyria 3、Veo 图生视频都认这个参数。
 
-失败时先看是不是代理或 429。换模型再试一次。
+Vertex 调用失败时先看是不是代理或 429。换模型再试一次。仍失败时，Cursor 可以回退其内置 `GenerateImage`。音乐、视频、配音不要改去 Suno 或别的密钥，除非用户明确要求。
 
 ## 自动保底通道（Vertex 403 预算上限 / 429 额度耗尽时）
 
@@ -77,7 +80,7 @@ python3 ~/.cursor/skills/vertex-media/scripts/generate.py speech \
 
 ## 用之前对一下目录
 
-生成前先跑这次要用的那一类。它走同一条 Clash 代理，列出当前目录，并给技能表里没有的模型打上 `NEW`。
+决定使用 Vertex 后，只查询本次需要的类别。它走同一条 Clash 代理，列出当前目录，并给技能表里没有的模型打上 `NEW`。
 
 ```bash
 python3 ~/.cursor/skills/vertex-media/scripts/list_media.py image
@@ -94,7 +97,7 @@ python3 ~/.cursor/skills/vertex-media/scripts/list_media.py speech
 
 ### 生图
 
-微信小游戏日常出图用 `gemini-2.5-flash-image`。它出 1024×1024，够图标（约 256）、角色（约 200×340 到 400）、特效图集和主界面（最大约 1024 到 1080）。它的短处是同一角色连出多张会变样，图里的字也容易糊。
+通过 Vertex 为微信小游戏日常出图用 `gemini-2.5-flash-image`。它出 1024×1024，够图标（约 256）、角色（约 200×340 到 400）、特效图集和主界面（最大约 1024 到 1080）。它的短处是同一角色连出多张会变样，图里的字也容易糊。
 
 | 什么时候用 | 模型 |
 |---|---|

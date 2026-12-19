@@ -1,5 +1,7 @@
 # 业界顶级手绘主界面 UI 美术与内嵌圆体艺术字标准（Handcrafted Home UI & Display Typography）
 
+> **案例边界**　圆体和多向字效适合特定卡通字标，细小数字或不同字形可先试更简洁的字重与底色。 下文的绝对措辞只描述该案例的做法。采用前用 `game-art-direction` 核对项目样板和同状态整屏，不能当作跨项目门禁。
+
 > **对标基准**：Dream Games《Royal Match》、Microfun《Gossip Harbor》、Supercell《Brawl Stars》、King《Candy Crush》。
 > **解决痛点**：彻底消灭“程序画单色圆角矩形按钮 / 平直文字丝带 + 生硬系统黑体 `PingFang SC`”带来的廉价工具软件感，在不增加 1 KB 微信主包负担的前提下，把小游戏第一眼主界面的美术完成度与字形质感拉齐业界头部商业成品。
 

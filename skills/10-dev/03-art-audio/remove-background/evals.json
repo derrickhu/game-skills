@@ -2,13 +2,16 @@
   "skill_id": "remove-background",
   "positive_prompts": [
     "把这批道具图批量抠成透明底 PNG",
-    "UI 面板不要用 flood-fill，用 rembg 入库"
+    "UI 面板不要用 flood-fill，用 rembg 入库",
+    "检查透明 PNG 金属底座在深色背景的下沿白边"
   ],
   "negative_prompts": [
-    "生成一段 Lyria 背景音乐"
+    "生成一段 Lyria 背景音乐",
+    "给奖杯换一套庆祝音效"
   ],
   "assertions": [
     "使用 rembg CPUExecutionProvider，禁用 CoreML",
-    "默认一律使用 birefnet-general 并清理低 alpha 杂尘，禁止默认用 isnet-anime 或色键/flood-fill 留白边入库"
+    "默认一律使用 birefnet-general 并清理低 alpha 杂尘，禁止默认用 isnet-anime 或色键/flood-fill 留白边入库",
+    "彩色或暗色下沿可统计疑似浅边后在实景复核，白色毛发和银边不能凭计数判失败"
   ]
 }

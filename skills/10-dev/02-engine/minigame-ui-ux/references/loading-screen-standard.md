@@ -1,17 +1,17 @@
-# 业界顶尖小游戏启动 Loading 界面制作与复用标准 v2.0（Unity uGUI & PixiJS 通用）
+# 小游戏启动 Loading 页规范 v2.2
 
-> 所有立项进入 **F5 外壳阶段 / Sprint 1 地基阶段 / 线上重构替换** 的小游戏，必须默认按照本标准（对标《宋江别慌张》《灵宠消消塔》及头部商业小游戏）落地启动 Loading 页。**严禁**各项目手写代码绘制粗糙的绿/蓝纯色适龄框、生硬半透明黑底矩形盒或纯色平涂进度条，所有通用组件一律直接复用工作室统一素材套件与合成管线。
+适用于 Unity、团结与 PixiJS 的新游和旧游。跨项目统一信息、真实进度、交接和验收。**每个游戏自行设计视觉风格、标题字和进度表现。** 本文中的主题、布局坐标、字体和尺寸只描述对应的工具示例。
 
----
+## 0. 开始设计前
 
-## 0. 团队可复用套件资产（严禁手绘重造轮子）
-
-套件源文件统一沉淀于本技能目录 `assets/loading/`（由 `scripts/render_loading_kit.py` 通过矢量 SVG + 无头 Chrome 高分抗锯齿生成）：
+1. 从项目的实装角色、场景和核心玩法中取样。说明启动画面用什么动作或物件体现玩法，玩家在手机尺寸下能记住什么。先把题字、进度、状态和真实底部文案一起排进全屏样稿，不能只验一幅空插图。
+2. 按项目设计构图、人物比例、配色、描线、题字、数字、字号、字重、字效及文案层级。进度可以由物件移动、逐段点亮、路径或条形表现。动效要服务进度辨识，停等时允许装饰轻动，进度不得虚增。切勿跨项目照搬某个游戏的题字、角色或进度挂件。
+3. 可以复用进度事件、布局计算、版本读取、标识和导出工具。已有资源符合项目时再复用。以下 `assets/loading/` 清单中，适龄标识按适用等级用原件，其余均为**可选样例**。正文按项目选用授权字体，检查缺字、错字和对比度。
 
 | 资产分类 | 复用文件（`minigame-ui-ux/assets/loading/`） | 规范说明 |
 |---|---|---|
 | **官方 T/CADPA 1—2021 适龄提示徽章** | `cadpa_8.png`（**绿色 `8+`**）<br>`cadpa_12.png`（**蓝色 `12+`**）<br>`cadpa_16.png`（**黄色 `16+`**） | 严格遵循中国音像与数字出版协会团体标准配色与结构（白底圆角卡 + 标准色外框 + `CADPA` + 粗体年龄 + 底部纯色「适龄提示」条 + 护圈微阴影）。**切勿把 `8+` 绿与 `12+` 蓝画反**！ |
-| **底部自然大气暗场底板** | `plate_bottom_obsidian.png`（墨金暗场）<br>`plate_bottom_jade.png`（青墨暗场） | `1080×700` 平滑三次曲线透明渐入底板（顶部 0%–10% 全透明，零接缝、零生硬黑盒子），保障任意亮色主视觉底部文字达到 WCAG AAA 高对比可读性 |
+| **底部自然大气暗场底板** | `plate_bottom_obsidian.png`（墨金暗场）<br>`plate_bottom_jade.png`（青墨暗场） | `1080×700` 平滑三次曲线透明渐入底板（顶部 0%–10% 全透明，零接缝、零生硬黑盒子），实测文字与具体底图的对比度 |
 | **雕塑感进度条轨道槽** | `bar_slot_gold.png`（墨金典藏）<br>`bar_slot_jade_gold.png`（仙侠玉金）<br>`bar_slot_modern.png`（现代金属） | `920×96` 高精金属/玉金斜角凹槽 + 菱形卡扣 + 渐细尾线；内窗精确对齐 **`600×18 px`**（`720×1280` 设计空间 `400×12 × 1.5`），总装饰宽 `≤ 770px` 确保 21:9 全面屏零裁切 |
 | **运行时进度填充与流光** | `bar_fill_gold.png` / `bar_fill_jade_gold.png`<br>`bar_head_glow.png` | `600×18` 光泽渐变填充条 + `96×96` 前端流光星芒，由合成脚本自动拷贝入游戏 `Assets/Resources/Art/`，供 Unity/Pixi 运行时零手绘直接复用 |
 | **《健康游戏忠告》饰线** | `divider_gold.png` / `divider_jade_gold.png` | `760×36` 渐细双菱纹饰线，中央精准预留 `250px` 标题开窗 |
@@ -20,16 +20,20 @@
 
 ## 1. 画面六大组成要素与「有多少加多少」资质规范
 
-### 1.1 视觉与结构要素（基准画幅 `1080×1920` = `720×1280 × 1.5`）
+### 1.1 跨游戏信息与验收
 
-| 序号 | 要素 | 位置与品质底线（`1080×1920` 坐标） | 硬性红线 |
-|---|---|---|---|
-| 1 | **高清全屏主视觉 KV** | 9:16 原生构图铺满；若 AI 生图源分辨率 `< 1080w`，必须经 Real-ESRGAN（`realesrgan-x4plus-anime`）超分后裁切至 `1080×1920`（ASTC 4×4 质量 100）。顶部 ~26% 留空给 Logo，中部 ~46% 展示核心世界观/主角，底部 ~28% 承接暗场底板 | 严禁主视觉带 AI 乱码字或未授权第三方 IP |
-| 2 | **主标题 Logo** | 顶部居中（宽度 `≤ 740px`），必须彻底清除透明边缘毛渣/杂尘并超分至 `≥ 900px` 宽；叠加柔光背衬与立体轻投影，与下方主体轮廓保持 `≥ 16px` 天空呼吸间距 | 游戏名必须与微信公众平台、软著登记简称及设置页 100% 一致 |
-| 3 | **官方 CADPA 适龄提示徽章** | 直接贴入套件 `cadpa_{8,12,16}.png`；置于左上安全区 **`left ≥ 144px, top ≥ 92px, width = 96~112px`**（避开 iOS 状态栏时间、灵动岛与 21:9 左右裁切，与右上微信胶囊水平对称） | 严禁代码绘制纯色方块；严禁拉伸变形或颜色错配 |
-| 4 | **统一进度槽 + 动态流光进度条** | 槽框（`bar_slot_*.png`）直接烘入统一底图；微信 `game.js` `barConfig` 与 Unity/Pixi 运行时共用同一套 `720×1280 × 1.5` 精确槽窗坐标，运行时只叠放 `bar_fill.png`（`RectMask2D` 裁切展开防圆角变形）、呼吸脉冲 `bar_head_glow.png` 与槽上方一行状态字 | 严禁双封面位置错位跳变；严禁进度条死锁卡屏 |
-| 5 | **国家新闻出版署标准《健康游戏忠告》** | 贴入套件 `divider_*.png` + 居中金字 `健康游戏忠告`，下方 2 行平衡居中排布（字号 `≥ 22px`，宋体/楷体高对比浅米色 + 轻投影，行宽 `≤ 792px`） | **48 字零错字、零改标点**：<br>`抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。`<br>`适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。` |
-| 6 | **可扩展资质与动态版本号区** | 位于《健康游戏忠告》下方、`y = 1880px` 版本号水印上方；由合成脚本自底向上自动排版并按最大行宽 `792px` 智能折行 | **真实资质「有多少加多少」，缺项留空自动隐藏，严禁伪造任何版号/备案/IP** |
+| 内容 | 统一要求 |
+|---|---|
+| 主视觉与名称 | 能认出本游戏，名称与平台和登记信息一致，检查题字字形和清晰度。 |
+| 适龄标识 | 使用与实际等级一致的官方 CADPA 资源，原色、等比、无遮挡。已有标识时无须重复同义说明。平台另有指定文字或提示框时单独适配。 |
+| 进度和状态 | 根据已完成的真实阶段更新，不能倒退或提前报满。等到主场景准备好再完成并交接。弱网、重试、缓存命中及后台恢复都应能正确退出。 |
+| 《健康游戏忠告》 | 保留标题及以下两句，逐字逐标点校对。确保正文在实际设备上清晰。 |
+| 版权与版本 | 著作权人和当次构建版本必显，其他按下表核实。公告、标语、玩法介绍按项目和平台取舍。避免重复堆叠。 |
+| 展示与切场 | 核对屏幕安全区、平台胶囊、系统手势条，主角及交互道具的轮廓不得被遮挡。若有原生和引擎双封面，信息、进度与位置要连续。 |
+
+> 抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。
+>
+> 适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。
 
 ### 1.2 合规资质字段矩阵（`loading-cover.json` → `compliance`）
 
@@ -44,7 +48,20 @@
 | `isbn` | `出版物号：` | 仅版号游戏 | 同上，无版号留空 |
 | `approvalNo` | `审批文号：` | 仅版号游戏 | 同上，无版号留空 |
 | `ipNotice` | *(整行透传)* | 仅 IP 授权 | 未来联动/正版 IP 作品填写（如 `正版授权：xxx 版权所有`），无外部 IP 留空自动隐藏 |
-| *(自动读取)* | `vX.Y.Z` | **必显** | 微信封面自动读取 `ProjectSettings.asset` / `package.json` 印刻 `vX.Y.Z`；Unity 运行时底图不印静态版本号，由统一包 `AppVersionInfo.Display` 动态叠印在同一居中底部坐标（体验/开发版自动带 `(体验版)` 环境标） |
+| *(自动读取)* | `vX.Y.Z` | **必显** | 微信封面自动读取 `ProjectSettings.asset` / `package.json` 印刻 `vX.Y.Z`；Unity 运行时底图不印静态版本号，由统一包 `AppVersionInfo.Display` 动态叠印在项目指定的安全区（体验/开发版自动带 `(体验版)` 环境标） |
+
+### 1.3 参考合成器的项目定制方法
+
+`compose_loading_cover.py` 支持 `theme: "custom"`。`jade_gold`、`gold` 和 `modern` 用于匹配相应项目和兼容存量配置。新项目主动选定视觉方案。以下是横向进度条的一个制作示例，其他造型保留信息和进度契约即可。
+
+1. **底部氛围衬（`customAssets.plate: "gradient"` + `bottomGradient`）**：
+   - 先根据实际背景判断文字对比度。需要衬底时，可以从主画中取色并逐渐加深，检查色带、边缘接缝与正文可读性。浅底深字、深底浅字或无衬底都可使用。
+2. **横向进度条示例（`customAssets.slot` / `fill` / `head`）**：
+   - 槽框（`slot`）、填充条（`fill`）与前端萌物/徽章（`head`）均应呼应核心题材（如水果果坊用蜂蜜木纹圆角槽 + 鲜果渐层果昔填充 + 轻晃小草莓，通过 `barLayout.slotOffsetX/Y` 与 `style.headScale` 逐像素对齐内槽，运行时以 `PIXI.Graphics` 圆角胶囊遮罩或 Unity `RectMask2D` 展开，零拉伸变形；前端挂件用柔和上下起伏 + 轻微左右摆动替代呆板星芒闪烁）。
+3. **健康游戏忠告与状态文字字体适配（`fonts` + `style` + `customAssets.divider`）**：
+   - 字体、标题和状态字按游戏的字形样板设计。授权字体与系统字体均可使用。确认数字、正文、资质及罕用字没有缺字。可通过 customAssets.divider 指定饰线，也可用 none 省略。
+4. **主包体积可控（`outputs.jpegQuality` / `outputs.jpegSubsampling`）**：
+   - 手绘水彩主视觉在 `quality=92, subsampling=0` 下单图易超 700KB，微信 4MB 主包项目可在 `outputs` 中配置 `"jpegQuality": 86, "jpegSubsampling": 2`（视觉无损、单图降至 ~440KB，比旧底图更省主包空间）。
 
 ### 1.3 拒绝「千游一面」：按游戏画风定制进度条、底部氛围衬与忠告字体（`theme: "custom"`，v2.1）
 
@@ -61,22 +78,30 @@
 
 ---
 
-## 2. 多比例全面屏 `noBorder` 零裁切与双封面无缝对齐规范
+## 2. 多比例与交接验收
 
-微信小游戏 `loadingPageConfig` 与 Unity 运行时 `LoadingScreenView` 统一采用 **`720×1280 × 1.5 = 1080×1920` 等比铺满（`scaleMode.noBorder` / `Mathf.Max(w/1080, h/1920)`）**：
+实测 9:16、19.5:9、21:9，并覆盖目标设备中的短屏、宽屏。检查 0%、中段、100% 和转场，保存实拍。放大检查人物肩、肘、手腕、左右手和接触物的衔接，再按实际屏幕复核。动效前后和资源降级时都要能读清信息。
+
+**原生下载与引擎首帧分开取证**。平台插件与引擎可能各绘一次进度。冷启动时让下载持续到可观察，记录原生中段、交接和游戏可操作时的画面，并标明真机、模拟器或测试宿主。用缓存命中复查快速切场。定制进度要在下载中看得见，核对默认色条是否遮住造型、进度数字能否读清、提示是否重复。静态底图、引擎截图和下载成功日志都不能单独证明插件阶段显示正确。
+
+按目标插件版本核对真实事件和参数，以下载字节和就绪信号驱动进度。自绘首帧成功再隐藏默认层，失败时保留可用的加载提示。接管后原绘制方停止刷新，重复回调也应安全。用慢网、切后台再恢复、资源缺失检验进度不倒退、交接不覆盖游戏和错误提示可见。只在确认可操作后显示完成。已有插件能满足要求时直接复用，额外绘制要核算包体、纹理与逐帧成本。
+
+下面仅计算微信与 Unity 同用 `1080×1920` 居中 `noBorder` 底图时的安全区。分层布局和不同设计分辨率按各自可见区域计算。
 
 - **9:16 标准屏（`1080×1920`）**：可见 `X ∈ [0, 1080]`（全宽 `1080px`）。
 - **19.5:9 iPhone Pro（`1179×2556`）**：可见 `X ∈ [97, 983]`（安全宽 `886px`）。
 - **21:9 极长 Android 屏（`1080×2520`）**：可见 `X ∈ [129, 951]`（安全宽 `822px`）。
 
-**硬性安全区纪律**：
-1. 居中 Logo、进度条槽外饰、忠告与全部合规文字总宽度必须严格 **`≤ 792px`**（21:9 双侧各留 `≥ 15px` 余量）。
-2. 左上角 CADPA 徽章左边界必须 **`≥ 144px`**、顶边界 **`≥ 92px`**。
-3. 微信 `game.js` 必须设置 **`hideAfterCallmain: false`** + **8 秒 `prepareGame` 防卡死 `hideLoadingPage()` 兜底**；Unity `LoadingScreenView` 首帧落屏后立刻调用 `WxLoadingPage.Hide()` 接管同一坐标的动态进度条与流光星芒，主界面就绪后 `0.28s` 淡出（开始淡出瞬间立刻设 `blocksRaycasts = false` 防止吞点击），实现从点击小程序图标 → 微信封面 → Unity 启动 → 主界面全程 **0 闪烁、0 跳变、0 穿帮**。
+**上述示例的尺寸和双封面设置**
+1. 居中 Logo、进度条槽外饰、忠告与全部合规文字总宽度示例 **`≤ 792px`**（21:9 双侧各留 `≥ 15px` 余量）。
+2. 左上角 CADPA 徽章左边界示例 **`≥ 144px`**、顶边界 **`≥ 92px`**。
+3. 微信 `game.js` 必须设置 **`hideAfterCallmain: false`** + **8 秒 `prepareGame` 防卡死 `hideLoadingPage()` 兜底**；Unity `LoadingScreenView` 首帧落屏后立刻调用 `WxLoadingPage.Hide()` 接管对应位置的动态进度，主界面就绪后 `0.28s` 淡出（开始淡出瞬间立刻设 `blocksRaycasts = false` 防止吞点击），实现从点击小程序图标 → 微信封面 → Unity 启动 → 主界面全程 **0 闪烁、0 跳变、0 穿帮**。
 
 ---
 
-## 3. 一键工业化制作流水线（所有新老项目标准接入步骤）
+## 3. 配置与导出示例
+
+保留完整资源配置、真实资质、版本来源与交接校验。样例使用玉金主题，仅演示参数，项目可按 §1.3 指定独立资源。引擎内分层合成时，按同样的信息规则验证运行时画面。
 
 1. **在游戏工程根目录（Unity 为 `unity/`，PixiJS 为仓库根）创建 `loading-cover.json`**：
    ```json
@@ -121,8 +146,7 @@
    - Unity `WxMiniGame.Export()` 构建前同步运行 `compose_loading_cover.py --skip-game-js`（确保 `loading_cover.jpg`、`bar_fill.png`、`bar_head_glow.png` 打入包内）；
    - 导出后补丁脚本（如 `scripts/patch-unity-wx-export.py`）调用 `compose_loading_cover.py --config <shadow>/loading-cover.json --base-dir <shadow>` 一步生成带当次 `vX.Y.Z` 版本号的 `images/background.jpg` 并像素级对齐 `game.js`。
 4. **如需新增美术风格主题**（如科幻霓虹/暗黑地牢）：
-   - 严禁在单项目里用 PIL 画框，直接扩展 `scripts/render_loading_kit.py` 生成新的可复用套件 PNG 后回流本技能库，让全工作室共享。
-
+   - 项目美术归项目管理。多个游戏都适用的资产可以通过 `scripts/render_loading_kit.py` 增加可选主题。
 ---
 
 ## 3.5 Unity 统一基础包零重复接入（`com.gp.publish-sdk` ≥ 0.5.0）
@@ -141,7 +165,7 @@ var loading = PublishLoadingView.Open(new PublishLoadingOptions {
 }, transform);
 ```
 
-- 自动完成：`1080×1920 noBorder` 铺满、套件 `Art/loading_bar_fill` + `RectMask2D` 圆角零变形、脉冲前端星芒 `Art/loading_bar_head`、底部正中 `y=40px` 实时动态版本号 `AppVersionInfo.Display`、微信端首帧落屏后自动 `WxLoadingPage.Hide()` 从 86% 平滑推进至 100%、淡出瞬间释放 `blocksRaycasts`、以及 `SetProgressForInspect` / `HideImmediate` 软著与审计定帧契约。
+- 基础包默认行为示例（展示资源按游戏定制）包含`1080×1920 noBorder` 铺满、套件 `Art/loading_bar_fill` + `RectMask2D` 圆角零变形、脉冲前端星芒 `Art/loading_bar_head`、底部正中 `y=40px` 实时动态版本号 `AppVersionInfo.Display`、微信端首帧落屏后自动 `WxLoadingPage.Hide()` 从 86% 平滑推进至 100%、淡出瞬间释放 `blocksRaycasts`、以及 `SetProgressForInspect` / `HideImmediate` 软著与审计定帧契约。
 - 同步内置 **`Gp.PublishSdk.PublishDiagnosticDialog`**（搭配 `FiveTapTrigger` 一行唤起标准「账号诊断信息 + 6 位一次性认领码」弹窗）。
 
 ---
@@ -151,5 +175,5 @@ var loading = PublishLoadingView.Open(new PublishLoadingOptions {
 每个工程的 `LoadingScreenView`（或 `LoadingScene`）必须预留干净的定帧检视接口，供自动化 UI 审美审计与 `game-softcopyright-pipeline` 捕获 `00_loading_screen.png`：
 
 - `SetProgressForInspect(float progress, string phaseLabel, string fixedTip = null)`：暂停自动淡出并将进度条定格在 `0.68–0.85`（展示流光进度条与阶段文案），待截帧完成后调用 `HideImmediate()` 切入主界面。
-- 运行时代码仍须显式引用统一包 `ComplianceConstants.HealthGameNotice`、`ComplianceConstants.CadpaAge*`、`AppVersionInfo` 与 `WxLoadingPage.Hide()`（作为兜底展示与底座审计契约，确保 `audit_base_kit.py --strict` 11/11 全绿）。
+- Unity 运行时代码仍须显式引用统一包 `ComplianceConstants.HealthGameNotice`、`ComplianceConstants.CadpaAge*`、`AppVersionInfo` 与 `WxLoadingPage.Hide()`（作为兜底展示与底座审计契约，以实际 `audit_base_kit.py --strict` 结果为准）。
 - 软著出件时将 `SetProgressForInspect` 加入 `exclude_method_names`，保留真实 `LoadingScreenView` 业务代码进入源程序 PDF 并与设计说明书首章截图前后呼应。

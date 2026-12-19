@@ -1,0 +1,145 @@
+{
+  "id": "game-art-direction",
+  "domain": "10-dev",
+  "layer": "03-art-audio",
+  "category": "art-audio",
+  "roles": [
+    "artist",
+    "designer",
+    "qa"
+  ],
+  "kind": "capability_uplift",
+  "lifecycle": "active",
+  "maturity": "seed",
+  "version": "0.1.0",
+  "summary": "游戏美术指导与独立评审。用项目样板、同任务整屏对照、实际尺寸与反例引导选型和局部修正",
+  "keywords": [
+    "美术指导",
+    "游戏界面设计",
+    "游戏UI设计",
+    "按钮和图标",
+    "质感不好",
+    "美术风格",
+    "整屏",
+    "配色",
+    "太亮",
+    "太灰",
+    "整体风格",
+    "整体颜色",
+    "视觉层级",
+    "艺术风格",
+    "风格不符",
+    "看着乱",
+    "主美",
+    "美术方向",
+    "美术定调",
+    "审美",
+    "美术评审",
+    "视觉评审",
+    "风格不统一",
+    "画风不统一",
+    "画风漂移",
+    "设计样板",
+    "视觉样板",
+    "不够好看",
+    "不好看",
+    "不和谐",
+    "看着好乱",
+    "太鲜艳",
+    "没质感",
+    "有点丑",
+    "不协调",
+    "对标商业游戏",
+    "画面太乱",
+    "UI比稿",
+    "art direction",
+    "art director",
+    "visual critique",
+    "style bible",
+    "美术设计",
+    "画风",
+    "美术对标",
+    "视觉风格",
+    "视觉方向",
+    "太艳",
+    "没有质感",
+    "游戏UI评审",
+    "UI设计评审",
+    "游戏美术方案",
+    "参考图对标",
+    "主视觉",
+    "游戏原画",
+    "立体感",
+    "灰灰的",
+    "发灰发暗",
+    "没有之前好看",
+    "材质感",
+    "图标质感",
+    "按钮质感",
+    "颜色不搭",
+    "画面发灰",
+    "游戏UI分析",
+    "视觉质感"
+  ],
+  "engines": [
+    "any"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "cursor_sync": true,
+  "relations": {
+    "related": [
+      "game-product-context",
+      "game-research-ref",
+      "minigame-ui-ux",
+      "game-art-pipeline",
+      "gameplay-feel-juice"
+    ],
+    "verify_with": [
+      "game-qa-verification",
+      "game-tdd-test-agent"
+    ]
+  },
+  "grounding": {
+    "truth_sources": [
+      "项目当前截图与用户明确反馈",
+      "已确认样板与版本记录"
+    ],
+    "rules": [
+      "game-docs-location.mdc"
+    ]
+  },
+  "shared_context_reads": [
+    "docs/00-game-context.md"
+  ],
+  "benchmark_sources": [
+    {
+      "name": "Art Director",
+      "url": "https://github.com/NewenergyEric/art-director-skill",
+      "checked_at": "2026-12-17"
+    },
+    {
+      "name": "Game UX/UI Design",
+      "url": "https://github.com/SillyToolValley/game-ux-ui-skill",
+      "checked_at": "2026-12-17"
+    },
+    {
+      "name": "Game UI Design Workflow",
+      "url": "https://github.com/guiguiyan930-source/game-ui-design-workflow",
+      "checked_at": "2026-12-17"
+    },
+    {
+      "name": "Creating Casual Art at Hyper-Casual Speed",
+      "url": "https://media.gdcvault.com/GDC%2B2022/Speaker%2BSlides/CreatingCasualArt_Krebs_Aline.pdf",
+      "checked_at": "2026-12-17"
+    },
+    {
+      "name": "GameAnalytics UI hierarchy",
+      "url": "https://www.gameanalytics.com/blog/how-to-make-your-game-ui-shine-and-increase-conversions",
+      "checked_at": "2026-12-17"
+    }
+  ],
+  "last_audited": "2026-12-17",
+  "owner": "dk-studio"
+}

@@ -4,12 +4,17 @@ description: >-
   Manage minigame initial package size, subpackages, Unity ArtCdn AssetBundles,
   incremental CDN uploads, and pre-build CDN dry-run checks without sacrificing
   art quality. Use when configuring subpackages, splitting first-package vs CDN
-  assets, uploading StreamingAssets, or fixing 80051 size limit errors.
+  assets, auditing retired art after replacements or major visual refactors,
+  uploading StreamingAssets, or fixing 80051 size limit errors.
 ---
 
 # 小游戏首包、分包与 CDN 治理
 
-遵循红线 `rules/art-quality-over-package-size.mdc`：**美术质量优先，包体走分包与 CDN，绝不为压首包降分辨率或删帧**。
+遵循红线 `rules/dev/art-quality-over-package-size.mdc`：**美术质量优先，包体走分包与 CDN，绝不为压首包降分辨率或删帧**。
+
+## 替换美术后的必查项
+
+每次美术替换按[旧资源检视](references/art-retirement.md)闭环，批量重构要扩展到整个系统的产物和运行请求。用 [check_retired_assets.py](scripts/check_retired_assets.py) 比对已确认退役和仍需交付的资源。检测到旧项残留时检查生成器、显式回退和预取队列。
 
 ## 1. 首包 vs 分包 vs CDN
 

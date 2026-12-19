@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 工作室统一可复用 Loading 通用素材套件生成器（矢量 SVG -> 无头 Chrome 高分抗锯齿 PNG）
-严禁各项目手写 PIL/uGUI 粗糙矩形框，所有游戏通过 compose_loading_cover.py 直接复用本目录 PNG 套件：
+适龄标识按实际等级选用原件。下列其它素材都是可选的主题样例，进度表现、装饰和字体按游戏定制。
   - cadpa_8.png / cadpa_12.png / cadpa_16.png   官方 T/CADPA 1—2021 适龄提示标准徽章（绿8+ / 蓝12+ / 黄16+）
   - bar_slot_gold.png / bar_slot_jade_gold.png / bar_slot_modern.png  雕塑感进度条轨道槽（内窗精确对齐 600x18 @ 1080w）
   - bar_fill_gold.png / bar_fill_jade_gold.png  光泽渐变进度条填充条（600x18）

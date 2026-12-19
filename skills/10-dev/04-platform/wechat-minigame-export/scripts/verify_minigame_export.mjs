@@ -192,12 +192,14 @@ function verifyPackageContract(outDir) {
   else pass(`平台识别: ${platform === 'dy' ? '抖音' : '微信'} (appid=${appid})`);
 
   // 检测是否 Unity/Tuanjie 导出结构（含 webgl.framework.js 或 wasmcode）
-  const fwCandidates = [
+  // WXGameKit imports ./framework directly. Do not validate a stale legacy file in its place.
+  const wxKit = platform === 'wx' && gameJs.includes('wx-game-kit/') && /['"]\.\/framework(?:\.js)?['"]/.test(gameJs);
+  const fwCandidates = wxKit ? [path.join(outDir, 'framework.js')] : [
     path.join(outDir, 'webgl.framework.js'),
     path.join(outDir, 'webgl.wasm.framework.unityweb.js'),
   ];
   const fwPath = fwCandidates.find((p) => fs.existsSync(p)) || '';
-  const isUnity = Boolean(fwPath || fs.existsSync(path.join(outDir, 'wasmcode')));
+  const isUnity = Boolean(wxKit || fwPath || fs.existsSync(path.join(outDir, 'wasmcode')));
   if (!isUnity) {
     pass('非 Unity WebGL 导出（如 PixiJS），跳过 UnityPlugin/WASM 专项检查');
     return { platform, isUnity: false, gameJson, gameJs };
@@ -257,17 +259,37 @@ function verifyPackageContract(outDir) {
     }
   }
 
+  let kitCode = '';
+  let kitUrl = '';
+  if (wxKit) {
+    const cfg = JSON.parse(fs.readFileSync(path.join(outDir, 'wx-game-kit', 'config.json'), 'utf8'));
+    const { code, data } = cfg.launch || {};
+    if (cfg.project?.app?.appID !== appid) fail('WXGameKit 的 appID 与 project.config.json 不符');
+    if (!code?.useWasmCodeSplit) {
+      kitCode = code?.fileMD5 || '';
+      if (!/^[a-f0-9]+$/i.test(kitCode)) fail('WXGameKit 缺少有效的代码哈希');
+    }
+    if (!data?.fileMD5 || !/^[a-f0-9]+$/i.test(data.fileMD5) || !(data.fileSize > 0)) {
+      fail('WXGameKit 首包哈希或大小无效');
+    } else if (!data.loadFromSubpackage) {
+      const base = cfg.network?.dataFileCDN || '';
+      const prefix = (data.subPrefix || '').replace(/^\/+|\/+$/g, '');
+      if (!/^https?:\/\//i.test(base)) fail('WXGameKit 缺少有效的首包 CDN 地址');
+      else kitUrl = [base.replace(/\/+$/, ''), prefix, data.fileMD5 + '.data.bin' + (data.isCompressed ? '.br' : '')].filter(Boolean).join('/');
+    }
+  }
+
   // 查找 WASM 二进制文件
   const wasmDir = path.join(outDir, 'wasmcode');
   let wasmPath = '';
   if (fs.existsSync(wasmDir)) {
-    const wf = fs.readdirSync(wasmDir).find((n) => /\.wasm(\.br|\.gz)?$/i.test(n));
+    const wf = fs.readdirSync(wasmDir).find((n) => /\.wasm(\.br|\.gz)?$/i.test(n) && (!kitCode || n.startsWith(kitCode + '.wasm')));
     if (wf) wasmPath = path.join(wasmDir, wf);
   }
   if (!wasmPath) fail('wasmcode/ 目录未找到 .wasm / .wasm.br 二进制文件');
   else pass(`WASM 二进制存在: wasmcode/${path.basename(wasmPath)} (${(fs.statSync(wasmPath).size / 1048576).toFixed(2)} MB)`);
 
-  return { platform, isUnity: true, gameJson, gameJs, fwPath, dataMd5, codeMd5, dataCdn, subPrefix, compressData, wasmPath };
+  return { platform, wxKit, kitUrl, isUnity: true, gameJson, gameJs, fwPath, dataMd5, codeMd5, dataCdn, subPrefix, compressData, wasmPath };
 }
 
 /** Layer 3: 真实解压 + WebAssembly.Module 编译 + 提取 Imports */
@@ -294,9 +316,9 @@ function verifyWasmBinary(meta) {
 
 /** Layer 4: 编译后 webgl.framework.js 符号裁剪校验 + WASM ABI 100% 匹配 + 模拟启动与 live CDN 200 */
 async function verifyFrameworkAndBoot(outDir, meta, wasmInfo, declaredHelpers, skipCdn) {
-  console.log('\n=== [Layer 4/4] webgl.framework.js ABI 对齐、树摇防呆与启动沙盒验证 ===');
+  console.log('\n=== [Layer 4/4] framework ABI 对齐、树摇防呆与启动沙盒验证 ===');
   if (!meta.fwPath) {
-    fail('未找到编译后的 webgl.framework.js');
+    fail(meta.wxKit ? '未找到 WXGameKit 入口依赖的 framework.js' : '未找到编译后的 webgl.framework.js');
     return;
   }
   const fwSrc = fs.readFileSync(meta.fwPath, 'utf-8');
@@ -327,6 +349,7 @@ async function verifyFrameworkAndBoot(outDir, meta, wasmInfo, declaredHelpers, s
     get: (t, prop) => (prop in t ? t[prop] : fnProxy()),
   });
   const g = {
+    ...(meta.wxKit ? { WXGameKit: adapterStubs, WXWebAssembly: WebAssembly } : {}),
     tt: mockSdk,
     wx: mockSdk,
     unityNamespace: adapterStubs,
@@ -335,6 +358,7 @@ async function verifyFrameworkAndBoot(outDir, meta, wasmInfo, declaredHelpers, s
   };
   const fwMod = { exports: {} };
   const fwCtx = vm.createContext({
+    ...(meta.wxKit ? { WXGameKit: g.WXGameKit, WXWebAssembly: WebAssembly } : {}),
     GameGlobal: g,
     globalThis: g,
     window: g,
@@ -388,6 +412,7 @@ async function verifyFrameworkAndBoot(outDir, meta, wasmInfo, declaredHelpers, s
         }
       }
     }
+    if (meta.wxKit && wasmInfo && !capturedImports) fail('WXGameKit 未捕获实际 WASM 导入表');
   } catch (e) {
     fail(`${path.basename(meta.fwPath)} 沙盒解析/初始化报错: ${e.message}`);
   }
@@ -450,6 +475,12 @@ async function verifyFrameworkAndBoot(outDir, meta, wasmInfo, declaredHelpers, s
     } catch (e) {
       fail(`抖音 game.js 白框拦截沙盒验证报错: ${e.message}`);
     }
+  }
+
+  if (!skipCdn && meta.kitUrl) {
+    const head = await httpHead(meta.kitUrl);
+    if (head.status !== 200 || !head.length) fail('WXGameKit 首包不可读 (HTTP ' + head.status + ', size=' + head.length + ')');
+    else pass('WXGameKit 首包 HTTP 200 (' + head.length + ' bytes)');
   }
 
   // 4C. 抖音端校验 UnityPlugin 4.46.0 首包回退 URL 返回 HTTP 200

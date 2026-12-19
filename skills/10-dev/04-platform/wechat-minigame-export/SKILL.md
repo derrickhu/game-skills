@@ -25,6 +25,14 @@ description: >-
 
 ## 任意工程（推荐）
 
+使用 WXGameKit 导出的微信包时，按 [实际入口与首包校验](references/parameterized-export.md#wxgamekit) 检查 framework.js、WASM 导入表及首包 HTTP 状态。
+
+上传微信开发版本和向 GameOS 版本中心上报是两个外部操作。授权仅含微信上传时，向当次发版命令传入环境变量 `WX_SKIP_RELEASE_REPORT=1`，核对微信回执和跳过上报日志。CDN 同步仍按其授权单独判断。该选项不会关闭微信包体和分包检查。
+
+需要[回读微信版本记录](references/parameterized-export.md#微信版本中心回执)的已授权工程可在根目录配置 `wechat-release.json`。成功上传后独立核对管理端最新记录。若微信已成功而管理端未确认，先查该版本，勿重复上传。
+
+若微信开发者工具原项目窗口在上传期间已关闭，预热或任务查询超时，先核对原任务及该版本的上传记录，避免重复提交。确需隔离重试时可为单次微信小游戏上传设置 `WX_CLEAN_UPLOAD=1`。保留原工程检查，将导出目录复制到独立临时目录，经 `diff -qr` 核对后再调用开发者工具，禁用本次自动重启并在结束时清理该副本。需要临时空间和系统 diff 命令。预览、打开工程和默认上传均不启用此选项。
+
 参数化步骤、变量表、`-buildTarget` 要求见：
 
 - [references/parameterized-export.md](references/parameterized-export.md)
@@ -119,7 +127,7 @@ python3 "$DEV_SKILL_ROOT/skills/10-dev/05-qa/game-release-readiness-gate/scripts
 - **脚本清单（全游戏零硬编码复用，支持 Unity/团结 与 PixiJS/TS）**：
   1. `scripts/ensure_ttsdk.mjs`：自动从字节官方 API（`https://bgutools.bytedance.com/v2/ttsdk_version_list`）下载并缓存最新 stable 版 `com.bytedance.starksdk`（TTSDK）至 `~/.config/minigame-export/sdks/`，无需去官网找包或装 Tuanjie WebGL 模块（直接复用团结 1.10+ 已安装的 `MiniGame` / `WeixinMiniGameSupport` 编译引擎）。
   2. `scripts/upload_minigame.mjs`：**统一上传入口**——按导出目录 `project.config.json` 的 `appid` 前缀自动识别：
-     - `wx*` → 微信开发者工具官方 HTTP v2（`upload_wx.mjs`），自动上报体验版到 GameOS 版本中心；
+     - `wx*` 使用微信开发者工具官方 HTTP v2（`upload_wx.mjs`），按授权选择是否向 GameOS 版本中心上报。
      - `tt*` → 字节官方小游戏 CLI `tt-minigame-ide-cli`（`tmg`，无需打开抖音开发者工具 GUI，自动剔除本地代理环境变量规避 axios+代理 503 TLS 握手失败，支持 `--channel 1..24` 多测试通道），**上传后自动将版本号、测试二维码 PNG（Base64）、测试短链与通道号上报至 GameOS（`game-analysis`）版本中心 & GameOS 移动管理端（`babySaver` 幸运呱管理小程序，免手动存图/转发）**。
   3. `scripts/release_minigame.mjs`：**统一多端一条龙**（`--platform wx|dy|all`）：
      - 同源版本号递增同步 → 影子目录隔离导出（抖音影子自动剥离 `WX-WASM-SDK-V2`、`Wx` asmdef 引用并嵌入式挂载 `Packages/com.bytedance.ttsdk`，绝不污染微信工程也不关 GUI）→ **同一套共享 CDN 增量上传与 HTTP 200 校验**（首包按 MD5 文件名共存，大资源只传一份）→ `upload_minigame.mjs` 自动上传测试版并同步测试码到 GameOS 版本中心 & 幸运呱管理小程序。

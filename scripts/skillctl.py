@@ -106,7 +106,15 @@ SECRET_FILENAMES = {"api_key.local", ".env", "sa.json", "credentials.json"}
 # 漂移防线：活跃 Skill 与全局 Rules 禁止出现已废弃配置或个人仓库绝对路径
 DRIFT_RULES = [
     (re.compile(r"127\.0\.0\.1:7898|香蕉云"), "发现已废弃代理 7898/香蕉云，现行统一走 Clash 7897"),
-    (re.compile(r"默认内置\s*`?GenerateImage`?"), "发现已过期生图优先级，现行统一走 Vertex AI（vertex-media）优先"),
+    (
+        re.compile(
+            r"(?:任何|所有)项目(?:需要|要)生图[^。\n]{0,42}优先用(?:本技能|[^。\n]{0,40}vertex-media)"
+            r"|生图(?:、生?音乐、视频、配音|、生 BGM、生视频、TTS 配音|[（(]) *(?:优先走 Vertex|Vertex(?: AI)? 优先)"
+            r"|(?:Codex|Antigravity)[^。\n]{0,32}生图(?:时)?[， ]*优先(?:使用|用|走)? *Vertex",
+            re.IGNORECASE,
+        ),
+        "检查生图优先级。Codex 与 Antigravity 优先使用内置模型，额度耗尽后按需用 Vertex",
+    ),
     (
         re.compile(r"/Users/[A-Za-z0-9._-]+/(?:dk_proj|rosa_games)/(?:dev-skill|game-skills)"),
         "发现个人绝对路径指向 dev-skill/game-skills，请统一使用 $DEV_SKILL_ROOT 避免多机漂移",
@@ -873,6 +881,8 @@ ALL_SYNC_TARGETS = ("antigravity", "cursor", "claude")
 
 def resolve_sync_targets(target: str) -> list[str]:
     t = (target or "default").strip().lower()
+    if t == "codex":
+        return ["codex"]
     if t == "default":
         return list(DEFAULT_SYNC_TARGETS)
     if t == "all":
@@ -1008,12 +1018,18 @@ def sync_symlink_target(
 
 def render_antigravity_agents_md(matched_rules: list[dict[str, Any]]) -> str:
     domain_rank = {d: i for i, d in enumerate(RULE_DOMAIN_ORDER)}
-    ordered = sorted(matched_rules, key=lambda r: (domain_rank.get(r["domain"], 99), r["name"]))
+    # 生图策略必须在 Antigravity 的读取上限内，先于较长的开发规则。
+    ordered = sorted(matched_rules, key=lambda r: (
+        domain_rank.get(r["domain"], 99),
+        r["path"].name != "vertex-image-proxy.mdc",
+        r["name"],
+    ))
     header = (
         f"# Game Skills 全局研运发规则（来源：{ROOT}）\n\n"
         f"本规则集同步自本地统一技能仓 `$DEV_SKILL_ROOT = {ROOT}`。"
         f"文中若提及 `~/.cursor/skills/<name>`，在 Antigravity IDE 中对应已挂载的同名技能"
         f"（源码位于 `{ROOT}/skills/`）。"
+        f"若本页被截断，请在执行任务前读取 `{ROOT}/rules/` 下的 core 和对应业务域原文。"
     )
     sections = [header]
     for r in ordered:
@@ -1511,6 +1527,13 @@ def collect_sync_drift(
                     per_target["cursor"] = changes
                     all_fingerprints.extend(f"cursor:{fp}" for fp in fps)
 
+        elif t == "codex":
+            import codex_sync
+            changes = codex_sync.sync()
+            if changes:
+                per_target[t] = changes
+                all_fingerprints.extend(changes)
+
         elif t == "claude":
             cldir = Path(claude_dir).expanduser().resolve()
             if cldir.exists():
@@ -1674,6 +1697,10 @@ def apply_sync(
                 sync_cursor_mcp_json(cdir, active_sync, apply)
             if include_hooks:
                 sync_cursor_hooks_json(cdir, apply)
+        elif t == "codex":
+            import codex_sync
+            for change in codex_sync.sync(apply=apply):
+                print(f"[codex] {change}")
         elif t == "claude":
             sync_symlink_target(
                 "claude",
@@ -2440,7 +2467,7 @@ def main() -> int:
     p_sync.add_argument("--dry-run", action="store_true", help="仅预览计划")
     p_sync.add_argument(
         "--target",
-        choices=("default", "cursor", "antigravity", "claude", "all"),
+        choices=("default", "cursor", "antigravity", "claude", "codex", "all"),
         default="default",
         help="目标 Agent 运行时（默认 default = antigravity + cursor；all 额外包含 claude）",
     )
@@ -2470,7 +2497,7 @@ def main() -> int:
     p_csync = sub.add_parser("check-sync", help="快速只读检查目标 IDE（默认 Antigravity + Cursor）是否存在未同步差异（有差异返回码 2）")
     p_csync.add_argument(
         "--target",
-        choices=("default", "cursor", "antigravity", "claude", "all"),
+        choices=("default", "cursor", "antigravity", "claude", "codex", "all"),
         default="default",
         help="待检查目标端（默认 default = antigravity + cursor）",
     )

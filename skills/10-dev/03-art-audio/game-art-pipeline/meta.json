@@ -10,10 +10,16 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.11.0",
-  "summary": "端到端美术管线 + 固定视角2D预渲染+2.5D透视vs AI 3D建模选型判断、2.5D真透视立体棋盘单应映射/GI光照烘焙/纯高斯投影、恒定PPU棋子动作帧与主角10帧无缝过渡序列带、海外头部休闲美术顶层设计原则与精灵表QC",
+  "version": "1.12.1",
+  "summary": "游戏资产生产、出图和透明边缘处理，精灵表与动画帧、固定视角和透视棋盘、地图及离屏渲染，按项目样板复核合成效果",
   "keywords": [
     "美术管线",
+    "生图",
+    "出图",
+    "改图",
+    "立绘",
+    "插画",
+    "内置生图",
     "宫格",
     "切图",
     "split_grid",
@@ -82,6 +88,9 @@
     "depends_on": [
       "vertex-media",
       "remove-background"
+    ],
+    "related": [
+      "game-art-direction"
     ]
   },
   "grounding": {
@@ -93,6 +102,6 @@
       "art-quality-over-package-size.mdc"
     ]
   },
-  "last_audited": "2026-12-16",
+  "last_audited": "2026-12-18",
   "owner": "dk-studio"
 }

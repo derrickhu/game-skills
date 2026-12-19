@@ -96,6 +96,8 @@ function printHelp() {
   --keep-open              上传后保留开发者工具窗口，跳过自动窗口回收检查
   --no-auto-reset          遇多窗口上限时不自动 /v2/quit 复位，直接报错退出
   --port <端口号>          显式指定服务端口（默认自动读取 .ide 文件）
+  环境变量 WX_SKIP_RELEASE_REPORT=1  仅跳过微信上传后的 GameOS 版本中心上报
+  环境变量 WX_CLEAN_UPLOAD=1  旧窗口失去响应时从逐文件核对的临时副本上传
   --project, -p <目录>     指定含 project.config.json 的小游戏导出目录（跨项目通用）
 `);
 }
@@ -988,8 +990,14 @@ async function main() {
     }
   }
 
+  const uploadGame = !args.preview && !args.open && projectType === 'miniGame';
+  const checkLedger = uploadGame && process.env.WX_SKIP_RELEASE_REPORT !== '1'
+    && fs.existsSync(path.join(repoDir, 'wechat-release.json'));
+  const ledger = checkLedger ? await import('./wx_release_receipt.mjs') : null;
+  const target = ledger?.releaseTarget(repoDir, appid);
+  const cdnDataUrl = cdnInfo?.url || ledger?.kitDataUrl(projectDir) || '';
   const selfRepoSlug = path.basename(repoDir).replace(/[^a-zA-Z0-9_-]/g, '_');
-  await runDevToolsAction({
+  const action = {
     port: devtools.port,
     explicitPort: args.port,
     selfRepoSlug,
@@ -1003,18 +1011,38 @@ async function main() {
     open: args.open,
     qrOut: args.qrOut,
     sizes,
-  });
+  };
+  if (!args.preview && !args.open && projectType === 'miniGame' && process.env.WX_CLEAN_UPLOAD === '1') {
+    // The original DevTools window may have been closed while its backend was busy.
+    // Keep all preflight checks on the real export, then isolate only the upload window.
+    const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'wx_clean_upload_verified_'));
+    try {
+      fs.cpSync(projectDir, stage, { recursive: true, verbatimSymlinks: true });
+      execFileSync('diff', ['-qr', projectDir, stage]);
+      console.log('✅ 独立上传目录与已验收导出目录逐文件一致');
+      await runDevToolsAction({ ...action, projectDir: stage, noAutoReset: true });
+    } finally {
+      const close = new URLSearchParams({ project: stage });
+      await httpGetJson(`http://127.0.0.1:${devtools.port}/v2/close?${close}`, 5000).catch(() => null);
+      fs.rmSync(stage, { recursive: true, force: true });
+    }
+  } else {
+    await runDevToolsAction(action);
+  }
 
-  // 体验版上传成功后，静默异步上报至 GameOS 统一版本管理台账（最佳努力，绝不阻断上传主流程）
-  if (!args.preview && !args.open && projectType === 'miniGame') {
+  if (!uploadGame) return;
+  if (process.env.WX_SKIP_RELEASE_REPORT === '1') {
+    console.log('ℹ️ 本次微信上传跳过 GameOS 版本中心上报（WX_SKIP_RELEASE_REPORT=1）');
+    return;
+  }
+  try {
     await reportTrialUploadToReleaseCenter({
-      appid,
-      version,
-      desc,
-      packageSizeKb: Math.round(totalCodeBytes / 1024),
-      cdnDataUrl: cdnInfo?.url || '',
-      repoDir,
+      appid, version, desc, packageSizeKb: Math.round(totalCodeBytes / 1024),
+      cdnDataUrl, repoDir, target, ledger,
     });
+  } catch (error) {
+    throw new Error(`微信 v${version} 已上传，版本中心同步未确认。请只核对或补报该版本，勿重传微信包。
+${error.message}`);
   }
 }
 
@@ -1055,8 +1083,11 @@ async function reportTrialUploadToReleaseCenter({
   packageSizeKb,
   cdnDataUrl,
   repoDir,
+  target,
+  ledger,
 }) {
   const password = readGaBasicPassword(repoDir);
+  if (target && !password) throw new Error('未配置工作室版本中心凭据');
   if (!password) return;
   const endpoint =
     process.env.GA_RELEASE_REPORT_URL ||
@@ -1081,6 +1112,11 @@ async function reportTrialUploadToReleaseCenter({
     source: 'cli',
   });
   const authHeader = `Basic ${Buffer.from(`ga:${password}`).toString('base64')}`;
+  if (target) {
+    const row = await ledger.syncTrial(target, endpoint, authHeader, payload);
+    console.log(`  📋 GameOS 版本中心已回读最新微信版本 v${row.version}（记录 ${row.id}，${row.stage}）`);
+    return;
+  }
   await new Promise((resolve) => {
     try {
       const u = new URL(endpoint);

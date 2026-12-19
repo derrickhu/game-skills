@@ -9,8 +9,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.4.0",
-  "summary": "首包/分包/ArtCdn、多发行渠道单一共享 CDN 铁律（One Game = One CDN Script）与构建前 CDN dry-run、零白闪异步加载标准",
+  "version": "1.5.0",
+  "summary": "美术替换后旧资源检视、首包与分包、共享 CDN 同步、预取和构建前后验证",
   "keywords": [
     "cdn",
     "分包",
@@ -23,7 +23,14 @@
     "dry-run",
     "hooks",
     "preflight",
-    "manifest"
+    "manifest",
+    "旧资源检视",
+    "美术替换",
+    "替换美术",
+    "美术重构",
+    "废弃资源",
+    "旧立绘",
+    "旧图集"
   ],
   "engines": [
     "any"
@@ -48,6 +55,6 @@
       "art-quality-over-package-size.mdc"
     ]
   },
-  "last_audited": "2026-12-10",
+  "last_audited": "2026-12-18",
   "owner": "dk-studio"
 }

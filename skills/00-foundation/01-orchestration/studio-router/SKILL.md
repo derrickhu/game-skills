@@ -53,9 +53,11 @@ description: >-
 | 关卡设计、锯齿难度节奏、出怪/首帧密度、槽位压迫/色熵、多档 Bot 胜率校准 | `game-level-design` |
 | 9:16 竖屏视口标准、双相机 Pillarbox、居中 Phone 容器 | `portrait-minigame-standard` |
 | 2D 纸娃娃实时换装、2-Bone IK、Foot-Lock 零滑步步态 | `paperdoll-2d-ik-rig` |
+| 主美定调、参考对标、整屏设计、配色不和谐、质感差、比稿或视觉评审 | 先用 `game-art-direction` 明确项目样板、屏幕职责和证据，再按需交给 UI、出图或动效。纯点评不进入构建发布 |
 | 竖屏安全区、胶囊避让、商业漫画 UI、TMP 中文字体烘焙 | `minigame-ui-ux` |
 | 打击感、顿帧、震屏、受击反馈、缓动与音画协同 | `gameplay-feel-juice` |
-| 生图、生 BGM、生视频、TTS 配音（Vertex 优先） | `vertex-media` |
+| 生图、改图、参考图出图 | 先按 [宿主生图规则](../../../rules/dev/vertex-image-proxy.mdc) 路由。Codex 和 Antigravity 优先使用内置生图模型，额度耗尽后才按需用 `vertex-media` |
+| 生 BGM、生视频、TTS 配音 | `vertex-media` |
 | 点名 Vidu、9–16 秒连续镜头、参考主体绑定音色、视频对口型 | `vidu-video-gen` |
 | Colab GPU 算力、MiniMax-H3 视频、See-Through 拆层 PSD / UniRig | `colab-gpu-studio` |
 | 宫格出图、切图、画面冷暖分层、精灵表/地图参考 | `game-art-pipeline` + `remove-background` |

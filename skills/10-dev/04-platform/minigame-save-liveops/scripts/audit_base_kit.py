@@ -19,18 +19,25 @@ from pathlib import Path
 from typing import Any
 
 
+def unity_script_dirs(base: Path) -> list[Path]:
+    """Prefer a conventional runtime root, otherwise find Assets/<module>/Scripts."""
+    assets = base / "Assets"
+    main = assets / "Scripts"
+    if main.is_dir():
+        return [main]
+    skip = {"Editor", "Tests", "Plugins", "ThirdParty", "Packages"}
+    return sorted(d for d in assets.glob("*/Scripts") if d.is_dir() and d.parent.name not in skip)
+
+
 def detect_project(root: Path, forced: str) -> tuple[str, Path, list[Path]]:
     """返回 (engine, project_base_dir, source_dirs)。"""
-    if forced == "unity":
-        if (root / "Assets" / "Scripts").is_dir():
-            return "unity", root, [root / "Assets" / "Scripts"]
-        if (root / "unity" / "Assets" / "Scripts").is_dir():
-            return "unity", root / "unity", [root / "unity" / "Assets" / "Scripts"]
-        return "unity", root, [root / "Assets" / "Scripts"]
-    if forced == "auto" and (root / "ProjectSettings" / "ProjectVersion.txt").exists():
-        return "unity", root, [root / "Assets" / "Scripts"]
-    if forced == "auto" and (root / "unity" / "ProjectSettings" / "ProjectVersion.txt").exists():
-        return "unity", root / "unity", [root / "unity" / "Assets" / "Scripts"]
+    if forced in ("auto", "unity"):
+        for base in (root, root / "unity"):
+            if ((base / "ProjectSettings" / "ProjectVersion.txt").exists()
+                    or (forced == "unity" and unity_script_dirs(base))):
+                return "unity", base, unity_script_dirs(base)
+        if forced == "unity":
+            return "unity", root, []
     if forced == "pixi" or (forced == "auto" and (root / "src").is_dir()):
         return "pixi", root, [root / "src"]
     dirs = [d for d in (root / "Assets" / "Scripts", root / "unity" / "Assets" / "Scripts", root / "src") if d.is_dir()]
@@ -116,8 +123,8 @@ def check_unified_package_installed(engine: str, base_dir: Path) -> tuple[bool, 
 
         # 若工程下存在自定义引擎 Runtime asmdef（排除 Editor / Test / 纯逻辑 noEngineReferences），要求显式引用 Gp.PublishSdk
         asmdefs: list[Path] = []
-        if (base_dir / "Assets" / "Scripts").is_dir():
-            for p in (base_dir / "Assets" / "Scripts").rglob("*.asmdef"):
+        for runtime_dir in unity_script_dirs(base_dir):
+            for p in runtime_dir.rglob("*.asmdef"):
                 if "Editor" in p.parts or "Test" in p.name:
                     continue
                 try:
@@ -483,10 +490,10 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
         ],
     )
 
-    # 8. 合规启动 Loading 页（必须接入工作室统一 loading-cover.json v2.0 完整配置 + 套件资产 + 统一包 PublishLoadingView/常量 + 动态版本号 + 隐藏封面）
+    # 8. 合规启动 Loading 页（必须接入工作室统一 loading-cover.json 完整配置 + 项目资产 + 统一包 PublishLoadingView/常量 + 动态版本号 + 隐藏封面）
     add_check(
         "loading_compliance",
-        "8. 合规启动 Loading 页 (loading-cover.json v2.0 完整套件 + PublishLoadingView/统一常量 + 动态版本号 + 著作权人 + WxLoadingPage.Hide)",
+        "8. 合规启动 Loading 页 (loading-cover.json 完整配置与产物 + PublishLoadingView/统一常量 + 动态版本号 + 著作权人 + WxLoadingPage.Hide)",
         [
             ("统一健康游戏忠告", [r"ComplianceConstants\.HealthGameNotice|HEALTH_GAME_NOTICE|PublishLoadingView"]),
             ("著作权人/软著", [r"著作权人|软著|CopyrightOwner"]),
@@ -500,7 +507,7 @@ def run_audit(root: Path, forced_engine: str) -> dict[str, Any]:
     lc_candidates = [root / "loading-cover.json", root / "unity" / "loading-cover.json"]
     lc_file = next((p for p in lc_candidates if p.exists()), None)
     if lc_file is None:
-        lc_check["missing"].append("工作室统一配置 loading-cover.json (须用 compose_loading_cover.py 复用 CADPA/槽框套件)")
+        lc_check["missing"].append("工作室统一配置 loading-cover.json (须完整配置官方适龄标识与项目资源，支持 custom 主题)")
         lc_check["passed"] = False
     else:
         try:

@@ -29,3 +29,15 @@ python3 ~/.cursor/skills/remove-background/scripts/rembg_single.py \
 python3 ~/.cursor/skills/remove-background/scripts/rembg_batch.py \
   <input_dir> -o <output_dir>
 ```
+
+## 深色或彩色下沿抽检
+
+适用于预期下沿为暗色或高饱和色的独立实心物件，如深金属包边。原图带透明通道也可能把浅底颜色混进不透明边缘，单看四角透明度和清理低 alpha 杂点都可能漏检。
+
+```bash
+python3 scripts/check_lower_edge.py before.png after.png
+```
+
+在本技能目录运行，只读扫描每列自下而上第一个 alpha ≥ 128 的像素。若 RGB 最小值 > 165 且通道极差 < 40，记为疑似浅色列。对比命中列占比与最长连续长度，空白列中断连续计数。在一组金属底座上，旧图 389/419 列命中，最长连续 126 列。重绘后为 0/712，最长 0 列。深色游戏场景复核确认原浅线消失。
+
+这些参数只用于筛查。白毛、银边、雪地、浅色高光及发光物体会误报。工具会漏掉 alpha 较低的雾或侧边，不能用它裁切像素或判定整张图通过。额外开销为一次像素遍历。遇到不适合的配色，跳过数值判断，回到实际背景放大检查。若漏色连续且肉眼可见，回源重绘或修订透明稿，并重新检查。

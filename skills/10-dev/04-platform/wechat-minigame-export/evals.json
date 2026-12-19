@@ -1,15 +1,21 @@
 {
   "skill_id": "wechat-minigame-export",
   "positive_prompts": [
+    "微信小游戏导出使用 WXGameKit 的 framework.js，验证 WASM 接口与首包下载",
     "编辑器正开着 code_2，帮我直接导出微信小游戏包",
     "跑一下 WxMiniGame.Export 打微信包别关团结编辑器",
     "code_3 也按影子工程方式导出微信，不要关 GUI"
   ],
   "negative_prompts": [
+    "在团结编辑器里预览棋子图集并检查美术锚点，只做本地验证",
     "把 xiaochu2 打包成 TapTap zip"
   ],
   "assertions": [
     "微信版本导出后核对已授权远端主干提交，拒绝分支混提、未审核变更和远端冲突。微信回执不能替代 Git 回读",
+    "已授权且启用版本核对的工程独立回读最新同平台记录。旧列表、错项目、同号冲突都不能确认同步，已登记或已提审记录不得重复写入",
+    "微信上传授权不含 GameOS 上报时，WX_SKIP_RELEASE_REPORT=1 保留包体校验、微信回执和本地版本记录，跳过版本中心凭据读取与请求。未设置开关时保留原上报行为",
+    "WX_CLEAN_UPLOAD=1 仅为微信小游戏上传创建逐文件比对的独立副本，差异时停止，成功或失败后均释放该副本。打开或预览保留原路径",
+    "按微信实际入口识别 WXGameKit，缺少真实导入、代码哈希不匹配或远程首包不可读时阻止上传",
     "绝不 kill 运行中的 GUI 编辑器",
     "使用影子工程 + -buildTarget WeixinMiniGame 导出",
     "导出后按工程脚本上传首包 data 与 StreamingAssets"

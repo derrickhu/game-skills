@@ -10,8 +10,8 @@
   "kind": "studio_workflow",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "2.7.0",
-  "summary": "业界顶配 4 层跨引擎游戏测试 Agent：L1 几何/字体/安全区/56px触控 + L2 审美遮挡/像素对比/文字-框体协调/去AI说教/禁纯文字奖励墙/骨骼零杂点 + L3 动态实战/引导穿透 + L4 三大肉眼审美一票否决红线 + 跨项目 Before/After 视觉验收拼版与测试交接契约",
+  "version": "2.7.1",
+  "summary": "游戏自动化与实测。复核几何、字形、触控、画面遮挡、骨骼分件、动态交互和实际截图，区分工程问题与项目风格判断",
   "keywords": [
     "测试agent",
     "测试 Agent",
@@ -49,7 +49,8 @@
       "game-qa-verification",
       "minigame-ui-ux",
       "portrait-minigame-standard",
-      "systematic-debugging"
+      "systematic-debugging",
+      "game-art-direction"
     ],
     "verify_with": [
       "game-qa-verification"
@@ -85,6 +86,6 @@
       "checked_at": "2026-12-05"
     }
   ],
-  "last_audited": "2026-12-06",
+  "last_audited": "2026-12-17",
   "owner": "dk-studio"
 }

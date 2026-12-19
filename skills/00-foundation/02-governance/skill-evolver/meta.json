@@ -9,7 +9,7 @@
   "kind": "meta",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "summary": "Skill 体系双轮演化：研运发踩坑回流、漂移审计、分域 KPI 盲测、三阶成熟度晋升与业界雷达巡检",
   "keywords": [
     "自迭代",
@@ -37,7 +37,8 @@
     ],
     "related": [
       "studio-router",
-      "systematic-debugging"
+      "systematic-debugging",
+      "game-art-direction"
     ]
   },
   "grounding": {
@@ -47,6 +48,6 @@
     ],
     "rules": []
   },
-  "last_audited": "2026-12-01",
+  "last_audited": "2026-12-17",
   "owner": "dk-studio"
 }

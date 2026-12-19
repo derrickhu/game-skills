@@ -15,6 +15,7 @@ description: Remove image backgrounds to create crisp, halo-free transparent PNG
 - **严禁**以 flood-fill / 魔棒 / 固定 HEX 色键作为最终入库去底主流程（抗锯齿过渡像素必留白边）。
 - `isnet-anime` 仅降级为**极少数特例人工回退项**，不得设为管线默认值。
 - 脚本内置 `--alpha-cutoff 12` 清理半透明杂尘（`alpha < 12 -> 0`），避免白尘残边与 `getbbox()` 裁边漂移；入库前在深色底板目检边缘零白边。
+- 若底缘按设计应为暗色或彩色，可用 [下沿抽检](references/model-selection.md#深色或彩色下沿抽检) 对比前后稿，排查已经混进不透明像素的浅色边。
 
 ## Requirements
 

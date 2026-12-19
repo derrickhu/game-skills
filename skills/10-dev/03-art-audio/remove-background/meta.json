@@ -10,7 +10,7 @@
   "kind": "capability_uplift",
   "lifecycle": "active",
   "maturity": "battle-tested",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "summary": "rembg 零白边透明抠图红线：默认统一使用 BiRefNet (birefnet-general + CPU + alpha 杂尘清理)，禁用 CoreML / 色键 / flood-fill 入库",
   "keywords": [
     "抠图",
@@ -41,6 +41,6 @@
     "truth_sources": [],
     "rules": []
   },
-  "last_audited": "2026-12-05",
+  "last_audited": "2026-12-16",
   "owner": "dk-studio"
 }

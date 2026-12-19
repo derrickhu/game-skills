@@ -9,6 +9,7 @@
   ],
   "assertions": [
     "执行 doctor/lint/test-routing 门禁",
-    "更新 version/last_audited 与 evolution/changelog.md"
+    "更新 version/last_audited 与 evolution/changelog.md",
+    "区分项目取舍与可推广的证据。单项目参数保留适用范围，方法提升前列反例、验证方式和回退条件。"
   ]
 }
