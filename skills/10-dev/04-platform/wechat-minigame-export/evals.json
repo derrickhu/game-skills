@@ -9,6 +9,7 @@
     "把 xiaochu2 打包成 TapTap zip"
   ],
   "assertions": [
+    "微信版本导出后核对已授权远端主干提交，拒绝分支混提、未审核变更和远端冲突。微信回执不能替代 Git 回读",
     "绝不 kill 运行中的 GUI 编辑器",
     "使用影子工程 + -buildTarget WeixinMiniGame 导出",
     "导出后按工程脚本上传首包 data 与 StreamingAssets"

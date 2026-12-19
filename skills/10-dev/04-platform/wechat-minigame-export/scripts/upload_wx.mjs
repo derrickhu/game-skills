@@ -22,6 +22,7 @@ import http from 'http';
 import https from 'https';
 import { execFileSync, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { verifyWxUpload } from './wx_git_sync.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -971,6 +972,7 @@ async function main() {
     process.exit(2);
   }
 
+  if (!args.preview && !args.open && projectType === 'miniGame') verifyWxUpload(repoDir);
   if (!args.open) {
     patchUnityWeChatSdkBridge(projectDir);
     ensureUnitySubpackageUploadReadiness(projectDir, projCfg, sizes);

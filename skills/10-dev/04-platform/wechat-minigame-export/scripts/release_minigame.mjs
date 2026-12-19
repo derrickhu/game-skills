@@ -20,6 +20,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ensureTtsdk } from './ensure_ttsdk.mjs';
+import { prepareWxSync } from './wx_git_sync.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -848,6 +849,7 @@ async function main() {
       return;
     }
 
+    const syncWx = prepareWxSync(repoRoot, engineRoot, args, platforms);
     if (!args.skipExport) {
       targetVer = resolveNextVersion(repoRoot, engineRoot, engine, args.ver);
       console.log(
@@ -881,6 +883,13 @@ async function main() {
     } else {
       console.log('=== [1/3] 跳过导出（使用现有导出目录）===');
     }
+
+    // Complete the source handoff even if CDN or platform upload later fails.
+    if (syncWx && !args.skipExport && engine === 'unity') {
+      run(process.execPath, [path.join(__dirname, 'verify_minigame_export.mjs'),
+        '--project', findExportDir(repoRoot, engineRoot, 'wx'), '--repo', repoRoot, '--skip-cdn'], repoRoot);
+    }
+    syncWx?.(targetVer);
 
     // 微信与抖音共享同一套 CloudBase CDN，只上传一次！
     if (!args.skipCdn) {
